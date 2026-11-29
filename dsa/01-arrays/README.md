@@ -3,6 +3,12 @@
 **Why it matters:** The most asked topic. Almost every other pattern (two pointers,
 sliding window, prefix sum, binary search, DP) is applied on arrays.
 
+## 🎬 Interactive visualizer (Tanglish)
+
+Step-by-step animations for every problem below + basics (insert/delete):
+**https://dineshbabumurugesan2026-coder.github.io/STUDY/dsa/01-arrays/visualizer/**
+(source: [`visualizer/`](visualizer/))
+
 ## Concepts
 
 - [ ] Traversal, insertion, deletion and their costs

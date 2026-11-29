@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Array Visualizer</title>
+  <meta name="description" content="Interactive, step-by-step Array problems for product-based company interviews, explained in Tanglish.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <button id="menuBtn" class="icon-btn" aria-label="Open problem list">☰</button>
+    <div class="brand">
+      <span class="logo">[ ]</span>
+      <div>
+        <h1>Array Visualizer</h1>
+        <p>Tanglish-la step by step · Product company interview prep</p>
+      </div>
+    </div>
+    <div class="solved-count" id="solvedCount">0 / 0 solved</div>
+  </header>
+
+  <div class="layout">
+    <nav id="sidebar" aria-label="Problems"></nav>
+    <div id="scrim"></div>
+
+    <main id="main">
+      <!-- Intro page -->
+      <section id="introView" hidden></section>
+
+      <!-- Problem page -->
+      <section id="problemView" hidden>
+        <div class="problem-head">
+          <div>
+            <div class="badges">
+              <span id="pDiff" class="badge"></span>
+              <span id="pPattern" class="badge pattern"></span>
+            </div>
+            <h2 id="pTitle"></h2>
+          </div>
+          <div class="head-actions">
+            <a id="pLink" class="btn ghost" target="_blank" rel="noopener">LeetCode ↗</a>
+            <label class="solved-toggle"><input type="checkbox" id="pSolved"> Solved</label>
+          </div>
+        </div>
+
+        <div class="card idea">
+          <h3>💡 Idea (Tanglish-la)</h3>
+          <div id="pIdea"></div>
+        </div>
+
+        <div class="card">
+          <h3>✏️ Unga input try pannunga</h3>
+          <form id="inputForm" class="inputs"></form>
+          <p id="inputError" class="error" hidden></p>
+        </div>
+
+        <div class="card stage-card">
+          <div class="stage-top">
+            <h3>🎬 Visualization</h3>
+            <span id="stepCounter" class="muted"></span>
+          </div>
+          <div id="stage"></div>
+          <div id="msg" class="msg" aria-live="polite"></div>
+          <input id="scrub" type="range" min="0" value="0" aria-label="Step">
+          <div class="controls">
+            <button id="firstBtn" class="ctl" title="First step (Home)">⏮</button>
+            <button id="prevBtn" class="ctl" title="Previous (←)">◀</button>
+            <button id="playBtn" class="ctl play" title="Play / Pause (Space)">▶ Play</button>
+            <button id="nextBtn" class="ctl" title="Next (→)">▶</button>
+            <button id="lastBtn" class="ctl" title="Last step (End)">⏭</button>
+            <label class="speed">Speed
+              <input id="speed" type="range" min="0.5" max="4" step="0.5" value="1.5">
+            </label>
+          </div>
+          <p class="hint">Tip: ← → keys use pannalaam, Space = play/pause.</p>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <h3>📦 Variables</h3>
+            <div id="vars" class="vars"></div>
+          </div>
+          <div class="card code-card">
+            <h3>☕ Java code <span class="muted">(highlighted line = ippo run aagura line)</span></h3>
+            <pre id="code"></pre>
+          </div>
+        </div>
+
+        <div class="card complexity">
+          <h3>⏱ Complexity & interview points</h3>
+          <div id="pComplexity"></div>
+        </div>
+
+        <div class="pager">
+          <button id="prevProblem" class="btn ghost">← Previous problem</button>
+          <button id="nextProblem" class="btn">Next problem →</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="problems.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
