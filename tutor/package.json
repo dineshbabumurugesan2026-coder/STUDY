@@ -1,0 +1,18 @@
+{
+  "name": "dsa-tutor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AI study tutor that reads the dsa/ plan, explains topics, quizzes you and tracks progress",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
+  }
+}

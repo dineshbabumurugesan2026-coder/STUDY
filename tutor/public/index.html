@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DSA Tutor</title>
+  <style>
+    :root {
+      --bg: #f7f7f5; --panel: #ffffff; --text: #1d1d1b; --muted: #6b6b66;
+      --border: #e3e3de; --accent: #2f6fde; --accent-soft: #e8f0fd;
+      --user: #2f6fde; --user-text: #ffffff; --code: #f1f1ee; --bar: #2f9e5e;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #161615; --panel: #1f1f1d; --text: #ececea; --muted: #9a9a94;
+        --border: #33332f; --accent: #6b9cf2; --accent-soft: #23304a;
+        --user: #3b6fcf; --user-text: #ffffff; --code: #2a2a27; --bar: #4cc084;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text);
+      font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; height: 100vh; display: flex; }
+    aside { width: 280px; flex-shrink: 0; border-right: 1px solid var(--border); background: var(--panel);
+      overflow-y: auto; padding: 16px; }
+    aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 12px; }
+    .topic { display: block; width: 100%; text-align: left; background: none; border: 0; color: inherit;
+      padding: 8px; border-radius: 8px; cursor: pointer; font: inherit; }
+    .topic:hover { background: var(--accent-soft); }
+    .topic .name { font-size: 14px; }
+    .topic .meta { font-size: 12px; color: var(--muted); }
+    .bar { height: 4px; background: var(--border); border-radius: 2px; margin-top: 4px; overflow: hidden; }
+    .bar > span { display: block; height: 100%; background: var(--bar); }
+    main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    header { padding: 12px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+    header h1 { font-size: 17px; margin: 0; flex: 1; }
+    header button { background: none; border: 1px solid var(--border); color: var(--text); border-radius: 8px;
+      padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+    #menu { display: none; }
+    #log { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .msg { max-width: 760px; width: fit-content; padding: 10px 14px; border-radius: 12px; overflow-wrap: anywhere; }
+    .msg.user { align-self: flex-end; background: var(--user); color: var(--user-text); white-space: pre-wrap; }
+    .msg.bot { background: var(--panel); border: 1px solid var(--border); }
+    .msg.bot p { margin: .4em 0; }
+    .msg.bot pre { background: var(--code); padding: 10px; border-radius: 8px; overflow-x: auto; }
+    .msg.bot code { background: var(--code); padding: 1px 4px; border-radius: 4px; font-size: 13.5px; }
+    .msg.bot pre code { padding: 0; background: none; }
+    .msg.bot table { border-collapse: collapse; } .msg.bot td, .msg.bot th { border: 1px solid var(--border); padding: 4px 8px; }
+    .tool { font-size: 12px; color: var(--muted); }
+    .error { color: #d14343; }
+    .suggestions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .suggestions button { background: var(--accent-soft); color: var(--text); border: 0; border-radius: 16px;
+      padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+    form { display: flex; gap: 8px; padding: 12px 20px 16px; border-top: 1px solid var(--border); }
+    textarea { flex: 1; resize: none; min-height: 44px; max-height: 200px; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--panel); color: var(--text); font: inherit; }
+    form button { background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 0 18px;
+      font: inherit; cursor: pointer; }
+    form button:disabled { opacity: .5; cursor: default; }
+    @media (max-width: 760px) {
+      aside { position: fixed; inset: 0 auto 0 0; z-index: 5; transform: translateX(-100%); transition: transform .2s; }
+      aside.open { transform: none; box-shadow: 0 0 40px rgba(0,0,0,.3); }
+      #menu { display: inline-block; }
+      header, #log, form { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <aside id="sidebar">
+    <h2>Your progress</h2>
+    <div id="topics">Loading…</div>
+  </aside>
+  <main>
+    <header>
+      <button id="menu" type="button">☰</button>
+      <h1>DSA Tutor</h1>
+      <button id="reset" type="button">New chat</button>
+    </header>
+    <div id="log">
+      <div class="msg bot">
+        <p>Vanakkam! I've read your 16-week DSA plan. Ask me to teach a topic, quiz you, review your code, or tick off a problem you solved.</p>
+      </div>
+      <div class="suggestions" id="suggestions">
+        <button>Where am I in the plan? What should I do today?</button>
+        <button>Teach me the sliding window pattern</button>
+        <button>Quiz me on arrays, one question at a time</button>
+        <button>I solved Two Sum, mark it done</button>
+      </div>
+    </div>
+    <form id="form">
+      <textarea id="input" placeholder="Ask anything or paste your code… (Enter to send, Shift+Enter for a new line)" rows="1"></textarea>
+      <button id="send" type="submit">Send</button>
+    </form>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+  <script>
+    const log = document.getElementById("log");
+    const form = document.getElementById("form");
+    const input = document.getElementById("input");
+    const sendBtn = document.getElementById("send");
+    let conversationId = null;
+    let busy = false;
+
+    const render = (md) =>
+      window.marked && window.DOMPurify
+        ? DOMPurify.sanitize(marked.parse(md))
+        : md.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]).replace(/\n/g, "<br>");
+
+    function add(cls, html) {
+      const el = document.createElement("div");
+      el.className = cls;
+      el.innerHTML = html;
+      log.appendChild(el);
+      log.scrollTop = log.scrollHeight;
+      return el;
+    }
+
+    async function loadTopics() {
+      try {
+        const rows = await (await fetch("/api/topics")).json();
+        const box = document.getElementById("topics");
+        box.innerHTML = "";
+        for (const r of rows) {
+          const pct = r.total ? Math.round((100 * r.done) / r.total) : 0;
+          const btn = document.createElement("button");
+          btn.className = "topic";
+          btn.innerHTML = `<div class="name"></div><div class="meta">${r.done}/${r.total} done</div>
+            <div class="bar"><span style="width:${pct}%"></span></div>`;
+          btn.querySelector(".name").textContent = r.title;
+          btn.onclick = () => {
+            document.getElementById("sidebar").classList.remove("open");
+            send(`Let's study ${r.topic}. Give me an overview and what to do first.`);
+          };
+          box.appendChild(btn);
+        }
+      } catch { /* sidebar is optional */ }
+    }
+
+    async function send(text) {
+      if (busy || !text.trim()) return;
+      busy = true; sendBtn.disabled = true;
+      document.getElementById("suggestions")?.remove();
+      add("msg user", "").textContent = text;
+      const bot = add("msg bot", '<span class="tool">Thinking…</span>');
+      let md = "";
+      let errorText = "";
+      const tools = [];
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text, conversationId }),
+        });
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buf = "";
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += decoder.decode(value, { stream: true });
+          let i;
+          while ((i = buf.indexOf("\n\n")) >= 0) {
+            const chunk = buf.slice(0, i); buf = buf.slice(i + 2);
+            const event = chunk.match(/^event: (.*)$/m)?.[1];
+            const data = JSON.parse(chunk.match(/^data: (.*)$/m)?.[1] ?? "{}");
+            if (event === "conversation") conversationId = data.conversationId;
+            else if (event === "text") md += data.text;
+            else if (event === "tool") tools.push(data.name.replace(/_/g, " "));
+            else if (event === "error") errorText = data.error;
+            const toolLine = tools.length ? `<div class="tool">🔧 ${tools.join(" · ")}</div>` : "";
+            bot.innerHTML = toolLine + (md ? render(md) : errorText ? "" : '<span class="tool">Working…</span>');
+            if (errorText) bot.appendChild(Object.assign(document.createElement("div"), { className: "error", textContent: "⚠ " + errorText }));
+            log.scrollTop = log.scrollHeight;
+          }
+        }
+        if (tools.some((t) => t.startsWith("mark") || t.startsWith("save"))) loadTopics();
+      } catch (err) {
+        bot.replaceChildren(Object.assign(document.createElement("div"), { className: "error", textContent: "⚠ " + String(err) }));
+      } finally {
+        busy = false; sendBtn.disabled = false; input.focus();
+      }
+    }
+
+    form.addEventListener("submit", (e) => { e.preventDefault(); const t = input.value; input.value = ""; send(t); });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
+    });
+    input.addEventListener("input", () => { input.style.height = "auto"; input.style.height = input.scrollHeight + "px"; });
+    document.getElementById("suggestions").addEventListener("click", (e) => {
+      if (e.target.tagName === "BUTTON") send(e.target.textContent);
+    });
+    document.getElementById("menu").onclick = () => document.getElementById("sidebar").classList.toggle("open");
+    document.getElementById("reset").onclick = async () => {
+      if (conversationId) await fetch("/api/reset", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ conversationId }) });
+      location.reload();
+    };
+    loadTopics();
+  </script>
+</body>
+</html>
