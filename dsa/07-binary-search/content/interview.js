@@ -61,39 +61,43 @@ DSAKit.interview({
   ],
   gfg: [
     {
-      no: 1, title: "Floor in a Sorted Array", source: "GFG: Floor in a Sorted Array", difficulty: "Easy", pattern: "boundary (last <= x)", scenario: "Target illana adhukku keezha irukkura periya value",
-      companies: "Amazon, Paytm", mustDo: true,
-      question: "<p>Sorted array <code>arr</code> and oru number <code>x</code> kudupaanga. <code>x</code>-oda <b>floor</b>, adhaavadhu <code>x</code>-a vida chinna or equal aana elements-la periya element-oda <b>index</b> return pannanum. Appadi onnum illana <code>-1</code>. Duplicates irundha last index.</p>",
-      example: "Input: arr = [1,2,8,10,10,12,19], x = 5\nOutput: 1\nWhy: 5-ku keezha irukkura periya value 2, adhu index 1",
-      approach: "<ol><li>Brute force: left to right scan panni <code>arr[i] &lt;= x</code> aana last index edukkalam, O(n).</li><li>Optimal: <code>arr[mid] &lt;= x</code> aana mid oru candidate. <code>ans = mid</code> save panni innum periya candidate-ku right side (<code>lo = mid + 1</code>) pogrom.</li><li><code>arr[mid] &gt; x</code> aana mid floor aaga mudiyadhu, <code>hi = mid - 1</code>.</li><li>Dry run x=5: lo=0,hi=6 → mid=3 (10&gt;5) hi=2 → mid=1 (2&lt;=5) ans=1, lo=2 → mid=2 (8&gt;5) hi=1 → loop stop, ans=1.</li></ol>",
-      code: `int findFloor(int[] arr, int x) {
+      no: 1, title: "Find the closest number", source: "GFG: Find the closest number", difficulty: "Easy", pattern: "lower bound + neighbour compare", scenario: "Target illana pakkathula irukkura nearest value",
+      companies: "Amazon",
+      question: "<p>Sorted array and <code>k</code> kudupaanga. <code>k</code>-ku <b>closest</b> aana element-a return pannanum. Rendu elements same distance-la irundha <b>periyadhu</b> return pannunga.</p>",
+      example: "Input: arr = [1,3,6,7], k = 4\nOutput: 3\nInput: arr = [1,2,3,5,6,8,9], k = 4\nOutput: 5   (3-um 5-um distance 1, periyadhu 5)",
+      approach: "<ol><li>Brute force: ellaa element-kum <code>|arr[i] - k|</code> paarthu min, O(n).</li><li>Observation: closest value eppovum <b>lower bound</b> (first &gt;= k) index-la illa adhukku munnadi index-la dhaan irukkum.</li><li><code>idx = lowerBound(k)</code>. idx == n na last element; idx == 0 na first element.</li><li>Illana <code>arr[idx] - k</code> vs <code>k - arr[idx-1]</code> compare; tie-na <code>arr[idx]</code> (periyadhu).</li><li>Dry run [1,3,6,7], k=4: lower bound idx = 2 (6). 6-4 = 2, 4-3 = 1, so answer 3.</li></ol>",
+      code: `int findClosest(int[] arr, int k) {
+    int n = arr.length, lo = 0, hi = n;
+    while (lo < hi) {                       // first index arr[i] >= k
+        int mid = lo + (hi - lo) / 2;
+        if (arr[mid] < k) lo = mid + 1; else hi = mid;
+    }
+    if (lo == n) return arr[n - 1];
+    if (lo == 0) return arr[0];
+    // tie aana periya value (arr[lo]) edu
+    return (arr[lo] - k <= k - arr[lo - 1]) ? arr[lo] : arr[lo - 1];
+}`,
+      time: "O(log n)", space: "O(1)",
+      followUp: "K closest elements venum na? Lower bound-la irundhu two pointers expand, or window start-a binary search (LeetCode 658).",
+    },
+    {
+      no: 2, title: "Find a Fixed Point in a given array", source: "GFG: Find a Fixed Point (Value equal to index) in a given array", difficulty: "Easy", pattern: "monotonic transform (arr[i] - i)", scenario: "Value-um index-um compare pannra search",
+      companies: "Amazon",
+      question: "<p><b>Distinct</b> integers ulla sorted array (negatives irukkalaam). <code>arr[i] == i</code> aagura index return pannanum (pala irundha smallest). Illana <code>-1</code>.</p>",
+      example: "Input: arr = [-10,-5,0,3,7]\nOutput: 3\nInput: arr = [-10,-5,3,4,7,9]\nOutput: -1",
+      approach: "<ol><li>Brute force: scan, O(n).</li><li>Key trick: distinct sorted integers-na <code>arr[i+1] &gt;= arr[i] + 1</code>. Adhanala <code>arr[i] - i</code> <b>non-decreasing</b>. Ippo idhu sorted array-la 0 thedradhu maadhiri.</li><li><code>arr[mid] &lt; mid</code> aana left-la ellaam kooda <code>arr[j] &lt; j</code>, so <code>lo = mid + 1</code>.</li><li><code>arr[mid] &gt;= mid</code> aana candidate check panni, smallest venum so <code>hi = mid - 1</code>.</li><li>Duplicates irundha indha monotonic property break aagum, appo O(n) or skip trick venum.</li></ol>",
+      code: `int fixedPoint(int[] arr) {
     int lo = 0, hi = arr.length - 1, ans = -1;
     while (lo <= hi) {
         int mid = lo + (hi - lo) / 2;
-        if (arr[mid] <= x) { ans = mid; lo = mid + 1; } // candidate, innum right-la paaru
+        if (arr[mid] == mid) { ans = mid; hi = mid - 1; } // smallest venum, left-la thedu
+        else if (arr[mid] < mid) lo = mid + 1;            // arr[i]-i negative, right-ku po
         else hi = mid - 1;
     }
     return ans;
 }`,
       time: "O(log n)", space: "O(1)",
-      followUp: "Ceil-um sethu oru function-la return pannunga (next card).",
-    },
-    {
-      no: 2, title: "Ceil in a Sorted Array", source: "GFG: Ceil in a Sorted Array", difficulty: "Easy", pattern: "lower bound (first >= x)", scenario: "Target illana adhukku mela irukkura chinna value",
-      mustDo: true,
-      question: "<p>Sorted array-la <code>x</code>-oda <b>ceil</b>, adhaavadhu <code>x</code>-a vida periya or equal aana elements-la chinna element-oda index return pannanum. Illana <code>-1</code>.</p>",
-      example: "Input: arr = [1,2,8,10,11,12,19], x = 5\nOutput: 2\nWhy: 5-ku mela irukkura chinna value 8, index 2",
-      approach: "<ol><li>Idhu exact-a <b>lower bound</b> dhaan: first index where <code>arr[i] &gt;= x</code>.</li><li><code>arr[mid] &gt;= x</code> aana candidate, <code>ans = mid</code>, innum left-la chinna index irukka nu <code>hi = mid - 1</code>.</li><li>Illana <code>lo = mid + 1</code>.</li><li>Ellaa element-um x-a vida chinnadhu na ans -1-aave irukkum.</li></ol>",
-      code: `int findCeil(int[] arr, int x) {
-    int lo = 0, hi = arr.length - 1, ans = -1;
-    while (lo <= hi) {
-        int mid = lo + (hi - lo) / 2;
-        if (arr[mid] >= x) { ans = mid; hi = mid - 1; } // candidate, left-la chinna index thedu
-        else lo = mid + 1;
-    }
-    return ans;
-}`,
-      time: "O(log n)", space: "O(1)",
+      followUp: "Duplicates allowed na? arr[mid] value vachu rendu side-layum range skip panni recursive search (worst O(n)).",
     },
     {
       no: 3, title: "Number of occurrence", source: "GFG: Number of occurrence", difficulty: "Easy", pattern: "first / last occurrence", scenario: "Duplicates count O(log n)-la",
@@ -132,25 +136,7 @@ int lower(int[] arr, int x) {
       time: "O(log n)", space: "O(1)",
     },
     {
-      no: 5, title: "Square root of a number", source: "GFG: Square root of a number", difficulty: "Easy", pattern: "binary search on answer", scenario: "Answer range 0..n-la search",
-      companies: "Amazon, Flipkart", mustDo: true,
-      question: "<p><code>n</code> kudupaanga. <code>Math.sqrt</code> illama <code>floor(sqrt(n))</code> return pannanum.</p>",
-      example: "Input: n = 11\nOutput: 3\nWhy: 3*3 = 9 &lt;= 11, 4*4 = 16 &gt; 11",
-      approach: "<ol><li>Brute force: i = 1, 2, 3... <code>i*i &lt;= n</code> varaikkum, O(sqrt n).</li><li>Predicate <code>mid*mid &lt;= n</code> monotonic: true true ... false false. Last true dhaan answer.</li><li><code>mid*mid</code> int-la overflow aagum (mid ~ 10<sup>9</sup>), adhanala <code>long</code>.</li><li>Dry run n=11: lo=0,hi=11 → mid=5 (25&gt;11) hi=4 → mid=2 (4&lt;=11) ans=2, lo=3 → mid=3 (9) ans=3, lo=4 → mid=4 (16) hi=3 → stop, ans=3.</li></ol>",
-      code: `long floorSqrt(long n) {
-    long lo = 0, hi = n, ans = 0;
-    while (lo <= hi) {
-        long mid = lo + (hi - lo) / 2;
-        if (mid * mid <= n) { ans = mid; lo = mid + 1; } // fit aagudhu, periya try pannu
-        else hi = mid - 1;
-    }
-    return ans;
-}`,
-      time: "O(log n)", space: "O(1)",
-      followUp: "Decimal precision (e.g. 3 decimal places) venum na? Integer part apram 0.1, 0.01 step-la extend pannalam, illa double-la fixed iterations binary search.",
-    },
-    {
-      no: 6, title: "Find Nth root of M", source: "GFG: Find Nth root of M", difficulty: "Easy", pattern: "binary search on answer + early stop", scenario: "Power compute pannum podhu overflow avoid",
+      no: 5, title: "Find Nth root of M", source: "GFG: Find Nth root of M", difficulty: "Easy", pattern: "binary search on answer + early stop", scenario: "Power compute pannum podhu overflow avoid",
       question: "<p><code>n</code> and <code>m</code> kudupaanga. <code>x<sup>n</sup> == m</code> aagura integer <code>x</code> irundha return pannunga, illana <code>-1</code>.</p>",
       example: "Input: n = 3, m = 27\nOutput: 3\nInput: n = 3, m = 9\nOutput: -1",
       approach: "<ol><li>Answer 1..m range-la. mid<sup>n</sup>-a compute pannanum.</li><li>mid<sup>n</sup> romba periya number aagum, overflow aagum. Adhanala multiply pannum podhe <code>m</code>-a thaandina udane stop panni '2' (bigger) nu return pannrom.</li><li>Helper: 0 = chinnadhu, 1 = equal, 2 = periyadhu. Equal aana answer, chinnadhu na <code>lo = mid + 1</code>, periyadhu na <code>hi = mid - 1</code>.</li></ol>",
@@ -176,7 +162,7 @@ int compare(long mid, int n, int m) {
       time: "O(n log m)", space: "O(1)",
     },
     {
-      no: 7, title: "Find Kth Rotation", source: "GFG: Find Kth Rotation", difficulty: "Easy", pattern: "rotated array (min index)", scenario: "Ethana murai rotate aachu",
+      no: 6, title: "Find Kth Rotation", source: "GFG: Find Kth Rotation", difficulty: "Easy", pattern: "rotated array (min index)", scenario: "Ethana murai rotate aachu",
       companies: "Amazon",
       question: "<p>Distinct elements ulla sorted array-a right side-la <code>k</code> murai rotate pannirukkaanga. <code>k</code> enna nu kandupidikkanum.</p>",
       example: "Input: arr = [5,1,2,3,4]\nOutput: 1\nInput: arr = [1,2,3,4,5]\nOutput: 0",
@@ -194,25 +180,7 @@ int compare(long mid, int n, int m) {
       followUp: "Duplicates irundha <code>arr[mid] == arr[hi]</code> case-la <code>hi--</code> pannanum; worst case O(n).",
     },
     {
-      no: 8, title: "Bitonic Point", source: "GFG: Bitonic Point", difficulty: "Easy", pattern: "peak in bitonic array", scenario: "Increase aagi apram decrease aagura array",
-      companies: "Amazon, Microsoft",
-      question: "<p>Array mudhalla strictly increasing, apram strictly decreasing. Maximum element return pannanum.</p>",
-      example: "Input: arr = [1,15,25,45,42,21,17,12,11]\nOutput: 45",
-      approach: "<ol><li>Brute force: max scan O(n).</li><li><code>arr[mid] &lt; arr[mid+1]</code> aana naama ascending slope-la irukkom, peak right-la: <code>lo = mid + 1</code>.</li><li>Illana descending slope (or peak dhaan), <code>hi = mid</code>.</li><li><code>lo &lt; hi</code> loop; mid+1 eppovum valid index, yena mid &lt; hi.</li></ol>",
-      code: `int findMaximum(int[] arr) {
-    int lo = 0, hi = arr.length - 1;
-    while (lo < hi) {
-        int mid = lo + (hi - lo) / 2;
-        if (arr[mid] < arr[mid + 1]) lo = mid + 1; // mela yeridhu, peak right-la
-        else hi = mid;                              // keezha irangudhu, peak idhu or left
-    }
-    return arr[lo];
-}`,
-      time: "O(log n)", space: "O(1)",
-      followUp: "Bitonic array-la oru key thedanum na: peak kandupidi, apram ascending part-la normal BS, descending part-la reverse BS. Total O(log n).",
-    },
-    {
-      no: 9, title: "Search in an almost sorted array", source: "GFG: Search in an almost sorted array", difficulty: "Medium", pattern: "modified classic BS", scenario: "Element thannoda correct position-la illa, pakkathu position-la irukkalaam",
+      no: 7, title: "Search in an almost sorted array", source: "GFG: Search in an almost sorted array", difficulty: "Medium", pattern: "modified classic BS", scenario: "Element thannoda correct position-la illa, pakkathu position-la irukkalaam",
       companies: "Amazon",
       question: "<p>Sorted array, aana ovvoru element-um <code>i</code>, <code>i-1</code> illa <code>i+1</code> position-la irukkalaam (konjam kalanji pochu). <code>x</code>-oda index return pannanum, illana <code>-1</code>.</p>",
       example: "Input: arr = [10,3,40,20,50,80,70], x = 40\nOutput: 2",
@@ -232,7 +200,30 @@ int compare(long mid, int n, int m) {
       time: "O(log n)", space: "O(1)",
     },
     {
-      no: 10, title: "Row with max 1s", source: "GFG: Row with max 1s", difficulty: "Medium", pattern: "BS per row / staircase", scenario: "2D matrix, ovvoru row-um sorted",
+      no: 8, title: "Counting elements in two arrays", source: "GFG: Counting elements in two arrays", difficulty: "Medium", pattern: "sort + upper bound per query", scenario: "Niraya queries: sort once, query O(log n)",
+      companies: "Amazon",
+      question: "<p>Rendu unsorted arrays <code>a</code>, <code>b</code>. <code>a</code>-la ovvoru element-kum, <code>b</code>-la adha vida chinna or equal ethana elements irukku nu list-a return pannanum.</p>",
+      example: "Input: a = [1,2,3,4,7,9], b = [0,1,2,1,1,4]\nOutput: [4,5,5,6,6,6]",
+      approach: "<ol><li>Brute force: ovvoru a[i]-kum full b scan, O(n·m). n, m 10<sup>5</sup> na TLE.</li><li><code>b</code>-a oru thadava sort pannu, O(m log m).</li><li>Ovvoru <code>a[i]</code>-kum <b>upper bound</b> (first index &gt; a[i]) = count of elements &lt;= a[i]. O(log m) per query.</li><li>Sorted b = [0,1,1,1,2,4]; a = 2 → upper bound index 5, so 5.</li><li>Interview point: 'preprocess once, query fast' pattern, idhu dhaan sort + binary search-oda real use.</li></ol>",
+      code: `List<Integer> countLessEq(int[] a, int[] b) {
+    int[] sb = b.clone();
+    Arrays.sort(sb);                          // oru thadava sort
+    List<Integer> res = new ArrayList<>();
+    for (int x : a) {
+        int lo = 0, hi = sb.length;           // first index sb[i] > x
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (sb[mid] <= x) lo = mid + 1; else hi = mid;
+        }
+        res.add(lo);
+    }
+    return res;
+}`,
+      time: "O((n + m) log m)", space: "O(m) for sorted copy",
+      followUp: "a-vaiyum sort panna mudinja (original order venum na index-oda), two pointers-la O(n + m) after sorting.",
+    },
+    {
+      no: 9, title: "Row with max 1s", source: "GFG: Row with max 1s", difficulty: "Medium", pattern: "BS per row / staircase", scenario: "2D matrix, ovvoru row-um sorted",
       companies: "Amazon, Microsoft, Flipkart", mustDo: true,
       question: "<p>Binary matrix, ovvoru row-um sorted (0s apram 1s). Maximum 1s irukkura row-oda index (first such row) return pannanum. 1 illana <code>-1</code>.</p>",
       example: "Input: [[0,1,1,1],[0,0,1,1],[1,1,1,1],[0,0,0,0]]\nOutput: 2",
@@ -255,7 +246,7 @@ int compare(long mid, int n, int m) {
       followUp: "Staircase (top-right) approach O(n + m), n periya illana better.",
     },
     {
-      no: 11, title: "Aggressive Cows", source: "GFG: Aggressive Cows", difficulty: "Medium", pattern: "binary search on answer (maximize minimum)", scenario: "Maximum minimum distance",
+      no: 10, title: "Aggressive Cows", source: "GFG: Aggressive Cows", difficulty: "Medium", pattern: "binary search on answer (maximize minimum)", scenario: "Maximum minimum distance",
       companies: "Google, Amazon, Flipkart", mustDo: true,
       question: "<p>Stall positions array and <code>k</code> cows kudupaanga. Cows-a stalls-la vekkanum, rendu cow-ku naduvula irukkura <b>minimum distance</b>-a <b>maximum</b> pannanum. Andha value return pannunga.</p>",
       example: "Input: stalls = [1,2,4,8,9], k = 3\nOutput: 3\nWhy: 1, 4, 8 (or 1, 4, 9)-la vecha min gap 3",
@@ -283,7 +274,7 @@ boolean canPlace(int[] stalls, int k, int d) {
       followUp: "Idhe skeleton 'Magnetic Force Between Two Balls' (LeetCode 1552)-kum.",
     },
     {
-      no: 12, title: "K-th element of two Arrays", source: "GFG: K-th element of two Arrays", difficulty: "Medium", pattern: "partition binary search", scenario: "Rendu sorted array merge pannama kth element",
+      no: 11, title: "K-th element of two Arrays", source: "GFG: K-th element of two Arrays", difficulty: "Medium", pattern: "partition binary search", scenario: "Rendu sorted array merge pannama kth element",
       companies: "Microsoft, Flipkart, Google",
       question: "<p>Rendu sorted arrays <code>a</code>, <code>b</code> and <code>k</code> kudupaanga. Rendaiyum merge panna varum array-la <code>k</code>-th element (1-based) return pannanum.</p>",
       example: "Input: a = [2,3,6,7,9], b = [1,4,8,10], k = 5\nOutput: 6\nWhy: merged = [1,2,3,4,6,7,8,9,10]",
@@ -308,7 +299,7 @@ boolean canPlace(int[] stalls, int k, int d) {
       followUp: "Median of Two Sorted Arrays idhoda special case: k = (n+m+1)/2.",
     },
     {
-      no: 13, title: "Median in a row-wise sorted Matrix", source: "GFG: Median in a row-wise sorted Matrix", difficulty: "Hard", pattern: "binary search on value + count", scenario: "Matrix flatten pannama median",
+      no: 12, title: "Median in a row-wise sorted Matrix", source: "GFG: Median in a row-wise sorted Matrix", difficulty: "Hard", pattern: "binary search on value + count", scenario: "Matrix flatten pannama median",
       companies: "Amazon",
       question: "<p><code>r x c</code> matrix, ovvoru row-um sorted, <code>r*c</code> odd. Full matrix-oda median return pannanum, extra array illama.</p>",
       example: "Input: [[1,3,5],[2,6,9],[3,6,9]]\nOutput: 5\nWhy: sorted = 1 2 3 3 5 6 6 9 9, middle = 5",
@@ -337,6 +328,44 @@ int upper(int[] row, int x) {
     return lo;
 }`,
       time: "O(r · log c · log(max - min))", space: "O(1)",
+    },
+    {
+      no: 13, title: "Max min Height", source: "GFG: Max min Height", difficulty: "Hard", pattern: "binary search on answer + difference array greedy", scenario: "Maximize the minimum with range updates",
+      companies: "Google",
+      question: "<p><code>n</code> flowers heights <code>a[]</code>, <code>k</code> days, ovvoru naalum oru thadava <code>w</code> <b>continuous</b> flowers-ku thanni oothalam (avanga height +1). <code>k</code> days apram smallest flower-oda height-a <b>maximum</b> pannanum.</p>",
+      example: "Input: a = [2,3,4,5,1], k = 2, w = 2\nOutput: 2\nWhy: last 2 flowers-ku 1 day: [2,3,4,6,2]; min = 2. 3 reach panna 3 days venum",
+      approach: "<ol><li>'Maximize the minimum' = binary search on answer. Range: lo = min(a), hi = min(a) + k.</li><li><code>possible(target)</code>: left to right po. Flower i current height (with waterings) &lt; target aana <code>need = target - height</code> days, i-la start panni w window-ku water. <code>i + w</code>-la effect mudiyum.</li><li>Naive-a w flowers update pannina O(n·w). <b>Difference array</b> vachu O(1) update: <code>cur += need; diff[i + w] -= need</code>.</li><li>Total days &gt; k aana false. Monotonic: target possible na chinna target-um possible, so last true venum.</li></ol>",
+      code: `int maxMinHeight(int[] a, int k, int w) {
+    int n = a.length;
+    long lo = Integer.MAX_VALUE;
+    for (int x : a) lo = Math.min(lo, x);
+    long hi = lo + k, ans = lo;
+    while (lo <= hi) {
+        long mid = lo + (hi - lo) / 2;
+        if (canReach(a, k, w, mid)) { ans = mid; lo = mid + 1; } // periya min try
+        else hi = mid - 1;
+    }
+    return (int) ans;
+}
+boolean canReach(int[] a, int k, int w, long target) {
+    int n = a.length;
+    long[] diff = new long[n + 1];
+    long cur = 0, used = 0;                  // cur = i-la active-a irukkura waterings
+    for (int i = 0; i < n; i++) {
+        cur += diff[i];
+        long h = a[i] + cur;
+        if (h < target) {
+            long need = target - h;
+            used += need;
+            if (used > k) return false;
+            cur += need;                     // i to i+w-1 varaikkum +need
+            if (i + w <= n) diff[i + w] -= need;
+        }
+    }
+    return true;
+}`,
+      time: "O(n log k)", space: "O(n)",
+      followUp: "Idhe 'BS on answer + difference array greedy' LeetCode 2528 (Maximize the Minimum Powered City)-layum varum.",
     },
     {
       no: 14, title: "Minimize Max Distance to Gas Station", source: "GFG: Minimize Max Distance to Gas Station", difficulty: "Hard", pattern: "binary search on real-valued answer", scenario: "Answer double-a irukkum podhu",
