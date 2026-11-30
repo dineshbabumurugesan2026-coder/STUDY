@@ -36,7 +36,7 @@ DSAKit.problems([
     followUp: "Upper bound (first &gt; x) venum na <code>nums[mid] &lt;= target</code> nu condition maathunga, avlo dhaan.",
   },
   {
-    no: 3, title: "First Bad Version", source: "LeetCode 278", difficulty: "Easy", pattern: "first true in monotonic predicate", scenario: "FFFF...TTTT boundary kandupidi", mustDo: true, companies: "Facebook, Microsoft",
+    no: 3, title: "First Bad Version", source: "LeetCode 278", difficulty: "Easy", pattern: "first true in monotonic predicate", scenario: "FFFF...TTTT boundary kandupidi", companies: "Facebook, Microsoft",
     question: "<p>Versions <code>1..n</code>. Oru version bad aana adhuku apram ella version-um bad. <code>isBadVersion(v)</code> API kudupaanga. First bad version-a minimum API calls-la kandupidikkanum.</p>",
     example: "Input: n = 5, bad = 4\nOutput: 4\nWhy: isBadVersion(3)=false, isBadVersion(4)=true",
     approach: "<ol><li>Predicate pattern: F F F T T. First T thedrom. Idhu dhaan 'binary search on boolean' template.</li><li><code>lo = 1, hi = n</code>, <code>while (lo &lt; hi)</code>. mid bad-na answer mid or adhuku left → <code>hi = mid</code> (mid-a drop pannakoodadhu). Good-na <code>lo = mid + 1</code>.</li><li><code>lo == hi</code> aagumbodhu adhu dhaan first bad.</li><li><b>Dry run</b> n=5, bad=4: lo=1,hi=5 → mid=3 good → lo 1→4. mid=4 bad → hi 5→4. lo==hi=4 → return 4.</li><li>Overflow trap: n = 2^31 - 1 kitta <code>(lo + hi) / 2</code> overflow aagum, adhanala <code>lo + (hi - lo) / 2</code>.</li></ol>",
@@ -77,7 +77,7 @@ int guessNumber(int n) {
     time: "O(log n)", space: "O(1)",
   },
   {
-    no: 5, title: "Sqrt(x)", source: "LeetCode 69", difficulty: "Easy", pattern: "on answer: last true", scenario: "Answer range-la binary search (math)", mustDo: true, companies: "Amazon, Microsoft, Bloomberg",
+    no: 5, title: "Sqrt(x)", source: "LeetCode 69", difficulty: "Easy", pattern: "on answer: last true", scenario: "Answer range-la binary search (math)", companies: "Amazon, Microsoft, Bloomberg",
     question: "<p>Non-negative integer <code>x</code>. Square root-oda floor value return pannanum. <code>Math.sqrt</code> / pow use panna koodadhu.</p>",
     example: "Input: x = 8\nOutput: 2\nWhy: sqrt(8) = 2.828..., floor 2",
     approach: "<ol><li>Brute: 1, 2, 3... <code>i*i &lt;= x</code> varaikkum, O(sqrt x).</li><li>Observation: <code>m*m &lt;= x</code> predicate T T T F F maadhiri monotonic. Last T thedrom.</li><li>Range <code>lo = 0, hi = x</code>. <code>(long) mid * mid &lt;= x</code> na ans = mid, lo = mid + 1. Illana hi = mid - 1.</li><li><b>Overflow:</b> mid*mid int-la overflow aagum, adhanala long cast.</li><li><b>Dry run</b> x=8: lo=0,hi=8 → mid=4 (16 &gt; 8) hi→3. mid=1 (1 &lt;= 8) ans=1, lo→2. mid=2 (4 &lt;= 8) ans=2, lo→3. mid=3 (9 &gt; 8) hi→2. Stop → 2.</li></ol>",
@@ -406,7 +406,7 @@ int daysNeeded(int[] weights, int cap) {
     time: "O(n log(sum))", space: "O(1)",
   },
   {
-    no: 22, title: "Minimum Number of Days to Make m Bouquets", source: "LeetCode 1482", difficulty: "Medium", pattern: "on answer: minimum day (adjacent groups)", scenario: "Impossible case + contiguous count", mustDo: true, companies: "Google, Amazon",
+    no: 22, title: "Minimum Number of Days to Make m Bouquets", source: "LeetCode 1482", difficulty: "Medium", pattern: "on answer: minimum day (adjacent groups)", scenario: "Impossible case + contiguous count", companies: "Google, Amazon",
     question: "<p><code>bloomDay[i]</code> = i-th flower bloom aagura naal. Oru bouquet-ku <b>adjacent</b> <code>k</code> flowers venum. <code>m</code> bouquets panna minimum days return pannanum; mudiyaadhu na -1.</p>",
     example: "Input: bloomDay = [1,10,3,10,2], m = 3, k = 1\nOutput: 3\nWhy: day 3-la flowers 0, 2, 4 bloom → 3 bouquets",
     approach: "<ol><li><b>Impossible check first:</b> <code>(long) m * k &gt; n</code> na flowers-ae podhaadhu → -1. (long yen? m*k int overflow aagalaam.)</li><li><b>Range:</b> lo = min(bloomDay), hi = max(bloomDay).</li><li><b>Check(day):</b> left to right, bloomDay[i] &lt;= day na streak++, streak == k aana bouquets++, streak = 0. Bloom aagaadha flower vandha streak = 0.</li><li>Day ethuna bouquets kooda / same → monotonic. First feasible day.</li><li><b>Dry run</b>: lo=1,hi=10. mid=5 → flowers 0,2,4 → 3 ok hi→5. mid=3 → 3 ok hi→3. mid=2 → flowers 0,4 → 2 lo→3. Answer 3.</li></ol>",
@@ -589,5 +589,152 @@ int countLessEqual(int[][] matrix, int target) {
 }`,
     time: "O(n log(max - min))", space: "O(1)",
     followUp: "Median in a row-wise sorted matrix (GFG) idhe trick: count of elements &lt;= mid ovvoru row-la upper bound vachu.",
+  },
+  {
+    no: 30, title: "Find Minimum in Rotated Sorted Array II", source: "LeetCode 154", difficulty: "Hard", pattern: "rotated with duplicates", scenario: "Duplicates + rotation, worst case O(n)", companies: "Amazon, Google",
+    question: "<p>LeetCode 153 maadhiri, aana array-la <b>duplicates</b> irukkalaam. Minimum element return pannanum.</p>",
+    example: "Input: nums = [2,2,2,0,1]\nOutput: 0",
+    approach: "<ol><li>153 logic: <code>nums[mid] &gt; nums[hi]</code> → lo = mid + 1; <code>nums[mid] &lt; nums[hi]</code> → hi = mid.</li><li>Pudhu case: <code>nums[mid] == nums[hi]</code> → min endha side nu theriyaadhu ([1,1,1,0,1] vs [1,0,1,1,1]). Aana nums[hi]-a drop pannalaam, adhe value mid-la irukku: <code>hi--</code>.</li><li><b>Dry run</b> [2,2,2,0,1]: mid=2 (2 &gt; 1) lo→3. mid=3 (0 &lt; 1) hi→3. → 0.</li><li>All-equal array-la ovvoru step-um hi-- mattum → O(n) worst. Idha interviewer kandippa kekuvaanga.</li></ol>",
+    code: `int findMin(int[] nums) {
+    int lo = 0, hi = nums.length - 1;
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (nums[mid] > nums[hi]) lo = mid + 1;
+        else if (nums[mid] < nums[hi]) hi = mid;
+        else hi--;                // equal: side theriyaadhu, duplicate hi-a drop pannu
+    }
+    return nums[lo];
+}`,
+    time: "O(log n) average, O(n) worst", space: "O(1)",
+  },
+  {
+    no: 31, title: "Find in Mountain Array", source: "LeetCode 1095", difficulty: "Hard", pattern: "peak + two binary searches", scenario: "Bitonic array-la target thedu", companies: "Google, Bloomberg",
+    question: "<p>Mountain array <code>MountainArray</code> interface vazhiya mattum access (<code>get(i)</code>, <code>length()</code>), max 100 get calls. Target-oda <b>minimum index</b> return pannanum, illana -1.</p>",
+    example: "Input: array = [1,2,3,4,5,3,1], target = 3\nOutput: 2\nWhy: 3 index 2 and 5-la irukku, minimum 2",
+    approach: "<ol><li>Step 1: peak kandupidi (LeetCode 852 template), ~log n calls.</li><li>Step 2: <code>[0..peak]</code> ascending-la classic binary search. Kidaichaa adhu dhaan minimum index, return.</li><li>Step 3: illana <code>[peak+1..n-1]</code> descending-la binary search (comparison reverse).</li><li>Total ~3 log n calls, 10^4 size-ku ~42 calls &lt; 100.</li><li><b>Dry run</b>: peak = 4 (value 5). Left [1,2,3,4,5]-la 3 at index 2 → return 2.</li></ol>",
+    code: `interface MountainArray { int get(int index); int length(); }
+
+int findInMountainArray(int target, MountainArray arr) {
+    int n = arr.length(), lo = 0, hi = n - 1;
+    while (lo < hi) {                                  // 1. peak
+        int mid = lo + (hi - lo) / 2;
+        if (arr.get(mid) < arr.get(mid + 1)) lo = mid + 1; else hi = mid;
+    }
+    int peak = lo;
+    int idx = search(arr, target, 0, peak, true);      // 2. ascending side
+    if (idx != -1) return idx;
+    return search(arr, target, peak + 1, n - 1, false); // 3. descending side
+}
+int search(MountainArray arr, int target, int lo, int hi, boolean asc) {
+    while (lo <= hi) {
+        int mid = lo + (hi - lo) / 2;
+        int v = arr.get(mid);
+        if (v == target) return mid;
+        if ((v < target) == asc) lo = mid + 1;         // descending-la direction flip
+        else hi = mid - 1;
+    }
+    return -1;
+}`,
+    time: "O(log n)", space: "O(1)",
+  },
+  {
+    no: 32, title: "Median of Two Sorted Arrays", source: "LeetCode 4", difficulty: "Hard", pattern: "binary search on partition", scenario: "Rendu arrays-la cut position", mustDo: true, companies: "Google, Amazon, Microsoft, Apple, Goldman Sachs",
+    question: "<p>Sorted arrays <code>a</code> (size m), <code>b</code> (size n). Combined median-a merge pannaama <code>O(log(min(m, n)))</code>-la return pannanum.</p>",
+    example: "Input: a = [1,3], b = [2]\nOutput: 2.0\nInput: a = [1,2], b = [3,4]\nOutput: 2.5",
+    approach: "<ol><li><b>Brute:</b> merge (two pointers) O(m + n), median edu. Interview-la idha first sollunga.</li><li><b>Idea:</b> combined array-a left half (size <code>half = (m+n+1)/2</code>) and right half-a cut pannanum. Chinna array <code>a</code>-la <code>i</code> elements left-ku edutha, <code>b</code>-la <code>j = half - i</code>.</li><li>Valid cut: <code>aL &lt;= bR</code> and <code>bL &lt;= aR</code> (aL = a[i-1], aR = a[i], same for b; boundary-la ±∞).</li><li><code>aL &gt; bR</code> → a-la romba edutthom → hi = i - 1. <code>bL &gt; aR</code> → konjam kammi → lo = i + 1.</li><li>Valid aana: odd total → <code>max(aL, bL)</code>; even → <code>(max(aL,bL) + min(aR,bR)) / 2.0</code>.</li><li><b>Dry run</b> a=[1,2], b=[3,4]: half=2. i=1, j=1: aL=1, aR=2, bL=3, bR=4 → bL &gt; aR → lo→2. i=2, j=0: aL=2, aR=+∞, bL=-∞, bR=3 → valid. Even → (max(2,-∞) + min(∞,3)) / 2 = 2.5.</li><li>Chinna array-la search yen? j negative aagaama irukka, and log(min) kidaikka.</li></ol>",
+    code: `double findMedianSortedArrays(int[] a, int[] b) {
+    if (a.length > b.length) return findMedianSortedArrays(b, a);   // a eppovum chinnadhu
+    int m = a.length, n = b.length, half = (m + n + 1) / 2;
+    int lo = 0, hi = m;
+    while (lo <= hi) {
+        int i = lo + (hi - lo) / 2, j = half - i;
+        int aL = i == 0 ? Integer.MIN_VALUE : a[i - 1];
+        int aR = i == m ? Integer.MAX_VALUE : a[i];
+        int bL = j == 0 ? Integer.MIN_VALUE : b[j - 1];
+        int bR = j == n ? Integer.MAX_VALUE : b[j];
+        if (aL <= bR && bL <= aR) {                                 // correct cut
+            if ((m + n) % 2 == 1) return Math.max(aL, bL);
+            return ((long) Math.max(aL, bL) + Math.min(aR, bR)) / 2.0;
+        } else if (aL > bR) hi = i - 1;    // a-la romba edutthom
+        else lo = i + 1;                   // a-la innum edukkanum
+    }
+    return 0.0;
+}`,
+    time: "O(log min(m, n))", space: "O(1)",
+    followUp: "K-th element of two sorted arrays (GFG): same partition idea, half = k vechu, i range [max(0, k-n), min(k, m)].",
+  },
+  {
+    no: 33, title: "Split Array Largest Sum (Book Allocation / Painter's Partition)", source: "LeetCode 410", difficulty: "Hard", pattern: "on answer: minimize the maximum", scenario: "k contiguous parts, largest part minimum", mustDo: true, companies: "Google, Amazon, Facebook, Flipkart",
+    question: "<p>Array <code>nums</code> (non-negative) and <code>k</code>. Array-a <code>k</code> non-empty contiguous subarrays-a split pannanum, andha subarray sums-la <b>largest sum-a minimize</b> pannanum. Andha minimum largest sum return. (Book Allocation: books = nums, students = k; Painter's Partition: boards, painters - same problem.)</p>",
+    example: "Input: nums = [7,2,5,10,8], k = 2\nOutput: 18\nWhy: [7,2,5] [10,8] → max(14, 18) = 18",
+    approach: "<ol><li><b>Brute:</b> ella split points-um try → exponential / DP O(k·n²).</li><li><b>Flip the question:</b> 'largest sum &lt;= X allowed na, evlo parts venum?' Greedy-a fill pannunga; X periyadha aana parts kammi → monotonic.</li><li>Range: <code>lo = max(nums)</code> (oru element-ae oru part), <code>hi = sum</code> (oru part).</li><li>Parts needed &lt;= k na feasible (kammi parts-a innum split pannalaam, non-empty constraint ok since n &gt;= k) → hi = mid, illana lo = mid + 1.</li><li><b>Dry run</b>: lo=10, hi=32. mid=21 → [7,2,5][10,8] 2 parts ✓ hi→21. mid=15 → [7,2,5][10][8] 3 ✗ lo→16. mid=18 → 2 ✓ hi→18. mid=17 → [7,2,5][10][8] 3 ✗ lo→18. → 18.</li><li>Ship Packages (LeetCode 1011) problem idhe dhaan, days = k.</li></ol>",
+    code: `int splitArray(int[] nums, int k) {
+    long lo = 0, hi = 0;
+    for (int x : nums) { lo = Math.max(lo, x); hi += x; }
+    while (lo < hi) {
+        long mid = lo + (hi - lo) / 2;
+        if (partsNeeded(nums, mid) <= k) hi = mid;   // mid limit-la k-kulla mudiyudhu
+        else lo = mid + 1;
+    }
+    return (int) lo;
+}
+int partsNeeded(int[] nums, long limit) {
+    int parts = 1;
+    long sum = 0;
+    for (int x : nums) {
+        if (sum + x > limit) { parts++; sum = 0; }   // pudhu part start
+        sum += x;
+    }
+    return parts;
+}`,
+    time: "O(n log(sum))", space: "O(1)",
+    followUp: "Book Allocation-la students &gt; books na -1 return pannanum: andha check-a first-ae pannunga.",
+  },
+  {
+    no: 34, title: "Minimize Max Distance to Gas Station", source: "LeetCode 774", difficulty: "Hard", pattern: "on answer with doubles", scenario: "Real number answer, precision loop", companies: "Google",
+    question: "<p>Sorted <code>stations</code> positions (number line) and <code>k</code> pudhu stations add pannalaam (edha position-la venumnaalum, decimal kooda). Adjacent stations nadula max distance-a minimize pannanum. 10^-6 precision-la answer.</p>",
+    example: "Input: stations = [1,2,3,4,5,6,7,8,9,10], k = 9\nOutput: 0.50000\nWhy: ovvoru gap-laym oru station nadula → gap 0.5",
+    approach: "<ol><li>Greedy with heap (biggest gap-a split) O(k log n) work aagum, aana k periyadha slow.</li><li><b>Binary search on answer D (double):</b> max gap D-a irukkanum na, oru gap g-ku venum extra stations = <code>ceil(g / D) - 1</code>. Total &lt;= k na feasible → hi = D, illana lo = D.</li><li>Doubles-la <code>lo &lt; hi</code> loop infinite aagalaam; <code>hi - lo &gt; 1e-6</code> or fixed 100 iterations use pannunga.</li><li><b>Dry run</b>: gaps = 1 (nine times). D = 0.5 → each gap needs ceil(2)-1 = 1 → 9 &lt;= 9 ✓. D slightly less than 0.5 → each needs 2 → 18 ✗. So converge to 0.5.</li></ol>",
+    code: `double minmaxGasDist(int[] stations, int k) {
+    double lo = 0, hi = 0;
+    for (int i = 1; i < stations.length; i++) hi = Math.max(hi, stations[i] - stations[i - 1]);
+    for (int iter = 0; iter < 100; iter++) {          // precision-kaaga fixed iterations
+        double mid = (lo + hi) / 2;
+        if (needed(stations, mid) <= k) hi = mid;     // mid gap possible
+        else lo = mid;
+    }
+    return hi;
+}
+long needed(int[] stations, double d) {
+    long count = 0;
+    for (int i = 1; i < stations.length; i++) {
+        double gap = stations[i] - stations[i - 1];
+        count += (long) Math.ceil(gap / d) - 1;       // indha gap-a d-ku keezha kondu vara
+    }
+    return count;
+}`,
+    time: "O(n · 100)", space: "O(1)",
+  },
+  {
+    no: 35, title: "Find K-th Smallest Pair Distance", source: "LeetCode 719", difficulty: "Hard", pattern: "on answer + two pointers count", scenario: "Count pairs <= mid", companies: "Google, Amazon",
+    question: "<p>Integer array <code>nums</code>. Ella pairs (i &lt; j)-um <code>|nums[i] - nums[j]|</code> distance. Ella distances-layum k-th smallest return pannanum.</p>",
+    example: "Input: nums = [1,3,1], k = 1\nOutput: 0\nWhy: distances = 2, 0, 2 → sorted 0,2,2 → 1st = 0",
+    approach: "<ol><li>Brute: n² distances generate panni sort → O(n² log n), memory adhigam.</li><li>Sort nums. Distance range <code>0..max-min</code>-la binary search. <code>count(mid)</code> = pairs with distance &lt;= mid, two pointers O(n): ovvoru right-kum <code>nums[right] - nums[left] &gt; mid</code> aagura varaikkum left++, count += right - left.</li><li>count &gt;= k → hi = mid, illana lo = mid + 1 (first true, so answer real distance-a irukkum).</li><li><b>Dry run</b> sorted [1,1,3]: lo=0,hi=2. mid=1 → pairs (1,1) → count 1 &gt;= 1 → hi→1. mid=0 → count 1 → hi→0. → 0.</li></ol>",
+    code: `int smallestDistancePair(int[] nums, int k) {
+    Arrays.sort(nums);
+    int n = nums.length, lo = 0, hi = nums[n - 1] - nums[0];
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;
+        int count = 0, left = 0;
+        for (int right = 0; right < n; right++) {
+            while (nums[right] - nums[left] > mid) left++;   // window distance <= mid aakku
+            count += right - left;                           // right-oda ella valid pairs
+        }
+        if (count >= k) hi = mid;
+        else lo = mid + 1;
+    }
+    return lo;
+}`,
+    time: "O(n log n + n log(range))", space: "O(1) (sort apart)",
   },
 ]);

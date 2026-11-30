@@ -365,27 +365,7 @@ void insertSorted(Deque<Integer> s, int x) {
       time: "O(n)", space: "O(1)",
     },
     {
-      no: 14, title: "First non-repeating character in a stream", source: "GFG: First non-repeating character in a stream", difficulty: "Medium", pattern: "queue + frequency", scenario: "Stream-la live answer",
-      question: "<p>Stream-a characters varudhu (string <code>A</code>). Ovvoru character vandha apram, idhu varaikkum vandhadhula <b>first non-repeating</b> char enna nu sollanum; illana '#'.</p>",
-      example: "Input: A = \"aabc\"\nOutput: \"a#bb\"",
-      approach: "<ol><li><code>freq[26]</code> count, queue-la candidates arrival order-la.</li><li>Char vandha freq++, queue-la offer.</li><li>Front char-oda freq &gt; 1 na adhu repeat aagiduchu, poll. Front valid aana adhu answer, queue empty na '#'.</li><li>Ovvoru char max oru add oru remove: amortized O(1).</li></ol>",
-      code: `String firstNonRepeating(String A) {
-    int[] freq = new int[26];
-    Queue<Character> q = new ArrayDeque<>();
-    StringBuilder sb = new StringBuilder();
-    for (char c : A.toCharArray()) {
-        freq[c - 'a']++;
-        q.offer(c);
-        while (!q.isEmpty() && freq[q.peek() - 'a'] > 1) q.poll(); // repeat aanadha remove
-        sb.append(q.isEmpty() ? '#' : q.peek());
-    }
-    return sb.toString();
-}`,
-      time: "O(n)", space: "O(26)",
-      companies: "Amazon, Microsoft",
-    },
-    {
-      no: 15, title: "Next Smaller Element", source: "GFG: Next Smaller Element", difficulty: "Medium", pattern: "monotonic increasing stack", scenario: "Right-la first smaller",
+      no: 14, title: "Next Smaller Element", source: "GFG: Next Smaller Element", difficulty: "Medium", pattern: "monotonic increasing stack", scenario: "Right-la first smaller",
       question: "<p>Array kudupaanga. Ovvoru element-kum adhukku right-la irukka <b>first smaller</b> element; illana -1.</p>",
       example: "Input: arr = [4,8,5,2,25]\nOutput: [2,5,2,-1,-1]",
       approach: "<ol><li>Brute force O(n²).</li><li>Increasing stack of indices: <code>arr[i]</code> top-a vida chinnadha irundha top-a pop, avanukku answer <code>arr[i]</code>.</li><li>Apram i push. End-la stack-la irukkuravangalukku -1.</li><li>Ovvoru index oru push oru pop, O(n).</li></ol>",
@@ -403,7 +383,7 @@ void insertSorted(Deque<Integer> s, int x) {
       time: "O(n)", space: "O(n)",
     },
     {
-      no: 16, title: "The Celebrity Problem", source: "GFG: The Celebrity Problem", difficulty: "Medium", pattern: "elimination (stack / two pointer)", scenario: "Candidates-a eliminate pannradhu",
+      no: 15, title: "The Celebrity Problem", source: "GFG: The Celebrity Problem", difficulty: "Medium", pattern: "elimination (stack / two pointer)", scenario: "Candidates-a eliminate pannradhu",
       question: "<p>n people, matrix <code>M[i][j] = 1</code> na i, j-a theriyum. Celebrity = ellarukkum avanga theriyum, aana avangalukku yaarum theriyadhu. Celebrity index illana -1.</p>",
       example: "Input: M = [[0,1,0],[0,0,0],[0,1,0]]\nOutput: 1",
       approach: "<ol><li>Brute force: ovvoru person-ayum check, O(n²).</li><li>Elimination: rendu pera eduthu <code>M[a][b] == 1</code> na a celebrity illa (a-ku oruthar theriyum); illana b celebrity illa (a-ku b theriyala). Ovvoru comparison oru aal-a eliminate pannum.</li><li>Stack-la ellarayum pottu, rendu pop, oruthara thirumba push: n-1 steps. Two pointer (lo, hi) vachu O(1) space-la same.</li><li>Kadaisi candidate-a full row/column check panni verify.</li></ol>",
@@ -424,7 +404,7 @@ void insertSorted(Deque<Integer> s, int x) {
       companies: "Amazon, Google, Flipkart",
     },
     {
-      no: 17, title: "Maximum Difference", source: "GFG: Maximum Difference", difficulty: "Medium", pattern: "previous + next smaller", scenario: "Rendu side nearest smaller combine",
+      no: 16, title: "Maximum Difference", source: "GFG: Maximum Difference", difficulty: "Medium", pattern: "previous + next smaller", scenario: "Rendu side nearest smaller combine",
       question: "<p>Ovvoru element-kum LS = left-la nearest smaller, RS = right-la nearest smaller (illana 0). Ellaa i-kum <code>|LS - RS|</code>-oda maximum return pannanum.</p>",
       example: "Input: arr = [2,1,8]\nOutput: 1\nWhy: 8-ku LS = 1, RS = 0 -> 1",
       approach: "<ol><li>Previous smaller: left → right increasing stack, pop mudinja apram top = answer.</li><li>Next smaller: right → left same logic.</li><li>Rendu arrays ready aana oru pass-la max <code>|ls[i] - rs[i]|</code>.</li><li>Strict smaller venum, adhanala equal values pop pannrom (<code>&gt;=</code>).</li></ol>",
@@ -450,7 +430,7 @@ int[] nearestSmaller(int[] arr, boolean fromLeft) {
       time: "O(n)", space: "O(n)",
     },
     {
-      no: 18, title: "Maximum of minimum for every window size", source: "GFG: Maximum of minimum for every window size", difficulty: "Hard", pattern: "previous/next smaller + range answer", scenario: "Ella window sizes-kum ore pass",
+      no: 17, title: "Maximum of minimum for every window size", source: "GFG: Maximum of minimum for every window size", difficulty: "Hard", pattern: "previous/next smaller + range answer", scenario: "Ella window sizes-kum ore pass",
       question: "<p>Array (size n). Ovvoru window size <code>k = 1..n</code>-kum, k size windows-oda minimums-la <b>maximum</b> enna? n answers return pannanum.</p>",
       example: "Input: arr = [10,20,30,50,10,70,30]\nOutput: [70,30,20,10,10,10,10]",
       approach: "<ol><li>Brute force: ovvoru k-kum sliding window min, O(n²) or worse.</li><li>Key idea: <code>arr[i]</code> evvalavu periya window-la minimum-a irukkum? <code>len = next smaller idx - prev smaller idx - 1</code> (histogram maadhiri).</li><li><code>ans[len] = max(ans[len], arr[i])</code>.</li><li>Oru value len size window-la min-a irundha, adhaivida chinna windows-la kooda min ≥ adhu. So right → left <code>ans[k] = max(ans[k], ans[k+1])</code>.</li></ol>",

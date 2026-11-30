@@ -575,3 +575,197 @@ int dist(int[] p) { return p[0] * p[0] + p[1] * p[1]; }`,
 }`,
     time: "O(n + 26)", space: "O(26)",
   },
+  {
+    no: 26, title: "H-Index", source: "LeetCode 274", difficulty: "Medium", pattern: "sort / counting sort (cap at n)", scenario: "Answer range 0..n: counting sort-ku perfect",
+    companies: "Google, Amazon, Bloomberg", mustDo: true,
+    question: "<p><code>citations[i]</code> = i-th paper-oda citations. H-index = maximum <code>h</code> such that kammiyaa <code>h</code> papers-ku ovvonnukum ≥ h citations irukku. h return pannanum.</p>",
+    example: "Input: citations = [3,0,6,1,5]\nOutput: 3\nWhy: 3, 6, 5 → 3 papers with ≥ 3 citations.",
+    approach: "<ol><li><b>Sort approach:</b> descending sort, <code>i</code>-th paper (0-based) citations ≥ i+1 irukkra varaikkum h = i+1. [6,5,3,1,0] → 6≥1, 5≥2, 3≥3, 1≥4 illa → h=3. O(n log n).</li><li><b>Counting sort O(n):</b> h max n dhaan. Adhanala citations &gt; n-a n-a cap panni <code>cnt[min(c, n)]++</code>.</li><li><code>h = n</code> irundhu keezha varrom; <code>papers += cnt[h]</code> (≥ h citations irukkra papers). <code>papers &gt;= h</code> aana first h dhaan answer.</li><li>Dry run n=5: cnt[0]=1,cnt[1]=1,cnt[3]=1,cnt[5]=2 (6 capped). h=5: papers 2; h=4: 2; h=3: 3 ≥ 3 → return 3.</li></ol>",
+    code: `int hIndex(int[] citations) {
+    int n = citations.length;
+    int[] cnt = new int[n + 1];
+    for (int c : citations) cnt[Math.min(c, n)]++;   // n-a mela cap
+    int papers = 0;
+    for (int h = n; h >= 0; h--) {
+        papers += cnt[h];                            // >= h citations papers
+        if (papers >= h) return h;
+    }
+    return 0;
+}`,
+    time: "O(n)", space: "O(n)",
+    followUp: "Citations already ascending sorted (H-Index II, LeetCode 275)? Binary search: <code>citations[mid] &gt;= n - mid</code> → O(log n).",
+  },
+  {
+    no: 27, title: "Group Anagrams", source: "LeetCode 49", difficulty: "Medium", pattern: "sort as canonical key", scenario: "Sorted form-a HashMap key-a use pannradhu",
+    companies: "Amazon, Meta, Microsoft, Uber",
+    question: "<p>Strings array <code>strs</code>. Anagrams-a group panni list of groups return pannanum (any order).</p>",
+    example: "Input: strs = [\"eat\",\"tea\",\"tan\",\"ate\",\"nat\",\"bat\"]\nOutput: [[\"eat\",\"tea\",\"ate\"],[\"tan\",\"nat\"],[\"bat\"]]",
+    approach: "<ol><li>Brute: ovvoru pair-um anagram-a nu check → O(n² · L).</li><li>Anagrams sort pannina same string: \"eat\", \"tea\", \"ate\" → \"aet\". Adha HashMap key-a vechu group.</li><li>Key = sorted chars → O(L log L). Counting key (26 counts string) na O(L).</li><li>Dry run: aet→[eat,tea,ate], ant→[tan,nat], abt→[bat].</li></ol>",
+    code: `List<List<String>> groupAnagrams(String[] strs) {
+    Map<String, List<String>> groups = new HashMap<>();
+    for (String s : strs) {
+        char[] ch = s.toCharArray();
+        Arrays.sort(ch);                              // canonical form
+        String key = new String(ch);
+        groups.computeIfAbsent(key, x -> new ArrayList<>()).add(s);
+    }
+    return new ArrayList<>(groups.values());
+}`,
+    time: "O(n · L log L)", space: "O(n · L)",
+  },
+  {
+    no: 28, title: "Merge Intervals", source: "LeetCode 56", difficulty: "Medium", pattern: "sort by start, then sweep", scenario: "Sorting as pre-processing for greedy",
+    companies: "Google, Meta, Amazon, Microsoft, Flipkart", mustDo: true,
+    question: "<p><code>intervals[i] = [start, end]</code>. Overlap aagra ellaa intervals-um merge panni non-overlapping list return pannanum.</p>",
+    example: "Input: intervals = [[1,3],[2,6],[8,10],[15,18]]\nOutput: [[1,6],[8,10],[15,18]]",
+    approach: "<ol><li>Unsorted-a irundha ovvoru interval-um ellaa others kooda compare → O(n²).</li><li><b>Start-wise sort</b> pannina, overlap aagra intervals adjacent-a varum. Calendar meetings-a time order-la paakra maadhiri.</li><li>Result-la last interval <code>last</code>. Current start ≤ <code>last[1]</code> na overlap → <code>last[1] = max(last[1], cur end)</code>. Illana pudhu interval add.</li><li>Dry run: [1,3] → [2,6]: 2 ≤ 3 → [1,6]; [8,10]: 8 &gt; 6 → new; [15,18] → new.</li><li>Edge: [1,4],[2,3] → max use pannala na end 3 aagidum, tappu. [1,4],[4,5] touching → merge (≤).</li></ol>",
+    code: `int[][] merge(int[][] intervals) {
+    Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));   // start-wise
+    List<int[]> res = new ArrayList<>();
+    for (int[] cur : intervals) {
+        if (res.isEmpty() || res.get(res.size() - 1)[1] < cur[0]) {
+            res.add(new int[]{cur[0], cur[1]});                       // overlap illa
+        } else {
+            int[] last = res.get(res.size() - 1);
+            last[1] = Math.max(last[1], cur[1]);                      // extend
+        }
+    }
+    return res.toArray(new int[0][]);
+}`,
+    time: "O(n log n)", space: "O(n) output + sort stack",
+    followUp: "Comparator-la <code>a[0] - b[0]</code> use pannadha: values -2³¹ maadhiri irundha overflow. <code>Integer.compare</code> safe.",
+  },
+  {
+    no: 29, title: "Meeting Rooms II", source: "LeetCode 253", difficulty: "Medium", pattern: "sort starts & ends separately (sweep)", scenario: "Maximum overlap count",
+    companies: "Google, Meta, Amazon, Microsoft, Uber",
+    question: "<p>Meeting intervals <code>[start, end)</code>. Ellaa meetings-um nadakka minimum evlo conference rooms venum?</p>",
+    example: "Input: intervals = [[0,30],[5,10],[15,20]]\nOutput: 2",
+    approach: "<ol><li>Answer = ore time-la maximum evlo meetings nadakkudhu.</li><li>Starts array, ends array rendaiyum <b>separate-a sort</b>. Start-um end-um yaaru yaaroda nu mukkiyam illa, count mattum dhaan.</li><li>Two pointers: <code>starts[i] &lt; ends[j]</code> na pudhu room venum (rooms++); illana oru meeting mudinjidhu, adha reuse (j++). Room count max-a track.</li><li>Dry run starts [0,5,15], ends [10,20,30]: 0 &lt; 10 → 1; 5 &lt; 10 → 2; 15 ≥ 10 → j++ (reuse) → still 2. Answer 2.</li><li>Alternative: start-wise sort + min-heap of end times.</li></ol>",
+    code: `int minMeetingRooms(int[][] intervals) {
+    int n = intervals.length;
+    int[] starts = new int[n], ends = new int[n];
+    for (int i = 0; i < n; i++) { starts[i] = intervals[i][0]; ends[i] = intervals[i][1]; }
+    Arrays.sort(starts);
+    Arrays.sort(ends);
+    int rooms = 0, j = 0;
+    for (int i = 0; i < n; i++) {
+        if (starts[i] < ends[j]) rooms++;   // free room illa, pudhusu
+        else j++;                           // oru meeting mudinjidhu, reuse
+    }
+    return rooms;
+}`,
+    time: "O(n log n)", space: "O(n)",
+  },
+  {
+    no: 30, title: "Find All Duplicates in an Array", source: "LeetCode 442", difficulty: "Medium", pattern: "cyclic sort", scenario: "Values 1..n: index-a hash-a use pannradhu, O(1) space",
+    companies: "Amazon, Microsoft",
+    question: "<p>Size n array, values [1, n], ovvoru value-um once or twice varum. Twice vandha ellaa values-um return pannanum. O(n) time, O(1) extra space.</p>",
+    example: "Input: nums = [4,3,2,7,8,2,3,1]\nOutput: [2,3] (any order)",
+    approach: "<ol><li>HashSet → O(n) space. Sort → O(n log n).</li><li><b>Cyclic sort:</b> value v-a index v-1-la vekkanum. <code>nums[i] != nums[nums[i]-1]</code> na swap; illana i++.</li><li>Ellaa swaps mudinjadhum, <code>nums[i] != i+1</code> na andha slot-la ukkaandhirukkra <code>nums[i]</code> oru duplicate (adhoda correct seat already vera copy pidichiduchu).</li><li>Hostel room allocation maadhiri: ovvoru student-um avanoda room number-ku poraan; room already full na avan extra.</li><li>Dry run end state: [1,2,3,4,3,2,7,8] → idx 4 has 3, idx 5 has 2 → [3,2].</li></ol>",
+    code: `List<Integer> findDuplicates(int[] nums) {
+    int i = 0, n = nums.length;
+    while (i < n) {
+        int v = nums[i];
+        if (nums[v - 1] != v) { nums[i] = nums[v - 1]; nums[v - 1] = v; }   // correct seat-ku
+        else i++;
+    }
+    List<Integer> res = new ArrayList<>();
+    for (i = 0; i < n; i++) if (nums[i] != i + 1) res.add(nums[i]);
+    return res;
+}`,
+    time: "O(n)", space: "O(1) extra",
+  },
+  {
+    no: 31, title: "Pancake Sorting", source: "LeetCode 969", difficulty: "Medium", pattern: "selection-sort idea with prefix reversal", scenario: "Allowed operation restrict aagirukkum podhu",
+    companies: "Microsoft, Uber",
+    question: "<p>Permutation <code>arr</code> (1..n). Oru operation = <code>flip(k)</code>: first k elements reverse. Array-a sort panna flip k values sequence return pannanum (max 10·n flips).</p>",
+    example: "Input: arr = [3,2,4,1]\nOutput: [3,4,2,3,2] (oru valid answer)\nWhy: ovvoru flip-um array-a sort-a kitta kondu varudhu.",
+    approach: "<ol><li>Selection sort maadhiri: ovvoru round-um largest-a kadaisi-ku anuppu.</li><li>Size <code>sz</code>-ku (n to 2): value <code>sz</code>-oda index <code>idx</code> kandupidi. <code>flip(idx+1)</code> → adhu front-ku varum. <code>flip(sz)</code> → adhu position sz-1-ku pogum.</li><li>Already correct place-la irundha skip.</li><li>Dosa kal-la dosa adukka maadhiri: periya dosa-va spatula vechu mela kondu vandhu, apram full stack-a flip panni keezha.</li><li>Max 2n flips.</li></ol>",
+    code: `List<Integer> pancakeSort(int[] arr) {
+    List<Integer> res = new ArrayList<>();
+    for (int sz = arr.length; sz > 1; sz--) {
+        int idx = 0;
+        while (arr[idx] != sz) idx++;          // largest value sz enga
+        if (idx == sz - 1) continue;           // already correct
+        if (idx > 0) { flip(arr, idx + 1); res.add(idx + 1); }   // front-ku
+        flip(arr, sz); res.add(sz);                               // correct place-ku
+    }
+    return res;
+}
+void flip(int[] arr, int k) {
+    for (int i = 0, j = k - 1; i < j; i++, j--) { int t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+}`,
+    time: "O(n²)", space: "O(1) extra (output thavira)",
+  },
+  {
+    no: 32, title: "Wiggle Sort II", source: "LeetCode 324", difficulty: "Medium", pattern: "sort + interleave halves (reverse)", scenario: "nums[0] &lt; nums[1] &gt; nums[2] &lt; ... strict, duplicates kooda",
+    companies: "Google, Microsoft", mustDo: true,
+    question: "<p><code>nums</code>-a reorder pannanum: <code>nums[0] &lt; nums[1] &gt; nums[2] &lt; nums[3]...</code> (strict). Valid answer eppovume irukkum nu guarantee.</p>",
+    example: "Input: nums = [1,5,1,1,6,4]\nOutput: [1,6,1,5,1,4] (oru valid answer)",
+    approach: "<ol><li>Sort pannu. Small half = <code>s[0..mid-1]</code>, large half = <code>s[mid..n-1]</code>, <code>mid = (n+1)/2</code>.</li><li>Even indices-la small half, odd indices-la large half. Aana straight order-la pottaa duplicates naduvula adjacent aagi <code>=</code> varum: [1,2,2,3] → [1,2,2,3] fail.</li><li>Fix: rendu halves-aiyum <b>reverse order-la</b> (periyadhu first) podu. Appo median-equal values small half-la kadaisi/large half-la first, rendum array-oda opposite ends-la poyidum, adjacent aagaadhu. [1,2,2,3] → even: 2,1; odd: 3,2 → [2,3,1,2] ✓.</li><li>Dry run [1,5,1,1,6,4] → sorted [1,1,1,4,5,6], mid 3: even ← 1,1,1; odd ← 6,5,4 → [1,6,1,5,1,4].</li><li>Optimal: quickselect median + 3-way partition with virtual indexing → O(n) time O(1) space (follow-up).</li></ol>",
+    code: `void wiggleSort(int[] nums) {
+    int n = nums.length;
+    int[] s = nums.clone();
+    Arrays.sort(s);
+    int j = (n + 1) / 2 - 1;   // small half-oda kadaisi
+    int k = n - 1;             // large half-oda kadaisi
+    for (int i = 0; i < n; i++) {
+        nums[i] = (i % 2 == 0) ? s[j--] : s[k--];   // reverse order-la interleave
+    }
+}`,
+    time: "O(n log n)", space: "O(n)",
+    followUp: "O(n) time, O(1) space: quickselect median, apram virtual index <code>(1 + 2*i) % (n | 1)</code> vechu 3-way partition.",
+  },
+  {
+    no: 33, title: "Maximum Gap", source: "LeetCode 164", difficulty: "Hard", pattern: "bucket sort (pigeonhole)", scenario: "Linear time sorted-gap, comparison sort allowed illa",
+    companies: "Amazon, Google",
+    question: "<p>Unsorted <code>nums</code>. Sorted form-la successive elements-oda maximum difference return pannanum, linear time + linear space-la. n &lt; 2 na 0.</p>",
+    example: "Input: nums = [3,6,9,1]\nOutput: 3\nWhy: sorted [1,3,6,9], gaps 2,3,3.",
+    approach: "<ol><li>Sort panni adjacent diff → O(n log n), aana O(n) kekkuraanga.</li><li><b>Pigeonhole:</b> n numbers, min-max range. Max gap kandippa ≥ <code>ceil((max-min)/(n-1))</code>. Bucket size = adhu, so oru bucket-kulla irukkra gap answer aagaadhu.</li><li>Adhanala ovvoru bucket-kum min, max mattum store. Answer = next non-empty bucket-oda min − previous non-empty bucket-oda max.</li><li>Dry run [3,6,9,1]: min 1, max 9, size = max(1, 8/3)=2, buckets (9-1)/2+1 = 5: 1→b0, 3→b1, 6→b2, 9→b4. Gaps: 3-1=2, 6-3=3, 9-6=3 → 3.</li><li>Radix sort panni scan pannalaam kooda (O(d·n)).</li></ol>",
+    code: `int maximumGap(int[] nums) {
+    int n = nums.length;
+    if (n < 2) return 0;
+    int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE;
+    for (int x : nums) { min = Math.min(min, x); max = Math.max(max, x); }
+    if (min == max) return 0;
+    int size = Math.max(1, (max - min) / (n - 1));           // bucket width
+    int cnt = (max - min) / size + 1;
+    int[] bMin = new int[cnt], bMax = new int[cnt];
+    boolean[] used = new boolean[cnt];
+    Arrays.fill(bMin, Integer.MAX_VALUE);
+    Arrays.fill(bMax, Integer.MIN_VALUE);
+    for (int x : nums) {
+        int b = (x - min) / size;
+        used[b] = true;
+        bMin[b] = Math.min(bMin[b], x);
+        bMax[b] = Math.max(bMax[b], x);
+    }
+    int ans = 0, prevMax = min;
+    for (int b = 0; b < cnt; b++) {
+        if (!used[b]) continue;
+        ans = Math.max(ans, bMin[b] - prevMax);              // buckets naduvula gap
+        prevMax = bMax[b];
+    }
+    return ans;
+}`,
+    time: "O(n)", space: "O(n)",
+  },
+  {
+    no: 34, title: "First Missing Positive", source: "LeetCode 41", difficulty: "Hard", pattern: "cyclic sort", scenario: "Range 1..n-ku veliya irukkradha ignore panni index-la place pannu",
+    companies: "Amazon, Microsoft, Google, Meta", mustDo: true,
+    question: "<p>Unsorted <code>nums</code> (negatives, zero, duplicates irukkalaam). Missing aana <b>smallest positive integer</b> return pannanum. O(n) time, O(1) extra space.</p>",
+    example: "Input: nums = [3,4,-1,1]\nOutput: 2",
+    approach: "<ol><li>Sort panni scan → O(n log n). HashSet → O(n) space. Rendum constraint-a meeral.</li><li>Key: answer kandippa <code>1..n+1</code>-kulla. Adhanala 1..n range values mattum mukkiyam.</li><li>Cyclic sort: <code>1 ≤ v ≤ n</code> and <code>nums[v-1] != v</code> na v-a index v-1-ku swap. Negative / &gt; n / duplicate na skip.</li><li>Apram first <code>nums[i] != i+1</code> → answer <code>i+1</code>. Ellaam ok na <code>n+1</code>.</li><li>Dry run [3,4,-1,1]: i=0: 3 → idx2 → [-1,4,3,1]; -1 skip, i=1: 4 → idx3 → [-1,1,3,4]; 1 → idx0 → [1,-1,3,4]; -1 skip ... Scan: idx1 has -1 → answer 2.</li><li><code>nums[v-1] != v</code> check (not <code>i != v-1</code>) dhaan duplicates-la infinite loop-a thadukkudhu.</li></ol>",
+    code: `int firstMissingPositive(int[] nums) {
+    int n = nums.length, i = 0;
+    while (i < n) {
+        int v = nums[i];
+        if (v >= 1 && v <= n && nums[v - 1] != v) {   // valid + seat empty
+            nums[i] = nums[v - 1]; nums[v - 1] = v;
+        } else i++;
+    }
+    for (i = 0; i < n; i++) if (nums[i] != i + 1) return i + 1;
+    return n + 1;
+}`,
+    time: "O(n) (ovvoru swap oru value-a final seat-la vekkum)", space: "O(1)",
+  },

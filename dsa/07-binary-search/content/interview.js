@@ -246,32 +246,27 @@ int compare(long mid, int n, int m) {
       followUp: "Staircase (top-right) approach O(n + m), n periya illana better.",
     },
     {
-      no: 10, title: "Aggressive Cows", source: "GFG: Aggressive Cows", difficulty: "Medium", pattern: "binary search on answer (maximize minimum)", scenario: "Maximum minimum distance",
-      companies: "Google, Amazon, Flipkart", mustDo: true,
-      question: "<p>Stall positions array and <code>k</code> cows kudupaanga. Cows-a stalls-la vekkanum, rendu cow-ku naduvula irukkura <b>minimum distance</b>-a <b>maximum</b> pannanum. Andha value return pannunga.</p>",
-      example: "Input: stalls = [1,2,4,8,9], k = 3\nOutput: 3\nWhy: 1, 4, 8 (or 1, 4, 9)-la vecha min gap 3",
-      approach: "<ol><li>'Maximum minimum' = binary search on answer clue.</li><li>Sort stalls. <code>canPlace(d)</code>: greedy-a first stall-la oru cow, apram last cow-la irundhu <code>&gt;= d</code> gap ulla next stall-la adutha cow. k cows vecha true.</li><li>Monotonic: d work aana d-1-um work aagum (true true ... false). Last true venum.</li><li>Range: lo = 1, hi = max - min. Dry run: d=4 → 1, 8 mattum (2 cows) false; d=3 → 1,4,8 true. Answer 3.</li></ol>",
-      code: `int aggressiveCows(int[] stalls, int k) {
-    Arrays.sort(stalls);
-    int n = stalls.length;
-    int lo = 1, hi = stalls[n - 1] - stalls[0], ans = 0;
+      no: 10, title: "Sum of Middle elements of two sorted arrays", source: "GFG: Sum of Middle elements of two sorted arrays", difficulty: "Medium", pattern: "partition binary search", scenario: "Rendu equal size sorted arrays, merge pannama middle",
+      companies: "Amazon, Microsoft",
+      question: "<p>Same size <code>n</code> ulla rendu sorted arrays <code>a</code>, <code>b</code>. Rendaiyum merge pannina varum <code>2n</code> size array-oda rendu <b>middle elements</b> (index n-1 and n)-oda sum return pannanum.</p>",
+      example: "Input: a = [1,2,4,6,10], b = [4,5,6,9,12]\nOutput: 11\nWhy: merged = [1,2,4,4,5,6,6,9,10,12], middle = 5 + 6",
+      approach: "<ol><li>Brute force: merge panni index n-1, n, O(n) time (two pointers-la O(1) space).</li><li>Optimal: left half-la exact-a <code>n</code> elements venum. <code>a</code>-la irundhu <code>cut1</code> edutha, <code>b</code>-la irundhu <code>cut2 = n - cut1</code>.</li><li>Valid partition: <code>l1 &lt;= r2 &amp;&amp; l2 &lt;= r1</code>. Appo answer = <code>max(l1, l2) + min(r1, r2)</code>.</li><li><code>l1 &gt; r2</code> aana a-la romba edutthutom, <code>hi = cut1 - 1</code>; illana <code>lo = cut1 + 1</code>.</li><li>Dry run: cut1=2 → l1=2, r1=4, cut2=3 → l2=6, r2=9. l2 &gt; r1 so lo = 3. cut1=4 → l1=6, r1=10, l2=4, r2=5: l1 &gt; r2 so hi = 3. cut1=3 → l1=4, r1=6, l2=5, r2=6 valid. 5 + 6 = 11.</li></ol>",
+      code: `int sumOfMiddleElements(int[] a, int[] b) {
+    int n = a.length, lo = 0, hi = n;
     while (lo <= hi) {
-        int mid = lo + (hi - lo) / 2;
-        if (canPlace(stalls, k, mid)) { ans = mid; lo = mid + 1; } // periya gap try
-        else hi = mid - 1;
+        int cut1 = lo + (hi - lo) / 2, cut2 = n - cut1;
+        int l1 = cut1 == 0 ? Integer.MIN_VALUE : a[cut1 - 1];
+        int l2 = cut2 == 0 ? Integer.MIN_VALUE : b[cut2 - 1];
+        int r1 = cut1 == n ? Integer.MAX_VALUE : a[cut1];
+        int r2 = cut2 == n ? Integer.MAX_VALUE : b[cut2];
+        if (l1 <= r2 && l2 <= r1) return Math.max(l1, l2) + Math.min(r1, r2);
+        if (l1 > r2) hi = cut1 - 1;   // a-la kammi edu
+        else lo = cut1 + 1;           // a-la adhigam edu
     }
-    return ans;
-}
-boolean canPlace(int[] stalls, int k, int d) {
-    int count = 1, last = stalls[0];
-    for (int i = 1; i < stalls.length; i++) {
-        if (stalls[i] - last >= d) { count++; last = stalls[i]; }
-        if (count >= k) return true;
-    }
-    return count >= k;
+    return -1;
 }`,
-      time: "O(n log n + n log(max-min))", space: "O(1) extra (sort apart)",
-      followUp: "Idhe skeleton 'Magnetic Force Between Two Balls' (LeetCode 1552)-kum.",
+      time: "O(log n)", space: "O(1)",
+      followUp: "Different sizes na? Chinna array-la search panni Median of Two Sorted Arrays (LeetCode 4) aagidum; next card K-th element adhoda generalisation.",
     },
     {
       no: 11, title: "K-th element of two Arrays", source: "GFG: K-th element of two Arrays", difficulty: "Medium", pattern: "partition binary search", scenario: "Rendu sorted array merge pannama kth element",
@@ -299,7 +294,30 @@ boolean canPlace(int[] stalls, int k, int d) {
       followUp: "Median of Two Sorted Arrays idhoda special case: k = (n+m+1)/2.",
     },
     {
-      no: 12, title: "Median in a row-wise sorted Matrix", source: "GFG: Median in a row-wise sorted Matrix", difficulty: "Hard", pattern: "binary search on value + count", scenario: "Matrix flatten pannama median",
+      no: 12, title: "Longest Increasing Subsequence", source: "GFG: Longest Increasing Subsequence", difficulty: "Medium", pattern: "patience sorting (lower bound on tails)", scenario: "DP-a binary search vachu O(n log n) aakkradhu",
+      companies: "Amazon, Microsoft, Google", mustDo: true,
+      question: "<p>Array kudupaanga. <b>Strictly increasing</b> subsequence-oda maximum length return pannanum (elements continuous-a irukka vendiyadhilla, order maintain pannanum).</p>",
+      example: "Input: arr = [5,8,3,7,9,1]\nOutput: 3\nWhy: [5,7,9] or [5,8,9] or [3,7,9]",
+      approach: "<ol><li>DP: <code>dp[i]</code> = i-la mudiyura LIS length, ovvoru j &lt; i check, O(n<sup>2</sup>). n = 10<sup>4</sup>+ aana slow.</li><li>Optimal: <code>tails[len]</code> = length <code>len+1</code> ulla increasing subsequence-oda <b>smallest possible last element</b>. Idhu eppovum sorted-a irukkum.</li><li>Ovvoru <code>x</code>-kum <code>tails</code>-la <b>lower bound</b> (first &gt;= x) thedu. End-la na append (LIS length +1), illana andha position-a <code>x</code>-aala replace (chinna tail = future-ku better chance).</li><li>Dry run [5,8,3,7,9,1]: [5] → [5,8] → [3,8] → [3,7] → [3,7,9] → [1,7,9]. Length 3.</li><li>Note: tails array actual LIS illa, length mattum correct.</li></ol>",
+      code: `int longestSubsequence(int[] arr) {
+    int[] tails = new int[arr.length];
+    int len = 0;
+    for (int x : arr) {
+        int lo = 0, hi = len;                 // tails[0..len)-la first >= x
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (tails[mid] < x) lo = mid + 1; else hi = mid;
+        }
+        tails[lo] = x;                        // replace or append
+        if (lo == len) len++;                 // pudhu length kidaichudhu
+    }
+    return len;
+}`,
+      time: "O(n log n)", space: "O(n)",
+      followUp: "Non-decreasing (equal allowed) venum na lower bound-ku badhila upper bound (first &gt; x). Actual sequence venum na parent index array maintain pannunga. Russian Doll Envelopes idhe trick.",
+    },
+    {
+      no: 13, title: "Median in a row-wise sorted Matrix", source: "GFG: Median in a row-wise sorted Matrix", difficulty: "Hard", pattern: "binary search on value + count", scenario: "Matrix flatten pannama median",
       companies: "Amazon",
       question: "<p><code>r x c</code> matrix, ovvoru row-um sorted, <code>r*c</code> odd. Full matrix-oda median return pannanum, extra array illama.</p>",
       example: "Input: [[1,3,5],[2,6,9],[3,6,9]]\nOutput: 5\nWhy: sorted = 1 2 3 3 5 6 6 9 9, middle = 5",
@@ -330,7 +348,7 @@ int upper(int[] row, int x) {
       time: "O(r · log c · log(max - min))", space: "O(1)",
     },
     {
-      no: 13, title: "Max min Height", source: "GFG: Max min Height", difficulty: "Hard", pattern: "binary search on answer + difference array greedy", scenario: "Maximize the minimum with range updates",
+      no: 14, title: "Max min Height", source: "GFG: Max min Height", difficulty: "Hard", pattern: "binary search on answer + difference array greedy", scenario: "Maximize the minimum with range updates",
       companies: "Google",
       question: "<p><code>n</code> flowers heights <code>a[]</code>, <code>k</code> days, ovvoru naalum oru thadava <code>w</code> <b>continuous</b> flowers-ku thanni oothalam (avanga height +1). <code>k</code> days apram smallest flower-oda height-a <b>maximum</b> pannanum.</p>",
       example: "Input: a = [2,3,4,5,1], k = 2, w = 2\nOutput: 2\nWhy: last 2 flowers-ku 1 day: [2,3,4,6,2]; min = 2. 3 reach panna 3 days venum",
@@ -366,30 +384,6 @@ boolean canReach(int[] a, int k, int w, long target) {
 }`,
       time: "O(n log k)", space: "O(n)",
       followUp: "Idhe 'BS on answer + difference array greedy' LeetCode 2528 (Maximize the Minimum Powered City)-layum varum.",
-    },
-    {
-      no: 14, title: "Minimize Max Distance to Gas Station", source: "GFG: Minimize Max Distance to Gas Station", difficulty: "Hard", pattern: "binary search on real-valued answer", scenario: "Answer double-a irukkum podhu",
-      companies: "Google",
-      question: "<p>Sorted gas station positions <code>stations</code> and <code>k</code> kudupaanga. <code>k</code> pudhu stations add panni, adjacent stations naduvula irukkura <b>maximum distance</b>-a <b>minimum</b> pannanum. Answer 10<sup>-6</sup> precision-la.</p>",
-      example: "Input: stations = [1,2,3,4,5,6,7,8,9,10], k = 9\nOutput: 0.5\nWhy: ovvoru gap naduvulayum oru station",
-      approach: "<ol><li>Answer <code>D</code> (double) fix pannina, ovvoru gap <code>g</code>-kum venum stations = <code>ceil(g / D) - 1</code>. Total &lt;= k aana D possible.</li><li>Monotonic: D possible na periya D-um possible. Smallest possible D venum.</li><li>Double-la <code>lo &lt;= hi</code> use panna mudiyadhu; <code>hi - lo &gt; 1e-6</code> varaikkum loop, illa fixed 100 iterations.</li><li>Possible na <code>hi = mid</code>, illana <code>lo = mid</code> (+1 / -1 illa, real numbers).</li></ol>",
-      code: `double findSmallestMaxDist(int[] stations, int k) {
-    double lo = 0, hi = 0;
-    for (int i = 1; i < stations.length; i++) hi = Math.max(hi, stations[i] - stations[i - 1]);
-    for (int iter = 0; iter < 100 && hi - lo > 1e-6; iter++) {
-        double mid = (lo + hi) / 2;
-        int need = 0;
-        for (int i = 1; i < stations.length; i++) {
-            double gap = stations[i] - stations[i - 1];
-            need += (int) Math.ceil(gap / mid) - 1; // indha gap-ku ethana pudhu station
-        }
-        if (need <= k) hi = mid;  // possible, innum chinna D try
-        else lo = mid;
-    }
-    return hi;
-}`,
-      time: "O(n · log(maxGap / 1e-6))", space: "O(1)",
-      followUp: "Heap approach (ovvoru step-la periya gap-a split) O(k log n), aana k periya na binary search better.",
     },
   ],
 });

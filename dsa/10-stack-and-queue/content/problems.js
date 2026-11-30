@@ -421,4 +421,359 @@ int prec(char c) {
     time: "O(n)", space: "O(1) (26 letters)",
     followUp: "LeetCode 1081 (Smallest Subsequence of Distinct Characters) exactly idhe problem.",
   },
+  {
+    no: 21, title: "Minimum Remove to Make Valid Parentheses", source: "LeetCode 1249", difficulty: "Medium", pattern: "stack of indices (unmatched brackets)", scenario: "Invalid brackets-a kandupidichu remove pannradhu", companies: "Facebook, Amazon, Bloomberg",
+    question: "<p>String <code>s</code>-la letters and <code>( )</code> irukkum. Minimum brackets remove panni valid string return pannanum (edhavadhu oru valid answer podhum).</p>",
+    example: "Input: s = \"lee(t(c)o)de)\"\nOutput: \"lee(t(c)o)de\"",
+    approach: "<ol><li><code>(</code>-oda <b>index</b>-a stack-la push. <code>)</code> vandha: stack empty-na idhu unmatched, remove-ku mark pannu; illana pop (match aagiduchu).</li><li>Loop mudinjaa stack-la meedhi irukkura <code>(</code> indices-um unmatched, avangalaiyum mark.</li><li>Mark aagaadha chars-a mattum serthu return.</li><li><b>Dry run</b> \"a)b(c\": index 1 ')' stack empty → remove. index 3 '(' push. End-la 3 meedhi → remove. Result \"abc\".</li></ol>",
+    code: `String minRemoveToMakeValid(String s) {
+    char[] arr = s.toCharArray();
+    Deque<Integer> stack = new ArrayDeque<>();
+    for (int i = 0; i < arr.length; i++) {
+        if (arr[i] == '(') stack.push(i);
+        else if (arr[i] == ')') {
+            if (stack.isEmpty()) arr[i] = '*'; // match illaadha ')'
+            else stack.pop();
+        }
+    }
+    while (!stack.isEmpty()) arr[stack.pop()] = '*'; // match illaadha '('
+    StringBuilder sb = new StringBuilder();
+    for (char c : arr) if (c != '*') sb.append(c);
+    return sb.toString();
+}`,
+    time: "O(n)", space: "O(n)",
+    followUp: "Count mattum venum-na (LeetCode 921 Minimum Add to Make Parentheses Valid): stack venaam, open and unmatched-close rendu counter podhum.",
+  },
+  {
+    no: 22, title: "Design Circular Queue", source: "LeetCode 622", difficulty: "Medium", pattern: "array-based circular queue", scenario: "Fixed size queue implement pannradhu", companies: "Amazon, Microsoft, Apple",
+    question: "<p>Size <code>k</code> circular queue design pannanum: <code>enQueue</code>, <code>deQueue</code>, <code>Front</code>, <code>Rear</code>, <code>isEmpty</code>, <code>isFull</code>. Empty-la Front/Rear -1 return.</p>",
+    example: "k = 3: enQueue(1) true, enQueue(2) true, enQueue(3) true, enQueue(4) false, Rear() 3, deQueue() true, enQueue(4) true, Rear() 4",
+    approach: "<ol><li>Fixed array, <code>head</code> index, <code>count</code>. Rear index = <code>(head + count - 1) % k</code>.</li><li>Giant wheel maadhiri: last seat apram thirumba first seat dhaan, adhanala <code>% k</code>.</li><li>enQueue: full illana <code>arr[(head + count) % k] = x</code>, count++. deQueue: <code>head = (head + 1) % k</code>, count--.</li><li>count vechadhaala full vs empty confusion illa (head == tail rendukkum same-nu varra problem avoid).</li></ol>",
+    code: `static class MyCircularQueue {
+    int[] arr; int head = 0, count = 0, k;
+    MyCircularQueue(int k) { this.k = k; arr = new int[k]; }
+    boolean enQueue(int value) {
+        if (count == k) return false;
+        arr[(head + count) % k] = value; // wrap around
+        count++;
+        return true;
+    }
+    boolean deQueue() {
+        if (count == 0) return false;
+        head = (head + 1) % k;
+        count--;
+        return true;
+    }
+    int Front() { return count == 0 ? -1 : arr[head]; }
+    int Rear() { return count == 0 ? -1 : arr[(head + count - 1) % k]; }
+    boolean isEmpty() { return count == 0; }
+    boolean isFull() { return count == k; }
+}`,
+    time: "O(1) for every operation", space: "O(k)",
+    followUp: "Circular Deque (LeetCode 641): front-la insert panna <code>head = (head - 1 + k) % k</code>.",
+  },
+  {
+    no: 23, title: "Basic Calculator II", source: "LeetCode 227", difficulty: "Medium", pattern: "stack with pending sign", scenario: "Precedence irukkura expression (no brackets)", mustDo: true, companies: "Amazon, Facebook, Microsoft, Zoho",
+    question: "<p>String <code>s</code>-la non-negative integers, <code>+ - * /</code>, spaces irukkum (brackets illa). Value return pannanum, integer division zero-ku pakkama truncate.</p>",
+    example: "Input: s = \" 3+5 / 2 \"\nOutput: 5\nWhy: 5/2 = 2 modhalla, apram 3 + 2",
+    approach: "<ol><li>Idea: <code>+</code>/<code>-</code> terms-a stack-la vechiduvom (later sum). <code>*</code>/<code>/</code> udane top kooda calculate pannidrom, adhanaala precedence automatic-a handle aagum.</li><li><code>sign</code> = number-ku munnadi vandha operator (start-la '+'). Number mudinja (operator or string end): sign '+' → push num, '-' → push -num, '*' → push pop*num, '/' → push pop/num.</li><li>Kadaisila stack sum.</li><li><b>Dry run</b> 3+5/2: num 3, '+' paathu push 3; num 5, '/' paathu sign '+' → push 5, sign='/'; num 2, end → push 5/2 = 2. Sum 3 + 2 = 5.</li></ol>",
+    code: `int calculate(String s) {
+    Deque<Integer> stack = new ArrayDeque<>();
+    int num = 0;
+    char sign = '+';
+    for (int i = 0; i < s.length(); i++) {
+        char c = s.charAt(i);
+        if (Character.isDigit(c)) num = num * 10 + (c - '0');
+        if ((!Character.isDigit(c) && c != ' ') || i == s.length() - 1) {
+            if (sign == '+') stack.push(num);
+            else if (sign == '-') stack.push(-num);
+            else if (sign == '*') stack.push(stack.pop() * num); // udane calculate
+            else stack.push(stack.pop() / num);
+            sign = c;
+            num = 0;
+        }
+    }
+    int res = 0;
+    for (int x : stack) res += x;
+    return res;
+}`,
+    time: "O(n)", space: "O(n)",
+    followUp: "O(1) space: stack badhila <code>result</code> and <code>lastTerm</code> rendu variable podhum. Brackets add pannina Basic Calculator III (recursion).",
+  },
+  {
+    no: 24, title: "Sum of Subarray Minimums", source: "LeetCode 907", difficulty: "Medium", pattern: "previous smaller + next smaller (contribution technique)", scenario: "Ovvoru element evlo subarray-ku min nu count pannradhu", mustDo: true, companies: "Amazon, Google",
+    question: "<p>Array <code>arr</code>-oda ella contiguous subarray-kum min edutthu, andha mins-oda sum return pannanum, modulo <code>1e9+7</code>.</p>",
+    example: "Input: arr = [3,1,2,4]\nOutput: 17\nWhy: mins = 3,1,2,4,1,1,2,1,1,1 -> sum 17",
+    approach: "<ol><li><b>Brute force:</b> ella subarray-um eduthu min: O(n²) (running min vechu). n = 3·10⁴-ku slow.</li><li><b>Contribution idea:</b> <code>arr[i]</code> evlo subarrays-ku min? Left-la <code>left[i]</code> choices (previous strictly smaller varaikkum), right-la <code>right[i]</code> choices (next smaller-or-equal varaikkum). Contribution = <code>arr[i] * left[i] * right[i]</code>.</li><li><b>Duplicates trap:</b> oru side strict (&lt;), innoru side non-strict (&lt;=). Illana same subarray rendu dhadava count aagum.</li><li>Rendu monotonic increasing stack pass.</li><li><b>Dry run</b> [3,1,2,4]: left = [1,2,1,1], right = [1,3,2,1]. 3·1·1 + 1·2·3 + 2·1·2 + 4·1·1 = 3+6+4+4 = 17.</li></ol>",
+    code: `int sumSubarrayMins(int[] arr) {
+    int n = arr.length, MOD = 1_000_000_007;
+    int[] left = new int[n], right = new int[n];
+    Deque<Integer> stack = new ArrayDeque<>();
+    for (int i = 0; i < n; i++) {           // previous strictly smaller
+        while (!stack.isEmpty() && arr[stack.peek()] >= arr[i]) stack.pop();
+        left[i] = stack.isEmpty() ? i + 1 : i - stack.peek();
+        stack.push(i);
+    }
+    stack.clear();
+    for (int i = n - 1; i >= 0; i--) {      // next smaller-or-equal
+        while (!stack.isEmpty() && arr[stack.peek()] > arr[i]) stack.pop();
+        right[i] = stack.isEmpty() ? n - i : stack.peek() - i;
+        stack.push(i);
+    }
+    long sum = 0;
+    for (int i = 0; i < n; i++) sum = (sum + (long) arr[i] * left[i] % MOD * right[i]) % MOD; // long-la overflow avoid
+    return (int) sum;
+}`,
+    time: "O(n)", space: "O(n)",
+    followUp: "Max-kum idhe maadhiri (greater stacks). Rendaiyum combine pannina Sum of Subarray Ranges (#25).",
+  },
+  {
+    no: 25, title: "Sum of Subarray Ranges", source: "LeetCode 2104", difficulty: "Medium", pattern: "contribution technique (max - min)", scenario: "Subarray max and min rendum count pannradhu", companies: "Amazon, Google",
+    question: "<p>Ella subarray-kum <code>range = max - min</code>. Ella ranges-oda sum return pannanum.</p>",
+    example: "Input: nums = [1,2,3]\nOutput: 4\nWhy: [1,2]→1, [2,3]→1, [1,2,3]→2, singles 0",
+    approach: "<ol><li><b>Brute force:</b> O(n²) with running max/min, n chinnadha irundha ok.</li><li><b>Optimal:</b> Sum(range) = Sum(all maxes) − Sum(all mins). Rendaiyum #24 maadhiri contribution technique-la O(n)-la kandupidikkalaam.</li><li>Oru helper function, <code>isMax</code> flag vechu comparison maathrom. Strict / non-strict rule duplicates-ku follow pannanum.</li><li><b>Dry run</b> [1,2,3]: sum of maxes = 1+2+3+2+3+3 = 14, sum of mins = 1+2+3+1+2+1 = 10 → 4.</li></ol>",
+    code: `long subArrayRanges(int[] nums) {
+    return total(nums, true) - total(nums, false);
+}
+long total(int[] a, boolean isMax) {
+    int n = a.length;
+    long sum = 0;
+    Deque<Integer> stack = new ArrayDeque<>();
+    // i = n aagumbodhu sentinel: stack-la irukkura ellathaiyum pop pannidum
+    for (int i = 0; i <= n; i++) {
+        while (!stack.isEmpty() && (i == n || (isMax ? a[stack.peek()] < a[i] : a[stack.peek()] > a[i]))) {
+            int mid = stack.pop();
+            int left = stack.isEmpty() ? -1 : stack.peek();
+            sum += (long) a[mid] * (mid - left) * (i - mid); // mid evlo subarray-ku max/min
+        }
+        stack.push(i);
+    }
+    return sum;
+}`,
+    time: "O(n)", space: "O(n)",
+    followUp: "One-pass trick: pop aagumbodhe left boundary (new top) and right boundary (i) rendum theriyum, adhanala oru stack podhum.",
+  },
+  {
+    no: 26, title: "132 Pattern", source: "LeetCode 456", difficulty: "Medium", pattern: "monotonic stack from right + tracked 'third'", scenario: "i < j < k with nums[i] < nums[k] < nums[j]", companies: "Amazon, Google",
+    question: "<p>Array-la <code>i &lt; j &lt; k</code> and <code>nums[i] &lt; nums[k] &lt; nums[j]</code> irukkura maadhiri oru triple irukkaa? true/false.</p>",
+    example: "Input: nums = [3,1,4,2]\nOutput: true\nWhy: [1,4,2] -> 1 < 2 < 4",
+    approach: "<ol><li><b>Brute force:</b> O(n³) triples; prefix min vechu O(n²).</li><li><b>Optimal:</b> right-la irundhu scan. Stack decreasing. <code>third</code> = ippo varaikkum kedaicha best 'k' value (stack-la irundhu pop aanadhu, adhanala adha vida periya 'j' left-la irukku).</li><li>Current <code>nums[i] &lt; third</code> na 132 kedaichidichu (i is '1').</li><li>Illana, nums[i]-a vida chinna top ellam pop panni <code>third</code>-a update; apram nums[i] push.</li><li><b>Dry run</b> [3,1,4,2] right to left: 2 push; 4: 2 pop → third=2, push 4; 1 &lt; third 2 → true.</li></ol>",
+    code: `boolean find132pattern(int[] nums) {
+    Deque<Integer> stack = new ArrayDeque<>();
+    int third = Integer.MIN_VALUE; // '2' role-ku best candidate
+    for (int i = nums.length - 1; i >= 0; i--) {
+        if (nums[i] < third) return true;
+        while (!stack.isEmpty() && stack.peek() < nums[i]) third = stack.pop();
+        stack.push(nums[i]);
+    }
+    return false;
+}`,
+    time: "O(n)", space: "O(n)",
+  },
+  {
+    no: 27, title: "Car Fleet", source: "LeetCode 853", difficulty: "Medium", pattern: "sort + monotonic stack of arrival times", scenario: "Munnadi irukkura slow vehicle pinnadi irukkuravangala block pannradhu", companies: "Google, Amazon",
+    question: "<p><code>target</code> distance, cars-oda <code>position[]</code> and <code>speed[]</code>. Overtake panna mudiyaadhu; pinnadi car catch up aana munnadi car speed-la ottu fleet aagum. Target-ku evlo fleets varum?</p>",
+    example: "Input: target = 12, position = [10,8,0,5,3], speed = [2,4,1,1,3]\nOutput: 3",
+    approach: "<ol><li>Position descending sort (target-ku nearest modhalla). Ovvoru car-oda time = <code>(target - pos) / speed</code>.</li><li>Stack-la fleet leaders-oda time. Pudhu car time &lt;= top time na adhu munnadi fleet-a catch pannidum, join (push illa). Periyadha irundha pudhu fleet, push.</li><li>Single lane road-la slow lorry munnadi irundha, pinnadi fast cars ellam adhe speed-la dhaan varanum.</li><li><b>Dry run:</b> sorted (10,t=1), (8,t=1), (5,t=7), (3,t=3), (0,t=12). 1 push; 1 &lt;= 1 join; 7 push; 3 &lt;= 7 join; 12 push → 3 fleets.</li></ol>",
+    code: `int carFleet(int target, int[] position, int[] speed) {
+    int n = position.length;
+    Integer[] idx = new Integer[n];
+    for (int i = 0; i < n; i++) idx[i] = i;
+    Arrays.sort(idx, (a, b) -> position[b] - position[a]); // target-ku pakkathula modhalla
+    Deque<Double> stack = new ArrayDeque<>();
+    for (int i : idx) {
+        double time = (double) (target - position[i]) / speed[i];
+        if (stack.isEmpty() || time > stack.peek()) stack.push(time); // pudhu fleet
+    }
+    return stack.size();
+}`,
+    time: "O(n log n)", space: "O(n)",
+  },
+  {
+    no: 28, title: "First Non-Repeating Character in a Stream", source: "Classic (GFG: First non-repeating character in a stream)", difficulty: "Medium", pattern: "queue + frequency", scenario: "Streaming data-la first unique track pannradhu", companies: "Amazon, Flipkart, Microsoft",
+    question: "<p>Lowercase chars stream-a varudhu. Ovvoru char vandha apram, ippo varaikkum vandha stream-la <b>first non-repeating</b> char enna nu sollanum; illana <code>'#'</code>. Ellaa answers-um oru string-a return.</p>",
+    example: "Input: \"aabc\"\nOutput: \"a#bb\"\nWhy: a → a; aa → #; aab → b; aabc → b",
+    approach: "<ol><li>Queue-la arrival order-la chars vekkrom, <code>freq[]</code>-la count.</li><li>Pudhu char: freq++, queue-la add. Apram front char-oda freq &gt; 1 irukkura varaikkum poll. Front dhaan answer, empty-na '#'.</li><li>Ovvoru char max oru dhadava queue-la poi oru dhadava veliya varum: total O(n).</li></ol>",
+    code: `String firstNonRepeating(String stream) {
+    int[] freq = new int[26];
+    Queue<Character> q = new ArrayDeque<>();
+    StringBuilder ans = new StringBuilder();
+    for (char c : stream.toCharArray()) {
+        freq[c - 'a']++;
+        q.offer(c);
+        while (!q.isEmpty() && freq[q.peek() - 'a'] > 1) q.poll(); // repeat aanavanga out
+        ans.append(q.isEmpty() ? '#' : q.peek());
+    }
+    return ans.toString();
+}`,
+    time: "O(n)", space: "O(26)",
+  },
+  {
+    no: 29, title: "Sliding Window Maximum", source: "LeetCode 239", difficulty: "Hard", pattern: "monotonic deque", scenario: "Window max/min O(1)-la", mustDo: true, companies: "Amazon, Google, Microsoft, Flipkart",
+    question: "<p>Array <code>nums</code> and window size <code>k</code>. Window left-la irundhu right-ku ovvoru step-a move aagudhu; ovvoru window-oda max return pannanum.</p>",
+    example: "Input: nums = [1,3,-1,-3,5,3,6,7], k = 3\nOutput: [3,3,5,5,6,7]",
+    approach: "<ol><li><b>Brute force:</b> ovvoru window-kum k scan: O(n·k). Heap: O(n log k).</li><li><b>Optimal:</b> Deque-la <b>indices</b>, values decreasing order-la. Front eppovume current window max.</li><li>Ovvoru i-kum: (a) front index <code>i - k</code>-ku veliya poyirundha pollFirst. (b) back-la <code>nums[i]</code>-a vida chinna ellam pollLast (avanga ini eppovume max aaga mudiyaadhu, pudhusa vandha periya aal irukkum varaikkum). (c) i add. (d) <code>i &gt;= k-1</code> na front answer.</li><li>Cricket team selection maadhiri: younger and better player vandha, older weaker player-ku chance-e illa.</li><li><b>Dry run:</b> i=0..2 → deque [1(3),2(-1)] → ans 3. i=3 (-3) → [1,2,3] → 3. i=4 (5): front 1 out of window, -3,-1 pop → [4] → 5.</li></ol>",
+    code: `int[] maxSlidingWindow(int[] nums, int k) {
+    int n = nums.length;
+    int[] ans = new int[n - k + 1];
+    Deque<Integer> dq = new ArrayDeque<>(); // indices, values decreasing
+    for (int i = 0; i < n; i++) {
+        if (!dq.isEmpty() && dq.peekFirst() <= i - k) dq.pollFirst();       // window-ku veliya
+        while (!dq.isEmpty() && nums[dq.peekLast()] < nums[i]) dq.pollLast(); // useless elements
+        dq.offerLast(i);
+        if (i >= k - 1) ans[i - k + 1] = nums[dq.peekFirst()];
+    }
+    return ans;
+}`,
+    time: "O(n)", space: "O(k)",
+    followUp: "Window min venum-na comparison flip pannunga. First negative in every window (GFG) simple queue-la pannalaam.",
+  },
+  {
+    no: 30, title: "Largest Rectangle in Histogram", source: "LeetCode 84", difficulty: "Hard", pattern: "monotonic increasing stack", scenario: "Previous smaller + next smaller boundaries", mustDo: true, companies: "Amazon, Google, Microsoft, Uber",
+    question: "<p>Histogram bars-oda <code>heights</code> (width 1 each). Ulla vara mudiyura biggest rectangle area return pannanum.</p>",
+    example: "Input: heights = [2,1,5,6,2,3]\nOutput: 10\nWhy: 5 and 6 bars, height 5 × width 2",
+    approach: "<ol><li><b>Brute force:</b> ovvoru bar-a height-a eduthu left/right expand: O(n²).</li><li><b>Key:</b> bar i full height-la rectangle, previous smaller-la irundhu next smaller varaikkum dhaan pogum. Width = <code>nextSmaller - prevSmaller - 1</code>.</li><li>Increasing stack of indices. Bar i top-a vida chinnadha vandha, top-ku next smaller = i, prev smaller = pop panna apram irukkura top. Area calculate.</li><li><code>i = n</code>-la height 0 sentinel: ellathaiyum pop pannidum.</li><li><b>Dry run:</b> stack [1(1),2(5),3(6)], i=4 (2): 6 pop → width 4-2-1 = 1, area 6; 5 pop → width 4-1-1 = 2, area 10. Max 10.</li></ol>",
+    code: `int largestRectangleArea(int[] heights) {
+    int n = heights.length, best = 0;
+    Deque<Integer> stack = new ArrayDeque<>(); // indices, heights increasing
+    for (int i = 0; i <= n; i++) {
+        int h = (i == n) ? 0 : heights[i];   // sentinel 0 ellathaiyum pop pannum
+        while (!stack.isEmpty() && heights[stack.peek()] >= h) {
+            int height = heights[stack.pop()];
+            int left = stack.isEmpty() ? -1 : stack.peek(); // previous smaller
+            best = Math.max(best, height * (i - left - 1));
+        }
+        stack.push(i);
+    }
+    return best;
+}`,
+    time: "O(n)", space: "O(n)",
+    followUp: "Interviewer 'width eppadi calculate pannina?' nu kepaanga: prev smaller and next smaller boundary explain pannunga. Maximal Rectangle (#31) idha use pannum.",
+  },
+  {
+    no: 31, title: "Maximal Rectangle", source: "LeetCode 85", difficulty: "Hard", pattern: "histogram per row", scenario: "2D matrix-a histogram-a maathradhu", mustDo: true, companies: "Google, Amazon, Microsoft",
+    question: "<p>'0'/'1' binary <code>matrix</code>. Full-a '1' irukkura largest rectangle area return pannanum.</p>",
+    example: "Input: [[\"1\",\"0\",\"1\",\"0\",\"0\"],[\"1\",\"0\",\"1\",\"1\",\"1\"],[\"1\",\"1\",\"1\",\"1\",\"1\"],[\"1\",\"0\",\"0\",\"1\",\"0\"]]\nOutput: 6",
+    approach: "<ol><li>Ovvoru row-a ground-a ninaichu, mela continuous '1' count = bar height. <code>h[c] = matrix[r][c]=='1' ? h[c]+1 : 0</code>.</li><li>Ovvoru row-kum Largest Rectangle in Histogram (#30) call pannu, max edu.</li><li><b>Dry run:</b> row 2-la heights = [3,1,3,2,2]. Histogram answer 6 (height 2 × width 3, cols 2..4).</li></ol>",
+    code: `int maximalRectangle(char[][] matrix) {
+    if (matrix.length == 0) return 0;
+    int cols = matrix[0].length, best = 0;
+    int[] h = new int[cols];
+    for (char[] row : matrix) {
+        for (int c = 0; c < cols; c++) h[c] = row[c] == '1' ? h[c] + 1 : 0; // bar height update
+        best = Math.max(best, histogram(h));
+    }
+    return best;
+}
+int histogram(int[] heights) {
+    int n = heights.length, best = 0;
+    Deque<Integer> stack = new ArrayDeque<>();
+    for (int i = 0; i <= n; i++) {
+        int cur = (i == n) ? 0 : heights[i];
+        while (!stack.isEmpty() && heights[stack.peek()] >= cur) {
+            int height = heights[stack.pop()];
+            int left = stack.isEmpty() ? -1 : stack.peek();
+            best = Math.max(best, height * (i - left - 1));
+        }
+        stack.push(i);
+    }
+    return best;
+}`,
+    time: "O(rows × cols)", space: "O(cols)",
+    followUp: "Square mattum venum-na (LeetCode 221 Maximal Square) DP simple-a pannalaam.",
+  },
+  {
+    no: 32, title: "Basic Calculator", source: "LeetCode 224", difficulty: "Hard", pattern: "stack for nested brackets (save result + sign)", scenario: "Brackets + unary minus irukkura expression", mustDo: true, companies: "Google, Amazon, Microsoft, Uber",
+    question: "<p>String <code>s</code>-la integers, <code>+ -</code>, <code>( )</code>, spaces. Unary minus varalaam (<code>-(2+3)</code>). <code>eval</code> use pannaama value return pannanum.</p>",
+    example: "Input: s = \"(1+(4+5+2)-3)+(6+8)\"\nOutput: 23",
+    approach: "<ol><li><code>result</code>, <code>sign</code> (+1/-1), <code>num</code> vechu left to right running sum.</li><li><code>(</code> vandha: current <code>result</code> and <code>sign</code>-a stack-la push (context save), apram result=0, sign=1 reset.</li><li><code>)</code> vandha: inside result mudinjadhu; <code>result = savedResult + savedSign * result</code>.</li><li>Tiffin box adukku maadhiri: ulla box-a modhalla open panni mudichu, veliya box-la serthudrom.</li><li><b>Dry run</b> \"1-(2+3)\": result 1, sign -1; '(' push 1, -1; inside 2+3 = 5; ')' → 1 + (-1)·5 = -4.</li></ol>",
+    code: `int calculate(String s) {
+    Deque<Integer> stack = new ArrayDeque<>();
+    int result = 0, num = 0, sign = 1;
+    for (char c : s.toCharArray()) {
+        if (Character.isDigit(c)) num = num * 10 + (c - '0');
+        else if (c == '+' || c == '-') {
+            result += sign * num;
+            num = 0;
+            sign = (c == '+') ? 1 : -1;
+        } else if (c == '(') {
+            stack.push(result); stack.push(sign); // veliya context save
+            result = 0; sign = 1;
+        } else if (c == ')') {
+            result += sign * num;
+            num = 0;
+            int prevSign = stack.pop(), prevResult = stack.pop();
+            result = prevResult + prevSign * result;
+        }
+    }
+    return result + sign * num;
+}`,
+    time: "O(n)", space: "O(depth of brackets)",
+    followUp: "* / and brackets rendum (Basic Calculator III): recursion-la ovvoru '(' -ku Calculator II logic call pannunga.",
+  },
+  {
+    no: 33, title: "Longest Valid Parentheses", source: "LeetCode 32", difficulty: "Hard", pattern: "stack of indices with base", scenario: "Longest balanced substring", companies: "Amazon, Google, Microsoft",
+    question: "<p><code>(</code> and <code>)</code> mattum irukkura string. Longest valid (well-formed) parentheses <b>substring</b>-oda length return pannanum.</p>",
+    example: "Input: s = \")()())\"\nOutput: 4\nWhy: \"()()\"",
+    approach: "<ol><li><b>Brute force:</b> ella substring-um valid-aa check: O(n³) / O(n²).</li><li><b>Stack trick:</b> stack-la indices, bottom-la oru <b>base</b> (last unmatched position). Start-la <code>-1</code> push.</li><li><code>(</code> → index push. <code>)</code> → pop. Ippo stack empty-na indha <code>)</code> unmatched: adha new base-a push. Illana length = <code>i - stack.peek()</code>.</li><li><b>Dry run</b> \")()())\": [-1]; i0 ')' pop → empty → push 0; i1 '(' [0,1]; i2 ')' pop → len 2-0=2; i3 '(' [0,3]; i4 ')' pop → 4-0=4; i5 ')' pop 0 → empty → push 5. Max 4.</li></ol>",
+    code: `int longestValidParentheses(String s) {
+    Deque<Integer> stack = new ArrayDeque<>();
+    stack.push(-1); // base
+    int best = 0;
+    for (int i = 0; i < s.length(); i++) {
+        if (s.charAt(i) == '(') stack.push(i);
+        else {
+            stack.pop();
+            if (stack.isEmpty()) stack.push(i);           // pudhu base
+            else best = Math.max(best, i - stack.peek());
+        }
+    }
+    return best;
+}`,
+    time: "O(n)", space: "O(n)",
+    followUp: "O(1) space: left-to-right and right-to-left rendu pass, open/close counters vechu.",
+  },
+  {
+    no: 34, title: "Trapping Rain Water", source: "LeetCode 42", difficulty: "Hard", pattern: "monotonic decreasing stack (layer by layer)", scenario: "Bounded area between bars", companies: "Amazon, Google, Microsoft, Goldman Sachs",
+    question: "<p>Elevation map <code>height</code> (width 1 bars). Mazhai pinnadi evlo water thengum nu return pannanum.</p>",
+    example: "Input: height = [0,1,0,2,1,0,1,3,2,1,2,1]\nOutput: 6",
+    approach: "<ol><li>Classic answer two pointer (O(1) space); stack version-um interview-la kepaanga, adhu inga.</li><li>Decreasing stack of indices. Pudhu bar top-a vida uyaram-na, top = <b>bottom</b> (pallam). Pop panna apram irukkura top = left wall, current i = right wall.</li><li>Water = <code>(min(leftWall, right) - bottomHeight) × (i - left - 1)</code>. Horizontal layers-a fill pannrom.</li><li><b>Dry run</b> [2,0,2]: push 0, push 1; i=2 (2): pop 1 (bottom 0), left = 0 → (min(2,2)-0) × 1 = 2.</li></ol>",
+    code: `int trap(int[] height) {
+    Deque<Integer> stack = new ArrayDeque<>();
+    int water = 0;
+    for (int i = 0; i < height.length; i++) {
+        while (!stack.isEmpty() && height[stack.peek()] < height[i]) {
+            int bottom = stack.pop();
+            if (stack.isEmpty()) break; // left wall illa, water nikkaadhu
+            int left = stack.peek();
+            int h = Math.min(height[left], height[i]) - height[bottom];
+            water += h * (i - left - 1);
+        }
+        stack.push(i);
+    }
+    return water;
+}`,
+    time: "O(n)", space: "O(n)",
+    followUp: "Two pointer version: leftMax, rightMax vechu O(1) space. Edhu use pannalaam nu kettaa rendaiyum compare pannunga.",
+  },
+  {
+    no: 35, title: "Shortest Subarray with Sum at Least K", source: "LeetCode 862", difficulty: "Hard", pattern: "monotonic deque on prefix sums", scenario: "Negative numbers irukkumbodhu sliding window fail aagum", companies: "Google, Amazon, Goldman Sachs",
+    question: "<p>Integer array <code>nums</code> (<b>negatives irukkalaam</b>) and <code>k</code>. Sum &gt;= k irukkura shortest non-empty subarray length; illana -1.</p>",
+    example: "Input: nums = [2,-1,2], k = 3\nOutput: 3",
+    approach: "<ol><li>Negatives irukkradhaala normal sliding window work aagaadhu (shrink pannina sum increase kooda aagalaam).</li><li>Prefix sum <code>P</code>. Subarray (j, i] sum = <code>P[i] - P[j]</code>. Deque-la increasing prefix indices.</li><li>Front: <code>P[i] - P[front] &gt;= k</code> irukkura varaikkum length update panni pollFirst (adhukku mela short answer andha front-ku varaadhu).</li><li>Back: <code>P[i] &lt;= P[back]</code> na pollLast (i chinnadhum later-um; back ini useless).</li><li><b>Dry run</b> [2,-1,2], P = [0,2,1,3]: i=1 dq[0]; i=2: P=1 &lt;= 2 → pop 1 → [0,2]; i=3: 3-0 &gt;= 3 → len 3, poll 0; 3-1=2 no. Answer 3.</li></ol>",
+    code: `int shortestSubarray(int[] nums, int k) {
+    int n = nums.length, best = Integer.MAX_VALUE;
+    long[] p = new long[n + 1];
+    for (int i = 0; i < n; i++) p[i + 1] = p[i] + nums[i]; // long: overflow safe
+    Deque<Integer> dq = new ArrayDeque<>();
+    for (int i = 0; i <= n; i++) {
+        while (!dq.isEmpty() && p[i] - p[dq.peekFirst()] >= k) best = Math.min(best, i - dq.pollFirst());
+        while (!dq.isEmpty() && p[i] <= p[dq.peekLast()]) dq.pollLast(); // increasing-a vekkrom
+        dq.offerLast(i);
+    }
+    return best == Integer.MAX_VALUE ? -1 : best;
+}`,
+    time: "O(n)", space: "O(n)",
+    followUp: "Ella numbers positive-na simple sliding window (LeetCode 209) podhum: idha yen use pannanum nu explain pannunga.",
+  },
 ]);
