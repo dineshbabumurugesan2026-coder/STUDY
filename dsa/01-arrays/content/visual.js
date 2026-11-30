@@ -92,7 +92,7 @@ DSAKit.visual({
     for (;;) {
       iter++; ops++;
       const cond = i < n;
-      S(5, `Loop check: <code>i &lt; n</code> → <code>${i} &lt; ${n}</code> → <b>${cond}</b>. ${cond ? `Element <code>arr[${i}] = ${arr[i]}</code>-a process pannrom.` : "Ellaa elements-um paathachu, loop mudinjiduchu."}`,
+      S(5, `${iter > 1 ? `<code>i++</code> → i: ${i - 1} → <b>${i}</b>. ` : ""}Loop check: <code>i &lt; n</code> → <code>${i} &lt; ${n}</code> → <b>${cond}</b>. ${cond ? `Element <code>arr[${i}] = ${arr[i]}</code>-a process pannrom.` : "Ellaa elements-um paathachu, loop mudinjiduchu."}`,
         { views: view(cond ? i : null), vars: vars(i), loop: { label: "for i", iter, cond: `i < n (${i} < ${n})`, result: cond }, ops, space: 6 });
       if (!cond) break;
       const lp = { label: "for i", iter, cond: `i < n (${i} < ${n})`, result: true };
@@ -124,9 +124,7 @@ DSAKit.visual({
         S(13, `<code>bestL</code>: ${oL} → <b>${bestL}</b>, <code>bestR</code>: ${oR} → <b>${bestR}</b>. Best subarray ippo <code>arr[${bestL}..${bestR}]</code>.`,
           { views: view(i, { [i]: "ok" }), vars: vars(i), loop: lp, ops, space: 6 });
       }
-      const oldI = i; i++; ops++;
-      S(5, `<code>i++</code> → <code>i</code>: ${oldI} → <b>${i}</b>. Adutha element-ku porom.`,
-        { views: view(i < n ? i : null), vars: vars(i), loop: lp, ops, space: 6 });
+      i++; ops++;
     }
     S(16, n === 0
       ? `Array empty, so <code>Integer.MIN_VALUE</code> return aagum. Interview-la idha edge case-a mention pannunga (illa exception throw pannalaam).`
