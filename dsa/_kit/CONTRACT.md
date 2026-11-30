@@ -1,6 +1,6 @@
 # DSA page contract
 
-Every topic page is built by the `/agent <topic>` pipeline from small files that each sub-agent owns.
+Every topic page is built by the `/dsaagent <topic>` pipeline from small files that each sub-agent owns.
 The shared engine (`dsa-kit.js` + `dsa-kit.css`) renders them, so every page looks and behaves the same.
 Copy the working example in `dsa/_kit/example/` when unsure.
 

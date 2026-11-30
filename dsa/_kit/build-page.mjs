@@ -62,7 +62,7 @@ function buildHub() {
 ${cards}
       </div>
     </section>
-    <p class="kit-foot">Topic page create panna: Claude Code-la <code>/agent &lt;topic&gt;</code></p>
+    <p class="kit-foot">Topic page create panna: Claude Code-la <code>/dsaagent &lt;topic&gt;</code></p>
   </main>
 </body>
 </html>
@@ -79,7 +79,7 @@ function build(slug, { example = false } = {}) {
   const t = topics.find((x) => x.slug === slug);
   let meta = {};
   try { meta = JSON.parse(read("meta.json") || "{}"); } catch (e) { throw new Error("meta.json is not valid JSON: " + e.message); }
-  const script = read("script.html") || '<p class="kit-missing">⚠ Script innum generate aagala. /agent run pannunga.</p>';
+  const script = read("script.html") || '<p class="kit-missing">⚠ Script innum generate aagala. /dsaagent run pannunga.</p>';
   const missing = ["meta.json", "script.html", "visual.js", "complexity.js", "problems.js", "interview.js"].filter((f) => read(f) == null);
   const html = fs.readFileSync(path.join(KIT, "template.html"), "utf8")
     .replaceAll("{{SLUG}}", slug)

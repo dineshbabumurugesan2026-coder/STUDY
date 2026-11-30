@@ -538,7 +538,7 @@
       const sec = document.getElementById(id);
       const body = sec && ($(".kit-body", sec) || sec);
       if (body && !body.children.length && !registry[id === "gfg" ? "interview" : id]) {
-        body.append(el("p", { class: "kit-missing" }, "⚠ Indha part innum generate aagala. /agent run pannunga."));
+        body.append(el("p", { class: "kit-missing" }, "⚠ Indha part innum generate aagala. /dsaagent run pannunga."));
       }
     }
   }

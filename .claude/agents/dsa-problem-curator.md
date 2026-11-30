@@ -1,6 +1,6 @@
 ---
 name: dsa-problem-curator
-description: Researches the internet and curates the practice problem list for a DSA topic page (content/problems.js), covering every scenario, with verified links. Used by the /agent pipeline.
+description: Researches the internet and curates the practice problem list for a DSA topic page (content/problems.js), covering every scenario, with verified links. Used by the /dsaagent pipeline.
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch
 model: inherit
 skills:

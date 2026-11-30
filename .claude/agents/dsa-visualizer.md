@@ -1,6 +1,6 @@
 ---
 name: dsa-visualizer
-description: Builds the interactive 3-scenario step-by-step animation for a DSA topic page (content/visual.js) with loop and variable tracking, plus its Java test. Used by the /agent pipeline.
+description: Builds the interactive 3-scenario step-by-step animation for a DSA topic page (content/visual.js) with loop and variable tracking, plus its Java test. Used by the /dsaagent pipeline.
 tools: Read, Write, Edit, Glob, Grep, Bash
 model: inherit
 skills:

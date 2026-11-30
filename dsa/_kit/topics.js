@@ -1,5 +1,5 @@
 /* All DSA topics. Every page builds its "other topics" links from this list.
- * ready: true  -> dsa/<slug>/index.html exists (the /agent pipeline sets this)
+ * ready: true  -> dsa/<slug>/index.html exists (the /dsaagent pipeline sets this)
  * ready: false -> link falls back to the topic README on GitHub
  */
 window.DSA_TOPICS = [

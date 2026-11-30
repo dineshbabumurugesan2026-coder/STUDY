@@ -1,11 +1,11 @@
 ---
-name: agent
-description: DSA page generator. Run as /agent <topic> (e.g. /agent sliding window, /agent 07, /agent all). Orchestrates the DSA sub-agents to build a complete Tanglish + Java learning page for that topic (script, 3-scenario animated visual, live complexity flow, problem list, interview questions, numbered GeeksforGeeks list, links to every other topic), tests it, and regenerates anything missing or broken.
+name: dsaagent
+description: DSA page generator. Run as /dsaagent <topic> (e.g. /dsaagent sliding window, /dsaagent 07, /dsaagent all). Orchestrates the DSA sub-agents to build a complete Tanglish + Java learning page for that topic (script, 3-scenario animated visual, live complexity flow, problem list, interview questions, numbered GeeksforGeeks list, links to every other topic), tests it, and regenerates anything missing or broken.
 argument-hint: <topic name or number | all>
 disable-model-invocation: true
 ---
 
-# /agent: DSA topic page orchestrator
+# /dsaagent: DSA topic page orchestrator
 
 Topic requested: **$ARGUMENTS**
 

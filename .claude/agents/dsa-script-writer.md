@@ -1,6 +1,6 @@
 ---
 name: dsa-script-writer
-description: Writes the Tanglish lesson script for a DSA topic page (content/script.html) and its Java template tests. Used by the /agent pipeline.
+description: Writes the Tanglish lesson script for a DSA topic page (content/script.html) and its Java template tests. Used by the /dsaagent pipeline.
 tools: Read, Write, Edit, Glob, Grep, Bash
 model: inherit
 skills:

@@ -1,6 +1,6 @@
 ---
 name: dsa-qa-tester
-description: Tests a generated DSA topic page: runs the Java tests, the page checker (browser + links) and a manual correctness review, and reports failures per owner agent. Used by the /agent pipeline.
+description: Tests a generated DSA topic page: runs the Java tests, the page checker (browser + links) and a manual correctness review, and reports failures per owner agent. Used by the /dsaagent pipeline.
 tools: Read, Glob, Grep, Bash
 model: inherit
 skills:

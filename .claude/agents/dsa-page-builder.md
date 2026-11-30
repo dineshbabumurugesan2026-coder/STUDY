@@ -1,6 +1,6 @@
 ---
 name: dsa-page-builder
-description: Assembles and builds the final HTML page for a DSA topic (meta.json + build-page.mjs), keeps links to all other DSA topic pages and the hub page in sync. Used by the /agent pipeline.
+description: Assembles and builds the final HTML page for a DSA topic (meta.json + build-page.mjs), keeps links to all other DSA topic pages and the hub page in sync. Used by the /dsaagent pipeline.
 tools: Read, Write, Edit, Glob, Grep, Bash
 model: inherit
 skills:

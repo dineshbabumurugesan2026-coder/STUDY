@@ -1,6 +1,6 @@
 ---
 name: dsa-interview-coach
-description: Writes interview questions with Tanglish answers and the numbered GeeksforGeeks practice list for a DSA topic page (content/interview.js), with verified links. Used by the /agent pipeline.
+description: Writes interview questions with Tanglish answers and the numbered GeeksforGeeks practice list for a DSA topic page (content/interview.js), with verified links. Used by the /dsaagent pipeline.
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch
 model: inherit
 skills:

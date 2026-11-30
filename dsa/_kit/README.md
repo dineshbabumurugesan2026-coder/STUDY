@@ -1,13 +1,13 @@
-# DSA agent pipeline (`/agent <topic>`)
+# DSA agent pipeline (`/dsaagent <topic>`)
 
-Type `/agent <topic>` in Claude Code (opened in this repo) and a team of sub-agents builds a full
+Type `/dsaagent <topic>` in Claude Code (opened in this repo) and a team of sub-agents builds a full
 learning page for that topic: **Tanglish** explanations, **Java** code, tested.
 
 ```
-/agent sliding window      → dsa/05-sliding-window/index.html
-/agent 07                  → dsa/07-binary-search/index.html
-/agent kadane              → arrays page, centred on Kadane's algorithm
-/agent all                 → every topic that has no page yet (long!)
+/dsaagent sliding window      → dsa/05-sliding-window/index.html
+/dsaagent 07                  → dsa/07-binary-search/index.html
+/dsaagent kadane              → arrays page, centred on Kadane's algorithm
+/dsaagent all                 → every topic that has no page yet (long!)
 ```
 
 ## What each page has
@@ -24,12 +24,12 @@ learning page for that topic: **Tanglish** explanations, **Java** code, tested.
 | ✔ | Tests: Java tests compiled and run, browser checks, link checks, manual review | `dsa-qa-tester` | `dsa-qa` |
 | ↻ | Regenerates anything missing or broken, up to 3 rounds | `dsa-page-fixer` | `dsa-fix` |
 
-All agents also load `dsa-house-style` (Tanglish voice + Java rules). The orchestrator is the `agent` skill.
+All agents also load `dsa-house-style` (Tanglish voice + Java rules). The orchestrator is the `dsaagent` skill.
 
 ## Flow
 
 ```
-/agent <topic>
+/dsaagent <topic>
   Phase 0  resolve topic, read dsa/<slug>/README.md
   Phase 1  script-writer ┐
            visualizer    ├ parallel
@@ -46,7 +46,7 @@ All agents also load `dsa-house-style` (Tanglish voice + Java rules). The orches
 
 | Path | What |
 |---|---|
-| `.claude/skills/agent/SKILL.md` | the `/agent` orchestrator |
+| `.claude/skills/dsaagent/SKILL.md` | the `/dsaagent` orchestrator |
 | `.claude/skills/dsa-*/SKILL.md` | one skill per sub-agent + shared house style |
 | `.claude/agents/dsa-*.md` | the 8 sub-agents |
 | `dsa/_kit/CONTRACT.md` | file formats every agent follows |

@@ -1,6 +1,6 @@
 ---
 name: dsa-complexity-animator
-description: Writes the real-time time and space complexity section of a DSA topic page (content/complexity.js), tied to the visualizer. Used by the /agent pipeline after the visualizer.
+description: Writes the real-time time and space complexity section of a DSA topic page (content/complexity.js), tied to the visualizer. Used by the /dsaagent pipeline after the visualizer.
 tools: Read, Write, Edit, Glob, Grep, Bash
 model: inherit
 skills:

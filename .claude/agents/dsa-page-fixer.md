@@ -1,6 +1,6 @@
 ---
 name: dsa-page-fixer
-description: Regenerates missing or broken parts of a DSA topic page from the QA report, keeping passing parts unchanged. Used by the /agent pipeline when QA fails.
+description: Regenerates missing or broken parts of a DSA topic page from the QA report, keeping passing parts unchanged. Used by the /dsaagent pipeline when QA fails.
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch
 model: inherit
 skills:
