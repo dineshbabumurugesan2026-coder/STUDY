@@ -183,4 +183,201 @@ int guessNumber(int n) {
 }`,
     time: "O(log n)", space: "O(1)",
   },
+  {
+    no: 11, title: "Find First and Last Position of Element in Sorted Array", source: "LeetCode 34", difficulty: "Medium", pattern: "first / last occurrence", scenario: "Duplicates irukkum podhu boundary", mustDo: true, companies: "Google, Facebook, Amazon, LinkedIn",
+    question: "<p>Non-decreasing sorted array <code>nums</code> (duplicates irukkum) and <code>target</code>. Target-oda first and last index-a <code>[first, last]</code>-a return pannanum. Illana <code>[-1, -1]</code>. O(log n) venum.</p>",
+    example: "Input: nums = [5,7,7,8,8,10], target = 8\nOutput: [3,4]",
+    approach: "<ol><li><b>Brute:</b> linear scan O(n). Or oru binary search panni match kidaichadhum left/right expand pannalaam, aana ellam 8 aa irundha O(n) aagidum.</li><li><b>Optimal:</b> rendu binary search. Match aanaalum stop pannama: first-ku <code>ans = mid; hi = mid - 1</code> (innum left-la irukkaa?), last-ku <code>ans = mid; lo = mid + 1</code>.</li><li><b>Dry run first</b> t=8: lo=0,hi=5 → mid=2 (7 &lt; 8) lo→3. mid=4 (8) ans=4, hi→3. mid=3 (8) ans=3, hi→2. Stop → 3.</li><li><b>Dry run last</b>: mid=2 lo→3. mid=4 (8) ans=4, lo→5. mid=5 (10) hi→4. Stop → 4.</li><li>Count of occurrences venum na <code>last - first + 1</code>.</li></ol>",
+    code: `int[] searchRange(int[] nums, int target) {
+    return new int[]{bound(nums, target, true), bound(nums, target, false)};
+}
+int bound(int[] nums, int target, boolean first) {
+    int lo = 0, hi = nums.length - 1, ans = -1;
+    while (lo <= hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (nums[mid] == target) {
+            ans = mid;                          // candidate save pannu
+            if (first) hi = mid - 1; else lo = mid + 1;   // innum thallu
+        } else if (nums[mid] < target) lo = mid + 1;
+        else hi = mid - 1;
+    }
+    return ans;
+}`,
+    time: "O(log n)", space: "O(1)",
+    followUp: "Count occurrences of x in sorted array (GFG favourite) = last - first + 1. lowerBound(x) and lowerBound(x+1) vachum pannalaam.",
+  },
+  {
+    no: 12, title: "Search in Rotated Sorted Array", source: "LeetCode 33", difficulty: "Medium", pattern: "rotated: find sorted half", scenario: "Sorted array rotate aagirukku, distinct", mustDo: true, companies: "Amazon, Microsoft, Facebook, Flipkart",
+    question: "<p>Distinct values sorted array oru unknown pivot-la rotate aagirukku (e.g. <code>[0,1,2,4,5,6,7]</code> → <code>[4,5,6,7,0,1,2]</code>). Target index return pannanum, illana -1. O(log n).</p>",
+    example: "Input: nums = [4,5,6,7,0,1,2], target = 0\nOutput: 4",
+    approach: "<ol><li>Brute: linear O(n). Pivot kandupidichu rendu binary search-um panna mudiyum, aana one-pass cleaner.</li><li><b>Key observation:</b> edhu mid-a irundhaalum, [lo..mid] or [mid..hi] - idhula oru paadhi kandippa sorted-a irukkum.</li><li><code>nums[lo] &lt;= nums[mid]</code> na left sorted. Target <code>nums[lo] &lt;= target &lt; nums[mid]</code> range-la irundha hi = mid - 1, illana lo = mid + 1.</li><li>Illana right sorted. <code>nums[mid] &lt; target &lt;= nums[hi]</code> na lo = mid + 1, illana hi = mid - 1.</li><li><b>Dry run</b> t=0: lo=0,hi=6, mid=3 (7). Left [4..7] sorted, 0 andha range-la illa → lo 0→4. mid=5 (1). nums[4]=0 &lt;= 1 left sorted, 0 in [0,1) → hi 6→4. mid=4 (0) == target → 4.</li></ol>",
+    code: `int search(int[] nums, int target) {
+    int lo = 0, hi = nums.length - 1;
+    while (lo <= hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (nums[mid] == target) return mid;
+        if (nums[lo] <= nums[mid]) {                       // left paadhi sorted
+            if (nums[lo] <= target && target < nums[mid]) hi = mid - 1;
+            else lo = mid + 1;
+        } else {                                           // right paadhi sorted
+            if (nums[mid] < target && target <= nums[hi]) lo = mid + 1;
+            else hi = mid - 1;
+        }
+    }
+    return -1;
+}`,
+    time: "O(log n)", space: "O(1)",
+    followUp: "<code>&lt;=</code> in <code>nums[lo] &lt;= nums[mid]</code> yen? lo == mid aagura 2-element case-ku. Duplicates irundha → next problem (LeetCode 81).",
+  },
+  {
+    no: 13, title: "Search in Rotated Sorted Array II", source: "LeetCode 81", difficulty: "Medium", pattern: "rotated with duplicates", scenario: "Duplicates irundha sorted half theriyaadhu", companies: "Amazon, Microsoft",
+    question: "<p>LeetCode 33 maadhiri dhaan, aana array-la <b>duplicates</b> irukkalaam. Target irukka illaiyaa nu boolean return pannanum.</p>",
+    example: "Input: nums = [2,5,6,0,0,1,2], target = 0\nOutput: true",
+    approach: "<ol><li>Problem: <code>nums[lo] == nums[mid] == nums[hi]</code> (e.g. [1,0,1,1,1]) aana endha paadhi sorted nu solla mudiyaadhu.</li><li>Fix: andha case-la <code>lo++</code>, <code>hi--</code> panni shrink pannrom. nums[lo], nums[hi] target illa nu already theriyum (mid kooda equal, mid != target).</li><li>Matha case ellam LeetCode 33 logic dhaan.</li><li><b>Worst case</b> [1,1,1,1,...,1,2,1] maadhiri irundha O(n) aagum. Interview-la idha kandippa sollunga.</li></ol>",
+    code: `boolean search(int[] nums, int target) {
+    int lo = 0, hi = nums.length - 1;
+    while (lo <= hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (nums[mid] == target) return true;
+        if (nums[lo] == nums[mid] && nums[mid] == nums[hi]) { lo++; hi--; continue; }  // decide panna mudiyaadhu, shrink
+        if (nums[lo] <= nums[mid]) {
+            if (nums[lo] <= target && target < nums[mid]) hi = mid - 1;
+            else lo = mid + 1;
+        } else {
+            if (nums[mid] < target && target <= nums[hi]) lo = mid + 1;
+            else hi = mid - 1;
+        }
+    }
+    return false;
+}`,
+    time: "O(log n) average, O(n) worst", space: "O(1)",
+  },
+  {
+    no: 14, title: "Find Minimum in Rotated Sorted Array", source: "LeetCode 153", difficulty: "Medium", pattern: "rotated: compare with hi", scenario: "Rotation point / pivot kandupidi", mustDo: true, companies: "Amazon, Microsoft, Facebook",
+    question: "<p>Distinct sorted array 1 to n times rotate aagirukku. Minimum element return pannanum, O(log n)-la.</p>",
+    example: "Input: nums = [3,4,5,1,2]\nOutput: 1",
+    approach: "<ol><li>Minimum = rotation point. Adhuku left-la ellam periya, right-la ellam chinna 'second sorted part'.</li><li><code>nums[mid] &gt; nums[hi]</code> na mid first (periya) part-la irukku → min right-la: <code>lo = mid + 1</code>.</li><li>Illana mid second part-la, mid dhaan min-a irukkalaam → <code>hi = mid</code> (drop pannakoodadhu).</li><li><code>lo &lt; hi</code> loop, end-la <code>nums[lo]</code>.</li><li><b>Dry run</b> [3,4,5,1,2]: lo=0,hi=4, mid=2 (5 &gt; 2) lo→3. mid=3 (1 &lt;= 2) hi→3. lo==hi → nums[3]=1.</li><li>Yen hi kooda compare, lo kooda illa? Rotate aagaadha array [1,2,3]-la lo compare confuse aagum; hi compare eppovume correct.</li></ol>",
+    code: `int findMin(int[] nums) {
+    int lo = 0, hi = nums.length - 1;
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (nums[mid] > nums[hi]) lo = mid + 1;   // min right side-la
+        else hi = mid;                            // mid-um candidate
+    }
+    return nums[lo];
+}`,
+    time: "O(log n)", space: "O(1)",
+    followUp: "Array evlo times rotate aagirukku? = min-oda index (lo). Duplicates irundha → LeetCode 154 (Hard section).",
+  },
+  {
+    no: 15, title: "Find Peak Element", source: "LeetCode 162", difficulty: "Medium", pattern: "peak: compare mid with mid+1", scenario: "Unsorted array-la kooda binary search", mustDo: true, companies: "Google, Facebook, Microsoft, Uber",
+    question: "<p>Array <code>nums</code>, adjacent elements equal illa. Peak = neighbours rendaiyum vida strictly periya element. <code>nums[-1] = nums[n] = -∞</code>. Edhaavadhu oru peak index return pannanum, O(log n)-la.</p>",
+    example: "Input: nums = [1,2,1,3,5,6,4]\nOutput: 5 (or 1)\nWhy: nums[5]=6 > 5 and > 4",
+    approach: "<ol><li>Brute: linear scan, first i where nums[i] &gt; nums[i+1] → O(n).</li><li><b>Mountain climbing analogy:</b> neenga nikkura idathula right side mela pogudhu na, right-la kandippa oru peak irukkum (edges -∞ adhanala ultimately keezha irangiyae aaganum).</li><li><code>nums[mid] &lt; nums[mid+1]</code> → lo = mid + 1. Illana mid itself peak-a irukkalaam → hi = mid.</li><li><b>Dry run</b> [1,2,1,3,5,6,4]: lo=0,hi=6, mid=3 (3 &lt; 5) lo→4. mid=5 (6 &gt; 4) hi→5. mid=4 (5 &lt; 6) lo→5. lo==hi → 5.</li><li>Array sorted illa, aana 'edha paadhi-la answer guaranteed' nu sollamudiyudhu: adhu dhaan binary search-ku venum.</li></ol>",
+    code: `int findPeakElement(int[] nums) {
+    int lo = 0, hi = nums.length - 1;
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (nums[mid] < nums[mid + 1]) lo = mid + 1;   // uphill, peak right-la
+        else hi = mid;                                 // downhill, peak mid or left
+    }
+    return lo;
+}`,
+    time: "O(log n)", space: "O(1)",
+    followUp: "2D version: Find a Peak Element II (LeetCode 1901): column-la max row edu, rows-la binary search, O(m log n).",
+  },
+  {
+    no: 16, title: "Peak Index in a Mountain Array", source: "LeetCode 852", difficulty: "Medium", pattern: "bitonic array", scenario: "Increase apram decrease (bitonic)", companies: "Google, Amazon",
+    question: "<p>Mountain array: strictly increase aagi oru peak-la apram strictly decrease. Peak index return pannanum, O(log n).</p>",
+    example: "Input: arr = [0,2,5,3,1]\nOutput: 2",
+    approach: "<ol><li>Bitonic array = exactly one peak. LeetCode 162 template appadiye work aagum.</li><li><code>arr[mid] &lt; arr[mid+1]</code> na increasing slope-la irukkom → lo = mid + 1. Illana hi = mid.</li><li><b>Dry run</b> [0,2,5,3,1]: mid=2 (5 &gt; 3) hi→2. mid=1 (2 &lt; 5) lo→2. → 2.</li></ol>",
+    code: `int peakIndexInMountainArray(int[] arr) {
+    int lo = 0, hi = arr.length - 1;
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (arr[mid] < arr[mid + 1]) lo = mid + 1;   // innum mela pogudhu
+        else hi = mid;
+    }
+    return lo;
+}`,
+    time: "O(log n)", space: "O(1)",
+    followUp: "Bitonic array-la oru target thedanum na: peak kandupidi, apram ascending left-la, descending right-la rendu binary search (LeetCode 1095, Hard section).",
+  },
+  {
+    no: 17, title: "Search a 2D Matrix", source: "LeetCode 74", difficulty: "Medium", pattern: "2D as flattened 1D", scenario: "Fully sorted matrix (row by row)", mustDo: true, companies: "Amazon, Microsoft, Bloomberg",
+    question: "<p>m x n matrix: ovvoru row-um sorted, ovvoru row-oda first element previous row-oda last element-a vida periyadhu. Target irukkaa nu return pannanum. O(log(m*n)).</p>",
+    example: "Input: matrix = [[1,3,5,7],[10,11,16,20],[23,30,34,60]], target = 3\nOutput: true",
+    approach: "<ol><li>Brute O(m*n). Row-wise binary search O(m log n).</li><li>Matrix-a row by row padichaa adhu oru single sorted array of size m*n maadhiri dhaan. Index <code>k</code> → <code>row = k / n</code>, <code>col = k % n</code>.</li><li><code>lo = 0, hi = m*n - 1</code>, classic binary search.</li><li><b>Dry run</b> t=3: lo=0,hi=11, mid=5 → (1,1)=11 &gt; 3 hi→4. mid=2 → (0,2)=5 &gt; 3 hi→1. mid=0 → 1 &lt; 3 lo→1. mid=1 → (0,1)=3 → true.</li></ol>",
+    code: `boolean searchMatrix(int[][] matrix, int target) {
+    int m = matrix.length, n = matrix[0].length;
+    int lo = 0, hi = m * n - 1;
+    while (lo <= hi) {
+        int mid = lo + (hi - lo) / 2;
+        int val = matrix[mid / n][mid % n];   // 1D index -> (row, col)
+        if (val == target) return true;
+        if (val < target) lo = mid + 1;
+        else hi = mid - 1;
+    }
+    return false;
+}`,
+    time: "O(log(m·n))", space: "O(1)",
+  },
+  {
+    no: 18, title: "Search a 2D Matrix II", source: "LeetCode 240", difficulty: "Medium", pattern: "staircase search (top-right corner)", scenario: "Rows and columns separately sorted", companies: "Amazon, Microsoft, Google, Apple",
+    question: "<p>m x n matrix: ovvoru row-um left→right sorted, ovvoru column-um top→bottom sorted (aana row end &lt; next row start nu guarantee illa). Target irukkaa?</p>",
+    example: "Input: matrix = [[1,4,7,11],[2,5,8,12],[3,6,9,16],[10,13,14,17]], target = 5\nOutput: true",
+    approach: "<ol><li>Flatten trick inga work aagaadhu. Ovvoru row-laym binary search → O(m log n), okay but better irukku.</li><li><b>Top-right corner</b>-la start pannunga: adhu row-la max, column-la min. Idhu oru BST root maadhiri.</li><li><code>val &gt; target</code> → andha column fulla periyadhu, <code>col--</code>. <code>val &lt; target</code> → andha row fulla chinnadhu, <code>row++</code>.</li><li><b>Dry run</b> t=5: (0,3)=11 &gt; 5 col→2. 7 &gt; 5 col→1. 4 &lt; 5 row→1. (1,1)=5 → true.</li><li>Ovvoru step-um oru row or column eliminate → O(m + n).</li></ol>",
+    code: `boolean searchMatrix(int[][] matrix, int target) {
+    int row = 0, col = matrix[0].length - 1;       // top-right corner
+    while (row < matrix.length && col >= 0) {
+        int val = matrix[row][col];
+        if (val == target) return true;
+        if (val > target) col--;    // column fulla periyadhu
+        else row++;                 // row fulla chinnadhu
+    }
+    return false;
+}`,
+    time: "O(m + n)", space: "O(1)",
+    followUp: "Interviewer kekalaam: idhu binary search illaye? Elimination idea same dhaan (search space-a cut pannrom), O(m log n) version-um sollunga.",
+  },
+  {
+    no: 19, title: "Single Element in a Sorted Array", source: "LeetCode 540", difficulty: "Medium", pattern: "index parity", scenario: "Pair pattern break aagura idam", mustDo: true, companies: "Google, Amazon, Microsoft",
+    question: "<p>Sorted array-la ovvoru element-um exactly rendu dhadava varum, oru element mattum once. Adha O(log n) time, O(1) space-la kandupidikkanum.</p>",
+    example: "Input: nums = [1,1,2,3,3,4,4,8,8]\nOutput: 2",
+    approach: "<ol><li>Brute: XOR of all → O(n). Or pairs-a step 2-la check.</li><li><b>Observation:</b> single element-ku munnaadi pairs (even, odd) index-la start aagum: nums[0]=nums[1], nums[2]=nums[3]... Single-ku apram pairs (odd, even)-la shift aagidum.</li><li>mid-a even aakkunga (odd-na mid--). <code>nums[mid] == nums[mid+1]</code> na pattern innum correct → single right-la, <code>lo = mid + 2</code>. Illana single mid or left → <code>hi = mid</code>.</li><li><b>Dry run</b> [1,1,2,3,3,4,4,8,8]: lo=0,hi=8, mid=4 (even), nums[4]=3 != nums[5]=4 → hi→4. mid=2, nums[2]=2 != 3 → hi→2. mid=1→0, nums[0]==nums[1] → lo→2. lo==hi → nums[2]=2.</li></ol>",
+    code: `int singleNonDuplicate(int[] nums) {
+    int lo = 0, hi = nums.length - 1;
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (mid % 2 == 1) mid--;                     // mid-a even index aakku
+        if (nums[mid] == nums[mid + 1]) lo = mid + 2; // pair correct, single right-la
+        else hi = mid;                               // pattern break, single mid or left
+    }
+    return nums[lo];
+}`,
+    time: "O(log n)", space: "O(1)",
+  },
+  {
+    no: 20, title: "Koko Eating Bananas", source: "LeetCode 875", difficulty: "Medium", pattern: "on answer: minimum feasible", scenario: "Smallest speed / rate", mustDo: true, companies: "Google, Amazon, Airbnb, Flipkart",
+    question: "<p><code>piles[i]</code> bananas, <code>h</code> hours. Koko oru hour-la oru pile-la irundhu max <code>k</code> bananas saapidum (pile k-ai vida chinnadha irundha andha hour waste). h hours-kulla ellam mudikka venum aana minimum integer speed <code>k</code> return pannanum.</p>",
+    example: "Input: piles = [3,6,7,11], h = 8\nOutput: 4\nWhy: k=4 → 1+2+2+3 = 8 hours. k=3 → 1+2+3+4 = 10 > 8",
+    approach: "<ol><li><b>Brute:</b> k = 1, 2, 3, ... max(piles) varaikkum try, ovvonnukum O(n) hours count → O(n · max).</li><li><b>Monotonic:</b> speed k work aana, k+1, k+2... ellam work aagum. F F F T T T → first T thedanum.</li><li>Answer range: <code>lo = 1</code> (minimum possible speed), <code>hi = max(piles)</code> (idhukku mela speed vechaalum hours kammi aagaadhu).</li><li><code>hours(k) = sum of ceil(p / k)</code> = <code>(p + k - 1) / k</code>. long-la sum pannunga (overflow).</li><li><b>Dry run</b>: lo=1,hi=11 → mid=6: 1+1+2+2=6 &lt;= 8 → hi→6. mid=3: 1+2+3+4=10 &gt; 8 → lo→4. mid=5: 1+2+2+3=8 ok → hi→5. mid=4: 8 ok → hi→4. lo==hi → 4.</li></ol>",
+    code: `int minEatingSpeed(int[] piles, int h) {
+    int lo = 1, hi = 0;
+    for (int p : piles) hi = Math.max(hi, p);
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (canFinish(piles, h, mid)) hi = mid;   // mid speed podhum, innum kammi try
+        else lo = mid + 1;                        // podaadhu, speed ethu
+    }
+    return lo;
+}
+boolean canFinish(int[] piles, int h, int k) {
+    long hours = 0;
+    for (int p : piles) hours += (p + k - 1) / k;   // ceil(p / k)
+    return hours <= h;
+}`,
+    time: "O(n log max)", space: "O(1)",
+    followUp: "Template: 'minimum X such that possible(X)'. Idhe structure Ship Packages, Bouquets, Smallest Divisor ellathukkum.",
+  },
 ]);
