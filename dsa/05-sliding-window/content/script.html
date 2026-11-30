@@ -1,0 +1,205 @@
+<h3>🎯 Idhu enna?</h3>
+<p><b>Sliding window</b> na array or string-la oru <b>continuous part</b> (subarray / substring) mela oru "jannal" (window) vachi, adha left-la irundhu right-ku <b>slide</b> panra technique. Brute force-la ovvoru subarray-aiyum fresh-a calculate pannuvom, adhu O(n²) or O(n·k). Sliding window-la window move aagum podhu <b>right-la pudhusa vara oru element-a add</b> pannrom, <b>left-la poradha oru element-a remove</b> pannrom. Middle-la irukkura elements-a thirumba thirumba calculate panna vendiyadhu illa, adhanala total O(n) dhaan.</p>
+<p>Rendu type irukku: <b>fixed-size window</b> (size k eppovum same) and <b>variable-size window</b> (condition-ku yetha maadhiri right-la expand, left-la shrink).</p>
+<div class="kit-box">🧠 Real life: Train jannal-la irundhu veliya paakreenga nu vachukonga. Train move aaga aaga, munnaadi pudhu maram (tree) jannal-kulla varudhu, pinnaadi oru maram veliya poyidudhu. Jannal-la theriyura ellaa marathaiyum thirumba count panna maateenga, "oru pudhusu vandhuchu, oru pazhasu poochu" nu mattum update pannuveenga. Adhu dhaan sliding window!</div>
+
+<h3>🤔 Eppo use pannanum?</h3>
+<ul>
+  <li>Question-la <b>"subarray"</b>, <b>"substring"</b>, <b>"contiguous"</b>, <b>"consecutive"</b> maadhiri words irundha, first sliding window yosinga.</li>
+  <li><b>"Longest / maximum length ... such that"</b> → variable window, valid-a irukkura varaikkum expand pannu.</li>
+  <li><b>"Shortest / minimum length ... with sum ≥ target"</b> → variable window, valid aana udane shrink panni minimum edu.</li>
+  <li><b>"Every window of size k"</b>, "average of k consecutive" → fixed window.</li>
+  <li><b>"At most K distinct"</b>, <b>"exactly K"</b>, "at most k zeros flip" → count map + window, exactly K-ku at-most trick.</li>
+  <li><b>"Anagram / permutation of p in s"</b> → fixed window of size p.length() + frequency count.</li>
+  <li><b>"Max / min in every window of size k"</b> → monotonic deque.</li>
+  <li>Constraints n = 10<sup>5</sup> irundha O(n²) TLE aagum, O(n) expected nu artham.</li>
+  <li>⚠️ Array-la <b>negative numbers</b> irundhu "sum = k" kekuraanga na, sliding window illa, <b>prefix sum + HashMap</b> dhaan.</li>
+</ul>
+
+<h3>🧠 Core idea step by step</h3>
+<ol>
+  <li><code>left = 0</code>, window state (sum / count map / distinct count) empty-a start pannrom.</li>
+  <li><code>right</code> pointer-a 0 to n-1 varaikkum move pannrom. Ovvoru step-layum <code>arr[right]</code>-a window-la <b>add</b> pannrom (sum += arr[right], or freq[arr[right]]++).</li>
+  <li>Window <b>invalid</b> aagiduchu na (sum &gt; target, duplicate vandhuchu, distinct &gt; k), <b>while</b> loop-la <code>arr[left]</code>-a remove panni <code>left++</code> pannrom. Valid aagura varaikkum shrink.</li>
+  <li>Ippo window <code>[left, right]</code> valid. Answer update pannrom: length = <code>right - left + 1</code>.</li>
+  <li>Fixed window-la: <code>right - left + 1 &gt; k</code> aana udane oru element mattum remove pannrom, so window size eppovum k.</li>
+  <li>Why O(n)? <code>left</code> and <code>right</code> rendum <b>forward mattum</b> move aagum, ovvonnum max n times. Total 2n steps = O(n), while loop inside irundhaalum.</li>
+</ol>
+
+<h3>☕ Java template</h3>
+<p><b>Variable window (longest valid):</b> idhu dhaan master template. "add right → while invalid shrink left → answer update".</p>
+<pre class="kit-code"><code>int longestValid(int[] arr, int k) {
+    // example condition: window-la max k distinct values
+    Map&lt;Integer, Integer&gt; freq = new HashMap&lt;&gt;();
+    int left = 0, best = 0;
+    for (int right = 0; right &lt; arr.length; right++) {
+        freq.merge(arr[right], 1, Integer::sum);          // right element-a add pannu
+        while (freq.size() &gt; k) {                          // invalid aana shrink pannu
+            int x = arr[left];
+            freq.merge(x, -1, Integer::sum);
+            if (freq.get(x) == 0) freq.remove(x);
+            left++;
+        }
+        best = Math.max(best, right - left + 1);           // ippo valid, answer update
+    }
+    return best;
+}</code></pre>
+<p><b>Fixed window (size k):</b> first k elements sum, apram ovvoru step-la +right −left.</p>
+<pre class="kit-code"><code>int maxSum(int[] arr, int k) {
+    int n = arr.length;
+    if (k &lt;= 0 || k &gt; n) return 0;
+    int sum = 0;
+    for (int i = 0; i &lt; k; i++) sum += arr[i];      // first window
+    int best = sum;
+    for (int right = k; right &lt; n; right++) {
+        sum += arr[right] - arr[right - k];          // pudhusu add, pazhasu remove
+        best = Math.max(best, sum);
+    }
+    return best;
+}</code></pre>
+
+<h3>🔀 Variations / patterns</h3>
+<p><b>1. Fixed-size window (Maximum Average Subarray, Contains Duplicate II):</b> size k fixed. Window k-a thaandina udane left element-a remove pannrom. Contains Duplicate II-la window = last k elements-oda HashSet.</p>
+<pre class="kit-code"><code>boolean containsNearbyDuplicate(int[] nums, int k) {
+    Set&lt;Integer&gt; window = new HashSet&lt;&gt;();
+    for (int right = 0; right &lt; nums.length; right++) {
+        if (!window.add(nums[right])) return true;       // already window-la irukku
+        if (window.size() &gt; k) window.remove(nums[right - k]); // size k-a maintain pannu
+    }
+    return false;
+}</code></pre>
+
+<p><b>2. Variable window, longest (Longest Substring Without Repeating Characters):</b> duplicate vandha, adhu poga varaikkum left-a shrink pannrom.</p>
+<pre class="kit-code"><code>int lengthOfLongestSubstring(String s) {
+    int[] count = new int[128];
+    int left = 0, best = 0;
+    for (int right = 0; right &lt; s.length(); right++) {
+        char c = s.charAt(right);
+        count[c]++;
+        while (count[c] &gt; 1) {                 // duplicate irukku, shrink
+            count[s.charAt(left)]--;
+            left++;
+        }
+        best = Math.max(best, right - left + 1);
+    }
+    return best;
+}</code></pre>
+
+<p><b>3. Variable window, shortest (Minimum Size Subarray Sum):</b> inga valid aana udane answer edukkrom, apram shrink panni innum chinna window try pannrom. Answer update <b>while loop-kulla</b> varum.</p>
+<pre class="kit-code"><code>int minSubArrayLen(int target, int[] nums) {
+    int left = 0, sum = 0, best = Integer.MAX_VALUE;
+    for (int right = 0; right &lt; nums.length; right++) {
+        sum += nums[right];
+        while (sum &gt;= target) {                       // valid, shrink panni minimum thedu
+            best = Math.min(best, right - left + 1);
+            sum -= nums[left++];
+        }
+    }
+    return best == Integer.MAX_VALUE ? 0 : best;
+}</code></pre>
+
+<p><b>4. Count map + "matched" counter (Find All Anagrams, Permutation in String, Minimum Window Substring):</b> need[] array-la p-oda frequency vachukonga. <code>matched</code> = ippo window-la full-a satisfy aana chars count. Ovvoru step-la full map-a compare pannama, matched mattum O(1)-la update pannrom.</p>
+<pre class="kit-code"><code>String minWindow(String s, String t) {
+    int[] need = new int[128];
+    for (char c : t.toCharArray()) need[c]++;
+    int required = t.length(), left = 0, start = 0, best = Integer.MAX_VALUE;
+    for (int right = 0; right &lt; s.length(); right++) {
+        if (need[s.charAt(right)]-- &gt; 0) required--;    // useful char match aachu
+        while (required == 0) {                          // ellaa chars-um cover aachu
+            if (right - left + 1 &lt; best) { best = right - left + 1; start = left; }
+            if (++need[s.charAt(left++)] &gt; 0) required++; // useful char poyiduchu
+        }
+    }
+    return best == Integer.MAX_VALUE ? "" : s.substring(start, start + best);
+}</code></pre>
+<p>Anagram-ku idhe idea, aana window size fixed = p.length(). <code>matched == p.length()</code> aana podhu left index-a answer-la add pannunga.</p>
+
+<p><b>5. "At most K" trick (Max Consecutive Ones III, Fruit Into Baskets, Longest Repeating Character Replacement):</b> window-la "bad" count ≤ k irukkura varaikkum expand. Character Replacement-la condition: <code>windowLen - maxFreq &gt; k</code> aana shrink.</p>
+<pre class="kit-code"><code>int longestOnes(int[] nums, int k) {
+    int left = 0, zeros = 0, best = 0;
+    for (int right = 0; right &lt; nums.length; right++) {
+        if (nums[right] == 0) zeros++;
+        while (zeros &gt; k) {                    // k flips-ku mela zero, shrink
+            if (nums[left] == 0) zeros--;
+            left++;
+        }
+        best = Math.max(best, right - left + 1);
+    }
+    return best;
+}</code></pre>
+
+<p><b>6. "Exactly K" = atMost(K) − atMost(K−1) (Binary Subarrays With Sum, Subarrays with K Different Integers):</b> "exactly" direct-a shrink panna kashtam, yen na shrink panna valid window miss aagum. Adhanala "at most K" count edukkrom: ovvoru right-ku <code>right - left + 1</code> subarrays valid. Rendu at-most subtract panna exactly K kidaikkum.</p>
+<pre class="kit-code"><code>int subarraysWithKDistinct(int[] nums, int k) {
+    return atMostK(nums, k) - atMostK(nums, k - 1);
+}
+int atMostK(int[] nums, int k) {
+    if (k &lt; 0) return 0;
+    Map&lt;Integer, Integer&gt; freq = new HashMap&lt;&gt;();
+    int left = 0, count = 0;
+    for (int right = 0; right &lt; nums.length; right++) {
+        freq.merge(nums[right], 1, Integer::sum);
+        while (freq.size() &gt; k) {
+            int x = nums[left++];
+            if (freq.merge(x, -1, Integer::sum) == 0) freq.remove(x);
+        }
+        count += right - left + 1;            // right-la mudiyura ellaa valid subarrays
+    }
+    return count;
+}</code></pre>
+
+<p><b>7. Monotonic deque (Sliding Window Maximum):</b> deque-la <b>index</b> store pannrom, values decreasing order-la. Pudhu element periya-na, pinnaadi irukkura chinna values-a pop pannrom (avanga eppovum max aaga maattaanga). Front window-ku veliya pona poll pannrom. Front = current max. Ovvoru index-um oru thadava push, oru thadava pop, so O(n).</p>
+<pre class="kit-code"><code>int[] maxSlidingWindow(int[] nums, int k) {
+    int n = nums.length;
+    if (n == 0 || k == 0) return new int[0];
+    int[] ans = new int[n - k + 1];
+    Deque&lt;Integer&gt; dq = new ArrayDeque&lt;&gt;();
+    for (int right = 0; right &lt; n; right++) {
+        if (!dq.isEmpty() &amp;&amp; dq.peekFirst() &lt;= right - k) dq.pollFirst(); // window veliya
+        while (!dq.isEmpty() &amp;&amp; nums[dq.peekLast()] &lt;= nums[right]) dq.pollLast(); // chinna values out
+        dq.offerLast(right);
+        if (right &gt;= k - 1) ans[right - k + 1] = nums[dq.peekFirst()];
+    }
+    return ans;
+}</code></pre>
+
+<p><b>8. Negative numbers irundha sliding window fail aagum → prefix sum:</b> sliding window-oda base assumption: "right add panna sum yerum, left remove panna sum kuraiyum" (monotonic). Negative irundha idhu break aagum, shrink panna sum yera kooda seiyum. Example [1, -1, 1], k = 1: shrink decision thappa pogum. Adhanala Subarray Sum Equals K-ku <b>prefix sum + HashMap</b>.</p>
+<pre class="kit-code"><code>int subarraySum(int[] nums, int k) {
+    Map&lt;Integer, Integer&gt; seen = new HashMap&lt;&gt;();
+    seen.put(0, 1);                              // empty prefix
+    int prefix = 0, count = 0;
+    for (int x : nums) {
+        prefix += x;
+        count += seen.getOrDefault(prefix - k, 0); // munnaadi prefix - k irundha subarray sum k
+        seen.merge(prefix, 1, Integer::sum);
+    }
+    return count;
+}</code></pre>
+
+<h3>⚠️ Common mistakes</h3>
+<div class="kit-box warn">
+<ul>
+  <li><b>Window valid aagura munnaadiye answer update pannradhu.</b> Longest-ku shrink <b>mudinja apram</b> update; shortest-ku shrink loop-<b>kulla</b> update.</li>
+  <li>Shrink pannum podhu <code>while</code>-ku badhila <code>if</code> use pannradhu. Oru element remove panna pothaadhu, valid aagura varaikkum remove pannanum. (Exception: Character Replacement-la "window never shrinks" trick-la if work aagum, aana purinjikittu use pannunga.)</li>
+  <li>Count map-la count 0 aana key-a remove pannama vittudradhu, apram <code>freq.size()</code> thappa distinct count kaattum.</li>
+  <li>Window length <code>right - left</code> nu ezhudhradhu; correct-a <code>right - left + 1</code>.</li>
+  <li>Negative numbers irukkura array-la sum-based sliding window use pannradhu. Prefix sum dhaan.</li>
+  <li>"Exactly K"-a direct-a solve panna try pannradhu; atMost(K) − atMost(K−1) use pannunga. <code>k - 1 &lt; 0</code> case-la 0 return pannanum.</li>
+  <li>Deque-la value store pannradhu; <b>index</b> store pannunga, illana window veliya ponadhu theriyaadhu.</li>
+  <li>Min answer-ku <code>Integer.MAX_VALUE</code> vachitu, update aagalana 0 / "" return panna maranthudradhu.</li>
+</ul>
+</div>
+
+<h3>🎤 Interview-la eppadi explain pannanum</h3>
+<div class="kit-box tip">"Brute force-la ellaa subarrays-um check panna O(n²). Aana question contiguous subarray pathi kekudhu, and condition monotonic: window perusaana violate aagum, chinnadhaana valid aagum. Adhanala sliding window use pannren. Right pointer-a ovvoru step-la expand panni element-a window state-la add pannren, oru HashMap-la frequency maintain pannren. Window invalid aana, while loop-la left-a shrink pannren. Valid window kidaicha udane right minus left plus one vachi answer update pannren. Left and right rendum forward mattum move aagradhaala total O(n) time, map-ku O(k) or O(charset) space. Edge cases: empty input, k bigger than n, all same elements, ellaam check pannuven."</div>
+
+<h3>📝 Quick revision</h3>
+<ul>
+  <li>Contiguous subarray / substring + longest / shortest / count = sliding window.</li>
+  <li>Template: add right → <code>while</code> invalid shrink left → update answer. Time O(n), space O(1) or O(k).</li>
+  <li>Fixed window: <code>sum += arr[right] - arr[right - k]</code>.</li>
+  <li>Longest: update after shrink. Shortest: update inside shrink loop.</li>
+  <li>Anagram / min window: need[] count + <code>matched</code> / <code>required</code> counter.</li>
+  <li>Exactly K = atMost(K) − atMost(K−1); count += right − left + 1.</li>
+  <li>Window max/min: monotonic deque of indices, O(n).</li>
+  <li>Negative numbers + sum condition = prefix sum + HashMap, sliding window illa.</li>
+</ul>

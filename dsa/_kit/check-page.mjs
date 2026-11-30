@@ -92,7 +92,7 @@ function staticChecks() {
     const codes = script.match(/<pre class=["']kit-code["']>\s*<code>[\s\S]*?<\/code>\s*<\/pre>/g) || [];
     const anyPre = (script.match(/<pre[\s\S]*?<\/pre>/g) || []);
     add("dsa-script-writer", "script has Java code blocks (>=3)", codes.length >= 3, `${codes.length} found`);
-    const nonJava = anyPre.filter((c) => /\bdef |\bprint\(|console\.log|#include|\bfunc |\bfn |\blet \w+ =|=>/.test(c.replace(/&gt;/g, ">")));
+    const nonJava = anyPre.map((c) => c.replace(/\/\/[^\n]*/g, "").replace(/\/\*[\s\S]*?\*\//g, "")).filter((c) => /\bdef |\bprint\(|console\.log|#include|\bfunc |\bfn |\blet \w+ =|=>/.test(c.replace(/&gt;/g, ">")));
     add("dsa-script-writer", "script code is Java", !nonJava.length, nonJava.length ? nonJava[0].slice(0, 120) : "");
     const t = isTanglish(script);
     add("dsa-script-writer", "script is Tanglish", t.ok, `ratio ${(t.r.ratio * 100).toFixed(1)}% of ${t.r.words} words`);
@@ -163,7 +163,7 @@ function staticChecks() {
     add(owner, `${label} numbered 1..n`, list.every((x, i) => Number(x.no) === i + 1), "");
     const titles = list.map((x) => String(x.title || "").toLowerCase().trim());
     add(owner, `${label} titles unique`, new Set(titles).size === titles.length, titles.filter((t, i) => titles.indexOf(t) !== i).join(", "));
-    const nonJava = list.filter((x) => /\bdef |console\.log|print\(|#include|\bfunc |\blet \w+ =|std::/.test(String(x.code || "")));
+    const nonJava = list.filter((x) => /\bdef |console\.log|print\(|#include|\bfunc |\blet \w+ =|std::/.test(String(x.code || "").replace(/\/\/[^\n]*/g, "")));
     add(owner, `${label} solutions are Java`, !nonJava.length, nonJava.map((x) => "#" + x.no).join(", "));
     const t = isTanglish(list.map((x) => (x.question || "") + " " + (x.approach || "")).join(" "));
     add(owner, `${label} explanations Tanglish`, t.ok && !hasTamilScript(list.map((x) => x.approach).join(" ")), `ratio ${(t.r.ratio * 100).toFixed(1)}%`);

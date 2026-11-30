@@ -412,7 +412,7 @@
     if (def.table) {
       const t = el("table", { class: "cx-cases" }, el("tr", {}, el("th", {}, "Approach"), el("th", {}, "Time"), el("th", {}, "Space"), el("th", {}, "Eppo use pannalam")));
       def.table.forEach((r) => t.append(el("tr", {}, el("td", { html: r.approach }), el("td", {}, el("code", {}, r.time)), el("td", {}, el("code", {}, r.space)), el("td", { html: r.note || "" }))));
-      host.append(el("h3", {}, "⚖️ Approaches compare"), t);
+      host.append(el("h3", {}, "⚖️ Approaches compare"), el("div", { class: "pb-wrap" }, t));
     }
 
     onFrame(({ frame, index, frames }) => {

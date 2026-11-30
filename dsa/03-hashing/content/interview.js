@@ -363,26 +363,7 @@ DSAKit.interview({
       time: "O(n)", space: "O(min(n, k))", companies: "Amazon",
     },
     {
-      no: 14, title: "Count Subarrays with given XOR", source: "GFG: Count Subarrays with given XOR", difficulty: "Medium", pattern: "prefix XOR + count map", scenario: "Sum illa, XOR condition",
-      question: "<p>XOR <code>k</code> aagura subarrays evlo nu count pannanum.</p>",
-      example: "Input: arr = [4,2,2,6,4], k = 6\nOutput: 4   ([4,2], [4,2,2,6,4], [2,2,6], [6])",
-      approach: "<ol><li>Prefix XOR <code>x</code>. Munnaadi prefix <code>y</code> irundhu <code>x ^ y = k</code> na naduvula XOR k. Adhanala <code>y = x ^ k</code>.</li><li>Count map {0: 1} start, <code>ans += cnt[x ^ k]</code>, apram cnt[x]++.</li></ol>",
-      code: `long subarrayXor(int[] arr, int k) {
-    Map<Integer, Integer> cnt = new HashMap<>();
-    cnt.put(0, 1);
-    int x = 0;
-    long ans = 0;
-    for (int v : arr) {
-        x ^= v;
-        ans += cnt.getOrDefault(x ^ k, 0);
-        cnt.merge(x, 1, Integer::sum);
-    }
-    return ans;
-}`,
-      time: "O(n)", space: "O(n)", companies: "Amazon, Flipkart", mustDo: true,
-    },
-    {
-      no: 15, title: "Find All Four Sum Numbers", source: "GFG: Find All Four Sum Numbers", difficulty: "Medium", pattern: "complement lookup + dedupe set", scenario: "Unique quadruplets",
+      no: 14, title: "Find All Four Sum Numbers", source: "GFG: Find All Four Sum Numbers", difficulty: "Medium", pattern: "complement lookup + dedupe set", scenario: "Unique quadruplets",
       question: "<p>Sum <code>k</code> aagura ellaa <b>unique</b> quadruplets (sorted order-la) return pannanum.</p>",
       example: "Input: arr = [0,0,2,1,1], k = 3\nOutput: [[0,0,1,2]]\n\nInput: arr = [10,2,3,4,5,7,8], k = 23\nOutput: [[2,3,8,10],[2,4,7,10],[3,5,7,8]]",
       approach: "<ol><li>Brute force 4 loops O(n⁴).</li><li>Sort pannunga. i, j fix pannittu, j-ku apram irukura part-la 2-sum-a HashSet vachu: ovvoru <code>m</code>-kum <code>need = k - a[i] - a[j] - a[m]</code> set-la irundha quadruplet kidaichchu.</li><li>Sorted-a irukaradhala quadruplet list automatic-a sorted; <code>Set&lt;List&lt;Integer&gt;&gt;</code> duplicates-a remove pannum (List immutable-a use pannrom, so key safe).</li><li>Sum long-la, overflow avoid.</li></ol>",
@@ -414,7 +395,7 @@ DSAKit.interview({
       followUp: "Sort + two pointers vachu kooda O(n³), O(1) extra space; skip-duplicates logic careful-a ezhudhanum.",
     },
     {
-      no: 16, title: "Largest rectangular sub-matrix whose sum is 0", source: "GFG: Largest rectangular sub-matrix whose sum is 0", difficulty: "Hard", pattern: "2D to 1D + prefix sum map", scenario: "Matrix-la zero-sum rectangle",
+      no: 15, title: "Largest rectangular sub-matrix whose sum is 0", source: "GFG: Largest rectangular sub-matrix whose sum is 0", difficulty: "Hard", pattern: "2D to 1D + prefix sum map", scenario: "Matrix-la zero-sum rectangle",
       question: "<p>R × C integer matrix-la sum 0 aagura largest-area rectangle-oda area return pannanum (illana 0). GFG version andha sub-matrix-a return pannum; logic same.</p>",
       example: "Input: mat = [[9,7,16,5],[1,-6,-7,3],[1,8,7,9],[7,-2,0,10]]\nOutput: 6   (rows 1-3, cols 1-2: -6,-7,8,7,-2,0 → sum 0)",
       approach: "<ol><li>Brute force ellaa rectangles O(R²C²) + sum calc: romba slow.</li><li>Rendu columns <code>left</code>, <code>right</code> fix pannunga. Ovvoru row-oda left..right sum-a oru 1D array <code>temp</code>-la vachukkunga (right move aagumbodhu add pannikonde ponga).</li><li>Ippo problem = \"temp-la largest subarray with 0 sum\" (GFG card 10): prefix sum first-index map. Height × width = area.</li><li>Max area update pannunga.</li></ol>",

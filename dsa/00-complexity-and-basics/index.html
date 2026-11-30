@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Complexity & Basics · DSA Tanglish</title>
+  <meta name="description" content="Code-oda speed and memory-a Big-O-la eppadi alakkuradhu nu, interview-ku first foundation" />
+  <link rel="stylesheet" href="../_kit/dsa-kit.css" />
+  <script src="../_kit/topics.js"></script>
+  <script src="../_kit/dsa-kit.js"></script>
+</head>
+<body data-topic="00-complexity-and-basics">
+  <main class="kit-wrap">
+    <section class="kit-hero">
+      <h1>⏱️ 00 · Complexity & Basics</h1>
+      <p>Code-oda speed and memory-a Big-O-la eppadi alakkuradhu nu, interview-ku first foundation</p>
+      <nav class="kit-toc" aria-label="On this page">
+        <a href="#script">📖 Script</a>
+        <a href="#visual">🎬 Visual</a>
+        <a href="#complexity">⏱ Complexity</a>
+        <a href="#problems">🧩 Problems</a>
+        <a href="#interview">🎤 Interview</a>
+        <a href="#gfg">🟢 GFG practice</a>
+        <a href="#topics">🗺 Other topics</a>
+      </nav>
+    </section>
+
+    <section id="script" class="kit-section">
+      <h2><span class="num">1</span>Tanglish script: concept-a purinjukalam</h2>
+      <div class="kit-body">
+<h3>🎯 Idhu enna?</h3>
+<p><b>Complexity analysis</b> na unga code input size <code>n</code> perusaaga perusaaga <b>evvalavu time</b> edukkum, <b>evvalavu extra memory</b> edukkum nu estimate panradhu. Seconds-la count panna maatom (machine-ku machine maarum), <b>basic operations count</b> <code>n</code>-oda eppadi grow aagudhu nu dhaan paapom. Interview-la ovvoru answer-um "Time O(?), Space O(?)" nu dhaan mudiyanum, illana answer half dhaan.</p>
+<ul>
+  <li><b>Big-O (O)</b>: upper bound. "Idha vida worse-ah pogaadhu." Interview-la mostly idhu dhaan, worst case-ku.</li>
+  <li><b>Big-Omega (Ω)</b>: lower bound. "Idha vida fast-ah mudiyaadhu." Example: comparison sort Ω(n log n).</li>
+  <li><b>Big-Theta (Θ)</b>: tight bound, upper-um lower-um same. Merge sort Θ(n log n), ellaa case-layum.</li>
+</ul>
+<div class="kit-box">🧠 Real life: Chennai-la irundhu Madurai bus travel. "Maximum 10 hours aagum" na adhu Big-O. "Minimum 7 hours aagum" na Big-Omega. "Correct-ah 8 hours, traffic irundhaalum illanaalum" na Big-Theta. Constant-a vida growth dhaan mukkiyam: 2n-um n-um rendum O(n) dhaan, aana n² vera level.</div>
+
+<h3>🤔 Eppo use pannanum?</h3>
+<p>Ovvoru problem-layum! Aana mukkiyamaana clue <b>constraints</b> dhaan. Oru second-la roughly 10<sup>8</sup> simple operations odum nu vachukonga. Constraints paathu edha target pannanum nu decide pannunga:</p>
+<table>
+  <tr><th>n (constraint)</th><th>Pass aagura complexity</th><th>Typical approach</th></tr>
+  <tr><td>n ≤ 10</td><td>O(n!), O(2ⁿ · n)</td><td>Permutations, full backtracking</td></tr>
+  <tr><td>n ≤ 20</td><td>O(2ⁿ)</td><td>Subsets, bitmask</td></tr>
+  <tr><td>n ≤ 500</td><td>O(n³)</td><td>Triple loop, Floyd-Warshall, interval DP</td></tr>
+  <tr><td>n ≤ 5,000</td><td>O(n²)</td><td>Double loop, 2D DP</td></tr>
+  <tr><td>n ≤ 10⁶</td><td>O(n log n)</td><td>Sorting, heap, binary search inside loop</td></tr>
+  <tr><td>n ≤ 10⁸</td><td>O(n)</td><td>Single pass, two pointers, HashMap</td></tr>
+  <tr><td>n &gt; 10⁸</td><td>O(log n) or O(1)</td><td>Binary search, math formula, fast power</td></tr>
+</table>
+<ul>
+  <li>Question-la "n up to 10<sup>5</sup>" nu paatha, O(n²) = 10<sup>10</sup>, TLE varum. O(n log n) or O(n) venum.</li>
+  <li>"x up to 2<sup>31</sup> - 1" or "n up to 10<sup>9</sup>" na loop kooda podaadheenga, O(log n) yosinga.</li>
+  <li>Answer "modulo 10<sup>9</sup>+7" or "32-bit integer range" nu sonna, overflow alert. <code>long</code> use pannunga.</li>
+</ul>
+
+<h3>🧠 Core idea step by step</h3>
+<ol>
+  <li><b>Input size-a name pannunga</b>: array length <code>n</code>, string length <code>m</code>, graph-na <code>V</code>, <code>E</code>. Rendu input irundha rendu variable, O(n + m) nu sollunga.</li>
+  <li><b>Single loop</b> 0 to n, ulla O(1) work na O(n).</li>
+  <li><b>Nested loops</b> multiply aagum: n × n = O(n²). Inner loop <code>j = i+1</code>-la start aanaalum n(n-1)/2 = still O(n²).</li>
+  <li><b>Halving / doubling loop</b> (<code>i *= 2</code> or <code>n /= 2</code>) na O(log n). 10<sup>9</sup>-ku kooda around 30 steps dhaan.</li>
+  <li><b>Consecutive blocks</b> add aagum: O(n) + O(n log n) = O(n log n). Biggest term mattum vachukonga, constants drop pannunga.</li>
+  <li><b>Recursion</b>: (number of calls) × (work per call). Recursion tree varaindhu paarunga, illana Master theorem use pannunga.</li>
+  <li><b>Space</b>: input-a count panna maatom (auxiliary space dhaan). Extra array, HashMap, <b>recursion stack depth</b> ellaam count pannunga.</li>
+  <li><b>Built-in calls hidden cost</b>: <code>Arrays.sort</code> O(n log n), <code>s.substring</code> O(k), <code>list.contains</code> O(n). Loop-kulla irundha multiply aagum.</li>
+</ol>
+
+<h3>☕ Java template</h3>
+<p>Idhu oru "complexity counting" template: ovvoru loop shape-um, adhoda cost-um, comment-la. Plus fast power, O(n)-a O(log n)-a maathura classic trick (Pow(x, n)).</p>
+<pre class="kit-code"><code>// O(n): ovvoru element-um orey oru vaati
+long sumAll(int[] arr) {
+    long sum = 0;                       // int overflow aagaama irukka long
+    for (int x : arr) sum += x;
+    return sum;
+}
+
+// O(n^2): ovvoru pair-um (i &lt; j) check pannrom, n(n-1)/2 pairs
+int countPairsWithSum(int[] arr, int target) {
+    int n = arr.length, count = 0;
+    for (int i = 0; i &lt; n; i++)
+        for (int j = i + 1; j &lt; n; j++)
+            if (arr[i] + arr[j] == target) count++;
+    return count;
+}
+
+// O(log n): ovvoru step-layum n paadhi aagudhu
+int halvingSteps(int n) {
+    int steps = 0;
+    while (n &gt; 1) { n /= 2; steps++; }
+    return steps;
+}
+
+// Fast power: O(log n) time, O(1) space (iterative)
+double myPow(double x, int n) {
+    long e = n;                         // n = Integer.MIN_VALUE-a negate panna overflow, adhanala long
+    if (e &lt; 0) { x = 1 / x; e = -e; }
+    double result = 1;
+    while (e &gt; 0) {
+        if ((e &amp; 1) == 1) result *= x; // odd bit irundha result-la multiply
+        x *= x;                         // base-a square pannu
+        e &gt;&gt;= 1;                        // exponent paadhi aagudhu
+    }
+    return result;
+}</code></pre>
+
+<h3>🔀 Variations / patterns</h3>
+
+<p><b>1. Recursion complexity &amp; Master theorem:</b> <code>T(n) = a·T(n/b) + O(n<sup>d</sup>)</code>. d &gt; log<sub>b</sub>a na O(n<sup>d</sup>), d == log<sub>b</sub>a na O(n<sup>d</sup> log n), d &lt; log<sub>b</sub>a na O(n<sup>log<sub>b</sub>a</sup>). Merge sort: a=2, b=2, d=1, so O(n log n). Naive Fibonacci: rendu call ovvoru level-layum, recursion tree 2ⁿ nodes, adhanala O(2ⁿ) time, aana stack depth n mattum dhaan, O(n) space.</p>
+<pre class="kit-code"><code>// O(2^n) time, O(n) stack space
+int fib(int n) {
+    if (n &lt;= 1) return n;
+    return fib(n - 1) + fib(n - 2);
+}
+
+// Recursive fast power: T(n) = T(n/2) + O(1) =&gt; O(log n) time, O(log n) stack
+double powRec(double x, long e) {
+    if (e == 0) return 1;
+    double half = powRec(x, e / 2);     // orey oru recursive call, adhanala log n
+    return (e % 2 == 0) ? half * half : half * half * x;
+}</code></pre>
+
+<p><b>2. Space: auxiliary vs input, recursion stack:</b> Array reverse in-place pannina O(1) extra. Recursive-ah sum panna, n frames stack-la irukkum, O(n) space. Interview-la "recursion stack space O(n)" nu kandippa sollunga.</p>
+<pre class="kit-code"><code>// O(n) time, O(n) stack space (n calls stack-la wait pannum)
+int sumRec(int[] arr, int i) {
+    if (i == arr.length) return 0;
+    return arr[i] + sumRec(arr, i + 1);
+}
+
+// O(n) time, O(1) extra space: in-place two pointer swap
+void reverse(int[] arr) {
+    int left = 0, right = arr.length - 1;
+    while (left &lt; right) {
+        int t = arr[left]; arr[left] = arr[right]; arr[right] = t;
+        left++; right--;
+    }
+}</code></pre>
+
+<p><b>3. Amortized analysis:</b> <code>ArrayList.add</code> sila vaati full aagi capacity double aagum (O(n) copy). Aana n adds-la total copy 1 + 2 + 4 + ... + n &lt; 2n, adhanala ovvoru add-um <b>amortized O(1)</b>. Bus full aana periya bus-ku maathuradhu maadhiri: rare-ah dhaan nadakkum. HashMap <code>get/put</code> average O(1), rehash amortized; worst case (ellaam orey bucket) O(n), Java 8+ treeify aana O(log n).</p>
+<pre class="kit-code"><code>// Doubling dynamic array: total copies &lt; 2n, add = amortized O(1)
+int copiesForAdds(int n) {
+    int capacity = 1, size = 0, copies = 0;
+    for (int k = 0; k &lt; n; k++) {
+        if (size == capacity) { copies += size; capacity *= 2; } // full aana double
+        size++;
+    }
+    return copies;
+}</code></pre>
+
+<p><b>4. Java built-ins and their cost:</b> Idha manapaadam pannunga, interview-la direct-ah kepaanga.</p>
+<pre class="kit-code"><code>List&lt;Integer&gt; list = new ArrayList&lt;&gt;();         // add O(1)*, get O(1), remove(0) O(n), contains O(n)
+Map&lt;Integer, Integer&gt; freq = new HashMap&lt;&gt;();    // put/get/containsKey O(1) avg
+Set&lt;Integer&gt; seen = new HashSet&lt;&gt;();             // add/contains O(1) avg
+Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();       // push/pop/peek O(1)
+Deque&lt;Integer&gt; queue = new ArrayDeque&lt;&gt;();       // offer/poll O(1)
+PriorityQueue&lt;Integer&gt; minHeap = new PriorityQueue&lt;&gt;();                  // offer/poll O(log n), peek O(1)
+PriorityQueue&lt;Integer&gt; maxHeap = new PriorityQueue&lt;&gt;(Collections.reverseOrder());
+TreeMap&lt;Integer, Integer&gt; tm = new TreeMap&lt;&gt;();  // put/get/floorKey/ceilingKey O(log n), sorted order
+int[][] intervals = {{3, 4}, {1, 2}};
+Arrays.sort(intervals, (p, q) -&gt; Integer.compare(p[0], q[0])); // O(n log n), custom comparator
+StringBuilder sb = new StringBuilder();          // append O(1)*; loop-la s += c panna O(n^2)!
+freq.merge(5, 1, Integer::sum);                  // frequency count shortcut</code></pre>
+<p>Comparator-la <code>p[0] - q[0]</code> ezhudhaadheenga, negative periya values-la overflow aagum. <code>Integer.compare</code> safe.</p>
+
+<p><b>5. O(n) vs O(log n): Sqrt(x):</b> 1, 2, 3... nu square check panna O(√x). Answer range sorted-ah irukkradhaala binary search on answer, O(log x). <code>mid * mid</code> int-la overflow aagum, <code>long</code> venum.</p>
+<pre class="kit-code"><code>int mySqrt(int x) {
+    long lo = 0, hi = x, ans = 0;
+    while (lo &lt;= hi) {
+        long mid = lo + (hi - lo) / 2;
+        if (mid * mid &lt;= x) { ans = mid; lo = mid + 1; } // mid ok, innum perusa try
+        else hi = mid - 1;
+    }
+    return (int) ans;
+}</code></pre>
+
+<p><b>6. Count Primes: Sieve of Eratosthenes:</b> Ovvoru number-kum √n varaikkum divide check panna O(n√n). Sieve-la ovvoru prime p-um p², p²+p, ... ellaam cross pannum: total O(n log log n), space O(n).</p>
+<pre class="kit-code"><code>int countPrimes(int n) {             // n-ku keezha irukkura primes
+    if (n &lt; 3) return 0;
+    boolean[] composite = new boolean[n];
+    int count = 0;
+    for (int i = 2; i &lt; n; i++) {
+        if (composite[i]) continue;
+        count++;
+        for (long j = (long) i * i; j &lt; n; j += i) composite[(int) j] = true; // i*i overflow aagaama long
+    }
+    return count;
+}</code></pre>
+
+<p><b>7. Integer overflow: Reverse Integer:</b> <code>int</code> range -2³¹ to 2³¹-1 (around ±2.1 × 10⁹). Multiply panradhuku <b>munnadiye</b> check pannunga.</p>
+<pre class="kit-code"><code>int reverse(int x) {
+    int rev = 0;
+    while (x != 0) {
+        int d = x % 10;               // negative x-ku d-um negative, adhu ok
+        x /= 10;
+        if (rev &gt; Integer.MAX_VALUE / 10 || rev &lt; Integer.MIN_VALUE / 10) return 0; // overflow aagum
+        rev = rev * 10 + d;
+    }
+    return rev;
+}</code></pre>
+
+<p><b>8. Warm-up: Fizz Buzz:</b> O(n) time, output list thavira O(1) extra. StringBuilder illama simple-ah, aana 15 check-a first-ah podanum.</p>
+<pre class="kit-code"><code>List&lt;String&gt; fizzBuzz(int n) {
+    List&lt;String&gt; res = new ArrayList&lt;&gt;();
+    for (int i = 1; i &lt;= n; i++) {
+        if (i % 15 == 0) res.add("FizzBuzz");
+        else if (i % 3 == 0) res.add("Fizz");
+        else if (i % 5 == 0) res.add("Buzz");
+        else res.add(String.valueOf(i));
+    }
+    return res;
+}</code></pre>
+
+<h3>⚠️ Common mistakes</h3>
+<div class="kit-box warn">
+<ul>
+  <li>Recursion stack-a space-la marandhuduveenga. DFS / recursive sum na O(depth) space, "O(1)" sonna interviewer pidippaanga.</li>
+  <li>Loop-kulla <code>list.contains</code>, <code>list.remove(0)</code>, <code>s.substring</code>, <code>s += c</code> use panni, O(n) code-a O(n²) aakiduveenga. HashSet, ArrayDeque, StringBuilder use pannunga.</li>
+  <li><code>int</code> overflow: <code>a * b</code>, <code>mid * mid</code>, <code>i * i</code>, sum of big array. <code>long</code>-ku cast pannunga <b>multiply-ku munnadi</b>.</li>
+  <li><code>Math.abs(Integer.MIN_VALUE)</code> and <code>-Integer.MIN_VALUE</code> rendum negative-aave irukkum! Pow(x, n)-la <code>long e = n</code> first.</li>
+  <li>HashMap "always O(1)" nu sollaadheenga. "Average O(1), worst case O(n)" nu sollunga.</li>
+  <li>Rendu different input sizes-a orey <code>n</code>-a merge pannidaadheenga: O(n · m), O(n²) illa.</li>
+  <li>Comparator-la <code>a - b</code> overflow aagum; <code>Integer.compare(a, b)</code> use pannunga.</li>
+</ul>
+</div>
+
+<h3>🎤 Interview-la eppadi explain pannanum</h3>
+<div class="kit-box tip">"First constraints paakren: n up to 10<sup>5</sup>, so O(n²) TLE aagum, O(n log n) or O(n) venum. Brute force-na ovvoru pair-um check panradhu, adhu O(n²) time, O(1) space. Optimize panna HashMap use pannren: orey pass, HashMap get/put average O(1), so total O(n) time, O(n) extra space for the map. Worst case hashing collisions-la O(n) per op aagalaam, aana practically average dhaan. Recursion use panna stack depth-um space-la count pannuven. Sum periya value aaga chance irukku, adhanala long use pannren."</div>
+
+<h3>📝 Quick revision</h3>
+<ul>
+  <li>Big-O = upper bound (worst), Ω = lower bound, Θ = tight. Constants and smaller terms drop.</li>
+  <li>Sequential = add, nested = multiply, halving/doubling = log n.</li>
+  <li>10<sup>8</sup> ops/sec: n ≤ 5000 → O(n²), n ≤ 10⁶ → O(n log n), n ≤ 10⁸ → O(n), adhukku mela O(log n).</li>
+  <li>Recursion = calls × work per call; Master theorem a·T(n/b) + n<sup>d</sup>. Stack depth = space.</li>
+  <li>ArrayList add, HashMap put = amortized / average O(1). PriorityQueue, TreeMap = O(log n). Sort = O(n log n).</li>
+  <li>String concat loop-la venaam, StringBuilder. Comparator-la Integer.compare.</li>
+  <li>Overflow: long, multiply-ku munnadi check; MIN_VALUE negate panna danger.</li>
+  <li>Must-do: Fizz Buzz O(n), Count Primes O(n log log n), Pow O(log n), Sqrt O(log x), Reverse Integer O(digits).</li>
+</ul>
+      </div>
+    </section>
+
+    <section id="visual" class="kit-section">
+      <h2><span class="num">2</span>Visual: 3 scenario-la step by step paarunga</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="complexity" class="kit-section">
+      <h2><span class="num">3</span>Time &amp; space complexity: live-aa flow paarunga</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="problems" class="kit-section">
+      <h2><span class="num">4</span>Important problems: question + Tanglish answer + Java</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="interview" class="kit-section">
+      <h2><span class="num">5</span>Interview questions &amp; answers</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="gfg" class="kit-section">
+      <h2><span class="num">6</span>GeeksforGeeks practice: question + answer</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="topics" class="kit-section">
+      <h2><span class="num">7</span>Other DSA topics</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <p class="kit-foot">Generated by the /dsaagent DSA pipeline · Java + Tanglish · <a href="https://github.com/dineshbabumurugesan2026-coder/STUDY/blob/main/dsa/00-complexity-and-basics/README.md">Topic plan (README)</a></p>
+  </main>
+
+  <script src="content/visual.js"></script>
+  <script src="content/complexity.js"></script>
+  <script src="content/problems.js"></script>
+  <script src="content/interview.js"></script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<h3>🎯 Idhu enna?</h3>
+<p><b>Two pointers</b> na oru array (illa rendu array) mela <b>rendu index variable</b> vechu, rendaiyum smart-aa move panni answer kandupidikkura technique. Brute force-la ovvoru pair-aiyum check panna O(n²) aagum. Two pointers-la ovvoru step-layum oru pointer mattum munnadi (illa pinnadi) nagarum, ovvoru pointer-um max n thadava dhaan move aagum, adhanala total O(n) dhaan. Extra array venaam, so space O(1).</p>
+<p>Moonu shape-la varum: <b>opposite direction</b> (left start-la, right end-la, rendum naduvula meet pannum), <b>same direction</b> (slow/fast or read/write, rendum left-to-right pogum), and <b>two arrays</b> (ovvoru array-kkum oru pointer, merge step maadhiri).</p>
+<div class="kit-box">🧠 Real life: Cinema hall-la rendu friends-oda total height exactly 340 cm irukkanum nu vechukonga. Ellarum height order-la line-la nikkuraanga. Oruthar line start-la (kuttai), innoruthar line end-la (uyaram). Total romba jaasthi na uyaramaana aala oru step ulla anuppunga; total kammi na kuttai aala oru step munnadi anuppunga. Ovvoru step-layum oru aal confirm-aa eliminate aaguraanga, yaaraiyum rendu thadava paakka venaam!</div>
+
+<h3>🤔 Eppo use pannanum?</h3>
+<ul>
+  <li>Question-la <b>"sorted array"</b> + <b>"pair with target sum"</b> vandha, first thought opposite-end two pointers.</li>
+  <li><b>"in-place"</b>, <b>"O(1) extra space"</b>, <b>"remove duplicates / remove element"</b> na read/write (same direction) pointers.</li>
+  <li><b>"triplets / quadruplets with sum"</b> (3Sum, 4Sum) na sort panni, onnu fix panni, meedhi-la two pointers.</li>
+  <li><b>"merge two sorted arrays / lists"</b>, <b>"is subsequence"</b> na rendu array-kkum thani thani pointer.</li>
+  <li><b>Palindrome check</b>, <b>reverse in place</b>, <b>container / water</b> maadhiri "rendu end-la irundhu compare" questions.</li>
+  <li>Constraint n = 10<sup>5</sup> and O(n²) TLE aagum nu theriyum podhu, sorted data-la O(n) / O(n log n) expected.</li>
+</ul>
+
+<h3>🧠 Core idea step by step</h3>
+<ol>
+  <li>Array sorted-aa illana, sort pannalaamaa nu check pannunga (original index return pannanum na sort panna koodadhu, appo HashMap dhaan).</li>
+  <li><code>left = 0</code>, <code>right = n - 1</code> nu rendu pointer set pannrom.</li>
+  <li><code>left &lt; right</code> irukkura varaikkum loop odum (same index-a rendu thadava use panna koodadhu).</li>
+  <li><code>sum = arr[left] + arr[right]</code> calculate pannrom.</li>
+  <li><code>sum == target</code> na answer kidaichiduchu, <code>{left, right}</code> return.</li>
+  <li><code>sum &lt; target</code> na sum-a periya aakkanum. Sorted array-la periya value venum na <code>left++</code> (example: left 0 → 1).</li>
+  <li><code>sum &gt; target</code> na sum-a chinna aakkanum, <code>right--</code> (example: right 5 → 4).</li>
+  <li><b>Yen idhu correct?</b> <code>sum &lt; target</code> aana, current <code>arr[left]</code> kooda max partner <code>arr[right]</code> kooda pathala. Adhanala <code>arr[left]</code> evlo pair-layum use aagadhu, safe-aa thooki podalaam. Idhu dhaan "elimination" logic.</li>
+  <li>Loop mudinjiduchu na pair illa, <code>{-1, -1}</code> return.</li>
+</ol>
+
+<h3>☕ Java template</h3>
+<pre class="kit-code"><code>int[] twoSumSorted(int[] arr, int target) {
+    int left = 0, right = arr.length - 1;
+    while (left &lt; right) {
+        int sum = arr[left] + arr[right];
+        if (sum == target) return new int[]{left, right};
+        if (sum &lt; target) left++;      // sum chinnadhu, periya value-kku left-a nagarthu
+        else right--;                  // sum periyadhu, chinna value-kku right-a nagarthu
+    }
+    return new int[]{-1, -1};          // pair illa
+}</code></pre>
+<p>Time O(n), space O(1). Values 10<sup>9</sup> range-la irundha <code>sum</code>-a <code>long</code>-aa edunga, illana overflow aagum.</p>
+
+<h3>🔀 Variations / patterns</h3>
+
+<p><b>1. Opposite ends: Valid palindrome.</b> Rendu end-la irundhu compare pannrom. Mismatch vandha udane false. Match aana rendu pointer-um ulla varum (left++ , right--).</p>
+<pre class="kit-code"><code>boolean isPalindrome(String s) {
+    int left = 0, right = s.length() - 1;
+    while (left &lt; right) {
+        if (s.charAt(left) != s.charAt(right)) return false;
+        left++;
+        right--;
+    }
+    return true;
+}</code></pre>
+
+<p><b>2. Opposite ends: Container With Most Water.</b> Area = <code>min(h[left], h[right]) * (right - left)</code>. Width eppovum kuraiyum, adhanala <b>chinna height</b> pakkam irukkura pointer-a mattum move pannrom. Periya side-a move panna min height adhe or kammi, width kammi, so gain kidaiyaadhu.</p>
+<pre class="kit-code"><code>int maxArea(int[] h) {
+    int left = 0, right = h.length - 1, best = 0;
+    while (left &lt; right) {
+        int area = Math.min(h[left], h[right]) * (right - left);
+        best = Math.max(best, area);
+        if (h[left] &lt; h[right]) left++;   // chinna wall-a maathu
+        else right--;
+    }
+    return best;
+}</code></pre>
+
+<p><b>3. Read/write pointer (same direction): Remove duplicates in place.</b> <code>read</code> ellaa element-aiyum paakum, <code>write</code> next unique value ezhudha vendiya idam. Pudhu value vandha mattum <code>arr[write] = arr[read]; write++</code>. Last-la <code>write</code> dhaan new length.</p>
+<pre class="kit-code"><code>int removeDuplicates(int[] arr) {
+    if (arr.length == 0) return 0;
+    int write = 1;                          // arr[0] eppovum keep
+    for (int read = 1; read &lt; arr.length; read++) {
+        if (arr[read] != arr[write - 1]) {  // pudhu value
+            arr[write] = arr[read];
+            write++;
+        }
+    }
+    return write;
+}
+// "atmost 2 times allowed" (Remove Duplicates II): arr[read] != arr[write - 2] nu check, write = 2-la start</code></pre>
+
+<p><b>4. Fix one + two pointers: 3Sum (with skipping duplicates).</b> Sort pannrom. <code>i</code>-a fix panni, <code>i+1 .. n-1</code>-la <code>-arr[i]</code> target-kku two pointers. Duplicate triplets varaama irukka moonu idathula skip pannanum: <code>i</code> level-la, and match aana apram left/right level-la.</p>
+<pre class="kit-code"><code>List&lt;List&lt;Integer&gt;&gt; threeSum(int[] arr) {
+    Arrays.sort(arr);
+    int n = arr.length;
+    List&lt;List&lt;Integer&gt;&gt; res = new ArrayList&lt;&gt;();
+    for (int i = 0; i &lt; n - 2; i++) {
+        if (i &gt; 0 &amp;&amp; arr[i] == arr[i - 1]) continue;   // same fixed value skip
+        if (arr[i] &gt; 0) break;                          // sorted, positive-la irundhu sum 0 varaadhu
+        int left = i + 1, right = n - 1;
+        while (left &lt; right) {
+            int sum = arr[i] + arr[left] + arr[right];
+            if (sum == 0) {
+                res.add(Arrays.asList(arr[i], arr[left], arr[right]));
+                left++;
+                right--;
+                while (left &lt; right &amp;&amp; arr[left] == arr[left - 1]) left++;    // dup skip
+                while (left &lt; right &amp;&amp; arr[right] == arr[right + 1]) right--; // dup skip
+            } else if (sum &lt; 0) left++;
+            else right--;
+        }
+    }
+    return res;
+}</code></pre>
+<p>4Sum = rendu loop (<code>i</code>, <code>j</code>) fix panni meedhi-la two pointers, O(n³). Sum-a <code>long</code>-la edunga, target 10<sup>9</sup> range-la overflow aagum. 3Sum Closest-la equal check badhula <code>Math.abs(sum - target)</code> minimum-a track pannrom.</p>
+
+<p><b>5. Two arrays: Merge sorted arrays (merge step).</b> Ovvoru array-kkum oru pointer. Chinna value-a result-la pottu, adha eduththa pointer mattum munnadi pogum. LeetCode "Merge Sorted Array"-la in-place-aa <b>pinnadi irundhu</b> (end-la irundhu periya value) fill pannrom, appo dhaan overwrite aagaadhu.</p>
+<pre class="kit-code"><code>void merge(int[] nums1, int m, int[] nums2, int n) {
+    int i = m - 1, j = n - 1, k = m + n - 1;
+    while (j &gt;= 0) {                                  // nums2 mudiyura varaikkum
+        if (i &gt;= 0 &amp;&amp; nums1[i] &gt; nums2[j]) nums1[k--] = nums1[i--];
+        else nums1[k--] = nums2[j--];
+    }
+}</code></pre>
+<p>Same idea: <b>Is Subsequence</b> (match aana mattum <code>i++</code>, <code>j</code> eppovum <code>++</code>), <b>Squares of Sorted Array</b> (rendu end-la periya square, result-a pinnadi irundhu fill).</p>
+
+<p><b>6. Bonus: Trapping Rain Water O(1) space.</b> <code>leftMax &lt; rightMax</code> na left side water confirm-aa <code>leftMax - h[left]</code>, so left-a move pannrom; illana right side.</p>
+<pre class="kit-code"><code>int trap(int[] h) {
+    int left = 0, right = h.length - 1, leftMax = 0, rightMax = 0, water = 0;
+    while (left &lt; right) {
+        if (h[left] &lt; h[right]) {
+            leftMax = Math.max(leftMax, h[left]);
+            water += leftMax - h[left];
+            left++;
+        } else {
+            rightMax = Math.max(rightMax, h[right]);
+            water += rightMax - h[right];
+            right--;
+        }
+    }
+    return water;
+}</code></pre>
+
+<h3>⚠️ Common mistakes</h3>
+<div class="kit-box warn">
+<ul>
+  <li><b>3Sum-la duplicates skip pannala</b> na <code>[-1,0,1]</code> maadhiri same triplet rendu moonu thadava varum. <code>i</code> level-layum, match aana apram left/right level-layum skip pannunga.</li>
+  <li><b>Original index kekkura question-la sort pannradhu</b> (LeetCode 1 Two Sum). Sort panna index maaridum. Appo HashMap use pannunga, illa (value, index) pair-a sort pannunga.</li>
+  <li><code>left &lt;= right</code> pottu same element-a rendu thadava use pannradhu. Pair-kku <code>left &lt; right</code> dhaan.</li>
+  <li>Container problem-la periya height pointer-a move pannradhu: best answer miss aagum.</li>
+  <li>4Sum / periya values-la <code>int</code> sum overflow. <code>long</code> use pannunga.</li>
+  <li>Merge Sorted Array-la munnadi irundhu fill pannina nums1 values overwrite aagidum. Pinnadi irundhu fill pannunga.</li>
+  <li>Empty array / single element-kku <code>right = -1</code> or <code>0</code> aagum: loop odaadhu, correct default return pannuradha check pannunga.</li>
+</ul>
+</div>
+
+<h3>🎤 Interview-la eppadi explain pannanum</h3>
+<div class="kit-box tip">"Brute force-la ella pair-aiyum check panna O(n²). Array sorted-aa irukkradhaala two pointers use pannren: left start-la, right end-la. Sum target-a vida kammi na left-a munnadi nagarthuren, yenna arr[left] max partner kooda kooda pathala, adhu endha pair-layum use aagadhu. Sum jaasthi na right-a pinnadi nagarthuren. Ovvoru step-layum oru element eliminate aagudhu, so time O(n), extra space O(1). Array sorted illana first sort pannren, adhu O(n log n). Duplicates irundha skip panni unique answers mattum return pannren, overflow-kku long use pannren."</div>
+
+<h3>📝 Quick revision</h3>
+<ul>
+  <li>Sorted + pair sum / palindrome / container = <b>opposite ends</b> (left++, right--).</li>
+  <li>In-place remove / dedupe = <b>read/write</b> pointers, return <code>write</code> as new length.</li>
+  <li>Triplet / quadruplet sum = <b>sort + fix one (or two) + two pointers</b>: O(n²) / O(n³).</li>
+  <li>Two sorted arrays = <b>merge</b> pointers; in-place merge-a end-la irundhu fill pannunga.</li>
+  <li>Duplicates skip: <code>i &gt; 0 &amp;&amp; arr[i] == arr[i-1]</code>, match-kku apram left/right-um skip.</li>
+  <li>Container / trapping water: <b>chinna side</b>-a move pannunga.</li>
+  <li>Original indices venum na sort panna koodadhu, HashMap use pannunga.</li>
+  <li>Time O(n) (plus O(n log n) sort), space O(1).</li>
+</ul>

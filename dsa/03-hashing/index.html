@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hashing · DSA Tanglish</title>
+  <meta name="description" content="HashMap / HashSet vachu O(n²)-a O(n)-a maathura magic: frequency, prefix + map, grouping" />
+  <link rel="stylesheet" href="../_kit/dsa-kit.css" />
+  <script src="../_kit/topics.js"></script>
+  <script src="../_kit/dsa-kit.js"></script>
+</head>
+<body data-topic="03-hashing">
+  <main class="kit-wrap">
+    <section class="kit-hero">
+      <h1>#️⃣ 03 · Hashing</h1>
+      <p>HashMap / HashSet vachu O(n²)-a O(n)-a maathura magic: frequency, prefix + map, grouping</p>
+      <nav class="kit-toc" aria-label="On this page">
+        <a href="#script">📖 Script</a>
+        <a href="#visual">🎬 Visual</a>
+        <a href="#complexity">⏱ Complexity</a>
+        <a href="#problems">🧩 Problems</a>
+        <a href="#interview">🎤 Interview</a>
+        <a href="#gfg">🟢 GFG practice</a>
+        <a href="#topics">🗺 Other topics</a>
+      </nav>
+    </section>
+
+    <section id="script" class="kit-section">
+      <h2><span class="num">1</span>Tanglish script: concept-a purinjukalam</h2>
+      <div class="kit-body">
+<h3>🎯 Idhu enna?</h3>
+<p><b>Hashing</b> na oru key-a <b>hash function</b> moolama oru number (bucket index) aa maathi, andha index-la value-a store panra technique. Adhanala "idhu irukka?", "idhoda count enna?" maadhiri lookup-a <b>average O(1)</b>-la pannalam. Java-la idhuku <code>HashMap</code> (key &rarr; value) and <code>HashSet</code> (key mattum) use pannrom. Interview-la O(n&sup2;) brute force-a O(n) aakra number one tool idhu dhaan.</p>
+<div class="kit-box">🧠 Real life: Apartment letter box maadhiri. Postman ovvoru letter-layum flat number paathu (hash function) neraya andha box-la (bucket) podraaru. Ellaa box-aiyum thedanum nu avasiyam illa, number paatha udane correct box-ku poyidalaam. Rendu letter ore box-ku vandha (collision), box-kulla rendum adukki vachukuvaanga (chaining).</div>
+
+<p><b>Ulla eppadi work aagudhu?</b></p>
+<ul>
+  <li><b>Hash function:</b> <code>key.hashCode()</code> oru int kudukum. Java HashMap adha <code>(h ^ (h &gt;&gt;&gt; 16)) &amp; (capacity - 1)</code> nu bucket index aa maathum.</li>
+  <li><b>Collision:</b> rendu different key ore bucket-ku vandha collision. <b>Chaining</b>-la bucket-kulla oru linked list (Java 8+-la list 8-a thaandina red-black tree) vachu ellaa entry-aiyum store pannrom. <b>Open addressing</b>-la (linear / quadratic probing) adutha kaali slot-a thedi podrom.</li>
+  <li><b>Load factor:</b> size / capacity. Java default 0.75. Idha thaandina <b>rehashing</b> nadakkum: capacity double aagum (16 &rarr; 32), ellaa entry-um pudhu bucket-ku move aagum. Andha oru step O(n), aana amortized-a insert O(1) dhaan.</li>
+  <li><b>Average O(1) vs worst O(n):</b> ellaa key-um ore bucket-la vizhundha (bad hash / attack), lookup list-a full-a scan pannanum, O(n). Java 8 tree-bins-naala worst O(log n) varaikkum kuraiyum.</li>
+</ul>
+
+<h3>🤔 Eppo use pannanum?</h3>
+<ul>
+  <li>"Find pair with sum = target / difference = k" &rarr; <b>complement lookup</b>. Munnaadi paatha values-a map-la vachukonga.</li>
+  <li>"Count", "frequency", "duplicate irukka", "anagram", "top k frequent" &rarr; <b>frequency map</b>.</li>
+  <li>"Group equivalent items" (anagrams, same pattern, shifted strings) &rarr; <b>canonical key</b>.</li>
+  <li>"Number of subarrays with sum / XOR = k", "longest subarray with equal 0s and 1s" &rarr; <b>prefix sum + map</b>.</li>
+  <li>"Longest consecutive sequence", "cycle detect (happy number)", "already visited-a?" &rarr; <b>HashSet O(1) existence</b>.</li>
+  <li>Nested loop-la inner loop "edho value-a thedudhu" na, adha HashMap lookup aa maathalam nu artham. Constraints n = 10<sup>5</sup> irundha O(n&sup2;) TLE, adhanala hashing venum.</li>
+  <li>Sorted order-la keys venum (floor, ceiling, range) na <b>TreeMap</b>; order thevai illa na <b>HashMap</b>.</li>
+</ul>
+
+<h3>🧠 Core idea step by step</h3>
+<ol>
+  <li>Brute force-la enna repeat-a thedrom nu kandupidinga (e.g. ovvoru i-kum "target - arr[i]" array-la irukka nu j loop).</li>
+  <li>Adha store panna correct key decide pannunga: value-a, count-a, sorted string-a, prefix sum-a?</li>
+  <li>Value enna store pannanum decide pannunga: index, count, list of items, illa first index.</li>
+  <li>Array-a left to right <b>oru murai</b> traverse pannunga.</li>
+  <li>Ovvoru element-kum <b>first map-la lookup</b> (answer kidaikudha?), <b>apram current element-a insert</b>. Indha order mukkiyam: illana same element-a rendu murai use panniduvom.</li>
+  <li>Edge cases: empty array, single element, duplicates, negative numbers, sum overflow (long use pannunga).</li>
+  <li>Time O(n) average, space O(n) for the map. Interviewer-kitta "average O(1) lookup, worst case collisions-la O(n)" nu sollunga.</li>
+</ol>
+
+<h3>☕ Java template</h3>
+<p>Complement lookup (Two Sum) dhaan hashing-oda base template. <code>seen</code> map-la value &rarr; index store pannrom. Current number <code>x</code>-ku <code>target - x</code> munnaadiye vandhiruntha, pair kidaichiduchu.</p>
+<pre class="kit-code"><code>int[] twoSum(int[] arr, int target) {
+    Map&lt;Integer, Integer&gt; seen = new HashMap&lt;&gt;();   // value -&gt; index
+    for (int i = 0; i &lt; arr.length; i++) {
+        int need = target - arr[i];
+        if (seen.containsKey(need)) {                 // first lookup
+            return new int[]{seen.get(need), i};
+        }
+        seen.put(arr[i], i);                          // apram insert
+    }
+    return new int[]{-1, -1};                         // pair illa
+}</code></pre>
+<p>Dry run: <code>arr = [2, 7, 11, 15], target = 9</code>. i=0: need=7, map empty, so put 2&rarr;0. i=1: need=2, map-la 2 irukku! Answer <code>[0, 1]</code>. Brute force O(n&sup2;) &rarr; idhu O(n).</p>
+
+<h3>🔀 Variations / patterns</h3>
+<p><b>1. Frequency map (count / duplicates / anagram / top-k):</b> <code>merge</code> or <code>getOrDefault</code> vachu count pannrom. Valid anagram-ku first string-la +1, second string-la -1, ellaam 0 aa irukanum.</p>
+<pre class="kit-code"><code>boolean isAnagram(String s, String t) {
+    if (s.length() != t.length()) return false;
+    Map&lt;Character, Integer&gt; freq = new HashMap&lt;&gt;();
+    for (char c : s.toCharArray()) freq.merge(c, 1, Integer::sum);
+    for (char c : t.toCharArray()) {
+        int left = freq.getOrDefault(c, 0) - 1;
+        if (left &lt; 0) return false;                 // t-la extra char
+        freq.put(c, left);
+    }
+    return true;
+}
+
+// Top K frequent: count apram bucket sort (index = frequency) -&gt; O(n)
+int[] topKFrequent(int[] arr, int k) {
+    Map&lt;Integer, Integer&gt; freq = new HashMap&lt;&gt;();
+    for (int x : arr) freq.merge(x, 1, Integer::sum);
+    List&lt;List&lt;Integer&gt;&gt; bucket = new ArrayList&lt;&gt;();
+    for (int i = 0; i &lt;= arr.length; i++) bucket.add(new ArrayList&lt;&gt;());
+    for (var e : freq.entrySet()) bucket.get(e.getValue()).add(e.getKey());
+    int[] ans = new int[k];
+    int idx = 0;
+    for (int f = arr.length; f &gt;= 1 &amp;&amp; idx &lt; k; f--)
+        for (int x : bucket.get(f)) if (idx &lt; k) ans[idx++] = x;
+    return ans;
+}</code></pre>
+
+<p><b>2. Canonical key (group equivalent items):</b> "equivalent" items ellaathukum ore key varra maadhiri oru normal form kandupidinga. Anagrams-ku sorted string ("eat", "tea" &rarr; "aet"), illa 26-count array-a string aa maathi key ("1#0#0#...") use pannalam. Multiple values-a key aakkanum na (row, col maadhiri) <code>r + "," + c</code> string illa <code>List.of(r, c)</code> (immutable) use pannunga.</p>
+<pre class="kit-code"><code>List&lt;List&lt;String&gt;&gt; groupAnagrams(String[] strs) {
+    Map&lt;String, List&lt;String&gt;&gt; groups = new HashMap&lt;&gt;();
+    for (String s : strs) {
+        char[] ch = s.toCharArray();
+        Arrays.sort(ch);
+        String key = new String(ch);                   // canonical key
+        groups.computeIfAbsent(key, x -&gt; new ArrayList&lt;&gt;()).add(s);
+    }
+    return new ArrayList&lt;&gt;(groups.values());
+}</code></pre>
+
+<p><b>3. Prefix sum + map (count subarrays with sum k):</b> <code>sum(i..j) = prefix[j] - prefix[i-1]</code>. Adhanala <code>prefix - k</code> munnaadi ethana murai vandhuchu nu count pannina podhum. <code>count.put(0, 1)</code> mukkiyam: index 0-la irundhe start aagura subarray-ku idhu dhaan "empty prefix". Negative numbers irundhaalum work aagum (sliding window aagadhu).</p>
+<pre class="kit-code"><code>int subarraySum(int[] arr, int k) {
+    Map&lt;Integer, Integer&gt; count = new HashMap&lt;&gt;();
+    count.put(0, 1);                                   // empty prefix, marakkaadheenga
+    int prefix = 0, ans = 0;
+    for (int x : arr) {
+        prefix += x;
+        ans += count.getOrDefault(prefix - k, 0);      // munnaadi prefix - k ethana murai?
+        count.merge(prefix, 1, Integer::sum);
+    }
+    return ans;
+}
+
+// Contiguous Array: 0 -&gt; -1 aa maathi, sum 0 aana longest subarray
+int findMaxLength(int[] arr) {
+    Map&lt;Integer, Integer&gt; first = new HashMap&lt;&gt;();   // prefix -&gt; first index
+    first.put(0, -1);
+    int prefix = 0, best = 0;
+    for (int i = 0; i &lt; arr.length; i++) {
+        prefix += arr[i] == 1 ? 1 : -1;
+        if (first.containsKey(prefix)) best = Math.max(best, i - first.get(prefix));
+        else first.put(prefix, i);                     // first index mattum vachukko
+    }
+    return best;
+}</code></pre>
+
+<p><b>4. Set for O(1) existence:</b> Longest consecutive sequence-la ellaa number-aiyum set-la podrom. <code>x - 1</code> set-la illana mattum dhaan x oru sequence-oda start; angirundhu <code>x + 1, x + 2...</code> nu count pannrom. Ovvoru number-um max rendu murai touch aagum, so O(n).</p>
+<pre class="kit-code"><code>int longestConsecutive(int[] arr) {
+    Set&lt;Integer&gt; set = new HashSet&lt;&gt;();
+    for (int x : arr) set.add(x);
+    int best = 0;
+    for (int x : set) {
+        if (set.contains(x - 1)) continue;            // start illa, skip
+        int len = 1;
+        while (set.contains(x + len)) len++;
+        best = Math.max(best, len);
+    }
+    return best;
+}
+
+// Happy number: cycle detect panna seen set
+boolean isHappy(int n) {
+    Set&lt;Integer&gt; seen = new HashSet&lt;&gt;();
+    while (n != 1 &amp;&amp; seen.add(n)) {               // add false na cycle
+        int next = 0;
+        while (n &gt; 0) { int d = n % 10; next += d * d; n /= 10; }
+        n = next;
+    }
+    return n == 1;
+}</code></pre>
+
+<p><b>5. HashMap vs TreeMap:</b> HashMap: O(1) average, order illa. TreeMap: red-black tree, O(log n), keys sorted-a irukkum, <code>floorKey</code>, <code>ceilingKey</code>, <code>firstKey</code> maadhiri methods kidaikum. "Nearest smaller key", "time-based key-value store", "calendar booking" maadhiri questions-ku TreeMap.</p>
+<pre class="kit-code"><code>// x-ku &lt;= irukkura periya key, illana -1
+int floorOf(int[] arr, int x) {
+    TreeMap&lt;Integer, Integer&gt; tm = new TreeMap&lt;&gt;();
+    for (int v : arr) tm.merge(v, 1, Integer::sum);
+    Integer f = tm.floorKey(x);                       // O(log n)
+    return f == null ? -1 : f;
+}</code></pre>
+
+<p><b>6. Hashing internals (chaining, mini implementation):</b> Interviewer "design HashMap" (LeetCode 706) kettaa idhu dhaan base. Bucket array + ovvoru bucket-la list.</p>
+<pre class="kit-code"><code>static class MyHashMap {
+    private LinkedList&lt;int[]&gt;[] buckets = new LinkedList[16];
+    private int size = 0;
+    private int idx(int key, int cap) { return Math.floorMod(Integer.hashCode(key), cap); }
+
+    void put(int key, int val) {
+        int b = idx(key, buckets.length);
+        if (buckets[b] == null) buckets[b] = new LinkedList&lt;&gt;();
+        for (int[] e : buckets[b]) if (e[0] == key) { e[1] = val; return; }  // update
+        buckets[b].add(new int[]{key, val});
+        if (++size &gt; buckets.length * 3 / 4) rehash();   // load factor 0.75
+    }
+    int get(int key) {
+        LinkedList&lt;int[]&gt; list = buckets[idx(key, buckets.length)];
+        if (list != null) for (int[] e : list) if (e[0] == key) return e[1];
+        return -1;
+    }
+    private void rehash() {                             // capacity double, ellaam re-insert
+        LinkedList&lt;int[]&gt;[] old = buckets;
+        buckets = new LinkedList[old.length * 2];
+        for (LinkedList&lt;int[]&gt; list : old) if (list != null)
+            for (int[] e : list) {
+                int b = idx(e[0], buckets.length);
+                if (buckets[b] == null) buckets[b] = new LinkedList&lt;&gt;();
+                buckets[b].add(e);
+            }
+    }
+}</code></pre>
+<p>Idhe idea-la <b>LRU Cache</b> = HashMap (key &rarr; node) + doubly linked list (recent order), <b>Insert Delete GetRandom O(1)</b> = HashMap (value &rarr; index) + ArrayList (remove-la last element-a swap panni pop). Rendu structure combine panna dhaan ellaa operation-um O(1).</p>
+
+<h3>⚠️ Common mistakes</h3>
+<div class="kit-box warn">
+<ul>
+  <li><b>Mutable object-a key aa use panradhu</b> (e.g. <code>ArrayList</code>, <code>int[]</code>). <code>int[]</code>-ku hashCode reference-based, content-based illa, adhanala same content irundhaalum match aagadhu. List-a key aa pottu apram modify panna, hashCode maaridum, entry "kaanaama" poyidum. String key illa <code>List.of(...)</code> use pannunga.</li>
+  <li>Prefix-sum counting-la <code>count.put(0, 1)</code> marandhudradhu. Appo index 0-la start aagura subarray count aagadhu.</li>
+  <li>Two Sum-la insert panni apram lookup pannradhu: <code>target = 6, arr = [3]</code>-la 3 + 3 nu thappaana answer varum. First lookup, apram insert.</li>
+  <li><code>Integer</code> objects-a <code>==</code> vachu compare panradhu (-128..127 cache-ku veliya fail aagum). <code>.equals()</code> illa <code>int</code>-a unbox panni compare pannunga.</li>
+  <li><code>map.get(key)</code> key illana <code>null</code> return pannum; <code>int</code>-la unbox panna NullPointerException. <code>getOrDefault</code> use pannunga.</li>
+  <li>HashMap iteration order guaranteed illa. Sorted output venum na TreeMap illa explicit sort.</li>
+  <li>Sum periya-va irundha <code>int</code> overflow; key-a <code>long</code> aa vachukonga.</li>
+  <li>"HashMap always O(1)" nu solradhu. Correct answer: average O(1), worst O(n) (collisions), Java 8+-la tree-bin naala O(log n).</li>
+</ul>
+</div>
+
+<h3>🎤 Interview-la eppadi explain pannanum</h3>
+<div class="kit-box tip">"Brute force-la ovvoru element-kum inner loop vachu complement-a thedanum, adhu O(n&sup2;). Adha avoid panna, naan paatha values-a oru HashMap-la store pannren, value-la irundhu index-ku. Ovvoru element-kum first <code>target - x</code> map-la irukka nu O(1)-la check pannren, irundha answer return, illana current element-a map-la podren. Lookup munnaadi pannradhaala same element rendu murai use aagadhu. Total time average O(n), space O(n). Worst case-la ellaa key-um collide aana O(n) per lookup aagalaam, aana good hash function-la adhu rare. Empty array illa pair illana -1, -1 return pannren."</div>
+
+<h3>📝 Quick revision</h3>
+<ul>
+  <li>Hashing = key &rarr; hash function &rarr; bucket; lookup / insert average O(1), worst O(n).</li>
+  <li>Collision: chaining (list / tree in bucket) or open addressing (probing). Load factor 0.75 thaandina rehash (capacity x2).</li>
+  <li>Pair with target sum &rarr; complement lookup: first check, apram insert.</li>
+  <li>Count / duplicates / anagram / top-k &rarr; frequency map (+ bucket sort for top-k O(n)).</li>
+  <li>Group equivalent items &rarr; canonical key (sorted string, count signature, <code>List.of</code>), never mutable key.</li>
+  <li>Subarray sum / XOR = k &rarr; prefix sum + map, <code>count.put(0, 1)</code> marakkaadheenga; longest &rarr; first index store.</li>
+  <li>Existence / cycle / consecutive &rarr; HashSet; sequence start = <code>x - 1</code> set-la illa.</li>
+  <li>Order / floor / ceiling venum &rarr; TreeMap O(log n); illana HashMap O(1).</li>
+</ul>
+      </div>
+    </section>
+
+    <section id="visual" class="kit-section">
+      <h2><span class="num">2</span>Visual: 3 scenario-la step by step paarunga</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="complexity" class="kit-section">
+      <h2><span class="num">3</span>Time &amp; space complexity: live-aa flow paarunga</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="problems" class="kit-section">
+      <h2><span class="num">4</span>Important problems: question + Tanglish answer + Java</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="interview" class="kit-section">
+      <h2><span class="num">5</span>Interview questions &amp; answers</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="gfg" class="kit-section">
+      <h2><span class="num">6</span>GeeksforGeeks practice: question + answer</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="topics" class="kit-section">
+      <h2><span class="num">7</span>Other DSA topics</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <p class="kit-foot">Generated by the /dsaagent DSA pipeline · Java + Tanglish · <a href="https://github.com/dineshbabumurugesan2026-coder/STUDY/blob/main/dsa/03-hashing/README.md">Topic plan (README)</a></p>
+  </main>
+
+  <script src="content/visual.js"></script>
+  <script src="content/complexity.js"></script>
+  <script src="content/problems.js"></script>
+  <script src="content/interview.js"></script>
+</body>
+</html>
