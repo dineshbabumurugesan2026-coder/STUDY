@@ -1,19 +1,16 @@
 {
   "slug": "05-sliding-window",
-  "checkedAt": "2026-11-30T18:35:38.642Z",
-  "passed": false,
-  "total": 86,
-  "failed": 6,
-  "owners": [
-    "dsa-page-builder",
-    "dsa-complexity-animator"
-  ],
+  "checkedAt": "2026-11-30T18:38:49.556Z",
+  "passed": true,
+  "total": 91,
+  "failed": 0,
+  "owners": [],
   "checks": [
     {
       "owner": "dsa-page-builder",
       "name": "meta.json valid",
-      "ok": false,
-      "detail": "missing"
+      "ok": true,
+      "detail": "needs title + tagline"
     },
     {
       "owner": "dsa-script-writer",
@@ -59,9 +56,9 @@
     },
     {
       "owner": "dsa-complexity-animator",
-      "name": "complexity.js exists",
-      "ok": false,
-      "detail": "file missing"
+      "name": "complexity.js runs",
+      "ok": true,
+      "detail": ""
     },
     {
       "owner": "dsa-problem-curator",
@@ -275,9 +272,39 @@
     },
     {
       "owner": "dsa-complexity-animator",
-      "name": "DSAKit.complexity registered",
-      "ok": false,
+      "name": "time + space given",
+      "ok": true,
       "detail": ""
+    },
+    {
+      "owner": "dsa-complexity-animator",
+      "name": "curve valid",
+      "ok": true,
+      "detail": "curve=n"
+    },
+    {
+      "owner": "dsa-complexity-animator",
+      "name": "why + spaceWhy explained",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-complexity-animator",
+      "name": "complexity Tanglish",
+      "ok": true,
+      "detail": "ratio 24.7%"
+    },
+    {
+      "owner": "dsa-complexity-animator",
+      "name": "makeInput(n) works with visual.generate",
+      "ok": true,
+      "detail": "ops: 21, 41, 81, 161, 321, 641"
+    },
+    {
+      "owner": "dsa-complexity-animator",
+      "name": "measured ops grow with n",
+      "ok": true,
+      "detail": "ops: 21, 41, 81, 161, 321, 641"
     },
     {
       "owner": "dsa-problem-curator",
@@ -408,8 +435,8 @@
     {
       "owner": "dsa-page-builder",
       "name": "page loads without JS errors",
-      "ok": false,
-      "detail": "failed to load file:///home/user/STUDY/dsa/05-sliding-window/content/complexity.js | Failed to load resource: net::ERR_FILE_NOT_FOUND"
+      "ok": true,
+      "detail": ""
     },
     {
       "owner": "dsa-page-builder",
@@ -432,8 +459,8 @@
     {
       "owner": "dsa-complexity-animator",
       "name": "section #complexity rendered",
-      "ok": false,
-      "detail": "shows 'not generated' warning"
+      "ok": true,
+      "detail": "3666 chars"
     },
     {
       "owner": "dsa-problem-curator",
@@ -510,8 +537,8 @@
     {
       "owner": "dsa-complexity-animator",
       "name": "complexity charts drawn",
-      "ok": false,
-      "detail": "0 charts"
+      "ok": true,
+      "detail": "2 charts"
     },
     {
       "owner": "dsa-page-builder",
