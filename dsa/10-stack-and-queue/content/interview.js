@@ -328,37 +328,24 @@ void insertSorted(Deque<Integer> s, int x) {
       time: "O(n)", space: "O(n)",
     },
     {
-      no: 12, title: "Infix to Postfix", source: "GFG: Infix to Postfix", difficulty: "Medium", pattern: "operator stack (Shunting-yard)", scenario: "Expression conversion with precedence",
-      question: "<p>Infix expression (letters/digits operands, <code>+ - * / ^</code>, brackets) kudupaanga. Postfix-a convert pannanum. <code>^</code> right-associative.</p>",
-      example: "Input: a+b*(c^d-e)^(f+g*h)-i\nOutput: abcd^e-fgh*+^*+i-",
-      approach: "<ol><li>Operand → udane output.</li><li><code>(</code> → push. <code>)</code> → <code>(</code> varra varaikkum pop panni output, apram <code>(</code>-a discard.</li><li>Operator → stack top-la ≥ precedence operator irukka varaikkum pop (<code>^</code>-ku strictly greater mattum, right-assoc). Apram push.</li><li>End-la stack-la irukkuradhu ellam output.</li></ol>",
-      code: `String infixToPostfix(String s) {
-    StringBuilder out = new StringBuilder();
-    Deque<Character> st = new ArrayDeque<>();
-    for (char c : s.toCharArray()) {
-        if (Character.isLetterOrDigit(c)) out.append(c);
-        else if (c == '(') st.push(c);
-        else if (c == ')') {
-            while (!st.isEmpty() && st.peek() != '(') out.append(st.pop());
-            if (!st.isEmpty()) st.pop();          // '(' discard
-        } else {
-            while (!st.isEmpty() && st.peek() != '('
-                   && (prec(st.peek()) > prec(c) || (prec(st.peek()) == prec(c) && c != '^')))
-                out.append(st.pop());
-            st.push(c);
+      no: 12, title: "Prefix to Infix Conversion", source: "GFG: Prefix to Infix Conversion", difficulty: "Medium", pattern: "operand stack (expression build)", scenario: "Expression format conversion",
+      question: "<p>Valid prefix expression kudupaanga (operands letters, operators <code>+ - * / ^</code>). Fully bracketed infix expression-a return pannanum.</p>",
+      example: "Input: *-A/BC-/AKL\nOutput: ((A-(B/C))*((A/K)-L))",
+      approach: "<ol><li>Prefix-la operator operands-ku <b>munnadi</b> varum, adhanala <b>right → left</b> scan pannrom.</li><li>Operand vandha string-a stack-la push.</li><li>Operator vandha rendu pop: first pop = <b>left</b> operand, second = right. <code>\"(\" + op1 + c + op2 + \")\"</code> push.</li><li>End-la stack-la oru string mattum irukkum, adhu answer. Postfix-ku idhae logic left → right, pop order reverse.</li></ol>",
+      code: `String preToInfix(String pre) {
+    Deque<String> st = new ArrayDeque<>();
+    for (int i = pre.length() - 1; i >= 0; i--) {
+        char c = pre.charAt(i);
+        if (Character.isLetterOrDigit(c)) st.push(String.valueOf(c));
+        else {
+            String op1 = st.pop(), op2 = st.pop();   // first pop = left operand
+            st.push("(" + op1 + c + op2 + ")");
         }
     }
-    while (!st.isEmpty()) out.append(st.pop());
-    return out.toString();
-}
-int prec(char c) {
-    if (c == '^') return 3;
-    if (c == '*' || c == '/') return 2;
-    if (c == '+' || c == '-') return 1;
-    return -1;
+    return st.pop();
 }`,
-      time: "O(n)", space: "O(n)",
-      followUp: "Postfix-a evaluate pannunga; illa infix-a prefix-ku convert pannunga (reverse, brackets swap, postfix, reverse).",
+      time: "O(n²) string concat (O(n) stack ops)", space: "O(n)",
+      followUp: "Prefix to Postfix: same scan, push op1 + op2 + c.",
     },
     {
       no: 13, title: "Count the Reversals", source: "GFG: Count the Reversals", difficulty: "Medium", pattern: "bracket matching + counting", scenario: "Balance panna minimum changes",
