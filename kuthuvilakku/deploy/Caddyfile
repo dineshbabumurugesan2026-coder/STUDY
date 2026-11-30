@@ -1,0 +1,66 @@
+# Caddy gets and renews a free Let's Encrypt certificate for SITE_DOMAIN automatically.
+{
+	email {$ACME_EMAIL:admin@example.com}
+	servers {
+		timeouts {
+			read_header 10s
+			read_body 15s
+			idle 60s
+		}
+	}
+}
+
+{$SITE_DOMAIN} {
+	encode zstd gzip
+
+	# API goes to the Java app. Caddy sets X-Forwarded-For; the app trusts it only from this network.
+	handle /api/* {
+		request_body {
+			max_size 64KB
+		}
+		reverse_proxy app:8080 {
+			health_uri /api/v1/products
+			health_interval 30s
+		}
+	}
+
+	# Nothing else from the backend is reachable (actuator stays on the private network).
+	handle /actuator* {
+		respond 404
+	}
+
+	# Optional: only allow the admin page from your shop's IP. Uncomment and set the address.
+	# @notShop {
+	# 	path /admin*
+	# 	not remote_ip 203.0.113.10
+	# }
+	# respond @notShop 404
+
+	handle {
+		root * /srv/site
+		@hidden path /backend* /deploy* /.git* /*.md /README*
+		respond @hidden 404
+		file_server
+		@assets path *.js *.css
+		header @assets Cache-Control "public, max-age=3600"
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		Cross-Origin-Opener-Policy same-origin
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
+		-Server
+	}
+
+	log {
+		output file /data/access.log {
+			roll_size 20MiB
+			roll_keep 5
+		}
+		format json
+	}
+}

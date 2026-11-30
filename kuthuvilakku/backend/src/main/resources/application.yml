@@ -1,0 +1,104 @@
+# Every secret comes from an environment variable. Nothing secret is in this file.
+spring:
+  application:
+    name: srideepam-store
+  threads:
+    virtual:
+      enabled: true             # cheap threads; one small VM handles the expected load
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/srideepam}
+    username: ${DB_USER:sd_app}
+    password: ${DB_PASSWORD:devpass}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      minimum-idle: 2
+      connection-timeout: 5000
+      max-lifetime: 1500000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate        # Flyway owns the schema
+    properties:
+      hibernate.jdbc.time_zone: UTC
+      hibernate.jdbc.batch_size: 30
+  flyway:
+    enabled: true
+  cache:
+    type: caffeine
+    cache-names: catalog,slabs
+    caffeine:
+      spec: maximumSize=200,expireAfterWrite=5m,recordStats
+  jackson:
+    default-property-inclusion: non_null
+    deserialization:
+      fail-on-unknown-properties: true   # reject unexpected fields (mass assignment)
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  forward-headers-strategy: native       # trust X-Forwarded-For only from internal proxies (below)
+  error:
+    include-stacktrace: never
+    include-message: never
+    include-binding-errors: never
+    whitelabel:
+      enabled: false
+  tomcat:
+    max-http-form-post-size: 16KB
+    max-swallow-size: 64KB
+    connection-timeout: 10s
+    threads:
+      max: 200
+    remoteip:
+      internal-proxies: ${TRUSTED_PROXIES:127\.0\.0\.1|::1|172\.(1[6-9]|2[0-9]|3[0-1])\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}}
+  servlet:
+    session:
+      timeout: 30m
+      tracking-modes: cookie
+      cookie:
+        name: ${SESSION_COOKIE_NAME:SDSESSION}
+        http-only: true
+        secure: ${COOKIE_SECURE:true}
+        same-site: strict
+
+management:
+  server:
+    port: ${MANAGEMENT_PORT:8081}        # never published outside the container
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:ecs}
+  level:
+    root: INFO
+    org.hibernate.SQL: WARN
+
+app:
+  cors-origins: ${CORS_ORIGINS:http://localhost:5500}
+  ip-pepper: ${APP_IP_PEPPER:dev-only-pepper-change-me}
+  data-key: ${APP_DATA_KEY:}                     # base64 32 bytes; encrypts TOTP secrets
+  admin:
+    username: ${ADMIN_USERNAME:}
+    initial-password: ${ADMIN_INITIAL_PASSWORD:}
+  pricing:
+    free-shipping-above-paise: 199900
+    shipping-fee-paise: 9900
+    wholesale-min-pieces: 10
+  retention:
+    order-days: ${ORDER_RETENTION_DAYS:1095}      # GST records: keep 3 years, then anonymise
+    enquiry-days: ${ENQUIRY_RETENTION_DAYS:365}
+  rate-limits:
+    general-per-minute: 120
+    orders-per-10min: 10
+    enquiries-per-10min: 5
+    track-per-10min: 20
+    login-per-15min: 5

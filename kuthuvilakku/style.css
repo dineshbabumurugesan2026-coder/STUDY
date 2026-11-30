@@ -243,6 +243,18 @@ h1{display:flex;flex-direction:column;gap:.6rem;margin-bottom:1.2rem}
 .qty input{width:54px;border:0;background:transparent;text-align:center;font-family:var(--mono);-moz-appearance:textfield}
 .qty input::-webkit-inner-spin-button{appearance:none}
 
+/* ---------- checkout, tracking ---------- */
+.hp{position:absolute;left:-10000px;width:1px;height:1px;opacity:0}
+.checkout,.track{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.checkout label,.track label{font-size:.78rem;color:var(--muted);margin-top:6px;display:block}
+.checkout input,.checkout textarea,.track input{width:100%;background:var(--night-2);border:1px solid var(--night-3);border-radius:8px;padding:8px 10px;margin-top:3px}
+.checkout .btn{margin-top:10px}
+.track{margin-top:12px}
+.track .btn{margin-top:10px;width:auto;align-self:flex-start}
+.placed{border:1px solid var(--brass);border-radius:10px;padding:12px;margin:0 0 10px;color:var(--text)}
+.placed b{font-family:var(--mono);color:var(--brass-hi)}
+.placed a{color:var(--manjal)}
+
 /* ---------- order list ---------- */
 .list{position:fixed;top:0;right:0;bottom:0;z-index:55;width:min(420px,100%);background:var(--night-2);border-left:1px solid var(--night-3);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 .list-head{position:relative;padding:20px 22px;border-bottom:1px solid var(--night-3)}
@@ -258,7 +270,7 @@ h1{display:flex;flex-direction:column;gap:.6rem;margin-bottom:1.2rem}
 .line .r{text-align:right;font-family:var(--mono);font-size:.88rem}
 .line .rm{display:block;margin-top:6px;margin-left:auto;background:none;border:0;color:var(--muted);font-size:.78rem;text-decoration:underline;padding:0}
 .none{color:var(--muted);text-align:center;padding:60px 0}
-.list-foot{padding:16px 22px 20px;border-top:1px solid var(--night-3);background:var(--night)}
+.list-foot{padding:16px 22px 20px;border-top:1px solid var(--night-3);background:var(--night);overflow-y:auto;max-height:72%}
 .nudge{margin:0 0 12px;font-size:.86rem;padding:8px 12px;border-radius:8px;border:1px dashed var(--brass-lo);color:var(--brass-hi)}
 .nudge:empty{display:none}
 .sums{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:0 0 14px;font-variant-numeric:tabular-nums}

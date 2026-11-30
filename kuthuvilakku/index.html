@@ -128,6 +128,9 @@
         <div><label for="cName">Your name</label><input id="cName" required></div>
         <div><label for="cCity">City</label><input id="cCity" required></div>
       </div>
+      <label for="cPhone">Mobile</label>
+      <input id="cPhone" type="tel" required maxlength="16" inputmode="tel" autocomplete="tel">
+      <input class="hp" id="cWebsite" tabindex="-1" autocomplete="off" aria-hidden="true">
       <label for="cNote">Engraving, finish, delivery date</label>
       <textarea id="cNote" rows="2"></textarea>
       <button class="btn btn-flame" type="submit">Send this to us on WhatsApp</button>
@@ -167,6 +170,16 @@
       <details><summary>How do I clean it?</summary><p>Unscrew the parts. Rub with tamarind pulp or lemon and a pinch of salt, rinse, and dry fully before fitting it back. A dry cotton cloth is enough between washes.</p></details>
       <details><summary>Is it solid brass?</summary><p>Yes. Every piece is solid cast brass, and the weight in grams is on its tag and on the box. Weigh it when it arrives if you like.</p></details>
       <details><summary>What is the minimum for wholesale?</summary><p>10 pieces in total, across any designs and sizes. Past 200 pieces we quote per kilo.</p></details>
+      <details><summary>Where is my order?</summary>
+        <form class="track" id="trackForm">
+          <div class="pair">
+            <div><label for="tCode">Order code</label><input id="tCode" required pattern="SD-[0-9A-Za-z]{10}" placeholder="SD-XXXXXXXXXX" maxlength="13"></div>
+            <div><label for="tLast4">Last 4 digits of your mobile</label><input id="tLast4" required pattern="[0-9]{4}" maxlength="4" inputmode="numeric"></div>
+          </div>
+          <button class="btn btn-line" type="submit">Check status</button>
+          <p class="calc-msg" id="trackMsg" role="status"></p>
+        </form>
+      </details>
       <details><summary>What if it arrives damaged?</summary><p>Send us an unboxing video within 48 hours on WhatsApp and we send a replacement.</p></details>
     </div>
   </div>
@@ -241,7 +254,22 @@
       <dt>Delivery</dt><dd id="cShip"></dd>
       <dt class="tot">Total</dt><dd class="tot" id="cTotal"></dd>
     </dl>
-    <a class="btn btn-flame" id="checkoutWa" target="_blank" rel="noopener">Send order on WhatsApp</a>
+    <form class="checkout" id="checkoutForm" autocomplete="on">
+      <div class="pair">
+        <div><label for="oName">Name</label><input id="oName" name="name" required minlength="2" maxlength="80" autocomplete="name"></div>
+        <div><label for="oPhone">Mobile</label><input id="oPhone" name="phone" type="tel" required maxlength="16" autocomplete="tel" inputmode="tel"></div>
+      </div>
+      <label for="oAddress">Delivery address</label>
+      <textarea id="oAddress" name="address" rows="2" required minlength="10" maxlength="300" autocomplete="street-address"></textarea>
+      <div class="pair">
+        <div><label for="oCity">City</label><input id="oCity" name="city" required minlength="2" maxlength="60" autocomplete="address-level2"></div>
+        <div><label for="oPin">Pincode</label><input id="oPin" name="pincode" required pattern="[1-9][0-9]{5}" maxlength="6" inputmode="numeric" autocomplete="postal-code"></div>
+      </div>
+      <input class="hp" id="oWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn btn-flame" type="submit" id="placeBtn">Place order</button>
+      <p class="calc-msg" id="orderMsg" role="status"></p>
+    </form>
+    <a class="btn btn-line" id="checkoutWa" target="_blank" rel="noopener">Or send the list on WhatsApp</a>
     <p class="fine">Pay by UPI, bank transfer, or cash on delivery for home orders. GST bill with every order.</p>
   </div>
 </aside>

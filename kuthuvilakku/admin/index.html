@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sri Deepam Admin</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="top">
+  <b>ஸ்ரீ தீபம் · Admin</b>
+  <span id="who"></span>
+  <button type="button" id="logout" hidden>Log out</button>
+</header>
+
+<main>
+  <section id="loginView" class="card narrow">
+    <h1>Log in</h1>
+    <form id="loginForm">
+      <label for="lUser">Username</label><input id="lUser" autocomplete="username" required maxlength="40">
+      <label for="lPass">Password</label><input id="lPass" type="password" autocomplete="current-password" required maxlength="128">
+      <label for="lCode">Code from your authenticator app <small>(if two-factor is on)</small></label>
+      <input id="lCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code">
+      <button type="submit">Log in</button>
+      <p class="msg" id="loginMsg" role="status"></p>
+    </form>
+  </section>
+
+  <section id="appView" hidden>
+    <p class="warn" id="tfaWarn" hidden>Two-factor login is off. Turn it on under Security before you do anything else.</p>
+    <nav class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="orders" aria-selected="true">Orders</button>
+      <button type="button" role="tab" data-tab="enquiries">Wholesale enquiries</button>
+      <button type="button" role="tab" data-tab="stock">Stock and prices</button>
+      <button type="button" role="tab" data-tab="security">Security</button>
+      <button type="button" role="tab" data-tab="activity">Activity</button>
+    </nav>
+
+    <div class="tab" id="tab-orders">
+      <div class="bar">
+        <label for="oStatus">Show</label>
+        <select id="oStatus">
+          <option value="">All orders</option><option>NEW</option><option>CONFIRMED</option><option>PAID</option>
+          <option>DISPATCHED</option><option>DELIVERED</option><option>CANCELLED</option>
+        </select>
+        <button type="button" id="oReload">Refresh</button>
+        <span class="muted" id="oCount"></span>
+      </div>
+      <div class="scroll"><table id="oTable"><thead><tr>
+        <th>Code</th><th>When</th><th>Customer</th><th>Items</th><th class="num">Total</th><th>Status</th><th>Move to</th>
+      </tr></thead><tbody></tbody></table></div>
+      <div class="bar"><button type="button" id="oPrev">Newer</button><span id="oPage" class="muted"></span><button type="button" id="oNext">Older</button></div>
+    </div>
+
+    <div class="tab" id="tab-enquiries" hidden>
+      <div class="scroll"><table id="eTable"><thead><tr>
+        <th>When</th><th>Who</th><th>Wants</th><th>Notes</th><th>Status</th>
+      </tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <div class="tab" id="tab-stock" hidden>
+      <p class="muted">Prices in rupees. Saving checks that nobody else changed the row since you loaded it.</p>
+      <div class="scroll"><table id="sTable"><thead><tr>
+        <th>Product</th><th>Height</th><th class="num">Weight</th><th>Price ₹</th><th>In stock</th><th>On sale</th><th></th>
+      </tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <div class="tab" id="tab-security" hidden>
+      <div class="card">
+        <h2>Two-factor login</h2>
+        <p id="tfaState" class="muted"></p>
+        <button type="button" id="tfaStart">Set up two-factor login</button>
+        <div id="tfaSetup" hidden>
+          <p>In Google Authenticator, Aegis or 2FAS, choose “enter a setup key” and type this key:</p>
+          <p class="key" id="tfaKey"></p>
+          <form id="tfaForm">
+            <label for="tfaCode">Then enter the 6-digit code it shows</label>
+            <input id="tfaCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code">
+            <button type="submit">Turn on</button>
+          </form>
+        </div>
+        <p class="msg" id="tfaMsg" role="status"></p>
+      </div>
+      <div class="card">
+        <h2>Change password</h2>
+        <form id="pwForm">
+          <label for="pwCur">Current password</label><input id="pwCur" type="password" autocomplete="current-password" required>
+          <label for="pwNew">New password <small>(14 characters or more; a short sentence is easiest)</small></label>
+          <input id="pwNew" type="password" autocomplete="new-password" required minlength="14" maxlength="128">
+          <button type="submit">Change password</button>
+          <p class="msg" id="pwMsg" role="status"></p>
+        </form>
+      </div>
+    </div>
+
+    <div class="tab" id="tab-activity" hidden>
+      <div class="scroll"><table id="aTable"><thead><tr><th>When</th><th>Who</th><th>What</th><th>On</th><th>Detail</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+</main>
+<script src="admin.js"></script>
+</body>
+</html>

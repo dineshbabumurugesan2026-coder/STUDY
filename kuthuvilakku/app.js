@@ -2,6 +2,10 @@
    Change WA_NUMBER and PRODUCTS to make it yours. */
 
 const WA_NUMBER = "910000000000"; // WhatsApp number with country code, no +
+// The backend (see backend/). Served on the same domain by Caddy. If it cannot be reached,
+// the page still works from the built-in catalogue below and orders go by WhatsApp only.
+const API_BASE = window.SD_API_BASE ?? "/api/v1";
+let apiOnline = false;
 const FREE_SHIP_ABOVE = 1999;
 const SHIP_FEE = 99;
 const SLABS = [ // counted on total pieces in the order
@@ -11,6 +15,9 @@ const SLABS = [ // counted on total pieces in the order
   { min: 0, off: 0, bar: "1–9", tag: "retail", note: "" },
 ];
 const slabFor = (pcs) => SLABS.find((s) => pcs >= s.min);
+
+/** Escape anything that came from the server before it goes into innerHTML. */
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 /* ---------- lamp drawings ---------- */
 let gid = 0;
@@ -137,7 +144,7 @@ function lampSVG(p, { interactive = false } = {}) {
       vb = "0 30 200 370";
     }
   }
-  return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" class="${interactive ? "" : "lit"}" role="img" aria-label="${p.name}">${defs}${body}</svg>`;
+  return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" class="${interactive ? "" : "lit"}" role="img" aria-label="${esc(p.name)}">${defs}${body}</svg>`;
 }
 
 /* ---------- catalogue ---------- */
@@ -270,18 +277,18 @@ function renderShelf() {
   $("#grid").innerHTML = list.map((p) => {
     const s = p.sizes[0], hp = Math.round(42 + Math.min(s.h, 24) / 24 * 50);
     return `<article class="item">
-      <button type="button" class="niche" data-open="${p.id}" style="--h:${hp}%" aria-label="Open ${p.name}">
-        ${p.flag ? `<span class="flag">${p.flag}</span>` : ""}
+      <button type="button" class="niche" data-open="${esc(p.id)}" style="--h:${hp}%" aria-label="Open ${esc(p.name)}">
+        ${p.flag ? `<span class="flag">${esc(p.flag)}</span>` : ""}
         <span class="scale" aria-hidden="true"><i class="m" style="bottom:${hp}%"></i><span style="bottom:${hp}%">${s.h}″</span></span>
         ${lampSVG(p)}
       </button>
       <div class="string" aria-hidden="true"></div>
       <div class="tag">
-        <span class="ta">${p.ta}</span>
-        <h3>${p.name}</h3>
+        <span class="ta">${esc(p.ta)}</span>
+        <h3>${esc(p.name)}</h3>
         <div class="meta"><span>${p.sizes.map((x) => x.h).join(" · ")} inch</span><span>${s.g} g+</span></div>
         ${priceHTML(p)}
-        <div class="act"><button type="button" class="see" data-open="${p.id}">Sizes</button><button type="button" class="add" data-quick="${p.id}">Add ${state.mode === "wholesale" ? "10" : ""}</button></div>
+        <div class="act"><button type="button" class="see" data-open="${esc(p.id)}">Sizes</button><button type="button" class="add" data-quick="${esc(p.id)}">Add ${state.mode === "wholesale" ? "10" : ""}</button></div>
       </div>
     </article>`;
   }).join("");
@@ -366,7 +373,7 @@ function renderCart() {
   $("#cartItems").innerHTML = state.cart.length ? state.cart.map((l, i) => {
     const p = byId(l.id), s = p.sizes[l.si];
     return `<div class="line"><div class="mini">${lampSVG(p)}</div>
-      <div><b>${p.name}</b><small>${s.label} · ${s.g} g · ${inr(s.price)}</small>
+      <div><b>${esc(p.name)}</b><small>${s.label} · ${s.g} g · ${inr(s.price)}</small>
         <div class="qty"><button type="button" data-cq="${i}" data-d="-1" aria-label="One less">−</button><input value="${l.qty}" data-ci="${i}" type="number" min="1" aria-label="Pieces"><button type="button" data-cq="${i}" data-d="1" aria-label="One more">+</button></div></div>
       <div class="r">${inr(s.price * l.qty)}<button type="button" class="rm" data-rm="${i}">Remove</button></div></div>`;
   }).join("") : `<p class="none">Nothing here yet.<br>Pick a lamp from the shelf.</p>`;
@@ -384,7 +391,10 @@ function renderCart() {
 
 /* ---------- wholesale calculator ---------- */
 $("#slabs").innerHTML = [...SLABS].reverse().map((s, i) => `<div class="slab" data-min="${s.min}" style="height:${56 + i * 22}px"><b>${s.tag}</b><span>${s.bar} pcs</span></div>`).join("");
-$("#cProduct").innerHTML = PRODUCTS.map((p) => `<option value="${p.id}">${p.name}</option>`).join("");
+function fillProducts() {
+  $("#cProduct").innerHTML = PRODUCTS.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
+}
+fillProducts();
 function fillSizes() {
   const p = byId($("#cProduct").value);
   $("#cSize").innerHTML = p.sizes.map((s, i) => `<option value="${i}">${s.label} · ${s.g} g</option>`).join("");
@@ -405,13 +415,98 @@ fillSizes(); calc();
 $("#cProduct").addEventListener("change", () => { fillSizes(); calc(); });
 $("#cSize").addEventListener("change", calc);
 $("#cQty").addEventListener("input", calc);
-$("#calc").addEventListener("submit", (e) => {
+$("#calc").addEventListener("submit", async (e) => {
   e.preventDefault();
   const r = calc();
-  const msg = `Wholesale enquiry\nName: ${$("#cName").value}\nCity: ${$("#cCity").value}\nDesign: ${r.p.name} ${r.s.label}\nPieces: ${r.q} (about ${kg(r.grams)})\nEstimate on site: ${inr(r.total)} (${inr(r.unit)} per piece)\nNotes: ${$("#cNote").value || "-"}`;
+  if (apiOnline) {
+    const res = await api("/enquiries", { name: $("#cName").value, phone: $("#cPhone").value, city: $("#cCity").value,
+      buyerType: "Retail shop", productSlug: r.p.id, heightIn: r.s.h, quantity: r.q, notes: $("#cNote").value || null,
+      website: $("#cWebsite").value || null });
+    if (!res.ok) { $("#calcMsg").textContent = res.message; return; }
+  }
+  const msg = `Wholesale enquiry\nName: ${$("#cName").value}\nMobile: ${$("#cPhone").value}\nCity: ${$("#cCity").value}\nDesign: ${r.p.name} ${r.s.label}\nPieces: ${r.q} (about ${kg(r.grams)})\nEstimate on site: ${inr(r.total)} (${inr(r.unit)} per piece)\nNotes: ${$("#cNote").value || "-"}`;
   const link = wa(msg);
-  $("#calcMsg").innerHTML = `Your enquiry is ready. <a href="${link}" target="_blank" rel="noopener">Open WhatsApp to send it</a>.`;
+  $("#calcMsg").innerHTML = `${apiOnline ? "Enquiry saved. We will call you within a day." : "Your enquiry is ready."} <a href="${esc(link)}" target="_blank" rel="noopener">Also send it on WhatsApp</a>.`;
   window.open(link, "_blank", "noopener");
+});
+
+/* ---------- backend ---------- */
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID()
+  : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)));
+
+/** POST JSON. Returns {ok, status, data, message} and never throws. */
+async function api(path, body, headers = {}) {
+  try {
+    const res = await fetch(API_BASE + path, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body) });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) return { ok: true, status: res.status, data };
+    const fieldMsg = Array.isArray(data.errors) && data.errors.length ? `: ${data.errors.map((x) => `${x.field} – ${x.message}`).join(", ")}` : "";
+    return { ok: false, status: res.status, data, message: (data.detail || "That did not go through. Try again.") + fieldMsg };
+  } catch {
+    return { ok: false, status: 0, message: "Could not reach the shop. Check your connection, or send the list on WhatsApp." };
+  }
+}
+
+/** Replace the built-in catalogue with live prices and stock from the server. */
+async function loadCatalog() {
+  try {
+    const ctl = new AbortController();
+    setTimeout(() => ctl.abort(), 4000);
+    const res = await fetch(API_BASE + "/products", { signal: ctl.signal });
+    if (!res.ok) return;
+    const { products } = await res.json();
+    if (!Array.isArray(products) || !products.length) return;
+    const live = products.map((p) => ({
+      id: p.slug, name: p.name, ta: p.nameTa, cat: p.category, art: p.art, top: p.top, tone: p.tone, flag: p.flag,
+      desc: p.description, pop: p.popularity,
+      sizes: p.sizes.map((s) => ({ sizeId: s.id, label: `${s.heightIn}″`, h: s.heightIn, price: s.pricePaise / 100, g: s.weightG, inStock: s.inStock })),
+    }));
+    PRODUCTS.splice(0, PRODUCTS.length, ...live);
+    apiOnline = true;
+    state.cart = state.cart.filter((l) => byId(l.id) && byId(l.id).sizes[l.si]);
+    fillProducts(); fillSizes(); calc(); renderShelf(); renderCart();
+  } catch { /* offline or no backend: keep the built-in catalogue */ }
+}
+
+let orderKey = null, orderKeyFor = "";
+$("#checkoutForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!state.cart.length) { toast("Your order list is empty"); return; }
+  const f = e.target;
+  if (!apiOnline) { window.open($("#checkoutWa").href, "_blank", "noopener"); return; }
+  const body = {
+    name: f.name.value, phone: f.phone.value, city: f.city.value, address: f.address.value, pincode: f.pincode.value,
+    website: f.website.value || null,
+    lines: state.cart.map((l) => ({ sizeId: byId(l.id).sizes[l.si].sizeId, quantity: l.qty })),
+  };
+  // the same key for a retry of the same order, so a double tap never creates two orders
+  const sig = JSON.stringify(body);
+  if (sig !== orderKeyFor) { orderKey = uuid(); orderKeyFor = sig; }
+  $("#placeBtn").disabled = true;
+  $("#orderMsg").textContent = "Placing your order…";
+  const res = await api("/orders", body, { "Idempotency-Key": orderKey });
+  $("#placeBtn").disabled = false;
+  if (!res.ok) { $("#orderMsg").textContent = res.message; return; }
+  const o = res.data;
+  const text = `Hello, I placed order ${o.code} on your website: ${o.pieces} pieces, ${inr(o.totalPaise / 100)}${o.shippingQuoted ? "" : " + transport"}. Please confirm.`;
+  state.cart = []; saveCart(); f.reset(); $("#orderMsg").textContent = ""; orderKeyFor = "";
+  $("#cartItems").innerHTML = `<div class="placed">Order <b>${esc(o.code)}</b> is placed.<br>Total ${inr(o.totalPaise / 100)}${o.shippingQuoted ? "" : " plus transport, which we will quote"}.
+    We will call you to confirm. Keep the code to track it.<br><a href="${esc(wa(text))}" target="_blank" rel="noopener">Tell us on WhatsApp</a></div>`;
+});
+
+$("#trackForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const code = $("#tCode").value.trim().toUpperCase(), last4 = $("#tLast4").value.trim();
+  try {
+    const res = await fetch(`${API_BASE}/orders/track?code=${encodeURIComponent(code)}&phoneLast4=${encodeURIComponent(last4)}`);
+    if (res.status === 404) { $("#trackMsg").textContent = "No order matches that code and number."; return; }
+    if (!res.ok) { $("#trackMsg").textContent = "Could not check right now. Try again in a minute."; return; }
+    const o = await res.json();
+    const words = { NEW: "received", CONFIRMED: "confirmed", PAID: "paid", DISPATCHED: "on its way", DELIVERED: "delivered", CANCELLED: "cancelled" };
+    $("#trackMsg").textContent = `${o.code}: ${words[o.status] || o.status}. ${o.pieces} pieces, ${inr(o.totalPaise / 100)}.`;
+  } catch {
+    $("#trackMsg").textContent = "Could not reach the shop. Ask us on WhatsApp.";
+  }
 });
 
 /* ---------- open / close ---------- */
@@ -454,3 +549,4 @@ window.addEventListener("resize", () => { if (!$("#modal").hidden) updateSheet()
 
 setMode(state.mode === "wholesale" ? "wholesale" : "retail");
 renderCart();
+loadCatalog();

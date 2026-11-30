@@ -1,0 +1,26 @@
+spring:
+  datasource:
+    url: ${TEST_DB_URL:jdbc:postgresql://localhost:5432/srideepam_test}
+    username: ${TEST_DB_USER:sd_app}
+    password: ${TEST_DB_PASSWORD:devpass}
+  flyway:
+    clean-disabled: false
+server:
+  servlet:
+    session:
+      cookie:
+        secure: false
+logging:
+  structured:
+    format:
+      console: ""
+app:
+  admin:
+    username: owner
+    initial-password: "lamp lighting at dusk 2026"
+  rate-limits:
+    general-per-minute: 100000
+    orders-per-10min: 100000
+    enquiries-per-10min: 100000
+    track-per-10min: 100000
+    login-per-15min: 100000

@@ -14,6 +14,11 @@ Dusk theme: the page is a pooja room at lamp-lighting hour, and brass and flame 
 - **Order list** (saved in the browser) shows the total weight and how many more pieces reach the next slab. Checkout goes to WhatsApp.
 - Kolam dot dividers, a five-step foundry section, a care FAQ, and a mobile layout.
 
+## Backend
+`backend/` is a Java (Spring Boot) API with PostgreSQL. It stores orders and wholesale enquiries, prices every cart on the server, tracks stock, and runs the admin page at `/admin/`. `deploy/` has Docker Compose and Caddy (free HTTPS) for one small server. See [backend/README.md](backend/README.md) for setup, capacity and cost, and [backend/SECURITY.md](backend/SECURITY.md) for the security controls.
+
+Without a backend (for example when `index.html` is opened directly), the page uses its built-in catalogue and orders go by WhatsApp.
+
 ## Make it yours
 In `app.js`: `WA_NUMBER`, `PRODUCTS` (names, sizes, prices, grams), `OCCASIONS`, `SLABS`, `FREE_SHIP_ABOVE`, `SHIP_FEE`.
 In `index.html`: workshop address and GSTIN.
