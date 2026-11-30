@@ -1,0 +1,8 @@
+/* Example problems (Binary Search). A real topic page needs >= 15 with every scenario covered. */
+DSAKit.problems([
+  { no: 1, title: "Binary Search", url: "https://leetcode.com/problems/binary-search/", platform: "LeetCode 704", difficulty: "Easy", scenario: "Basic template", pattern: "exact match", why: "Template-a kai-la vachukka first idhu pannunga", mustDo: true },
+  { no: 2, title: "Search Insert Position", url: "https://leetcode.com/problems/search-insert-position/", platform: "LeetCode 35", difficulty: "Easy", scenario: "Target illana enga varum", pattern: "lower bound", why: "Loop mudinja apram <code>lo</code> enga nikkudhu nu purinjukalam" },
+  { no: 3, title: "Find First and Last Position of Element in Sorted Array", url: "https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/", platform: "LeetCode 34", difficulty: "Medium", scenario: "Duplicates", pattern: "first / last occurrence", why: "Match aanaalum continue panra variation, interview favourite", mustDo: true },
+  { no: 4, title: "Search in Rotated Sorted Array", url: "https://leetcode.com/problems/search-in-rotated-sorted-array/", platform: "LeetCode 33", difficulty: "Medium", scenario: "Rotated array", pattern: "sorted half kandupidi", why: "Endha paadhi sorted nu decide panni search pannanum", mustDo: true },
+  { no: 5, title: "Median of Two Sorted Arrays", url: "https://leetcode.com/problems/median-of-two-sorted-arrays/", platform: "LeetCode 4", difficulty: "Hard", scenario: "Partition search", pattern: "binary search on partition", why: "Hard level, binary search-a vera level-la use panra problem" },
+]);

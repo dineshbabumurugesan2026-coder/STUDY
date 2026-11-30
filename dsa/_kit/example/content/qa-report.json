@@ -1,0 +1,496 @@
+{
+  "slug": "example",
+  "checkedAt": "2026-11-30T14:59:03.012Z",
+  "passed": true,
+  "total": 81,
+  "failed": 0,
+  "owners": [],
+  "checks": [
+    {
+      "owner": "dsa-page-builder",
+      "name": "meta.json valid",
+      "ok": true,
+      "detail": "needs title + tagline"
+    },
+    {
+      "owner": "dsa-script-writer",
+      "name": "script.html exists",
+      "ok": true,
+      "detail": "missing"
+    },
+    {
+      "owner": "dsa-script-writer",
+      "name": "script has all 8 sections",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-script-writer",
+      "name": "script has Java code blocks (>=3)",
+      "ok": true,
+      "detail": "3 found"
+    },
+    {
+      "owner": "dsa-script-writer",
+      "name": "script code is Java",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-script-writer",
+      "name": "script is Tanglish",
+      "ok": true,
+      "detail": "ratio 19.5% of 323 words"
+    },
+    {
+      "owner": "dsa-script-writer",
+      "name": "no Tamil script letters",
+      "ok": true,
+      "detail": "use English letters only"
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "visual.js runs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-complexity-animator",
+      "name": "complexity.js runs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-problem-curator",
+      "name": "problems.js runs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-interview-coach",
+      "name": "interview.js runs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "visual has Java code",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "exactly 3 scenarios",
+      "ok": true,
+      "detail": "3 found"
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenarios use different inputs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 1 has >= 5 frames",
+      "ok": true,
+      "detail": "10 frames"
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 1 line numbers valid",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 1 every frame explained",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 1 every frame has views",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 1 view types valid",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 1 ops counted (number, never decreasing)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 1 space counted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 1 shows loops",
+      "ok": true,
+      "detail": "no frame has loop info"
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 1 shows variable changes",
+      "ok": true,
+      "detail": "no vars"
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 1 Tanglish",
+      "ok": true,
+      "detail": "ratio 20.7%"
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 2 has >= 5 frames",
+      "ok": true,
+      "detail": "15 frames"
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 2 line numbers valid",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 2 every frame explained",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 2 every frame has views",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 2 view types valid",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 2 ops counted (number, never decreasing)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 2 space counted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 2 shows loops",
+      "ok": true,
+      "detail": "no frame has loop info"
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 2 shows variable changes",
+      "ok": true,
+      "detail": "no vars"
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 2 Tanglish",
+      "ok": true,
+      "detail": "ratio 23.8%"
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 3 has >= 5 frames",
+      "ok": true,
+      "detail": "10 frames"
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 3 line numbers valid",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 3 every frame explained",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 3 every frame has views",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 3 view types valid",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 3 ops counted (number, never decreasing)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 3 space counted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 3 shows loops",
+      "ok": true,
+      "detail": "no frame has loop info"
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 3 shows variable changes",
+      "ok": true,
+      "detail": "no vars"
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 3 Tanglish",
+      "ok": true,
+      "detail": "ratio 22.2%"
+    },
+    {
+      "owner": "dsa-complexity-animator",
+      "name": "time + space given",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-complexity-animator",
+      "name": "curve valid",
+      "ok": true,
+      "detail": "curve=logn"
+    },
+    {
+      "owner": "dsa-complexity-animator",
+      "name": "why + spaceWhy explained",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-complexity-animator",
+      "name": "complexity Tanglish",
+      "ok": true,
+      "detail": "ratio 22.8%"
+    },
+    {
+      "owner": "dsa-complexity-animator",
+      "name": "makeInput(n) works with visual.generate",
+      "ok": true,
+      "detail": "ops: 7, 11, 15, 19, 23, 27, 31, 35"
+    },
+    {
+      "owner": "dsa-complexity-animator",
+      "name": "measured ops grow with n",
+      "ok": true,
+      "detail": "ops: 7, 11, 15, 19, 23, 27, 31, 35"
+    },
+    {
+      "owner": "dsa-problem-curator",
+      "name": ">= 5 problems",
+      "ok": true,
+      "detail": "5"
+    },
+    {
+      "owner": "dsa-problem-curator",
+      "name": "every problem has title, https url, difficulty",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-problem-curator",
+      "name": "urls unique",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-problem-curator",
+      "name": "Easy + Medium + Hard all present",
+      "ok": true,
+      "detail": "Easy,Medium,Hard"
+    },
+    {
+      "owner": "dsa-problem-curator",
+      "name": "must-do problems marked",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-problem-curator",
+      "name": "problem notes Tanglish",
+      "ok": true,
+      "detail": "ratio 26.3%"
+    },
+    {
+      "owner": "dsa-interview-coach",
+      "name": ">= 3 interview questions",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "owner": "dsa-interview-coach",
+      "name": "every question answered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-interview-coach",
+      "name": "answers Tanglish",
+      "ok": true,
+      "detail": "ratio 18.9%"
+    },
+    {
+      "owner": "dsa-interview-coach",
+      "name": ">= 3 GFG problems",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "owner": "dsa-interview-coach",
+      "name": "GFG links on geeksforgeeks.org",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-interview-coach",
+      "name": "GFG numbered 1..n",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "Java test files present",
+      "ok": true,
+      "detail": "1 files in content/java"
+    },
+    {
+      "owner": "dsa-page-builder",
+      "name": "index.html exists",
+      "ok": true,
+      "detail": "run build-page.mjs"
+    },
+    {
+      "owner": "dsa-page-builder",
+      "name": "page loads without JS errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-page-builder",
+      "name": "kit reports no render errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-script-writer",
+      "name": "section #script rendered",
+      "ok": true,
+      "detail": "3129 chars"
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "section #visual rendered",
+      "ok": true,
+      "detail": "959 chars"
+    },
+    {
+      "owner": "dsa-complexity-animator",
+      "name": "section #complexity rendered",
+      "ok": true,
+      "detail": "1547 chars"
+    },
+    {
+      "owner": "dsa-problem-curator",
+      "name": "section #problems rendered",
+      "ok": true,
+      "detail": "896 chars"
+    },
+    {
+      "owner": "dsa-interview-coach",
+      "name": "section #interview rendered",
+      "ok": true,
+      "detail": "344 chars"
+    },
+    {
+      "owner": "dsa-interview-coach",
+      "name": "section #gfg rendered",
+      "ok": true,
+      "detail": "257 chars"
+    },
+    {
+      "owner": "dsa-page-builder",
+      "name": "section #topics rendered",
+      "ok": true,
+      "detail": "868 chars"
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "3 scenario tabs in page",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 1 Play button animates",
+      "ok": true,
+      "detail": "Step 1 / 10 -> Step 2 / 10"
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 2 Play button animates",
+      "ok": true,
+      "detail": "Step 1 / 15 -> Step 2 / 15"
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "scenario 3 Play button animates",
+      "ok": true,
+      "detail": "Step 1 / 10 -> Step 2 / 10"
+    },
+    {
+      "owner": "dsa-visualizer",
+      "name": "code line highlighted while playing",
+      "ok": true,
+      "detail": "1 active lines"
+    },
+    {
+      "owner": "dsa-complexity-animator",
+      "name": "complexity charts drawn",
+      "ok": true,
+      "detail": "2 charts"
+    },
+    {
+      "owner": "dsa-page-builder",
+      "name": "links to every other DSA topic",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-page-builder",
+      "name": "no horizontal scroll on phone",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
