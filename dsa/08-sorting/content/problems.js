@@ -272,7 +272,8 @@ int lomuto(int[] a, int lo, int hi) {
 // ---- Hoare version (duplicates-ku safe) ----
 void quickSortHoare(int[] a, int lo, int hi) {
     if (lo >= hi) return;
-    int pivot = a[lo + rnd.nextInt(hi - lo + 1)];
+    swap(a, lo, lo + rnd.nextInt(hi - lo + 1));      // random pivot-a lo-ku (pivot a[hi] na infinite loop risk)
+    int pivot = a[lo];
     int i = lo - 1, j = hi + 1;
     while (true) {
         do i++; while (a[i] < pivot);
