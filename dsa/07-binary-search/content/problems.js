@@ -380,4 +380,214 @@ boolean canFinish(int[] piles, int h, int k) {
     time: "O(n log max)", space: "O(1)",
     followUp: "Template: 'minimum X such that possible(X)'. Idhe structure Ship Packages, Bouquets, Smallest Divisor ellathukkum.",
   },
+  {
+    no: 21, title: "Capacity To Ship Packages Within D Days", source: "LeetCode 1011", difficulty: "Medium", pattern: "on answer: minimum capacity (greedy check)", scenario: "Order maathaama contiguous groups", mustDo: true, companies: "Amazon, Google, Flipkart",
+    question: "<p>Conveyor belt-la <code>weights[i]</code> packages, given order-la dhaan ship pannanum. Ship daily oru capacity varaikkum load pannum. <code>days</code> naal-kulla ellam ship panna venum aana <b>minimum capacity</b> return pannanum.</p>",
+    example: "Input: weights = [1,2,3,4,5,6,7,8,9,10], days = 5\nOutput: 15\nWhy: [1..5] [6,7] [8] [9] [10] → max load 15",
+    approach: "<ol><li><b>Range:</b> <code>lo = max(weights)</code> (illana heaviest package ae load aagaadhu), <code>hi = sum(weights)</code> (oru naal-la ellam).</li><li><b>Check(cap):</b> greedy-a load pannunga; current load + w &gt; cap aana next day start (days++, load = 0). Needed days &lt;= D na feasible.</li><li>Capacity ethuna days kammi aagum → monotonic → minimum feasible cap thedrom (first true).</li><li><b>Dry run</b>: lo=10, hi=55. mid=32 → 2 days ok hi→32. mid=21 → 3 days hi→21. mid=15 → 5 days ok hi→15. mid=12 → 6 days &gt; 5 lo→13. mid=14 → 6 days lo→15. lo==hi=15.</li><li>Truck loading analogy: lorry capacity chinnadha irundha trips adhigam.</li></ol>",
+    code: `int shipWithinDays(int[] weights, int days) {
+    int lo = 0, hi = 0;
+    for (int w : weights) { lo = Math.max(lo, w); hi += w; }
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (daysNeeded(weights, mid) <= days) hi = mid;   // mid capacity podhum
+        else lo = mid + 1;
+    }
+    return lo;
+}
+int daysNeeded(int[] weights, int cap) {
+    int d = 1, load = 0;
+    for (int w : weights) {
+        if (load + w > cap) { d++; load = 0; }   // inniku full, naalaiku start
+        load += w;
+    }
+    return d;
+}`,
+    time: "O(n log(sum))", space: "O(1)",
+  },
+  {
+    no: 22, title: "Minimum Number of Days to Make m Bouquets", source: "LeetCode 1482", difficulty: "Medium", pattern: "on answer: minimum day (adjacent groups)", scenario: "Impossible case + contiguous count", mustDo: true, companies: "Google, Amazon",
+    question: "<p><code>bloomDay[i]</code> = i-th flower bloom aagura naal. Oru bouquet-ku <b>adjacent</b> <code>k</code> flowers venum. <code>m</code> bouquets panna minimum days return pannanum; mudiyaadhu na -1.</p>",
+    example: "Input: bloomDay = [1,10,3,10,2], m = 3, k = 1\nOutput: 3\nWhy: day 3-la flowers 0, 2, 4 bloom → 3 bouquets",
+    approach: "<ol><li><b>Impossible check first:</b> <code>(long) m * k &gt; n</code> na flowers-ae podhaadhu → -1. (long yen? m*k int overflow aagalaam.)</li><li><b>Range:</b> lo = min(bloomDay), hi = max(bloomDay).</li><li><b>Check(day):</b> left to right, bloomDay[i] &lt;= day na streak++, streak == k aana bouquets++, streak = 0. Bloom aagaadha flower vandha streak = 0.</li><li>Day ethuna bouquets kooda / same → monotonic. First feasible day.</li><li><b>Dry run</b>: lo=1,hi=10. mid=5 → flowers 0,2,4 → 3 ok hi→5. mid=3 → 3 ok hi→3. mid=2 → flowers 0,4 → 2 lo→3. Answer 3.</li></ol>",
+    code: `int minDays(int[] bloomDay, int m, int k) {
+    int n = bloomDay.length;
+    if ((long) m * k > n) return -1;            // flowers podhaadhu
+    int lo = Integer.MAX_VALUE, hi = 0;
+    for (int d : bloomDay) { lo = Math.min(lo, d); hi = Math.max(hi, d); }
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (bouquets(bloomDay, k, mid) >= m) hi = mid;
+        else lo = mid + 1;
+    }
+    return lo;
+}
+int bouquets(int[] bloomDay, int k, int day) {
+    int count = 0, streak = 0;
+    for (int d : bloomDay) {
+        if (d <= day) { streak++; if (streak == k) { count++; streak = 0; } }
+        else streak = 0;                         // adjacent chain break
+    }
+    return count;
+}`,
+    time: "O(n log(max - min))", space: "O(1)",
+  },
+  {
+    no: 23, title: "Find the Smallest Divisor Given a Threshold", source: "LeetCode 1283", difficulty: "Medium", pattern: "on answer: minimum divisor", scenario: "Ceil division sum <= threshold", companies: "Google, Salesforce",
+    question: "<p>Array <code>nums</code> and <code>threshold</code>. Oru positive divisor choose panni ovvoru element-aiyum divide panni <b>ceil</b> edukkanum; andha sum &lt;= threshold aaganum. Smallest such divisor return pannanum.</p>",
+    example: "Input: nums = [1,2,5,9], threshold = 6\nOutput: 5\nWhy: d=5 → 1+1+1+2 = 5 <= 6; d=4 → 1+1+2+3 = 7 > 6",
+    approach: "<ol><li>Koko problem-oda twin. Divisor ethuna sum kurayum → monotonic.</li><li>Range <code>lo = 1</code>, <code>hi = max(nums)</code> (andha divisor-la sum = n, threshold &gt;= n guaranteed).</li><li>First divisor where sum &lt;= threshold.</li><li><b>Dry run</b>: lo=1,hi=9. mid=5 → 5 ok hi→5. mid=3 → 1+1+2+3=7 lo→4. mid=4 → 7 lo→5. → 5.</li></ol>",
+    code: `int smallestDivisor(int[] nums, int threshold) {
+    int lo = 1, hi = 0;
+    for (int x : nums) hi = Math.max(hi, x);
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;
+        long sum = 0;
+        for (int x : nums) sum += (x - 1) / mid + 1;   // ceil(x / mid)
+        if (sum <= threshold) hi = mid;
+        else lo = mid + 1;
+    }
+    return lo;
+}`,
+    time: "O(n log max)", space: "O(1)",
+  },
+  {
+    no: 24, title: "Magnetic Force Between Two Balls (Aggressive Cows)", source: "LeetCode 1552", difficulty: "Medium", pattern: "on answer: maximize the minimum", scenario: "Max of min distance (upper mid)", mustDo: true, companies: "Amazon, Google, Flipkart",
+    question: "<p><code>position</code> array-la baskets irukku. <code>m</code> balls-a vaikkanum, ethavadhu rendu balls nadula irukkura <b>minimum distance-a maximize</b> pannanum. Andha max value return. (GFG/Striver-la 'Aggressive Cows' nu same problem.)</p>",
+    example: "Input: position = [1,2,3,4,7], m = 3\nOutput: 3\nWhy: balls at 1, 4, 7 → gaps 3 and 3",
+    approach: "<ol><li>Sort positions first.</li><li><b>Check(d):</b> first ball position[0]-la vai. Last ball-la irundhu &gt;= d distance-la irukkura next basket-la adutha ball (greedy). m balls vechaa mudinjaa feasible.</li><li>d feasible na chinna d-um feasible → T T T F F → <b>last true</b> thedrom.</li><li>Range <code>lo = 1</code>, <code>hi = pos[n-1] - pos[0]</code>.</li><li><b>Upper mid trick:</b> <code>lo = mid</code> pannrom, adhanala <code>mid = lo + (hi - lo + 1) / 2</code>. Illana lo=2, hi=3 kitta mid=2 → lo=2 → infinite loop!</li><li><b>Dry run</b>: lo=1,hi=6. mid=4 → 1,7 → 2 balls ✗ hi→3. mid=2 → 1,3,7 ✓ lo→2. mid=3 → 1,4,7 ✓ lo→3. → 3.</li></ol>",
+    code: `int maxDistance(int[] position, int m) {
+    Arrays.sort(position);
+    int n = position.length;
+    int lo = 1, hi = position[n - 1] - position[0];
+    while (lo < hi) {
+        int mid = lo + (hi - lo + 1) / 2;       // upper mid, lo = mid-ku infinite loop avoid
+        if (canPlace(position, m, mid)) lo = mid;   // mid gap possible, innum periya try
+        else hi = mid - 1;
+    }
+    return lo;
+}
+boolean canPlace(int[] pos, int m, int gap) {
+    int count = 1, last = pos[0];
+    for (int i = 1; i < pos.length; i++) {
+        if (pos[i] - last >= gap) { count++; last = pos[i]; }   // greedy-a vai
+        if (count >= m) return true;
+    }
+    return count >= m;
+}`,
+    time: "O(n log n + n log(range))", space: "O(1) (sort apart)",
+    followUp: "'Maximum minimum' kekkuraanga na last-true template + upper mid. 'Minimum maximum' na first-true template.",
+  },
+  {
+    no: 25, title: "Time Based Key-Value Store", source: "LeetCode 981", difficulty: "Medium", pattern: "floor search on timestamps", scenario: "Design + binary search (last <= t)", mustDo: true, companies: "Google, Amazon, Netflix, Atlassian",
+    question: "<p><code>TimeMap</code> design pannanum: <code>set(key, value, timestamp)</code> store pannum; <code>get(key, timestamp)</code> andha key-ku <code>timestamp_prev &lt;= timestamp</code> aana latest value return pannanum, illana <code>\"\"</code>. set calls-la timestamps strictly increasing.</p>",
+    example: "set(\"foo\",\"bar\",1); get(\"foo\",1) → \"bar\"; get(\"foo\",3) → \"bar\"\nset(\"foo\",\"bar2\",4); get(\"foo\",4) → \"bar2\"; get(\"foo\",5) → \"bar2\"",
+    approach: "<ol><li><code>HashMap&lt;String, List&lt;Pair&gt;&gt;</code>. Timestamps increasing-a varudhu, so list already sorted, append mattum podhum: set O(1).</li><li>get: list-la <b>floor</b> thedrom: last entry with <code>time &lt;= timestamp</code>. Match aana <code>ans = mid; lo = mid + 1</code>.</li><li><b>Dry run</b> list = [(1,bar),(4,bar2)], get 3: mid=0 (1 &lt;= 3) ans=bar, lo→1. mid=1 (4 &gt; 3) hi→0. → bar.</li><li>Alternative: <code>TreeMap.floorEntry(t)</code>, aana interviewer manual binary search ezhudha solluvaanga.</li></ol>",
+    code: `static class TimeMap {
+    private final Map<String, List<Object[]>> map = new HashMap<>();
+
+    public void set(String key, String value, int timestamp) {
+        map.computeIfAbsent(key, x -> new ArrayList<>()).add(new Object[]{timestamp, value});
+    }
+
+    public String get(String key, int timestamp) {
+        List<Object[]> list = map.get(key);
+        if (list == null) return "";
+        int lo = 0, hi = list.size() - 1;
+        String ans = "";
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if ((int) list.get(mid)[0] <= timestamp) { ans = (String) list.get(mid)[1]; lo = mid + 1; }  // floor candidate
+            else hi = mid - 1;
+        }
+        return ans;
+    }
+}`,
+    time: "set O(1), get O(log n)", space: "O(total sets)",
+  },
+  {
+    no: 26, title: "Find K Closest Elements", source: "LeetCode 658", difficulty: "Medium", pattern: "binary search on window start", scenario: "Window of size k position thedu", companies: "Facebook, Amazon, Google, Uber",
+    question: "<p>Sorted array <code>arr</code>, <code>k</code>, <code>x</code>. x-ku closest k elements-a sorted order-la return pannanum. Tie aana chinna element prefer.</p>",
+    example: "Input: arr = [1,2,3,4,5], k = 4, x = 3\nOutput: [1,2,3,4]",
+    approach: "<ol><li>Brute: distance vachu sort, O(n log n). Or lower bound kandupidichu two pointers expand, O(log n + k).</li><li><b>Smart:</b> answer oru contiguous window <code>[i, i+k-1]</code>. Start <code>i</code> range <code>0..n-k</code>-la binary search.</li><li>Window [mid, mid+k] compare: <code>x - arr[mid] &gt; arr[mid+k] - x</code> na left end romba dhooram → window right-ku move, <code>lo = mid + 1</code>. Illana <code>hi = mid</code>.</li><li><b>Dry run</b>: lo=0,hi=1. mid=0: 3-1=2 vs 5-3=2, 2 &gt; 2 illa → hi→0. Window [1,2,3,4].</li><li>Abs use pannaadhinga: x window-ku veliya irundha sign mukkiyam.</li></ol>",
+    code: `List<Integer> findClosestElements(int[] arr, int k, int x) {
+    int lo = 0, hi = arr.length - k;
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (x - arr[mid] > arr[mid + k] - x) lo = mid + 1;   // left end dhooram, right-ku slide
+        else hi = mid;
+    }
+    List<Integer> res = new ArrayList<>();
+    for (int i = lo; i < lo + k; i++) res.add(arr[i]);
+    return res;
+}`,
+    time: "O(log(n - k) + k)", space: "O(1) extra",
+  },
+  {
+    no: 27, title: "Successful Pairs of Spells and Potions", source: "LeetCode 2300", difficulty: "Medium", pattern: "sort + lower bound per query", scenario: "Many queries on a sorted array", companies: "Amazon, Google",
+    question: "<p><code>spells</code> (size n), <code>potions</code> (size m), <code>success</code>. spell * potion &gt;= success na successful pair. Ovvoru spell-kum evlo potions successful nu array return pannanum.</p>",
+    example: "Input: spells = [5,1,3], potions = [1,2,3,4,5], success = 7\nOutput: [4,0,3]",
+    approach: "<ol><li>Brute: ovvoru pair-um check, O(n·m) → TLE.</li><li>Potions-a sort pannunga. Oru spell s-ku, <code>s * p &gt;= success</code> aagura first potion index (lower bound) kandupidichaa, adhuku apram ellam success. Count = <code>m - idx</code>.</li><li>Product long-la (10^5 * 10^5 overflow).</li><li><b>Dry run</b> s=3: need p &gt;= 7/3 → first p with 3p &gt;= 7 is 3 (index 2) → 5 - 2 = 3.</li><li>Pattern: 'sort once, then many binary searches' - offline queries-ku common.</li></ol>",
+    code: `int[] successfulPairs(int[] spells, int[] potions, long success) {
+    Arrays.sort(potions);
+    int m = potions.length;
+    int[] res = new int[spells.length];
+    for (int i = 0; i < spells.length; i++) {
+        int lo = 0, hi = m;                         // hi = m: 'none' answer
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if ((long) spells[i] * potions[mid] >= success) hi = mid;
+            else lo = mid + 1;
+        }
+        res[i] = m - lo;                            // lo-la irundhu ellam success
+    }
+    return res;
+}`,
+    time: "O((n + m) log m)", space: "O(1) extra (sort apart)",
+  },
+  {
+    no: 28, title: "Find the Duplicate Number", source: "LeetCode 287", difficulty: "Medium", pattern: "binary search on value + counting", scenario: "Array sorted illa, aana value range sorted", companies: "Amazon, Microsoft, Google, Bloomberg",
+    question: "<p><code>n + 1</code> integers, values 1..n range-la. Oru number repeat aagudhu (multiple times kooda). Array-a modify pannaama, O(1) extra space-la adha return pannanum.</p>",
+    example: "Input: nums = [1,3,4,2,2]\nOutput: 2",
+    approach: "<ol><li>HashSet → O(n) space (not allowed). Sort → modify (not allowed).</li><li><b>Pigeonhole + binary search on value:</b> <code>cnt(mid)</code> = how many nums &lt;= mid. Duplicate illana cnt(mid) == mid. cnt(mid) &gt; mid na duplicate [1..mid]-la → hi = mid. Illana lo = mid + 1.</li><li><b>Dry run</b>: lo=1,hi=4. mid=2: count(&lt;=2) = {1,2,2} = 3 &gt; 2 → hi→2. mid=1: count = 1, not &gt; 1 → lo→2. → 2.</li><li>O(n log n) time, O(1) space. Floyd cycle detection O(n) best, aana idhu binary-search-on-answer-oda nalla example.</li></ol>",
+    code: `int findDuplicate(int[] nums) {
+    int lo = 1, hi = nums.length - 1;
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;
+        int cnt = 0;
+        for (int x : nums) if (x <= mid) cnt++;
+        if (cnt > mid) hi = mid;      // [1..mid]-la extra irukku
+        else lo = mid + 1;
+    }
+    return lo;
+}`,
+    time: "O(n log n)", space: "O(1)",
+    followUp: "O(n) time venum na Floyd's tortoise-hare (index → nums[index] linked list maadhiri).",
+  },
+  {
+    no: 29, title: "Kth Smallest Element in a Sorted Matrix", source: "LeetCode 378", difficulty: "Medium", pattern: "binary search on value range in 2D", scenario: "Count <= mid using staircase", companies: "Google, Facebook, Amazon, Uber",
+    question: "<p>n x n matrix, rows and columns rendum ascending sorted. k-th smallest element (sorted order-la, distinct illa) return pannanum.</p>",
+    example: "Input: matrix = [[1,5,9],[10,11,13],[12,13,15]], k = 8\nOutput: 13\nWhy: sorted = 1,5,9,10,11,12,13,13,15 → 8th = 13",
+    approach: "<ol><li>Brute: ellathayum list-la pottu sort O(n² log n). Min-heap k pops O(k log n).</li><li><b>Value binary search:</b> lo = matrix[0][0], hi = matrix[n-1][n-1]. <code>count(mid)</code> = elements &lt;= mid, bottom-left la irundhu staircase walk O(n).</li><li>count &gt;= k na answer &lt;= mid → hi = mid. Illana lo = mid + 1. lo == hi aana adhu matrix-la irukkura value dhaan (first value with count &gt;= k).</li><li><b>Dry run</b>: lo=1,hi=15. mid=8 → count 2 lo→9. mid=12 → count 6 lo→13. mid=14 → count 8 hi→14. mid=13 → 8 hi→13. → 13.</li></ol>",
+    code: `int kthSmallest(int[][] matrix, int k) {
+    int n = matrix.length;
+    int lo = matrix[0][0], hi = matrix[n - 1][n - 1];
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (countLessEqual(matrix, mid) >= k) hi = mid;
+        else lo = mid + 1;
+    }
+    return lo;
+}
+int countLessEqual(int[][] matrix, int target) {
+    int n = matrix.length, row = n - 1, col = 0, count = 0;
+    while (row >= 0 && col < n) {
+        if (matrix[row][col] <= target) { count += row + 1; col++; }  // andha column-la row+1 elements
+        else row--;
+    }
+    return count;
+}`,
+    time: "O(n log(max - min))", space: "O(1)",
+    followUp: "Median in a row-wise sorted matrix (GFG) idhe trick: count of elements &lt;= mid ovvoru row-la upper bound vachu.",
+  },
 ]);

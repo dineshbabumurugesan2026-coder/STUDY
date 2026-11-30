@@ -1,0 +1,311 @@
+<h3>🎯 Idhu enna?</h3>
+<p><b>Binary tree</b> na ovvoru node-kkum <b>maximum 2 children</b> (left, right) irukkura hierarchical data structure. Top-la irukkuradhu <b>root</b>, children illaadha node <b>leaf</b>. Array maadhiri line-a illa, branch branch-a pirinju pogum. Almost ellaa tree problem-um oru <b>DFS</b>: children kitta irundhu information vaangi, parent-kku return pannradhu.</p>
+<div class="kit-box">🧠 Real life: Family tree yosichu paarunga. Thatha (root) kku rendu pasanga, avangalukku rendu rendu pasanga. "Family-la evlo generation irukku?" nu kekka, ovvoru paiyan-um thannoda family height-a sollanum, thatha adhula max eduthu +1 pannuvaaru. Idhu dhaan tree recursion.</div>
+<p><b>Terminology (interview-la clear-a sollanum):</b></p>
+<ul>
+  <li><b>Depth</b> of a node: root-la irundhu andha node varaikkum evlo edges. Root depth = 0.</li>
+  <li><b>Height</b>: andha node-la irundhu deepest leaf varaikkum longest path. LeetCode "max depth" <b>nodes</b>-la count pannum (single node = 1). Edges-a, nodes-a nu interviewer kitta first-e clarify pannunga.</li>
+  <li><b>Diameter</b>: tree-la ethu rendu node-kkum naduvula longest path (edges count). Root vazhiya pogavendiya avasiyam illa.</li>
+  <li><b>Balanced</b>: ovvoru node-layum left height, right height difference &lt;= 1.</li>
+  <li><b>Complete</b>: last level thavira ellaa level-um full, last level left-la irundhu fill aagum (heap idhu dhaan).</li>
+  <li><b>Full</b>: ovvoru node-kkum 0 or 2 children mattum. <b>Perfect</b>: ellaa level-um full.</li>
+</ul>
+
+<h3>🤔 Eppo use pannanum?</h3>
+<ul>
+  <li>Input-la <code>TreeNode root</code> kuduthaale, recursion (DFS) or queue (BFS) rendula onnu dhaan.</li>
+  <li>"Height, diameter, balanced, max path sum" maadhiri words vandha: <b>post-order DFS</b>, children answer vaangi parent-la combine pannrom.</li>
+  <li>"Root-to-leaf path, path sum, good nodes" vandha: <b>pre-order DFS</b>, state-a (sum, max so far) keezha pass pannrom.</li>
+  <li>"Level by level, right view, zigzag, min depth, width" vandha: <b>BFS with queue</b>.</li>
+  <li>"Distance K from target, burning tree" vandha: parent-kku mela poga mudiyaadhu, adhanala <b>parent map + BFS</b>.</li>
+  <li>n = 10<sup>4</sup> to 10<sup>5</sup>: O(n) expected, ovvoru node-um oru thadava visit. Skewed tree-la recursion depth n aagum, stack overflow risk mention pannunga.</li>
+</ul>
+
+<h3>🧠 Core idea step by step</h3>
+<ol>
+  <li><b>Base case first:</b> <code>root == null</code> na enna return pannanum nu decide pannunga (height-kku 0, sum-kku false, list-kku empty).</li>
+  <li><b>Direction decide pannunga:</b> answer children-la irundhu mela varudha (bottom-up, post-order) or parent-la irundhu keezha pogudha (top-down, pre-order)?</li>
+  <li><b>Left, right-kku recursive call:</b> <code>int l = dfs(root.left)</code>, <code>int r = dfs(root.right)</code>. Idhu "faith": child sariyaana answer tharum nu nambanum.</li>
+  <li><b>Combine pannunga:</b> current node-la l, r vachu answer kanakku pannunga. Example: height = <code>1 + max(l, r)</code>.</li>
+  <li><b>Return value vs global answer:</b> parent-kku return pannradhu oru value (height), track pannra answer vera (diameter = l + r). Rendu-um different-a irukkalaam, adhanala global variable or array use pannrom.</li>
+  <li><b>Level-wise question na</b> queue-la root podu, <code>size = queue.size()</code> eduthu oru level-a mattum process pannu, children-a queue-la add pannu.</li>
+  <li><b>Complexity:</b> ovvoru node-um oru thadava, time O(n). Space O(h) recursion stack (balanced-la O(log n), skewed-la O(n)), BFS-la O(width).</li>
+</ol>
+
+<h3>☕ Java template</h3>
+<p>Indha oru template-la height, diameter rendu-um varudhu. "Return to parent" (height) and "global answer" (diameter) difference-a nalla paarunga.</p>
+<pre class="kit-code"><code>int diameter = 0;   // global answer
+
+int height(TreeNode root) {
+    if (root == null) return 0;            // base case: empty tree height 0
+    int l = height(root.left);             // left child kitta kelu
+    int r = height(root.right);            // right child kitta kelu
+    diameter = Math.max(diameter, l + r);  // indha node vazhiya pogura longest path
+    return 1 + Math.max(l, r);             // parent-kku height mattum return
+}
+
+int diameterOfBinaryTree(TreeNode root) {
+    diameter = 0;
+    height(root);
+    return diameter;   // edges count
+}</code></pre>
+
+<h3>🔀 Variations / patterns</h3>
+
+<p><b>1. Traversals, recursive AND iterative.</b> Preorder = Root-Left-Right, Inorder = Left-Root-Right, Postorder = Left-Right-Root. Recursive easy, aana interviewer "iterative-a pannunga" nu kandippa kepaanga. Inorder iterative-la stack use panni left-most varaikkum push pannrom, pop panni add pannrom, apram right-kku pogrom.</p>
+<pre class="kit-code"><code>List&lt;Integer&gt; inorderIterative(TreeNode root) {
+    List&lt;Integer&gt; res = new ArrayList&lt;&gt;();
+    Deque&lt;TreeNode&gt; stack = new ArrayDeque&lt;&gt;();
+    TreeNode cur = root;
+    while (cur != null || !stack.isEmpty()) {
+        while (cur != null) { stack.push(cur); cur = cur.left; } // left-most varaikkum po
+        cur = stack.pop();
+        res.add(cur.val);          // root-a add pannu
+        cur = cur.right;           // apram right subtree
+    }
+    return res;
+}
+
+List&lt;Integer&gt; preorderIterative(TreeNode root) {
+    List&lt;Integer&gt; res = new ArrayList&lt;&gt;();
+    if (root == null) return res;
+    Deque&lt;TreeNode&gt; stack = new ArrayDeque&lt;&gt;();
+    stack.push(root);
+    while (!stack.isEmpty()) {
+        TreeNode node = stack.pop();
+        res.add(node.val);
+        if (node.right != null) stack.push(node.right); // right first push, left first pop aaganum
+        if (node.left != null) stack.push(node.left);
+    }
+    return res;
+}
+
+List&lt;Integer&gt; postorderIterative(TreeNode root) {
+    // Root-Right-Left pannittu reverse panna Left-Right-Root kidaikkum
+    LinkedList&lt;Integer&gt; res = new LinkedList&lt;&gt;();
+    if (root == null) return res;
+    Deque&lt;TreeNode&gt; stack = new ArrayDeque&lt;&gt;();
+    stack.push(root);
+    while (!stack.isEmpty()) {
+        TreeNode node = stack.pop();
+        res.addFirst(node.val);    // front-la add = reverse
+        if (node.left != null) stack.push(node.left);
+        if (node.right != null) stack.push(node.right);
+    }
+    return res;
+}</code></pre>
+
+<p><b>2. Morris inorder (O(1) space), good to know.</b> Stack illaama, left subtree-oda rightmost node (predecessor)-la current-kku temporary thread podrom. Thirumba vandha thread-a remove pannrom. Time O(n), space O(1), tree-a original-a restore pannidum.</p>
+<pre class="kit-code"><code>List&lt;Integer&gt; morrisInorder(TreeNode root) {
+    List&lt;Integer&gt; res = new ArrayList&lt;&gt;();
+    TreeNode cur = root;
+    while (cur != null) {
+        if (cur.left == null) { res.add(cur.val); cur = cur.right; continue; }
+        TreeNode pre = cur.left;
+        while (pre.right != null &amp;&amp; pre.right != cur) pre = pre.right;
+        if (pre.right == null) { pre.right = cur; cur = cur.left; }   // thread podu
+        else { pre.right = null; res.add(cur.val); cur = cur.right; } // thread remove
+    }
+    return res;
+}</code></pre>
+
+<p><b>3. BFS level order (zigzag, right view, min depth).</b> Queue-la <code>size</code> eduthu oru level-a mattum process pannrom. Right view = ovvoru level-oda last node. Zigzag = odd level-la list-a reverse. Min depth = first leaf kidaicha level.</p>
+<pre class="kit-code"><code>List&lt;List&lt;Integer&gt;&gt; levelOrder(TreeNode root) {
+    List&lt;List&lt;Integer&gt;&gt; res = new ArrayList&lt;&gt;();
+    if (root == null) return res;
+    Queue&lt;TreeNode&gt; q = new ArrayDeque&lt;&gt;();
+    q.offer(root);
+    while (!q.isEmpty()) {
+        int size = q.size();                 // indha level-la evlo nodes
+        List&lt;Integer&gt; level = new ArrayList&lt;&gt;();
+        for (int i = 0; i &lt; size; i++) {
+            TreeNode node = q.poll();
+            level.add(node.val);
+            if (node.left != null) q.offer(node.left);
+            if (node.right != null) q.offer(node.right);
+        }
+        res.add(level);
+    }
+    return res;
+}
+
+List&lt;Integer&gt; rightSideView(TreeNode root) {
+    List&lt;Integer&gt; res = new ArrayList&lt;&gt;();
+    for (List&lt;Integer&gt; level : levelOrder(root)) res.add(level.get(level.size() - 1));
+    return res;  // left view na level.get(0)
+}</code></pre>
+
+<p><b>4. Views: top, bottom, vertical order.</b> Root column 0, left child col - 1, right child col + 1. BFS-la column-wise <code>TreeMap</code>-la podrom. Top view = ovvoru column-la first vandha node, bottom view = last vandha node (overwrite). Vertical order (LeetCode 987) la same row + col-la value-a sort pannanum.</p>
+<pre class="kit-code"><code>List&lt;Integer&gt; topView(TreeNode root) {
+    List&lt;Integer&gt; res = new ArrayList&lt;&gt;();
+    if (root == null) return res;
+    TreeMap&lt;Integer, Integer&gt; first = new TreeMap&lt;&gt;();
+    Queue&lt;TreeNode&gt; q = new ArrayDeque&lt;&gt;();
+    Queue&lt;Integer&gt; cols = new ArrayDeque&lt;&gt;();
+    q.offer(root); cols.offer(0);
+    while (!q.isEmpty()) {
+        TreeNode node = q.poll(); int c = cols.poll();
+        first.putIfAbsent(c, node.val);   // bottom view-kku: first.put(c, node.val)
+        if (node.left != null) { q.offer(node.left); cols.offer(c - 1); }
+        if (node.right != null) { q.offer(node.right); cols.offer(c + 1); }
+    }
+    res.addAll(first.values());
+    return res;
+}</code></pre>
+
+<p><b>5. Post-order DFS (bottom-up): balanced, max path sum.</b> Balanced check-la unbalanced aana <code>-1</code> return panni early stop pannrom, O(n). Max path sum-la negative branch-a <code>Math.max(0, ...)</code> vachu cut pannrom; parent-kku oru side mattum return, global-la rendu side-um.</p>
+<pre class="kit-code"><code>int checkHeight(TreeNode root) {         // -1 na unbalanced
+    if (root == null) return 0;
+    int l = checkHeight(root.left);
+    if (l == -1) return -1;
+    int r = checkHeight(root.right);
+    if (r == -1 || Math.abs(l - r) &gt; 1) return -1;
+    return 1 + Math.max(l, r);
+}
+boolean isBalanced(TreeNode root) { return checkHeight(root) != -1; }
+
+int maxSum;
+int gain(TreeNode root) {
+    if (root == null) return 0;
+    int l = Math.max(0, gain(root.left));   // negative na edukka vendaam
+    int r = Math.max(0, gain(root.right));
+    maxSum = Math.max(maxSum, root.val + l + r); // indha node-la bend aagura path
+    return root.val + Math.max(l, r);            // parent-kku oru side mattum
+}
+int maxPathSum(TreeNode root) { maxSum = Integer.MIN_VALUE; gain(root); return maxSum; }</code></pre>
+
+<p><b>6. Pre-order DFS (top-down): path sum, good nodes, root-to-leaf paths.</b> State-a parameter-a keezha pass pannrom. Leaf-la mattum check pannanum (<code>left == null &amp;&amp; right == null</code>). Path Sum II-la backtracking: add, recurse, remove.</p>
+<pre class="kit-code"><code>boolean hasPathSum(TreeNode root, int target) {
+    if (root == null) return false;
+    if (root.left == null &amp;&amp; root.right == null) return target == root.val; // leaf
+    return hasPathSum(root.left, target - root.val) || hasPathSum(root.right, target - root.val);
+}
+
+int goodNodes(TreeNode root, int maxSoFar) {   // first call: goodNodes(root, Integer.MIN_VALUE)
+    if (root == null) return 0;
+    int good = root.val &gt;= maxSoFar ? 1 : 0;
+    int m = Math.max(maxSoFar, root.val);
+    return good + goodNodes(root.left, m) + goodNodes(root.right, m);
+}
+
+void allPaths(TreeNode root, int target, List&lt;Integer&gt; path, List&lt;List&lt;Integer&gt;&gt; res) {
+    if (root == null) return;
+    path.add(root.val);
+    if (root.left == null &amp;&amp; root.right == null &amp;&amp; target == root.val) res.add(new ArrayList&lt;&gt;(path));
+    allPaths(root.left, target - root.val, path, res);
+    allPaths(root.right, target - root.val, path, res);
+    path.remove(path.size() - 1);   // backtrack
+}</code></pre>
+<p>Path Sum III (path endha node-layum start/end aagalaam) na arrays-la paatha <b>prefix sum + HashMap</b> trick-a tree-la apply pannrom: <code>count += prefix.get(curSum - target)</code>, return aagum podhu map-la count-a kammi pannrom.</p>
+
+<p><b>7. Lowest Common Ancestor.</b> Node null or p or q na adhaye return. Left, right rendu side-um non-null vandha current node dhaan LCA. Illana non-null side-a mela anuppu.</p>
+<pre class="kit-code"><code>TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+    if (root == null || root == p || root == q) return root;
+    TreeNode l = lowestCommonAncestor(root.left, p, q);
+    TreeNode r = lowestCommonAncestor(root.right, p, q);
+    if (l != null &amp;&amp; r != null) return root;  // p oru side, q innoru side
+    return l != null ? l : r;
+}</code></pre>
+
+<p><b>8. Construct from preorder + inorder.</b> Preorder-oda first element dhaan root. Inorder-la root position kandupidichaa, left side = left subtree, right side = right subtree. Position-a O(1)-la edukka HashMap use pannrom, total O(n).</p>
+<pre class="kit-code"><code>int preIdx;
+Map&lt;Integer, Integer&gt; inPos;
+
+TreeNode buildTree(int[] preorder, int[] inorder) {
+    preIdx = 0;
+    inPos = new HashMap&lt;&gt;();
+    for (int i = 0; i &lt; inorder.length; i++) inPos.put(inorder[i], i);
+    return build(preorder, 0, inorder.length - 1);
+}
+TreeNode build(int[] preorder, int lo, int hi) {
+    if (lo &gt; hi) return null;
+    TreeNode root = new TreeNode(preorder[preIdx++]);   // preorder-la adutha value root
+    int mid = inPos.get(root.val);
+    root.left = build(preorder, lo, mid - 1);            // left first build pannanum
+    root.right = build(preorder, mid + 1, hi);
+    return root;
+}</code></pre>
+
+<p><b>9. Serialize / deserialize.</b> Preorder-la null-ah "#" nu ezhudhrom. Null markers irukkradhaala oru traversal pothum, tree unique-a thirumba build aagum.</p>
+<pre class="kit-code"><code>String serialize(TreeNode root) {
+    StringBuilder sb = new StringBuilder();
+    ser(root, sb);
+    return sb.toString();
+}
+void ser(TreeNode node, StringBuilder sb) {
+    if (node == null) { sb.append("#,"); return; }
+    sb.append(node.val).append(',');
+    ser(node.left, sb);
+    ser(node.right, sb);
+}
+TreeNode deserialize(String data) {
+    Deque&lt;String&gt; tokens = new ArrayDeque&lt;&gt;(Arrays.asList(data.split(",")));
+    return des(tokens);
+}
+TreeNode des(Deque&lt;String&gt; tokens) {
+    String t = tokens.poll();
+    if (t.equals("#")) return null;
+    TreeNode node = new TreeNode(Integer.parseInt(t));
+    node.left = des(tokens);
+    node.right = des(tokens);
+    return node;
+}</code></pre>
+
+<p><b>10. Parent map + BFS: distance K, burning tree.</b> Tree-la child-la irundhu parent-kku pointer illa. First DFS panni <code>parent</code> map build pannrom, apram tree-a undirected graph maadhiri target-la irundhu BFS (left, right, parent moonu direction). <code>visited</code> set kandippa venum.</p>
+<pre class="kit-code"><code>List&lt;Integer&gt; distanceK(TreeNode root, TreeNode target, int k) {
+    Map&lt;TreeNode, TreeNode&gt; parent = new HashMap&lt;&gt;();
+    fillParent(root, null, parent);
+    Queue&lt;TreeNode&gt; q = new ArrayDeque&lt;&gt;();
+    Set&lt;TreeNode&gt; seen = new HashSet&lt;&gt;();
+    q.offer(target); seen.add(target);
+    int dist = 0;
+    while (!q.isEmpty() &amp;&amp; dist &lt; k) {
+        int size = q.size();
+        for (int i = 0; i &lt; size; i++) {
+            TreeNode node = q.poll();
+            for (TreeNode nb : new TreeNode[]{node.left, node.right, parent.get(node)})
+                if (nb != null &amp;&amp; seen.add(nb)) q.offer(nb);
+        }
+        dist++;
+    }
+    List&lt;Integer&gt; res = new ArrayList&lt;&gt;();
+    for (TreeNode node : q) res.add(node.val);
+    return res;
+}
+void fillParent(TreeNode node, TreeNode par, Map&lt;TreeNode, TreeNode&gt; parent) {
+    if (node == null) return;
+    parent.put(node, par);
+    fillParent(node.left, node, parent);
+    fillParent(node.right, node, parent);
+}</code></pre>
+<p>Same Tree, Symmetric Tree, Invert Tree, Subtree of Another Tree ellaam idhe DFS shape dhaan: rendu tree-a parallel-a walk pannrom (<code>isSame(a.left, b.left) &amp;&amp; isSame(a.right, b.right)</code>; symmetric-la <code>a.left</code> vs <code>b.right</code> cross pannrom).</p>
+
+<h3>⚠️ Common mistakes</h3>
+<div class="kit-box warn">
+<ul>
+  <li><b>Height edges-a nodes-a</b> nu confuse aagradhu. Diameter edges-la, max depth nodes-la. Interviewer kitta first-e clarify pannunga.</li>
+  <li><b>Return value vs global answer mix</b>: diameter-ah parent-kku return panna wrong. Parent-kku height, global-la diameter.</li>
+  <li>Path sum-la <b>leaf check miss</b> pannradhu: oru child mattum irukkura node-a leaf nu nenaichu true return pannidaadheenga.</li>
+  <li>Max path sum-la <code>maxSum = 0</code> nu start panna, all-negative tree-la wrong. <code>Integer.MIN_VALUE</code> use pannunga.</li>
+  <li>Balanced check-la ovvoru node-kkum height thaniya calculate panna O(n<sup>2</sup>). -1 trick vachu O(n).</li>
+  <li>Path Sum II-la <code>res.add(path)</code> nu same reference add pannradhu; <code>new ArrayList&lt;&gt;(path)</code> copy venum, backtrack remove marakkaadheenga.</li>
+  <li>BFS-la <code>q.size()</code>-a loop condition-ukkulla direct-a use pannradhu: size maarum. Loop-kku munnaadi variable-la save pannunga.</li>
+  <li><b>Skewed tree (n = 10<sup>5</sup>)</b> recursion-la StackOverflowError varalaam. Iterative version (stack/queue) mention pannunga.</li>
+  <li>Distance K-la <code>visited</code> illaama BFS panna parent, child-kku maari maari infinite loop.</li>
+</ul>
+</div>
+
+<h3>🎤 Interview-la eppadi explain pannanum</h3>
+<div class="kit-box tip">"Idhu tree problem, ovvoru node-um oru thadava visit pannanum, adhanala O(n) target. Answer children kitta irundhu varudhu, so post-order DFS pannren: base case null na 0 return. Left, right height vaangi, current node-la l + r vachu global diameter update pannren, parent-kku 1 + max(l, r) mattum return pannren. Time O(n), space O(h) recursion stack, balanced-na O(log n), skewed-na O(n). Skewed tree-la stack overflow risk irundha iterative post-order use pannalaam. Edge cases: empty tree, single node, skewed tree, negative values."</div>
+
+<h3>📝 Quick revision</h3>
+<ul>
+  <li>Base case <code>root == null</code> first; ovvoru node-um oru thadava, time O(n), space O(h).</li>
+  <li>Bottom-up (post-order): height, diameter, balanced, max path sum. Return to parent ≠ global answer.</li>
+  <li>Top-down (pre-order): path sum, good nodes, root-to-leaf paths (backtrack panna marakkaadheenga).</li>
+  <li>BFS + <code>size</code> loop: level order, zigzag, right/left view, min depth, width.</li>
+  <li>Views: column (root 0, left -1, right +1) + TreeMap; top = first, bottom = last.</li>
+  <li>LCA: rendu side-um non-null na current node; preorder+inorder build: HashMap of inorder positions.</li>
+  <li>Serialize: preorder + "#" null markers. Distance K: parent map + BFS + visited.</li>
+  <li>Iterative traversals stack vachu; Morris O(1) space with temporary threads.</li>
+</ul>

@@ -1,0 +1,222 @@
+<h3>🎯 Idhu enna?</h3>
+<p><b>Binary Search Tree (BST)</b> na oru binary tree, aana oru strict rule irukku: ovvoru node-kkum, adhoda <b>left subtree-la irukura ellaa values-um node value-a vida chinnadhu</b>, <b>right subtree-la irukura ellaa values-um periyadhu</b>. Idhu immediate children-kku mattum illa, <b>full subtree</b>-kkum apply aagum. Indha rule-aala dhaan BST-la search, insert, delete ellaam <b>O(h)</b>-la mudiyum (h = tree height). Balanced-ah irundha h = log n, skewed-ah (oru line maadhiri) irundha h = n.</p>
+<p>Most important property: <b>BST-oda inorder traversal (left, root, right) eppovum sorted order-la varum.</b> Neraya BST problems indha oru line-la solve aagidum: kth smallest, validate, recover, two sum ellaam.</p>
+<div class="kit-box">🧠 Real life: Library-la book thedura maadhiri yosinga. Ovvoru shelf junction-la oru board irukku: "M-ku munnaadi irukura titles left, appram irukuradhu right". "Harry Potter" thedum podhu ovvoru junction-layum oru side-a mattum choose pannuvom, maththa side-a paakave maatom. Adhaan BST search, ovvoru step-layum paadhi library thooki poyidum (balanced-ah irundha).</div>
+
+<h3>🤔 Eppo use pannanum?</h3>
+<ul>
+  <li>Question-la "<b>Binary Search Tree</b>" nu explicit-ah sonna, normal tree maadhiri O(n) traversal pannaama <b>BST property use panni O(h)</b> solution yosinga. Interviewer idhaan check pannuvaanga.</li>
+  <li>"<b>kth smallest / kth largest</b>", "sorted order-la", "two sum in BST" nu vandha, <b>inorder = sorted</b> trick.</li>
+  <li>"<b>Valid BST-a check pannu</b>" nu vandha, <b>(min, max) range</b> pass pannra recursion.</li>
+  <li>"<b>Floor / ceil</b>", "just smaller / just greater", "<b>inorder successor / predecessor</b>" nu vandha, root-la irundhu keela poga poga candidate update pannra pattern.</li>
+  <li>"<b>LCA in BST</b>" nu vandha, rendu values-um oru side-la irukka illa split aagudha nu paarunga, O(h).</li>
+  <li>"<b>next() / hasNext()</b> O(h) memory-la" nu design question vandha, <b>BST iterator with stack</b>.</li>
+  <li>Sorted data-va dynamic-ah insert/delete panni floor/ceil kekkura design-la Java-la <code>TreeMap</code> / <code>TreeSet</code> (Red-Black tree) use pannalam.</li>
+</ul>
+
+<h3>🧠 Core idea step by step</h3>
+<ol>
+  <li><b>Search:</b> <code>root</code>-la start. <code>target &lt; root.val</code> na left-ku po, <code>target &gt; root.val</code> na right-ku po, equal na kidaichiduchu. <code>null</code> reach aana target illa. Ovvoru step-um oru level keela, adhanala O(h).</li>
+  <li><b>Insert:</b> search maadhiriye keela poi, first <code>null</code> spot vandha udane andha idathula <code>new TreeNode(val)</code> podrom. Puthu node eppovum <b>leaf</b>-ah dhaan join aagum.</li>
+  <li><b>Delete (3 cases):</b> first node-a search pannrom. (a) <b>Leaf</b> na simply <code>null</code> return. (b) <b>Oru child mattum</b> irundha andha child-a parent-oda connect pannrom. (c) <b>Rendu children</b> irundha, <b>inorder successor</b> (right subtree-oda leftmost = minimum) value-a node-la copy panni, appram right subtree-la irundhu andha successor-a delete pannrom.</li>
+  <li><b>Validate:</b> ovvoru node-kkum allowed range <code>(min, max)</code> pass pannrom. Left-ku pogum podhu <code>max</code> = node.val aagum, right-ku pogum podhu <code>min</code> = node.val aagum. Range violate aana false.</li>
+  <li><b>Inorder = sorted:</b> left, root, right order-la visit panna values ascending-ah varum. Kth smallest na k-th visit-la stop pannidalam.</li>
+  <li><b>Floor / ceil:</b> keela pogum podhu, <code>node.val &lt;= key</code> na adhu floor candidate, save panni right-ku po (innum periya floor irukkalaam). Ceil-ku opposite.</li>
+  <li><b>LCA:</b> p, q rendu-um root-a vida chinnadhu na left, rendu-um periyadhu na right, illana split point dhaan LCA.</li>
+  <li><b>Iterator:</b> stack-la leftmost path-a push pannrom. <code>next()</code> = pop, apram popped node-oda right child-la irundhu marubadiyum leftmost path push. Amortized O(1), space O(h).</li>
+  <li><b>Balanced BST:</b> sorted order-la insert panna BST skewed aagi O(n) aagidum. AVL / Red-Black trees rotation panni height-a O(log n)-la vachukkum. Java <code>TreeMap</code> / <code>TreeSet</code> ulla Red-Black tree dhaan.</li>
+</ol>
+
+<h3>☕ Java template</h3>
+<p>Search, insert, delete: indha moonu-um BST-oda base. Ellaam O(h) time.</p>
+<pre class="kit-code"><code>TreeNode search(TreeNode root, int target) {
+    TreeNode cur = root;
+    while (cur != null &amp;&amp; cur.val != target) {
+        // chinnadhu na left, periyadhu na right
+        cur = target &lt; cur.val ? cur.left : cur.right;
+    }
+    return cur; // kidaikkala na null
+}
+
+TreeNode insert(TreeNode root, int val) {
+    if (root == null) return new TreeNode(val);   // empty spot-la puthu leaf
+    if (val &lt; root.val) root.left = insert(root.left, val);
+    else root.right = insert(root.right, val);
+    return root;
+}
+
+TreeNode delete(TreeNode root, int key) {
+    if (root == null) return null;                // key illa
+    if (key &lt; root.val) root.left = delete(root.left, key);
+    else if (key &gt; root.val) root.right = delete(root.right, key);
+    else {
+        if (root.left == null) return root.right;  // case 1 &amp; 2: leaf / right child mattum
+        if (root.right == null) return root.left;  // case 2: left child mattum
+        TreeNode succ = root.right;                // case 3: inorder successor
+        while (succ.left != null) succ = succ.left;
+        root.val = succ.val;                       // successor value-a copy pannu
+        root.right = delete(root.right, succ.val); // apram successor-a remove pannu
+    }
+    return root;
+}</code></pre>
+
+<h3>🔀 Variations / patterns</h3>
+
+<h4>1. Validate BST using (min, max) range</h4>
+<p>Node-a children kooda mattum compare panna podhaadhu. Ovvoru node-um ancestors set panna range-kkulla irukkanum. <code>Long</code> bounds use pannrom, yen na node value <code>Integer.MIN_VALUE</code> / <code>MAX_VALUE</code>-a irukkalaam.</p>
+<pre class="kit-code"><code>boolean isValidBST(TreeNode root) {
+    return valid(root, Long.MIN_VALUE, Long.MAX_VALUE);
+}
+boolean valid(TreeNode node, long min, long max) {
+    if (node == null) return true;
+    if (node.val &lt;= min || node.val &gt;= max) return false; // range-ku veliya
+    return valid(node.left, min, node.val)     // left-la max = node.val
+        &amp;&amp; valid(node.right, node.val, max);   // right-la min = node.val
+}</code></pre>
+
+<h4>2. Inorder = sorted (Kth smallest)</h4>
+<p>Iterative inorder pannrom, k-th pop-la answer. Full tree visit panna vendiyadhu illa, O(h + k).</p>
+<pre class="kit-code"><code>int kthSmallest(TreeNode root, int k) {
+    Deque&lt;TreeNode&gt; stack = new ArrayDeque&lt;&gt;();
+    TreeNode cur = root;
+    while (cur != null || !stack.isEmpty()) {
+        while (cur != null) { stack.push(cur); cur = cur.left; } // leftmost varaikkum po
+        cur = stack.pop();
+        if (--k == 0) return cur.val;   // k-th sorted value
+        cur = cur.right;
+    }
+    return -1; // k &gt; n
+}</code></pre>
+
+<h4>3. Floor / ceil</h4>
+<p>Floor = key-ku <b>&lt;=</b> irukura biggest value. Ceil = key-ku <b>&gt;=</b> irukura smallest value. Keela pogum podhu best candidate-a update pannrom.</p>
+<pre class="kit-code"><code>int floor(TreeNode root, int key) {
+    int ans = -1;                       // illana -1
+    while (root != null) {
+        if (root.val == key) return key;
+        if (root.val &lt; key) { ans = root.val; root = root.right; } // candidate, innum periya try
+        else root = root.left;
+    }
+    return ans;
+}
+int ceil(TreeNode root, int key) {
+    int ans = -1;
+    while (root != null) {
+        if (root.val == key) return key;
+        if (root.val &gt; key) { ans = root.val; root = root.left; }  // candidate, innum chinna try
+        else root = root.right;
+    }
+    return ans;
+}</code></pre>
+
+<h4>4. Inorder successor / predecessor</h4>
+<p>Successor = <code>p.val</code>-a vida strictly periya smallest node. Ceil maadhiri dhaan, aana equal-a skip pannrom. Predecessor-ku mirror.</p>
+<pre class="kit-code"><code>TreeNode successor(TreeNode root, TreeNode p) {
+    TreeNode ans = null;
+    while (root != null) {
+        if (root.val &gt; p.val) { ans = root; root = root.left; } // candidate save, left-la innum chinna
+        else root = root.right;                                 // &lt;= na right-ku po
+    }
+    return ans;
+}
+TreeNode predecessor(TreeNode root, TreeNode p) {
+    TreeNode ans = null;
+    while (root != null) {
+        if (root.val &lt; p.val) { ans = root; root = root.right; }
+        else root = root.left;
+    }
+    return ans;
+}</code></pre>
+
+<h4>5. LCA in a BST</h4>
+<p>Normal binary tree LCA O(n). BST-la values paathu oru side mattum pogalaam, O(h), extra space O(1).</p>
+<pre class="kit-code"><code>TreeNode lca(TreeNode root, TreeNode p, TreeNode q) {
+    while (root != null) {
+        if (p.val &lt; root.val &amp;&amp; q.val &lt; root.val) root = root.left;       // rendu-um left
+        else if (p.val &gt; root.val &amp;&amp; q.val &gt; root.val) root = root.right; // rendu-um right
+        else return root;   // split aagudhu (or oru node root-e), idhaan LCA
+    }
+    return null;
+}</code></pre>
+
+<h4>6. BST iterator (controlled inorder with a stack)</h4>
+<p>Full inorder list-a munnaadiye build panna O(n) space. Stack-la current path mattum vachaa O(h) space. Ovvoru node-um oru dhadava push, oru dhadava pop, adhanala <code>next()</code> amortized O(1).</p>
+<pre class="kit-code"><code>class BSTIterator {
+    private final Deque&lt;TreeNode&gt; stack = new ArrayDeque&lt;&gt;();
+    BSTIterator(TreeNode root) { pushLeft(root); }
+    private void pushLeft(TreeNode node) {
+        while (node != null) { stack.push(node); node = node.left; }
+    }
+    boolean hasNext() { return !stack.isEmpty(); }
+    int next() {
+        TreeNode node = stack.pop();   // smallest unvisited
+        pushLeft(node.right);          // right subtree-oda leftmost path ready pannu
+        return node.val;
+    }
+}</code></pre>
+
+<h4>7. Sorted array to balanced BST</h4>
+<p>Middle element-a root aakkina left, right size samam aagum, height O(log n). Idhu balanced BST idea-oda simple version.</p>
+<pre class="kit-code"><code>TreeNode sortedArrayToBST(int[] arr, int lo, int hi) {
+    if (lo &gt; hi) return null;
+    int mid = lo + (hi - lo) / 2;
+    TreeNode node = new TreeNode(arr[mid]);
+    node.left = sortedArrayToBST(arr, lo, mid - 1);
+    node.right = sortedArrayToBST(arr, mid + 1, hi);
+    return node;
+}</code></pre>
+
+<h4>8. Balanced BSTs (AVL / Red-Black) and TreeMap</h4>
+<p>Interview-la AVL code ezhudha solla maattaanga, idea theriyanum. <b>AVL</b>: ovvoru node-layum left height - right height = -1, 0, 1 mattum, illana rotation. <b>Red-Black</b>: konjam loose balance, aana insert/delete-la kammi rotations. Java <code>TreeMap</code>, <code>TreeSet</code> Red-Black tree use pannum, adhanala <code>floorKey</code>, <code>ceilingKey</code>, <code>put</code>, <code>remove</code> ellaam guaranteed O(log n).</p>
+<pre class="kit-code"><code>TreeSet&lt;Integer&gt; set = new TreeSet&lt;&gt;(List.of(20, 8, 22, 4, 12));
+Integer fl = set.floor(10);    // 8  (&lt;= 10 la biggest)
+Integer ce = set.ceiling(10);  // 12 (&gt;= 10 la smallest)
+Integer hi = set.higher(12);   // 20 (strictly periyadhu = successor)
+// illana null return aagum, int-a unbox panna NullPointerException varum, kavanama irunga!</code></pre>
+
+<h4>9. Recover BST (two swapped nodes)</h4>
+<p>Inorder sorted-ah irukkanum. Rendu nodes swap aana, inorder-la "drop" (prev &gt; cur) varum. First drop-la <code>prev</code> = first, last drop-la <code>cur</code> = second. Values swap pannidalam.</p>
+<pre class="kit-code"><code>TreeNode first, second, prev;
+void recoverTree(TreeNode root) {
+    first = second = prev = null;
+    inorder(root);
+    int t = first.val; first.val = second.val; second.val = t;
+}
+void inorder(TreeNode node) {
+    if (node == null) return;
+    inorder(node.left);
+    if (prev != null &amp;&amp; prev.val &gt; node.val) {   // sorted order break aagudhu
+        if (first == null) first = prev;
+        second = node;
+    }
+    prev = node;
+    inorder(node.right);
+}</code></pre>
+
+<h3>⚠️ Common mistakes</h3>
+<div class="kit-box warn">
+<ul>
+  <li><b>Validate-la immediate children mattum compare pannradhu thappu.</b> Example: root 5, left 4, left-oda right child 6. 4 &lt; 6 ok nu thonum, aana 6 root 5-oda left subtree-la irukku, adhanala invalid. Range (min, max) pass pannunga.</li>
+  <li><b><code>int</code> bounds use pannradhu.</b> <code>Integer.MIN_VALUE</code>-a min bound-ah vachaa, node value-e adhu-va irundha wrong-ah false varum. <code>long</code> bounds illa <code>null</code> (Integer) bounds use pannunga.</li>
+  <li><b>Delete case 3-la successor-a copy pannittu right subtree-la irundhu delete panna marandhudradhu.</b> Apram duplicate node irukkum.</li>
+  <li><b>BST-a normal tree maadhiri O(n) traverse pannradhu</b> (search, LCA, floor-ku). Interviewer O(h) expect pannuvaanga.</li>
+  <li><b>"BST always O(log n)" nu solradhu.</b> Skewed BST (sorted insert) O(n). Balanced-ah irundha mattum dhaan log n.</li>
+  <li><b>Duplicates policy theliva sollaama irukkradhu.</b> Duplicates allowed-a, left-la poganum-a right-la-a nu interviewer kitta kelunga. Validate-la strict <code>&lt;</code> / <code>&gt;</code> use pannrom.</li>
+  <li><b>TreeMap <code>floorKey</code> null return pannum</b>, <code>int</code>-ku direct-ah assign panna NullPointerException.</li>
+</ul>
+</div>
+
+<h3>🎤 Interview-la eppadi explain pannanum</h3>
+<div class="kit-box tip">"Idhu BST, adhanala ovvoru node-kkum left subtree full-um chinnadhu, right subtree full-um periyadhu. Indha property use panni ovvoru step-layum oru side-a mattum pogalaam, so search, insert, delete ellaam O(h), balanced-ah irundha O(log n), skewed-ah irundha worst O(n). Validate pannum podhu children-a mattum compare pannaama, ovvoru node-kkum (min, max) range long-la pass pannren. Kth smallest maadhiri problems-ku inorder traversal sorted-ah varum nu use pannren, iterative stack-la O(h) space. Delete-la rendu children irundha inorder successor-a copy panni, adha right subtree-la irundhu delete pannren. Production-la balanced guarantee venum na Java TreeMap, adhu Red-Black tree."</div>
+
+<h3>📝 Quick revision</h3>
+<ul>
+  <li>BST rule: left subtree full-um &lt; node &lt; right subtree full-um. <b>Inorder = sorted.</b></li>
+  <li>Search / insert / delete / floor / ceil / LCA: ellaam O(h). Balanced = O(log n), skewed = O(n).</li>
+  <li>Delete 3 cases: leaf, one child (child-a return), two children (inorder successor copy + delete).</li>
+  <li>Validate: <code>valid(node, min, max)</code> with <code>long</code> bounds, strict compare.</li>
+  <li>Floor / ceil / successor: keela pogum podhu candidate save panni direction maathu.</li>
+  <li>LCA in BST: rendu-um chinna na left, rendu-um periya na right, illana current node.</li>
+  <li>BST iterator: stack + pushLeft, <code>next()</code> amortized O(1), space O(h).</li>
+  <li>AVL / Red-Black rotation panni height O(log n); Java <code>TreeMap</code> / <code>TreeSet</code> = Red-Black tree.</li>
+</ul>
