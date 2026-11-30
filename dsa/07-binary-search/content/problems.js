@@ -361,7 +361,7 @@ int bound(int[] nums, int target, boolean first) {
     no: 20, title: "Koko Eating Bananas", source: "LeetCode 875", difficulty: "Medium", pattern: "on answer: minimum feasible", scenario: "Smallest speed / rate", mustDo: true, companies: "Google, Amazon, Airbnb, Flipkart",
     question: "<p><code>piles[i]</code> bananas, <code>h</code> hours. Koko oru hour-la oru pile-la irundhu max <code>k</code> bananas saapidum (pile k-ai vida chinnadha irundha andha hour waste). h hours-kulla ellam mudikka venum aana minimum integer speed <code>k</code> return pannanum.</p>",
     example: "Input: piles = [3,6,7,11], h = 8\nOutput: 4\nWhy: k=4 → 1+2+2+3 = 8 hours. k=3 → 1+2+3+4 = 10 > 8",
-    approach: "<ol><li><b>Brute:</b> k = 1, 2, 3, ... max(piles) varaikkum try, ovvonnukum O(n) hours count → O(n · max).</li><li><b>Monotonic:</b> speed k work aana, k+1, k+2... ellam work aagum. F F F T T T → first T thedanum.</li><li>Answer range: <code>lo = 1</code> (minimum possible speed), <code>hi = max(piles)</code> (idhukku mela speed vechaalum hours kammi aagaadhu).</li><li><code>hours(k) = sum of ceil(p / k)</code> = <code>(p + k - 1) / k</code>. long-la sum pannunga (overflow).</li><li><b>Dry run</b>: lo=1,hi=11 → mid=6: 1+1+2+2=6 &lt;= 8 → hi→6. mid=3: 1+2+3+4=10 &gt; 8 → lo→4. mid=5: 1+2+2+3=8 ok → hi→5. mid=4: 8 ok → hi→4. lo==hi → 4.</li></ol>",
+    approach: "<ol><li><b>Brute:</b> k = 1, 2, 3, ... max(piles) varaikkum try, ovvonnukum O(n) hours count → O(n · max).</li><li><b>Monotonic:</b> speed k work aana, k+1, k+2... ellam work aagum. F F F T T T → first T thedanum.</li><li>Answer range: <code>lo = 1</code> (minimum possible speed), <code>hi = max(piles)</code> (idhukku mela speed vechaalum hours kammi aagaadhu).</li><li><code>hours(k) = sum of ceil(p / k)</code> = <code>(p - 1) / k + 1</code> (<code>p + k - 1</code> int overflow aagalaam). long-la sum pannunga (overflow).</li><li><b>Dry run</b>: lo=1,hi=11 → mid=6: 1+1+2+2=6 &lt;= 8 → hi→6. mid=3: 1+2+3+4=10 &gt; 8 → lo→4. mid=5: 1+2+2+3=8 ok → hi→5. mid=4: 8 ok → hi→4. lo==hi → 4.</li></ol>",
     code: `int minEatingSpeed(int[] piles, int h) {
     int lo = 1, hi = 0;
     for (int p : piles) hi = Math.max(hi, p);
@@ -374,7 +374,7 @@ int bound(int[] nums, int target, boolean first) {
 }
 boolean canFinish(int[] piles, int h, int k) {
     long hours = 0;
-    for (int p : piles) hours += (p + k - 1) / k;   // ceil(p / k)
+    for (int p : piles) hours += (p - 1) / k + 1;   // ceil(p / k), overflow illama
     return hours <= h;
 }`,
     time: "O(n log max)", space: "O(1)",

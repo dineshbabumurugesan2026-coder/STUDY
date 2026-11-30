@@ -1,0 +1,266 @@
+<h3>🎯 Idhu enna?</h3>
+<p><b>Stack</b> na <b>LIFO</b> (Last In, First Out) data structure: kadaisiya ulla pona element dhaan first veliya varum. <code>push</code>, <code>pop</code>, <code>peek</code> moonum O(1). <b>Queue</b> na <b>FIFO</b> (First In, First Out): first vandhavanukku first service. <code>offer</code>, <code>poll</code>, <code>peek</code> ellaam O(1). <b>Deque</b> (double-ended queue) rendu pakkamum add/remove pannalam, adhanala adhu stack-aavum queue-aavum use aagum. Java-la moonu-kkum <code>ArrayDeque</code> dhaan best choice (old <code>Stack</code> class synchronized, slow).</p>
+<p>Interview-la real power <b>monotonic stack</b> and <b>monotonic deque</b>. Stack-ukkulla values eppovum increasing or decreasing order-la irukkura maadhiri maintain pannrom. Order break pannra element vandha, pazhaya elements-a pop pannrom, andha pop moment-la dhaan avangalukku answer kidaikkum. Brute force O(n²) "next greater element" idhanala O(n) aagidum.</p>
+<div class="kit-box">🧠 Real life: Kalyana veetla plate stack paarunga. Kadaisiya wash panni mela vecha plate dhaan first eduppom, adhu stack. Cinema ticket counter queue la first ninnavan first ticket vaanguvaan, adhu queue. Monotonic stack-ku: oru line-la chinna paiyan nikkiraan, pinnadi oru uyaramana aal vandha, avan mun ninna ellaa chinna pasangalukkum "unakku munnaadi theriyura first uyaramana aal" avan dhaan. Avanga answer kidaichiduchu, line-la irundhu poyidalaam.</div>
+
+<h3>🤔 Eppo use pannanum?</h3>
+<ul>
+  <li><b>Matching pairs:</b> brackets <code>()[]{}</code>, HTML tags, undo/redo, backspace string. Last open pannadhu first close aaganum na stack.</li>
+  <li><b>"Next greater / next smaller / previous greater"</b>, "how many days wait pannanum", "stock span", "visible people" maadhiri words vandha monotonic stack.</li>
+  <li><b>"Largest rectangle", "sum of subarray minimums"</b>: ovvoru element-um evlo range-ku minimum nu theriyanum na monotonic increasing stack.</li>
+  <li><b>"Sliding window maximum / minimum"</b> fixed k window-la na monotonic deque.</li>
+  <li><b>Nested structure</b>: <code>3[a2[c]]</code>, calculator with brackets, path simplify. Ulla irukkura level-a mudichittu veliya vara order venum na stack.</li>
+  <li><b>Expression</b>: Reverse Polish evaluate, infix to postfix, operator precedence.</li>
+  <li><b>"getMin() in O(1)"</b>, "implement queue using stacks" maadhiri design questions.</li>
+  <li>Constraints n = 10<sup>5</sup> and brute force nested loop O(n²) thonudhu na, "ovvoru element-um oru dhaba push, oru dhaba pop" trick-la O(n) aaga chance adhigam.</li>
+</ul>
+
+<h3>🧠 Core idea step by step</h3>
+<p>Template: <b>Next Greater Element</b> using a monotonic <b>decreasing</b> stack (stack-la indices, avanga values top-ku pogaa pogaa chinnadhaa irukkum).</p>
+<ol>
+  <li><code>ans[]</code> array-a <code>-1</code>-la fill pannrom (greater illana -1 dhaan answer).</li>
+  <li>Empty <code>Deque&lt;Integer&gt; stack</code> edukkrom. Idhula <b>value illa, index</b> store pannrom, yen na distance (daily temperatures) or position appram venum.</li>
+  <li>Left to right <code>i = 0 .. n-1</code> loop pannrom.</li>
+  <li><code>arr[stack.peek()] &lt; arr[i]</code> irukkura varaikkum pop pannrom. Pop aana index <code>j</code>-ku <code>ans[j]</code> = <code>-1</code> la irundhu <code>arr[i]</code> aagudhu, yen na <code>i</code> dhaan avanukku right-la first periya element.</li>
+  <li>Loop-ku munnaadi <code>!stack.isEmpty()</code> check kandippa pannanum, illana empty pop exception varum.</li>
+  <li>Appram <code>i</code>-a push pannrom. Ippo stack innum decreasing order-la dhaan irukku.</li>
+  <li>Loop mudinjadhum stack-la irukkura indices-ku right-la greater illa, avanga <code>-1</code>-aave irukkattum.</li>
+  <li>Ovvoru index-um max oru push, oru pop. Inner while irundhaalum total work 2n, adhanala time <b>O(n)</b>, space <b>O(n)</b>.</li>
+</ol>
+<p>Dry run <code>[4, 5, 2, 25]</code>: i=0 push 0 → stack [4]. i=1, 5 &gt; 4 so pop 0, ans[0] = 5, push 1 → [5]. i=2, 2 &lt; 5 so push → [5, 2]. i=3, 25 &gt; 2 pop, ans[2] = 25; 25 &gt; 5 pop, ans[1] = 25; push 3. Final <code>[5, 25, 25, -1]</code>.</p>
+
+<h3>☕ Java template</h3>
+<pre class="kit-code"><code>int[] nextGreater(int[] arr) {
+    int n = arr.length;
+    int[] ans = new int[n];
+    Arrays.fill(ans, -1);                       // greater illana -1
+    Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();  // indices, values decreasing order-la
+    for (int i = 0; i &lt; n; i++) {
+        while (!stack.isEmpty() &amp;&amp; arr[stack.peek()] &lt; arr[i]) {
+            ans[stack.pop()] = arr[i];          // pop aana index-ku answer kidaichiduchu
+        }
+        stack.push(i);
+    }
+    return ans;
+}</code></pre>
+<p>Rule nyabagam vachukonga: <b>next greater</b> venum na stack <b>decreasing</b>, condition <code>&lt;</code> la pop. <b>Next smaller</b> venum na stack <b>increasing</b>, condition <code>&gt;</code> la pop. <b>Previous</b> greater/smaller venum na, push pannradhukku munnaadi stack top dhaan answer.</p>
+
+<h3>🔀 Variations / patterns</h3>
+
+<p><b>1. Matching pairs (Valid Parentheses):</b> open bracket vandha adhoda <i>closing</i> bracket-a push pannrom. Close vandha stack top match aaganum. Empty stack-la close vandha udane false. Last-la stack empty-aa irundha dhaan valid.</p>
+<pre class="kit-code"><code>boolean isValid(String s) {
+    Deque&lt;Character&gt; stack = new ArrayDeque&lt;&gt;();
+    for (char c : s.toCharArray()) {
+        if (c == '(') stack.push(')');
+        else if (c == '[') stack.push(']');
+        else if (c == '{') stack.push('}');
+        else if (stack.isEmpty() || stack.pop() != c) return false;
+    }
+    return stack.isEmpty();   // "((" maadhiri case-ku idhu mukkiyam
+}</code></pre>
+
+<p><b>2. Queue using two stacks (and stack using queue):</b> <code>in</code> stack-la push. <code>out</code> empty-aa irundha mattum <code>in</code>-la irukkura ellaathaiyum <code>out</code>-ku maathrom, order reverse aagi FIFO aagidum. Ovvoru element max rendu dhaba move aagum, adhanala <b>amortized O(1)</b>. Stack using queue-la, push pannina udane munnaadi irundha <code>size-1</code> elements-a rotate panni pudhu element-a front-ku konduvarom (push O(n), pop O(1)).</p>
+<pre class="kit-code"><code>class MyQueue {
+    Deque&lt;Integer&gt; in = new ArrayDeque&lt;&gt;(), out = new ArrayDeque&lt;&gt;();
+    void push(int x) { in.push(x); }
+    int pop() { peek(); return out.pop(); }
+    int peek() {
+        if (out.isEmpty()) while (!in.isEmpty()) out.push(in.pop()); // out empty-na mattum transfer
+        return out.peek();
+    }
+    boolean empty() { return in.isEmpty() &amp;&amp; out.isEmpty(); }
+}
+
+class MyStack {
+    Queue&lt;Integer&gt; q = new ArrayDeque&lt;&gt;();
+    void push(int x) {
+        q.offer(x);
+        for (int i = 0; i &lt; q.size() - 1; i++) q.offer(q.poll()); // pudhu element-a front-ku konduvaa
+    }
+    int pop() { return q.poll(); }
+    int top() { return q.peek(); }
+    boolean empty() { return q.isEmpty(); }
+}</code></pre>
+
+<p><b>3. Min Stack (O(1) getMin):</b> ovvoru level-layum <code>{value, ippo varaikkum min}</code> pair-a store pannrom. Pop pannina, keezha irukkura level-oda min automatic-aa correct-aa irukkum. Min-a thirumba search panna thevai illa.</p>
+<pre class="kit-code"><code>class MinStack {
+    Deque&lt;int[]&gt; stack = new ArrayDeque&lt;&gt;();
+    void push(int x) {
+        int min = stack.isEmpty() ? x : Math.min(x, stack.peek()[1]);
+        stack.push(new int[]{x, min});
+    }
+    void pop() { stack.pop(); }
+    int top() { return stack.peek()[0]; }
+    int getMin() { return stack.peek()[1]; }
+}</code></pre>
+
+<p><b>4. Evaluate Reverse Polish Notation (postfix):</b> number vandha push. Operator vandha rendu pop: <b>first pop aagradhu <code>b</code> (right operand)</b>, second <code>a</code>. <code>a op b</code> result-a push. Minus, divide-la order thappa pottaa answer thappu.</p>
+<pre class="kit-code"><code>int evalRPN(String[] tokens) {
+    Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();
+    for (String t : tokens) {
+        if (t.equals("+") || t.equals("-") || t.equals("*") || t.equals("/")) {
+            int b = stack.pop(), a = stack.pop();   // b first pop aagum
+            switch (t) {
+                case "+" -&gt; stack.push(a + b);
+                case "-" -&gt; stack.push(a - b);
+                case "*" -&gt; stack.push(a * b);
+                default -&gt; stack.push(a / b);
+            }
+        } else stack.push(Integer.parseInt(t));    // "-3" maadhiri negative number-um idhula varum
+    }
+    return stack.pop();
+}</code></pre>
+
+<p><b>5. Infix → postfix (Shunting-yard):</b> operand-a direct-aa output-la podrom. Operator vandha, stack top-la <b>same or higher precedence</b> operator irundha avangala pop panni output-ku anuppurom (left-associative). <code>(</code> push, <code>)</code> vandha <code>(</code> varaikkum pop. <code>a+b*c</code> → <code>abc*+</code>.</p>
+<pre class="kit-code"><code>int prec(char op) { return (op == '+' || op == '-') ? 1 : (op == '*' || op == '/') ? 2 : 0; }
+
+String infixToPostfix(String s) {
+    StringBuilder out = new StringBuilder();
+    Deque&lt;Character&gt; ops = new ArrayDeque&lt;&gt;();
+    for (char c : s.toCharArray()) {
+        if (Character.isLetterOrDigit(c)) out.append(c);
+        else if (c == '(') ops.push(c);
+        else if (c == ')') {
+            while (ops.peek() != '(') out.append(ops.pop());
+            ops.pop();                                   // '(' thooki podu
+        } else {
+            while (!ops.isEmpty() &amp;&amp; prec(ops.peek()) &gt;= prec(c)) out.append(ops.pop());
+            ops.push(c);
+        }
+    }
+    while (!ops.isEmpty()) out.append(ops.pop());
+    return out.toString();
+}</code></pre>
+
+<p><b>6. Monotonic decreasing stack (next greater, daily temperatures, stock span, circular):</b> Daily temperatures-la "evlo naal wait pannanum" kekuraanga, adhanala index store panni <code>i - j</code> distance edukkrom. Circular array (Next Greater Element II) na loop-a <code>2n</code> vara odavittu <code>i % n</code> use pannrom; first round-la mattum push.</p>
+<pre class="kit-code"><code>int[] dailyTemperatures(int[] temps) {
+    int n = temps.length;
+    int[] ans = new int[n];                     // default 0 = warmer day illa
+    Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();
+    for (int i = 0; i &lt; n; i++) {
+        while (!stack.isEmpty() &amp;&amp; temps[stack.peek()] &lt; temps[i]) {
+            int j = stack.pop();
+            ans[j] = i - j;                     // index irundha dhaan distance kidaikkum
+        }
+        stack.push(i);
+    }
+    return ans;
+}
+
+int[] nextGreaterCircular(int[] arr) {
+    int n = arr.length;
+    int[] ans = new int[n];
+    Arrays.fill(ans, -1);
+    Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();
+    for (int i = 0; i &lt; 2 * n; i++) {
+        int cur = arr[i % n];
+        while (!stack.isEmpty() &amp;&amp; arr[stack.peek()] &lt; cur) ans[stack.pop()] = cur;
+        if (i &lt; n) stack.push(i);               // second round-la push venaam
+    }
+    return ans;
+}</code></pre>
+<p>Online Stock Span-um idhe idea: <code>{price, span}</code> pair stack, current price-ku &lt;= irukkura ellaathaiyum pop panni avanga span-a add pannrom.</p>
+
+<p><b>7. Monotonic increasing stack (next smaller, largest rectangle, sum of subarray minimums, remove k digits):</b> Histogram-la ovvoru bar-um evlo wide-aa extend aagum nu theriyanum. Current bar top-a vida chinnadhaa irundha, top bar-oda right boundary <code>i</code>, left boundary pop-ku apram irukkura stack top. Width = <code>i - left - 1</code>. Last-la <code>h = 0</code> sentinel pottaa ellaa bars-um pop aagidum.</p>
+<pre class="kit-code"><code>int largestRectangle(int[] heights) {
+    int n = heights.length, best = 0;
+    Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();
+    for (int i = 0; i &lt;= n; i++) {
+        int h = (i == n) ? 0 : heights[i];       // sentinel 0: ellaathaiyum pop pannu
+        while (!stack.isEmpty() &amp;&amp; heights[stack.peek()] &gt; h) {
+            int height = heights[stack.pop()];
+            int left = stack.isEmpty() ? -1 : stack.peek();
+            best = Math.max(best, height * (i - left - 1));
+        }
+        stack.push(i);
+    }
+    return best;
+}</code></pre>
+<p>Maximal Rectangle (0/1 matrix) = ovvoru row-um histogram-aa maathi indha function-a call pannradhu. Sum of Subarray Minimums-la previous-smaller and next-smaller distance edhuthu <code>arr[i] * left * right</code> add pannrom (duplicates double count aagaama oru side <code>&gt;</code>, innoru side <code>&gt;=</code>). Remove K Digits-la stack top current digit-a vida periyadhaa irundha, k irukkura varaikkum pop.</p>
+
+<p><b>8. Monotonic deque (sliding window maximum):</b> Deque-la indices, values front-la irundhu back-ku decreasing. Front index window-ku veliya poyiduchu na <code>pollFirst</code>. Pudhu element-a vida chinna values back-la irundha avanga eppovum max aaga mudiyaadhu, <code>pollLast</code>. Front dhaan window max. Ovvoru index max oru dhaba ulla, oru dhaba veliya, so O(n).</p>
+<pre class="kit-code"><code>int[] maxSlidingWindow(int[] arr, int k) {
+    int n = arr.length;
+    if (n == 0 || k == 0) return new int[0];
+    int[] ans = new int[n - k + 1];
+    Deque&lt;Integer&gt; dq = new ArrayDeque&lt;&gt;();               // indices, values decreasing
+    for (int i = 0; i &lt; n; i++) {
+        if (!dq.isEmpty() &amp;&amp; dq.peekFirst() &lt;= i - k) dq.pollFirst();      // window veliya
+        while (!dq.isEmpty() &amp;&amp; arr[dq.peekLast()] &lt;= arr[i]) dq.pollLast(); // useless chinna values
+        dq.offerLast(i);
+        if (i &gt;= k - 1) ans[i - k + 1] = arr[dq.peekFirst()];
+    }
+    return ans;
+}</code></pre>
+<p>Window <b>minimum</b> venum na comparison-a <code>&gt;=</code> nu flip pannunga, deque increasing aagum.</p>
+
+<p><b>9. Stack for nested structure (decode string, calculator):</b> <code>[</code> or <code>(</code> vandha current state-a (count, built string, or running sign/result) stack-la save panni pudhusa start pannrom. <code>]</code> or <code>)</code> vandha save pannadhai pop panni merge pannrom. Basic Calculator II-la bracket illa, aana <code>*</code>, <code>/</code> precedence-ku stack: + na push, - na negative push, * / na top-oda udane combine.</p>
+<pre class="kit-code"><code>String decodeString(String s) {
+    Deque&lt;Integer&gt; counts = new ArrayDeque&lt;&gt;();
+    Deque&lt;StringBuilder&gt; strs = new ArrayDeque&lt;&gt;();
+    StringBuilder cur = new StringBuilder();
+    int num = 0;
+    for (char c : s.toCharArray()) {
+        if (Character.isDigit(c)) num = num * 10 + (c - '0');   // "10[a]" multi-digit
+        else if (c == '[') { counts.push(num); strs.push(cur); cur = new StringBuilder(); num = 0; }
+        else if (c == ']') {
+            int times = counts.pop();
+            StringBuilder prev = strs.pop();
+            for (int i = 0; i &lt; times; i++) prev.append(cur);
+            cur = prev;
+        } else cur.append(c);
+    }
+    return cur.toString();
+}
+
+int calculate(String s) {
+    Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();
+    int num = 0;
+    char op = '+';                                   // munnaadi vandha operator
+    for (int i = 0; i &lt; s.length(); i++) {
+        char c = s.charAt(i);
+        if (Character.isDigit(c)) num = num * 10 + (c - '0');
+        if ((!Character.isDigit(c) &amp;&amp; c != ' ') || i == s.length() - 1) {
+            if (op == '+') stack.push(num);
+            else if (op == '-') stack.push(-num);
+            else if (op == '*') stack.push(stack.pop() * num);
+            else stack.push(stack.pop() / num);
+            op = c;
+            num = 0;
+        }
+    }
+    int sum = 0;
+    while (!stack.isEmpty()) sum += stack.pop();
+    return sum;
+}</code></pre>
+<p>Basic Calculator (Hard, brackets + unary minus): <code>(</code> vandha current <code>result</code>, <code>sign</code> rendaiyum push panni reset; <code>)</code> vandha <code>result = popResult + popSign * result</code>.</p>
+
+<h3>⚠️ Common mistakes</h3>
+<div class="kit-box warn">
+<ul>
+  <li><b>Empty stack-la pop/peek:</b> <code>ArrayDeque.pop()</code> exception throw pannum, <code>peek()</code> null kudukkum (unboxing-la NullPointerException). While condition-la <code>!stack.isEmpty()</code> first check pannunga.</li>
+  <li><b>Values store pannradhu, indices illa:</b> distance (daily temperatures, histogram width, stock span) venum na index dhaan store pannanum. Index irundha value <code>arr[idx]</code>-la kidaikkum, reverse mudiyaadhu.</li>
+  <li><b>Monotonic direction confuse:</b> next greater = decreasing stack, next smaller = increasing stack. <code>&lt;</code> vs <code>&lt;=</code> duplicates-la answer maathum, "strictly greater" ah nu question-a paarunga.</li>
+  <li><b>RPN-la operand order:</b> first pop <code>b</code>, second pop <code>a</code>, compute <code>a - b</code>, <code>a / b</code>. Java int division zero-ku truncate aagum (<code>7 / -3 = -2</code>).</li>
+  <li><b>Valid parentheses-la last check marakkaradhu:</b> <code>"(("</code> ku loop-la false varaadhu, <code>return stack.isEmpty()</code> dhaan pidikkum.</li>
+  <li><b>Histogram sentinel marakkaradhu:</b> loop mudinja apram stack-la bars irundha avanga area calculate aagaadhu. <code>i == n</code>-la height 0 podunga.</li>
+  <li><b>Sliding window deque-la window-out check:</b> <code>peekFirst() &lt;= i - k</code> remove pannaama vittaa, old max window-ku veliya irundhum answer-aa varum.</li>
+  <li><b>Java <code>Stack</code> class use pannradhu:</b> legacy, synchronized, slow. <code>Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;()</code> use pannunga. <code>ArrayDeque</code>-la null add panna mudiyaadhu.</li>
+  <li><b>Overflow:</b> Sum of Subarray Minimums, histogram area periya values-la int thaandum, <code>long</code> use panni mod edunga.</li>
+</ul>
+</div>
+
+<h3>🎤 Interview-la eppadi explain pannanum</h3>
+<div class="kit-box tip">"Brute force-la ovvoru element-kum right side full-aa scan pannanum, adhu O(n²). Naan monotonic decreasing stack use pannren, adhula indices store pannren. Pudhu element stack top-a vida periyadhaa irundha, top-ku idhu dhaan next greater, adhanala pop panni answer set pannren. Apram current index-a push pannren. Ovvoru index-um oru dhaba push, max oru dhaba pop, adhanala inner while irundhaalum total time O(n), stack-ku O(n) space. Edge cases: empty array-na empty result, all decreasing-na ellaam -1, duplicates-ku strictly greater venum nu <code>&lt;</code> use pannren. Window max kettaa idhe idea deque-la pannuven."</div>
+
+<h3>📝 Quick revision</h3>
+<ul>
+  <li>Stack = LIFO, Queue = FIFO, Deque = rendum. Java-la <code>ArrayDeque</code> use pannunga, ellaa ops O(1).</li>
+  <li>Brackets / tags / undo = matching pairs stack; last-la <code>stack.isEmpty()</code> check.</li>
+  <li>Next greater / daily temps / stock span = monotonic <b>decreasing</b> stack; next smaller / histogram / subarray minimums = monotonic <b>increasing</b> stack.</li>
+  <li>Stack-la <b>index</b> store pannunga; ovvoru element oru push, oru pop, so O(n).</li>
+  <li>Circular array: <code>2n</code> loop, <code>i % n</code>, first round mattum push.</li>
+  <li>Sliding window max/min = monotonic deque: front expire remove, back chinna values remove, front = answer.</li>
+  <li>Min stack = <code>{value, minSoFar}</code> pair. Queue via 2 stacks = amortized O(1).</li>
+  <li>RPN: <code>b = pop, a = pop, push(a op b)</code>. Infix→postfix: higher/equal precedence pop. Nested (decode, calculator): <code>[</code>/<code>(</code> la state push, <code>]</code>/<code>)</code> la pop &amp; merge.</li>
+</ul>
