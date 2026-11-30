@@ -1,0 +1,173 @@
+<h3>🎯 Idhu enna?</h3>
+<p><b>Recursion</b> na oru function thannaiye <b>chinna input</b> kooda call pannikuradhu. Periya problem-a "same type, but chinna size" problem-a udaikkrom, chinna problem-oda answer vachu periya answer build pannrom. Ovvoru recursion-kum rendu parts kandippa venum: <b>base case</b> (inga stop pannu) and <b>recursive case</b> (chinna problem-a call pannu).</p>
+<p><b>Backtracking</b> na recursion-oda special form. Ovvoru step-layum oru <b>choice</b> edukkrom, adha follow panni explore pannrom, dead end vandha andha choice-a <b>undo</b> panni next choice try pannrom. Ellaa possible answers-um (subsets, permutations, board placements) systematic-a generate panna idhu dhaan vazhi.</p>
+<div class="kit-box">🧠 Real life: Puthu ooru-la oru maze maadhiri theru-la veedu thedureenga. Junction vandha oru road edukkureenga (choose). Andha road-la poi paakureenga (explore). Dead end-a? Thirumbi junction-ku vandhu (un-choose) next road try pannureenga. Idhu dhaan backtracking. Recursion-ku analogy: Russian doll (Matryoshka). Ovvoru doll-kulla chinna doll, last-la thirakka mudiyaadha chinna doll dhaan base case.</div>
+
+<h3>🤔 Eppo use pannanum?</h3>
+<ul>
+  <li>Question-la <b>"all possible"</b>, "generate all", "return every combination / permutation / subset" nu vandha, adhu backtracking signal.</li>
+  <li><b>n chinnadhaa</b> irukku (n ≤ 10 to 20): O(2<sup>n</sup>) or O(n!) accept aagum nu interviewer hint kudukkuraanga.</li>
+  <li>Board / grid puzzle: N-Queens, Sudoku, Word Search. "Place pannu, rule break aana thirumbu" type.</li>
+  <li>String-a split panna ellaa vazhi-um venum: Palindrome Partitioning, Restore IP Addresses.</li>
+  <li>Problem-a "same problem, chinna size" nu define panna mudinjaa (factorial, tree height, power) plain recursion podhum.</li>
+  <li>"Count / min / max" mattum kekkuraanga, overlapping subproblems irukku na, recursion + memo = DP (topic 12). Ellaa answers-um list panna venum na dhaan pure backtracking.</li>
+</ul>
+
+<h3>🧠 Core idea step by step</h3>
+<ol>
+  <li><b>State define pannunga:</b> ippo varaikkum build panna <code>path</code> (List), next edhu irundhu choose pannanum (<code>start</code> index or <code>used[]</code>).</li>
+  <li><b>Base case:</b> path complete aachaa (size == n, remain == 0, index == length)? Aana <code>res.add(new ArrayList&lt;&gt;(path))</code>, <b>copy</b> podunga, return.</li>
+  <li><b>Choices loop:</b> ovvoru possible choice-kum loop pannunga.</li>
+  <li><b>Valid check / pruning:</b> invalid choice (already used, attack aagudhu, sum thaandudhu) na skip or break. Idhu dhaan search space-a cut pannum.</li>
+  <li><b>Choose:</b> <code>path.add(x)</code>, <code>used[i] = true</code>. State maarudhu: path [1] → [1,2].</li>
+  <li><b>Explore:</b> recursive call, chinna problem-ku. Call stack-la oru frame push aagum.</li>
+  <li><b>Un-choose:</b> <code>path.remove(last)</code>, <code>used[i] = false</code>. Path [1,2] → [1] thirumba. Idhu pannalana adutha branch-ku pazhaya state leak aagum.</li>
+  <li><b>Recursion tree</b> varanju paarunga: ovvoru node oru call, ovvoru edge oru choice. Leaves count = output size, depth = call stack space.</li>
+</ol>
+<p><b>Call stack:</b> <code>factorial(3)</code> call panna stack-la <code>f(3) → f(2) → f(1)</code> push aagum. f(1) base case-la 1 return, apram f(2) = 2·1 = 2, f(3) = 3·2 = 6 nu pop aagi varum. Base case illana stack overflow (<code>StackOverflowError</code>).</p>
+
+<h3>☕ Java template</h3>
+<p>Choose → explore → un-choose. Permutations idhuku best example: ovvoru position-kum use aagaadha ellaa numbers-um try pannrom.</p>
+<pre class="kit-code"><code>List&lt;List&lt;Integer&gt;&gt; permute(int[] nums) {
+    List&lt;List&lt;Integer&gt;&gt; res = new ArrayList&lt;&gt;();
+    backtrack(nums, new boolean[nums.length], new ArrayList&lt;&gt;(), res);
+    return res;
+}
+
+void backtrack(int[] nums, boolean[] used, List&lt;Integer&gt; path, List&lt;List&lt;Integer&gt;&gt; res) {
+    if (path.size() == nums.length) {           // solution ready
+        res.add(new ArrayList&lt;&gt;(path));          // copy podu, reference illa
+        return;
+    }
+    for (int i = 0; i &lt; nums.length; i++) {
+        if (used[i]) continue;                   // valid illa na skip
+        used[i] = true; path.add(nums[i]);       // choose
+        backtrack(nums, used, path, res);        // explore
+        path.remove(path.size() - 1); used[i] = false; // un-choose
+    }
+}</code></pre>
+<p>Basic recursion template: base case first, apram chinna input-ku call.</p>
+<pre class="kit-code"><code>int factorial(int n) {
+    if (n &lt;= 1) return 1;            // base case
+    return n * factorial(n - 1);     // recursive case
+}</code></pre>
+
+<h3>🔀 Variations / patterns</h3>
+
+<p><b>1. Head vs tail recursion:</b> Head recursion-la call first, work apram (return aagum podhu work nadakkum, adhanala 1 2 3 order). Tail recursion-la work first, call last (3 2 1 order). Tail form-la result-a <code>acc</code> parameter-la carry pannrom. Java tail-call optimize pannaadhu, so stack depth rendu-kum O(n) dhaan.</p>
+<pre class="kit-code"><code>void printHead(int n, List&lt;Integer&gt; out) {
+    if (n == 0) return;
+    printHead(n - 1, out);   // first call
+    out.add(n);              // return path-la work
+}
+
+int sumTail(int n, int acc) {
+    if (n == 0) return acc;
+    return sumTail(n - 1, acc + n);   // last statement call dhaan
+}</code></pre>
+
+<p><b>2. Pick / not-pick (Subsets, subsequences):</b> Ovvoru element-kum rendu choice: edu or vidu. Adhanala 2<sup>n</sup> leaves. Index i == n aana oru subset ready.</p>
+<pre class="kit-code"><code>void pick(int[] nums, int i, List&lt;Integer&gt; path, List&lt;List&lt;Integer&gt;&gt; res) {
+    if (i == nums.length) { res.add(new ArrayList&lt;&gt;(path)); return; }
+    path.add(nums[i]);                  // pick
+    pick(nums, i + 1, path, res);
+    path.remove(path.size() - 1);       // undo
+    pick(nums, i + 1, path, res);       // not pick
+}</code></pre>
+
+<p><b>3. Duplicates handle panna (Subsets II, Combination Sum II, Permutations II):</b> First <b>sort</b> pannunga, apram <b>same level-la</b> same value rendaavadhu thadava vandha skip. <code>i &gt; start</code> condition mukkiyam: adhu "same level" nu sollum, deeper level-la same value edukkalaam.</p>
+<pre class="kit-code"><code>void dup(int[] nums, int start, List&lt;Integer&gt; path, List&lt;List&lt;Integer&gt;&gt; res) {
+    res.add(new ArrayList&lt;&gt;(path));
+    for (int i = start; i &lt; nums.length; i++) {
+        if (i &gt; start &amp;&amp; nums[i] == nums[i - 1]) continue; // same level-la same value skip
+        path.add(nums[i]);
+        dup(nums, i + 1, path, res);
+        path.remove(path.size() - 1);
+    }
+}
+// Permutations II-la: if (i &gt; 0 &amp;&amp; nums[i] == nums[i-1] &amp;&amp; !used[i-1]) continue;</code></pre>
+
+<p><b>4. Pruning (Combination Sum, Combinations):</b> Sorted array-la <code>c[i] &gt; remain</code> aana, adhukku apram ulla ellaa values-um periyadhu dhaan, adhanala <code>break</code>. Whole subtree cut aagidum. Same element reuse allowed na <code>i</code> pass pannunga, illana <code>i + 1</code>.</p>
+<pre class="kit-code"><code>void comb(int[] c, int start, int remain, List&lt;Integer&gt; path, List&lt;List&lt;Integer&gt;&gt; res) {
+    if (remain == 0) { res.add(new ArrayList&lt;&gt;(path)); return; }
+    for (int i = start; i &lt; c.length; i++) {
+        if (c[i] &gt; remain) break;             // prune
+        path.add(c[i]);
+        comb(c, i, remain - c[i], path, res);  // reuse ok, adhanala i
+        path.remove(path.size() - 1);
+    }
+}</code></pre>
+<p>Combinations (n choose k)-la: <code>i &lt;= n - (k - path.size()) + 1</code> nu loop limit vacha, podhumaana numbers illaadha branch-ku pogave maattom.</p>
+
+<p><b>5. Constraint build (Generate Parentheses, Letter Combinations):</b> Ovvoru step-la allowed choices mattum try pannrom. <code>open &lt; n</code> na '(' podalaam, <code>close &lt; open</code> na mattum ')' podalaam. Invalid string generate-e aagaadhu.</p>
+<pre class="kit-code"><code>void gen(int n, int open, int close, StringBuilder sb, List&lt;String&gt; res) {
+    if (sb.length() == 2 * n) { res.add(sb.toString()); return; }
+    if (open &lt; n)     { sb.append('('); gen(n, open + 1, close, sb, res); sb.deleteCharAt(sb.length() - 1); }
+    if (close &lt; open) { sb.append(')'); gen(n, open, close + 1, sb, res); sb.deleteCharAt(sb.length() - 1); }
+}</code></pre>
+
+<p><b>6. Board placement (N-Queens, Sudoku):</b> Ovvoru row-kum oru queen. Column, diagonal (<code>row + c</code>), anti-diagonal (<code>row - c + n</code>) boolean arrays vachu O(1)-la attack check. Sudoku-vum same: empty cell-la 1-9 try, valid illana undo.</p>
+<pre class="kit-code"><code>int place(int row, int n, boolean[] cols, boolean[] d1, boolean[] d2) {
+    if (row == n) return 1;
+    int count = 0;
+    for (int c = 0; c &lt; n; c++) {
+        if (cols[c] || d1[row + c] || d2[row - c + n]) continue; // attack aagum
+        cols[c] = d1[row + c] = d2[row - c + n] = true;
+        count += place(row + 1, n, cols, d1, d2);
+        cols[c] = d1[row + c] = d2[row - c + n] = false;
+    }
+    return count;
+}</code></pre>
+
+<p><b>7. Grid DFS (Word Search, Word Search II):</b> Cell-a <code>'#'</code> nu mark panni (choose) 4 directions explore, apram original char restore (un-choose). Word Search II-la words-a Trie-la pottu, prefix match illana appove stop: adhu dhaan pruning.</p>
+<pre class="kit-code"><code>boolean dfs(char[][] b, String w, int i, int r, int c) {
+    if (i == w.length()) return true;
+    if (r &lt; 0 || c &lt; 0 || r &gt;= b.length || c &gt;= b[0].length || b[r][c] != w.charAt(i)) return false;
+    char tmp = b[r][c];
+    b[r][c] = '#';                                   // visited mark
+    boolean found = dfs(b, w, i + 1, r + 1, c) || dfs(b, w, i + 1, r - 1, c)
+                 || dfs(b, w, i + 1, r, c + 1) || dfs(b, w, i + 1, r, c - 1);
+    b[r][c] = tmp;                                   // restore
+    return found;
+}</code></pre>
+
+<p><b>8. String partition (Palindrome Partitioning, Restore IP Addresses):</b> <code>start</code>-la irundhu ovvoru <code>end</code>-um try, valid piece (palindrome / 0-255 segment) na mattum cut panni remaining string-ku recurse.</p>
+<pre class="kit-code"><code>void part(String s, int start, List&lt;String&gt; path, List&lt;List&lt;String&gt;&gt; res) {
+    if (start == s.length()) { res.add(new ArrayList&lt;&gt;(path)); return; }
+    for (int end = start; end &lt; s.length(); end++) {
+        if (!isPal(s, start, end)) continue;   // prune
+        path.add(s.substring(start, end + 1));
+        part(s, end + 1, path, res);
+        path.remove(path.size() - 1);
+    }
+}</code></pre>
+
+<p><b>Complexity cheat:</b> Subsets / pick-not-pick = O(2<sup>n</sup> · n) (n copy panna). Permutations = O(n! · n). Ovvoru level-la k choices, depth d na O(k<sup>d</sup>): Letter Combinations O(4<sup>n</sup>), Sudoku O(9<sup>empty cells</sup>). Space = recursion depth O(n) + output.</p>
+
+<h3>⚠️ Common mistakes</h3>
+<div class="kit-box warn">
+<ul>
+  <li><b>Undo marakkuradhu:</b> <code>path.remove</code> / <code>used[i] = false</code> pannalana, oru branch-oda state adutha branch-ku leak aagum. Wrong answers varum.</li>
+  <li><b>Copy podaama reference add pannuradhu:</b> <code>res.add(path)</code> potta, last-la ellaa entries-um same empty list-a point pannum. Eppovum <code>new ArrayList&lt;&gt;(path)</code>.</li>
+  <li><b>Base case missing / wrong:</b> <code>StackOverflowError</code>. Base case recursive call-ku <b>munnaadi</b> irukkanum.</li>
+  <li><b>Duplicates-ku sort marakkuradhu:</b> <code>nums[i] == nums[i-1]</code> skip sort pannaama work aagaadhu.</li>
+  <li><b><code>i &gt; start</code> badhila <code>i &gt; 0</code></b> (Subsets II-la) pottaa, valid answers [2,2] kooda miss aagum.</li>
+  <li>Combination Sum-la reuse allowed-a illaya paakama <code>i</code> vs <code>i + 1</code> mix pannuradhu.</li>
+  <li>Pruning-la <code>continue</code> vs <code>break</code>: sorted array-la sum thaandina <code>break</code> dhaan efficient.</li>
+</ul>
+</div>
+
+<h3>🎤 Interview-la eppadi explain pannanum</h3>
+<div class="kit-box tip">"Question ellaa possible combinations-um kekkudhu, n chinnadhaa irukku, adhanala backtracking use pannren. State-a oru path list-a vachukkuren. Ovvoru level-la ellaa valid choices-um try pannren: choose panni, recursive-a explore panni, apram undo pannren, so adutha branch clean state-la start aagum. Path complete aana copy eduthu result-la podren. Duplicates irundha sort panni same level-la same value skip pannren. Invalid branch-a early-a prune pannren. Time O(2^n · n) for subsets or O(n! · n) for permutations, extra space recursion depth O(n), output thavira."</div>
+
+<h3>📝 Quick revision</h3>
+<ul>
+  <li>Recursion = base case + recursive case. Base case illana StackOverflowError.</li>
+  <li>Head recursion: call first, work on return. Tail: work first, call last (Java optimize pannaadhu).</li>
+  <li>Backtracking = choose → explore → un-choose.</li>
+  <li>Subsets: pick / not-pick, 2<sup>n</sup>. Permutations: <code>used[]</code>, n!.</li>
+  <li>Duplicates: sort + <code>if (i &gt; start &amp;&amp; nums[i] == nums[i-1]) continue</code>.</li>
+  <li>Pruning: sorted + sum thaandina <code>break</code>; invalid partial state-ku pogave koodaadhu.</li>
+  <li>Result-la eppovum <code>new ArrayList&lt;&gt;(path)</code> copy.</li>
+  <li>Space = recursion depth + path; time ≈ (number of leaves) × (copy cost).</li>
+</ul>

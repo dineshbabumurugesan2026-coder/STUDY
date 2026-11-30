@@ -216,3 +216,145 @@ DSAKit.problems([
     time: "O(n) one pass", space: "O(1)",
     followUp: "k colors irundha (Sort Colors II)? Counting sort O(n + k), illana color range-a divide & conquer O(n log k).",
   },
+  {
+    no: 12, title: "Sort an Array: Merge Sort", source: "LeetCode 912", difficulty: "Medium", pattern: "divide & conquer (merge sort)", scenario: "Guaranteed O(n log n) + stable sort from scratch",
+    companies: "Amazon, Microsoft, Google, Zoho", mustDo: true,
+    question: "<p><code>nums</code>-a ascending order-la sort pannanum, <b>built-in sort use pannakoodaadhu</b>. O(n log n) time venum. Interviewer merge sort-um quick sort-um rendaiyum ezhudha solluvaanga.</p>",
+    example: "Input: nums = [5,2,3,1]\nOutput: [1,2,3,5]",
+    approach: "<ol><li>Bubble/insertion O(n²), n = 5·10⁴-ku TLE. Divide & conquer venum.</li><li><b>Divide:</b> array-a paadhi paadhiya split, size 1 aagra varaikkum (size 1 = already sorted).</li><li><b>Conquer/merge:</b> rendu sorted halves-a two pointers vechu merge. Rendu sorted answer-sheet bundles-a ore bundle-a merge panra teacher maadhiri: rendu top sheet-la chinnadha eduthu podu.</li><li><code>&lt;=</code> use panni left-a first edukkrom: adhanala <b>stable</b>.</li><li>Dry run [5,2,3,1]: split [5,2] [3,1] → [2,5] [1,3] → merge: 1 (right), 2, 3, 5 → [1,2,3,5].</li><li>Levels = log n, ovvoru level-um merge total O(n) → O(n log n) every case. Temp array oru thadava allocate panni reuse pannrom (ovvoru call-la new array venaam).</li></ol>",
+    code: `int[] sortArray(int[] nums) {
+    int[] tmp = new int[nums.length];
+    mergeSort(nums, 0, nums.length - 1, tmp);
+    return nums;
+}
+void mergeSort(int[] a, int lo, int hi, int[] tmp) {
+    if (lo >= hi) return;                         // size 0/1 already sorted
+    int mid = lo + (hi - lo) / 2;
+    mergeSort(a, lo, mid, tmp);
+    mergeSort(a, mid + 1, hi, tmp);
+    if (a[mid] <= a[mid + 1]) return;             // already order-la irundha merge venaam
+    int i = lo, j = mid + 1, k = lo;
+    while (i <= mid && j <= hi) tmp[k++] = (a[i] <= a[j]) ? a[i++] : a[j++];  // <= : stable
+    while (i <= mid) tmp[k++] = a[i++];
+    while (j <= hi) tmp[k++] = a[j++];
+    for (k = lo; k <= hi; k++) a[k] = tmp[k];
+}`,
+    time: "O(n log n) best/avg/worst", space: "O(n) temp + O(log n) recursion",
+    followUp: "Linked list sort pannanum na merge sort dhaan best (random access venaam, O(1) extra). External sorting (RAM-la fit aagadha huge file) kooda merge sort dhaan.",
+  },
+  {
+    no: 13, title: "Sort an Array: Quick Sort (random pivot, Lomuto + Hoare)", source: "LeetCode 912", difficulty: "Medium", pattern: "partition (quick sort)", scenario: "In-place average O(n log n), worst case avoid panna random pivot",
+    companies: "Amazon, Microsoft, Google, Adobe", mustDo: true,
+    question: "<p>Adhe LeetCode 912: built-in illama sort pannanum, aana ippo <b>quick sort</b>. Lomuto and Hoare partition rendaiyum theriyanum, worst case O(n²) eppo varum nu sollanum.</p>",
+    example: "Input: nums = [5,1,1,2,0,0]\nOutput: [0,0,1,1,2,5]",
+    approach: "<ol><li>Idea: oru <b>pivot</b> edu, chinnadhu ellaam left, periyadhu ellaam right (partition). Pivot ippo final position-la. Apram left part, right part-a recursively sort.</li><li><b>Lomuto:</b> pivot = <code>a[hi]</code>. <code>i</code> = 'pivot-a vida chinna elements' boundary. <code>j</code> lo..hi-1 scan; <code>a[j] &lt; pivot</code> na <code>i++</code>, swap(i, j). Kadaisi-la swap(i+1, hi), return i+1.</li><li>Dry run [3,6,2,5,4] pivot 4: j=0 3&lt;4 → i=0; 6 skip; 2 → i=1 swap → [3,2,6,5,4]; 5 skip; final swap(2,4) → [3,2,4,5,6], pivot idx 2.</li><li><b>Worst case:</b> sorted array + kadaisi element pivot → ovvoru partition n-1 / 0 split → O(n²). Fix: <b>random pivot</b> (random index-a hi-oda swap).</li><li><b>Hoare:</b> rendu pointers ends-la irundhu ulla varudhu, wrong side elements-a swap. Lomuto-va vida ~3x kammi swaps, and all-equal array-la kooda balanced split → duplicates heavy input-ku idhu safe.</li><li>Stable illa, but in-place, cache-friendly: practice-la merge sort-a vida fast.</li></ol>",
+    code: `Random rnd = new Random();
+int[] sortArray(int[] nums) {
+    quickSortHoare(nums, 0, nums.length - 1);
+    return nums;
+}
+// ---- Lomuto version ----
+void quickSortLomuto(int[] a, int lo, int hi) {
+    if (lo >= hi) return;
+    int p = lomuto(a, lo, hi);
+    quickSortLomuto(a, lo, p - 1);
+    quickSortLomuto(a, p + 1, hi);
+}
+int lomuto(int[] a, int lo, int hi) {
+    swap(a, lo + rnd.nextInt(hi - lo + 1), hi);   // random pivot kadaisi-ku
+    int pivot = a[hi], i = lo - 1;
+    for (int j = lo; j < hi; j++) {
+        if (a[j] < pivot) swap(a, ++i, j);        // chinnadha left zone-ku
+    }
+    swap(a, i + 1, hi);                           // pivot final place
+    return i + 1;
+}
+// ---- Hoare version (duplicates-ku safe) ----
+void quickSortHoare(int[] a, int lo, int hi) {
+    if (lo >= hi) return;
+    int pivot = a[lo + rnd.nextInt(hi - lo + 1)];
+    int i = lo - 1, j = hi + 1;
+    while (true) {
+        do i++; while (a[i] < pivot);
+        do j--; while (a[j] > pivot);
+        if (i >= j) break;
+        swap(a, i, j);
+    }
+    quickSortHoare(a, lo, j);                     // Hoare-la j included
+    quickSortHoare(a, j + 1, hi);
+}
+void swap(int[] a, int i, int j) { int t = a[i]; a[i] = a[j]; a[j] = t; }`,
+    time: "O(n log n) average, O(n²) worst (random pivot-oda very unlikely)", space: "O(log n) avg recursion",
+    followUp: "Recursion depth O(log n) guarantee panna: chinna part-ku recurse, periya part-ku loop. Java Arrays.sort(int[]) = dual-pivot quicksort; Object[] = TimSort (stable).",
+  },
+  {
+    no: 14, title: "Heap Sort", source: "Classic (LeetCode 912 variant)", difficulty: "Medium", pattern: "binary heap", scenario: "O(n log n) worst case + O(1) extra space",
+    companies: "Microsoft, Amazon, Samsung",
+    question: "<p>Array-a <b>heap sort</b> use panni in-place ascending sort pannanum. Build-heap yen O(n) nu explain pannanum.</p>",
+    example: "Input: arr = [4,10,3,5,1]\nOutput: [1,3,4,5,10]",
+    approach: "<ol><li>Array-ve oru complete binary tree: index i-oda children <code>2i+1</code>, <code>2i+2</code>.</li><li><b>Build max-heap:</b> last non-leaf <code>n/2-1</code> irundhu 0 varaikkum <code>siftDown</code>. Leaves-ku work illa, keezha irukkra neraya nodes-ku chinna height → total O(n).</li><li><b>Extract:</b> root = max. Adha <code>a[end]</code>-oda swap, heap size kurai, root-a siftDown. Office-la periya boss retire aana, kadaisi aala top-la vechu, avan correct level-ku keezha irangra maadhiri.</li><li>Dry run [4,10,3,5,1]: build → [10,5,3,4,1]; swap 10 to end → [1,5,3,4 | 10] → sift → [5,4,3,1 | 10] → ... → [1,3,4,5,10].</li><li>Worst case kooda O(n log n), O(1) space. Aana stable illa, cache-unfriendly (jump access) adhanala practice-la quicksort fast.</li></ol>",
+    code: `void heapSort(int[] arr) {
+    int n = arr.length;
+    for (int i = n / 2 - 1; i >= 0; i--) siftDown(arr, i, n);   // build max-heap O(n)
+    for (int end = n - 1; end > 0; end--) {
+        int t = arr[0]; arr[0] = arr[end]; arr[end] = t;      // max-a kadaisi-ku
+        siftDown(arr, 0, end);                                // heap size = end
+    }
+}
+void siftDown(int[] a, int i, int size) {
+    while (true) {
+        int largest = i, l = 2 * i + 1, r = 2 * i + 2;
+        if (l < size && a[l] > a[largest]) largest = l;
+        if (r < size && a[r] > a[largest]) largest = r;
+        if (largest == i) return;                             // heap property ok
+        int t = a[i]; a[i] = a[largest]; a[largest] = t;
+        i = largest;
+    }
+}`,
+    time: "O(n log n) all cases", space: "O(1)",
+    followUp: "Introsort (C++ std::sort): quicksort start pannum, recursion depth adhigam aana heap sort-ku switch, chinna parts-ku insertion sort.",
+  },
+  {
+    no: 15, title: "Counting Sort (negatives kooda, stable)", source: "Classic", difficulty: "Medium", pattern: "counting sort + prefix sums", scenario: "Value range k chinnadha irukkum podhu O(n + k)",
+    companies: "Amazon, Zoho",
+    question: "<p>Integers array (negatives irukkalaam) kudupaanga, range <code>max - min</code> chinnadhu. Comparison illama <b>stable counting sort</b> ezhudhanum.</p>",
+    example: "Input: arr = [-5,-10,0,-3,8,5,-1,10]\nOutput: [-10,-5,-3,-1,0,5,8,10]",
+    approach: "<ol><li>Comparison sorts-ku lower bound Ω(n log n). Values-a index-a use pannina adha thaandalaam.</li><li><code>min</code>, <code>max</code> kandupidi; <code>cnt</code> size <code>max-min+1</code>. Negative-a handle panna <code>v - min</code> offset.</li><li>Prefix sum: <code>cnt[i] += cnt[i-1]</code> → ippo <code>cnt[i]</code> = andha value-oda last position + 1.</li><li><b>Right-la irundhu left</b> scan panni <code>out[--cnt[v-min]] = v</code>. Back-la irundhu podradhu dhaan stability-a kaappaathudhu (equal keys original order-la).</li><li>Exam hall seat allocation maadhiri: ovvoru roll-number range-kum evlo seat venum nu count, prefix-la starting seat, apram assign.</li><li>Range k = 10⁹ maadhiri periyadha irundha use panna koodaadhu (memory explode).</li></ol>",
+    code: `int[] countingSort(int[] arr) {
+    if (arr.length == 0) return arr;
+    int min = arr[0], max = arr[0];
+    for (int v : arr) { min = Math.min(min, v); max = Math.max(max, v); }
+    int[] cnt = new int[max - min + 1];
+    for (int v : arr) cnt[v - min]++;                       // offset for negatives
+    for (int i = 1; i < cnt.length; i++) cnt[i] += cnt[i - 1];   // prefix = end position
+    int[] out = new int[arr.length];
+    for (int i = arr.length - 1; i >= 0; i--) {             // right to left: stable
+        out[--cnt[arr[i] - min]] = arr[i];
+    }
+    return out;
+}`,
+    time: "O(n + k), k = max - min + 1", space: "O(n + k)",
+  },
+  {
+    no: 16, title: "Radix Sort (LSD, base 10)", source: "Classic", difficulty: "Medium", pattern: "digit-wise stable counting sort", scenario: "Periya range aana fixed digits: O(d·(n + b))",
+    companies: "Google, Microsoft",
+    question: "<p>Non-negative integers array-a <b>radix sort</b> panni sort pannanum. Yen ovvoru digit pass-um stable-a irukkanum nu sollanum.</p>",
+    example: "Input: arr = [170,45,75,90,802,24,2,66]\nOutput: [2,24,45,66,75,90,170,802]",
+    approach: "<ol><li>Counting sort range periyadha irundha (10⁹) mudiyaadhu. Radix: digit-by-digit sort, <b>least significant digit first</b>.</li><li>Ovvoru digit-kum (exp = 1, 10, 100...) base-10 counting sort; digit = <code>(v / exp) % 10</code>.</li><li>Stable must: units-la sort aanadhu, tens pass-la tie vandha units order maaradhu. Post office letters-a first area, apram street, apram door number maadhiri sort.</li><li>Dry run units pass: [170,90,802,2,24,45,75,66]; tens: [802,2,24,45,66,170,75,90]; hundreds: [2,24,45,66,75,90,170,802].</li><li>d = digits count (int-ku max 10) → O(d·(n+10)) ≈ O(n).</li></ol>",
+    code: `void radixSort(int[] arr) {
+    int max = 0;
+    for (int v : arr) max = Math.max(max, v);
+    int[] out = new int[arr.length];
+    for (long exp = 1; max / exp > 0; exp *= 10) {          // long: overflow avoid
+        int[] cnt = new int[10];
+        for (int v : arr) cnt[(int) (v / exp % 10)]++;
+        for (int d = 1; d < 10; d++) cnt[d] += cnt[d - 1];
+        for (int i = arr.length - 1; i >= 0; i--) {         // stable placement
+            out[--cnt[(int) (arr[i] / exp % 10)]] = arr[i];
+        }
+        System.arraycopy(out, 0, arr, 0, arr.length);
+    }
+}`,
+    time: "O(d · (n + b)), b = 10", space: "O(n + b)",
+    followUp: "Negatives irundha? Negatives-a separate-a abs value-la sort panni reverse panni munnaadi podu, illana ellaathukum -min add pannu.",
+  },
