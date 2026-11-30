@@ -359,3 +359,219 @@ void siftDown(int[] a, int i, int size) {
     time: "O(d · (n + b)), b = 10", space: "O(n + b)",
     followUp: "Negatives irundha? Negatives-a separate-a abs value-la sort panni reverse panni munnaadi podu, illana ellaathukum -min add pannu.",
   },
+  {
+    no: 17, title: "Insertion Sort List", source: "LeetCode 147", difficulty: "Medium", pattern: "insertion sort on linked list", scenario: "Linked list-la O(n²) sort, dummy node trick",
+    companies: "Microsoft, Amazon",
+    question: "<p>Singly linked list <code>head</code> kudupaanga. Insertion sort use panni sort panni pudhu head return pannanum.</p>",
+    example: "Input: head = 4 -> 2 -> 1 -> 3\nOutput: 1 -> 2 -> 3 -> 4",
+    approach: "<ol><li>Array-la right-la irundhu left-ku shift pannrom; list-la back pointer illa, adhanala sorted list-a <b>front-la irundhu</b> scan panni insert spot kandupidikkrom.</li><li><code>dummy</code> = sorted list-oda fake head. Original list-la irundhu ovvoru node <code>cur</code> edu.</li><li><code>prev = dummy</code>; <code>prev.next.val &lt; cur.val</code> irukkra varaikkum prev move. <code>cur</code>-a prev and prev.next naduvula link pannu.</li><li>Optimisation: cur value last inserted-a vida periyadha irundha prev-a reset panna venaam (sorted input-ku O(n)).</li><li>Dry run 4,2,1,3: sorted [4] → [2,4] → [1,2,4] → [1,2,3,4].</li></ol>",
+    code: `ListNode insertionSortList(ListNode head) {
+    ListNode dummy = new ListNode(0);
+    ListNode prev = dummy, cur = head;
+    while (cur != null) {
+        ListNode next = cur.next;
+        if (prev.val > cur.val) prev = dummy;           // last spot-ku munnaadi varanum na restart
+        while (prev.next != null && prev.next.val < cur.val) prev = prev.next;
+        cur.next = prev.next;                           // prev -> cur -> prev.next
+        prev.next = cur;
+        cur = next;
+    }
+    return dummy.next;
+}`,
+    time: "O(n²) worst, O(n) already sorted", space: "O(1)",
+  },
+  {
+    no: 18, title: "Sort List", source: "LeetCode 148", difficulty: "Medium", pattern: "merge sort on linked list", scenario: "Linked list O(n log n): merge sort dhaan correct choice",
+    companies: "Amazon, Microsoft, Meta, Apple", mustDo: true,
+    question: "<p>Linked list <code>head</code>-a ascending order-la O(n log n) time-la sort pannanum. Follow-up: O(1) extra space.</p>",
+    example: "Input: head = -1 -> 5 -> 3 -> 4 -> 0\nOutput: -1 -> 0 -> 3 -> 4 -> 5",
+    approach: "<ol><li>Values-a array-ku copy panni sort panni thirumba podalaam: O(n) space, interviewer accept panna maattaanga.</li><li>Quick sort list-la kashtam (random access illa, bad pivot). Merge sort-ku random access venaam, merge step list-la O(1) extra space-la nadakkum.</li><li><b>Split:</b> slow/fast pointer. <code>fast = head.next</code>-la start pannina, 2 nodes list-la kooda slow first node-la nikkum, split correct-a aagum (infinite recursion varaadhu).</li><li><code>mid = slow.next; slow.next = null</code> → rendu lists. Recursively sort, apram merge two sorted lists (dummy node).</li><li>Dry run [-1,5,3,4,0]: split [-1,5,3] [4,0] → [-1,3,5] [0,4] → merge → [-1,0,3,4,5].</li></ol>",
+    code: `ListNode sortList(ListNode head) {
+    if (head == null || head.next == null) return head;
+    ListNode slow = head, fast = head.next;
+    while (fast != null && fast.next != null) {     // slow = first half-oda kadaisi
+        slow = slow.next;
+        fast = fast.next.next;
+    }
+    ListNode mid = slow.next;
+    slow.next = null;                               // rendu list-a cut
+    return mergeLists(sortList(head), sortList(mid));
+}
+ListNode mergeLists(ListNode a, ListNode b) {
+    ListNode dummy = new ListNode(0), tail = dummy;
+    while (a != null && b != null) {
+        if (a.val <= b.val) { tail.next = a; a = a.next; }
+        else { tail.next = b; b = b.next; }
+        tail = tail.next;
+    }
+    tail.next = (a != null) ? a : b;
+    return dummy.next;
+}`,
+    time: "O(n log n)", space: "O(log n) recursion (bottom-up merge sort-na O(1))",
+    followUp: "True O(1) space: bottom-up merge sort: size 1, 2, 4... blocks-a iterative-a merge pannu.",
+  },
+  {
+    no: 19, title: "Count Inversions in an Array", source: "Classic (merge sort counting)", difficulty: "Medium", pattern: "merge sort + count during merge", scenario: "i &lt; j and a[i] &gt; a[j] pairs count pannanum",
+    companies: "Amazon, Microsoft, Flipkart, Adobe", mustDo: true,
+    question: "<p>Array <code>arr</code>-la evlo <b>inversions</b> irukku nu count pannanum: <code>i &lt; j</code> and <code>arr[i] &gt; arr[j]</code>. Idhu array evlo 'unsorted' nu sollum. n up to 10⁵, answer <code>long</code>.</p>",
+    example: "Input: arr = [2,4,1,3,5]\nOutput: 3\nWhy: (2,1), (4,1), (4,3)",
+    approach: "<ol><li>Brute: rendu loops, O(n²). n=10⁵-ku 10¹⁰ ops, TLE.</li><li>Merge sort use pannrom. Merge time-la left half <code>[lo..mid]</code>, right half <code>[mid+1..hi]</code> rendum sorted.</li><li><code>a[i] &gt; a[j]</code> (right element chinnadhu) na, left-la <code>a[i..mid]</code> ellaame a[j]-a vida periyadhu (left sorted!). Adhanala <code>count += mid - i + 1</code> ore step-la.</li><li>Dry run merge [2,4] with [1,3]: 2 &gt; 1 → +2 (2 and 4 rendum); 2 &lt;= 3 take 2; 4 &gt; 3 → +1. Total 3. [5] separate merge-la 0.</li><li>Overflow: n=10⁵ na max inversions ~5·10⁹ &gt; int, adhanala <code>long</code>.</li></ol>",
+    code: `long countInversions(int[] arr) {
+    int[] a = arr.clone();                       // input-a disturb pannala
+    return sortCount(a, 0, a.length - 1, new int[a.length]);
+}
+long sortCount(int[] a, int lo, int hi, int[] tmp) {
+    if (lo >= hi) return 0;
+    int mid = lo + (hi - lo) / 2;
+    long cnt = sortCount(a, lo, mid, tmp) + sortCount(a, mid + 1, hi, tmp);
+    int i = lo, j = mid + 1, k = lo;
+    while (i <= mid && j <= hi) {
+        if (a[i] <= a[j]) tmp[k++] = a[i++];
+        else {
+            cnt += mid - i + 1;                  // left-la meedhi ellaame a[j]-a vida periyadhu
+            tmp[k++] = a[j++];
+        }
+    }
+    while (i <= mid) tmp[k++] = a[i++];
+    while (j <= hi) tmp[k++] = a[j++];
+    for (k = lo; k <= hi; k++) a[k] = tmp[k];
+    return cnt;
+}`,
+    time: "O(n log n)", space: "O(n)",
+    followUp: "Fenwick tree (BIT) with coordinate compression kooda O(n log n). Bubble sort swaps count = inversions count.",
+  },
+  {
+    no: 20, title: "Kth Largest Element in an Array", source: "LeetCode 215", difficulty: "Medium", pattern: "quickselect (3-way partition)", scenario: "Full sort venaam, ore oru rank mattum: average O(n)",
+    companies: "Amazon, Meta, Google, Microsoft, LinkedIn", mustDo: true,
+    question: "<p><code>nums</code> and <code>k</code>. Sorted order-la k-th largest element return pannanum (distinct illa, duplicates count aagum). Sort pannama solve panna mudiyumaa?</p>",
+    example: "Input: nums = [3,2,1,5,6,4], k = 2\nOutput: 5",
+    approach: "<ol><li>Sort panni <code>nums[n-k]</code> → O(n log n).</li><li>Min-heap size k: ellaa element-um podu, size &gt; k na poll. Kadaisi-la top = answer → O(n log k). Streaming-ku idhu best.</li><li><b>Quickselect:</b> quicksort maadhiri partition, aana target index (<code>n-k</code>) irukkra <b>ore side-ku mattum</b> pogrom. n + n/2 + n/4 ... = 2n → average O(n).</li><li>Duplicates heavy input (ellaam 1) Lomuto-va O(n²) aakkum. Adhanala <b>3-way partition</b>: &lt; pivot | == pivot | &gt; pivot. Target == zone-la vizhundha udane pivot dhaan answer.</li><li>Dry run [3,2,1,5,6,4], target idx 4: pivot 4 → [3,2,1 | 4 | 5,6] (lt=3, gt=3); 4 &gt; 3 → right side [5,6]; pivot 5 → lt=gt=4 → answer 5.</li></ol>",
+    code: `int findKthLargest(int[] nums, int k) {
+    Random rnd = new Random();
+    int target = nums.length - k;                 // ascending-la indha index
+    int lo = 0, hi = nums.length - 1;
+    while (true) {
+        int pivot = nums[lo + rnd.nextInt(hi - lo + 1)];
+        int lt = lo, i = lo, gt = hi;              // [lo..lt-1] < p, [lt..gt] == p, [gt+1..hi] > p
+        while (i <= gt) {
+            if (nums[i] < pivot) { int t = nums[lt]; nums[lt] = nums[i]; nums[i] = t; lt++; i++; }
+            else if (nums[i] > pivot) { int t = nums[gt]; nums[gt] = nums[i]; nums[i] = t; gt--; }
+            else i++;
+        }
+        if (target < lt) hi = lt - 1;             // left side-la irukku
+        else if (target > gt) lo = gt + 1;        // right side-la irukku
+        else return pivot;                        // equal zone: idhu dhaan answer
+    }
+}`,
+    time: "O(n) average, O(n²) worst (random pivot-oda rare)", space: "O(1)",
+    followUp: "Worst case O(n) guarantee venum na Median of Medians. Data stream-a vandha min-heap size k.",
+  },
+  {
+    no: 21, title: "K Closest Points to Origin", source: "LeetCode 973", difficulty: "Medium", pattern: "max-heap of size k / quickselect", scenario: "Custom key (distance) vechu top-k",
+    companies: "Amazon, Meta, Google, Uber",
+    question: "<p>2D points <code>points[i] = [x, y]</code> and <code>k</code>. Origin (0,0)-ku closest k points return pannanum (any order).</p>",
+    example: "Input: points = [[3,3],[5,-1],[-2,4]], k = 2\nOutput: [[3,3],[-2,4]]\nWhy: dist² = 18, 26, 20",
+    approach: "<ol><li>Distance compare panna <code>sqrt</code> venaam: <code>x*x + y*y</code> podhum (monotonic).</li><li>Sort by dist → O(n log n).</li><li><b>Max-heap size k:</b> heap top = ippo varaikkum k closest-la farthest. Pudhu point push, size &gt; k na farthest-a poll. → O(n log k).</li><li>Alternative quickselect on distance → average O(n) (Kth Largest maadhiri).</li><li>Comparator-la <code>b - a</code> subtraction overflow aagalaam (x,y ≤ 10⁴ na safe), aana <code>Integer.compare</code> eppovume safe.</li></ol>",
+    code: `int[][] kClosest(int[][] points, int k) {
+    PriorityQueue<int[]> pq = new PriorityQueue<>(
+        (a, b) -> Integer.compare(dist(b), dist(a)));   // max-heap by distance
+    for (int[] p : points) {
+        pq.offer(p);
+        if (pq.size() > k) pq.poll();                    // farthest-a thookku
+    }
+    int[][] res = new int[k][];
+    for (int i = 0; i < k; i++) res[i] = pq.poll();
+    return res;
+}
+int dist(int[] p) { return p[0] * p[0] + p[1] * p[1]; }`,
+    time: "O(n log k)", space: "O(k)",
+  },
+  {
+    no: 22, title: "Top K Frequent Elements", source: "LeetCode 347", difficulty: "Medium", pattern: "bucket sort by frequency", scenario: "Frequency max n: bucket index = frequency → O(n)",
+    companies: "Amazon, Meta, Google, Microsoft", mustDo: true,
+    question: "<p><code>nums</code> and <code>k</code>. Most frequent k elements return pannanum (any order). O(n log n)-a vida better venum.</p>",
+    example: "Input: nums = [1,1,1,2,2,3], k = 2\nOutput: [1,2]",
+    approach: "<ol><li>HashMap-la frequency count. Apram entries-a freq-wise sort → O(n log n); heap size k → O(n log k).</li><li><b>Bucket sort:</b> frequency 1..n range-la dhaan. <code>buckets[f]</code> = f thadava vandha elements list.</li><li>Highest bucket <code>n</code>-la irundhu keezha iterate panni k elements collect.</li><li>Dry run: freq {1:3, 2:2, 3:1} → bucket[3]=[1], bucket[2]=[2], bucket[1]=[3]. Mela irundhu: 1, 2 → k=2 done.</li></ol>",
+    code: `int[] topKFrequent(int[] nums, int k) {
+    Map<Integer, Integer> freq = new HashMap<>();
+    for (int x : nums) freq.merge(x, 1, Integer::sum);
+    List<Integer>[] buckets = new List[nums.length + 1];
+    for (Map.Entry<Integer, Integer> e : freq.entrySet()) {
+        int f = e.getValue();
+        if (buckets[f] == null) buckets[f] = new ArrayList<>();
+        buckets[f].add(e.getKey());                       // index = frequency
+    }
+    int[] res = new int[k];
+    int idx = 0;
+    for (int f = nums.length; f >= 1 && idx < k; f--) {
+        if (buckets[f] == null) continue;
+        for (int x : buckets[f]) { if (idx == k) break; res[idx++] = x; }
+    }
+    return res;
+}`,
+    time: "O(n)", space: "O(n)",
+  },
+  {
+    no: 23, title: "Sort Characters By Frequency", source: "LeetCode 451", difficulty: "Medium", pattern: "bucket sort", scenario: "Frequency-wise descending order string build",
+    companies: "Amazon, Google, Bloomberg", mustDo: true,
+    question: "<p>String <code>s</code>-a characters-oda frequency decreasing order-la arrange panni return pannanum. Same frequency-na any order. Same char ellaam together irukkanum.</p>",
+    example: "Input: s = \"tree\"\nOutput: \"eert\" (\"eetr\" um correct)\nWhy: 'e' 2 thadava, 'r', 't' 1 thadava.",
+    approach: "<ol><li>Count: <code>int[128] cnt</code> (ASCII).</li><li>Sort chars by count → O(n + 128 log 128). Aana generic-a bucket sort: <code>buckets[f]</code> = f count irukkra chars.</li><li>f = n irundhu 1 varaikkum, ovvoru char-um f thadava append.</li><li>Dry run \"tree\": cnt e=2, t=1, r=1 → bucket[2]=[e], bucket[1]=[r,t] → \"ee\" + \"r\" + \"t\" = \"eert\".</li></ol>",
+    code: `String frequencySort(String s) {
+    int[] cnt = new int[128];
+    for (char c : s.toCharArray()) cnt[c]++;
+    List<Character>[] buckets = new List[s.length() + 1];
+    for (int c = 0; c < 128; c++) {
+        if (cnt[c] == 0) continue;
+        if (buckets[cnt[c]] == null) buckets[cnt[c]] = new ArrayList<>();
+        buckets[cnt[c]].add((char) c);
+    }
+    StringBuilder sb = new StringBuilder();
+    for (int f = s.length(); f >= 1; f--) {
+        if (buckets[f] == null) continue;
+        for (char c : buckets[f]) {
+            for (int t = 0; t < f; t++) sb.append(c);     // f thadava append
+        }
+    }
+    return sb.toString();
+}`,
+    time: "O(n)", space: "O(n)",
+  },
+  {
+    no: 24, title: "Largest Number", source: "LeetCode 179", difficulty: "Medium", pattern: "custom comparator", scenario: "Normal numeric order illa, concatenation order",
+    companies: "Amazon, Microsoft, Goldman Sachs, Zoho", mustDo: true,
+    question: "<p>Non-negative integers <code>nums</code>. Avangala ethaavadhu order-la concatenate panni <b>largest number</b> form pannanum, String-a return. (Answer periyadhu, int-la fit aagadhu.)</p>",
+    example: "Input: nums = [3,30,34,5,9]\nOutput: \"9534330\"",
+    approach: "<ol><li>Numeric descending sort tappu: [3,30] → \"303\" but \"330\" periyadhu. Lexicographic descending kooda tappu: \"30\" &gt; \"3\" aana \"3\" munnaadi varanum.</li><li>Correct rule: <code>a</code>, <code>b</code> rendaiyum compare panna <code>a+b</code> vs <code>b+a</code>. <code>b+a</code> periyadhu na b munnaadi. Comparator: <code>(a, b) -&gt; (b + a).compareTo(a + b)</code>.</li><li>Idhu transitive (proof: concatenation = a·10^len(b)+b form), adhanala sort valid. Inconsistent comparator na Java 'Comparison method violates its general contract' throw pannum.</li><li>Edge: ellaame 0 na \"000\" illa \"0\" return. Sorted first element \"0\" na answer \"0\".</li><li>Dry run: 9, 5, then 34 vs 3: \"343\" &gt; \"334\" → 34 first; 3 vs 30: \"330\" &gt; \"303\" → 3 first → \"9534330\".</li></ol>",
+    code: `String largestNumber(int[] nums) {
+    String[] arr = new String[nums.length];
+    for (int i = 0; i < nums.length; i++) arr[i] = String.valueOf(nums[i]);
+    Arrays.sort(arr, (a, b) -> (b + a).compareTo(a + b));   // b+a periyadha b munnaadi
+    if (arr[0].equals("0")) return "0";                    // all zeros edge case
+    StringBuilder sb = new StringBuilder();
+    for (String s : arr) sb.append(s);
+    return sb.toString();
+}`,
+    time: "O(n log n · L), L = digits", space: "O(n · L)",
+    followUp: "Smallest number venum na comparator reverse: <code>(a + b).compareTo(b + a)</code>, leading zeros strip pannanum.",
+  },
+  {
+    no: 25, title: "Custom Sort String", source: "LeetCode 791", difficulty: "Medium", pattern: "counting sort with custom order", scenario: "Order string kudutha custom rank",
+    companies: "Meta, Amazon",
+    question: "<p><code>order</code> (distinct chars) and <code>s</code>. <code>s</code>-a permute pannanum: order-la x, y-ku munnaadi irundha result-la kooda x, y-ku munnaadi. Order-la illadha chars enga venaalum.</p>",
+    example: "Input: order = \"cba\", s = \"abcd\"\nOutput: \"cbad\"",
+    approach: "<ol><li>Comparator: rank[c] = order-la index, Character[] sort → O(n log n).</li><li>Counting: <code>cnt[26]</code> of s. Order-la ovvoru char-um cnt thadava append, cnt = 0. Apram meedhi chars append.</li><li>Dry run: cnt a1 b1 c1 d1 → order c,b,a → \"cba\" → meedhi d → \"cbad\".</li></ol>",
+    code: `String customSortString(String order, String s) {
+    int[] cnt = new int[26];
+    for (char c : s.toCharArray()) cnt[c - 'a']++;
+    StringBuilder sb = new StringBuilder();
+    for (char c : order.toCharArray()) {
+        while (cnt[c - 'a']-- > 0) sb.append(c);      // order prakaaram
+    }
+    for (int c = 0; c < 26; c++) {
+        while (cnt[c]-- > 0) sb.append((char) ('a' + c));   // meedhi chars
+    }
+    return sb.toString();
+}`,
+    time: "O(n + 26)", space: "O(26)",
+  },
