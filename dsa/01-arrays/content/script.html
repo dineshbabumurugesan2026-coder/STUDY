@@ -1,0 +1,257 @@
+<h3>🎯 Idhu enna?</h3>
+<p><b>Array</b> na memory-la <b>pakkam pakkama (contiguous)</b> store aagura same type values-oda line. Ovvoru element-ukkum oru <b>index</b> irukku (0 la irundhu <code>n - 1</code> varaikkum). Address-a direct-a calculate panna mudiyum (<code>base + index * size</code>), adhanala <code>arr[i]</code> read/write O(1) dhaan. Aana naduvula oru element-a insert/delete panna, adhukku apram irukkura ellaa element-um shift aaganum, adhu O(n).</p>
+<div class="kit-box">🧠 Real life: Cinema theatre-la oru row seats maadhiri. Seat number (index) theriyum na, direct-a poi utkaaralam (O(1)). Aana row naduvula oruthar pudhusa utkaaranum na, avangalukku right-la irukkura ellaarum oru seat thalli utkaaranum (O(n) shift). Last seat-la utkaarradhu mattum easy (O(1) append).</div>
+<p>Interview-la arrays dhaan most asked topic. Two pointers, sliding window, prefix sum, binary search, DP ellaame array mela dhaan apply pannuvom. So inga basic operations + 8-9 classic tricks-a strong-a pudichukkanum.</p>
+<table>
+  <tr><th>Operation</th><th>Cost</th><th>Yen?</th></tr>
+  <tr><td>Access <code>arr[i]</code></td><td>O(1)</td><td>Address direct-a calculate aagum</td></tr>
+  <tr><td>Traversal / search (unsorted)</td><td>O(n)</td><td>Ovvoru element-aiyum oru thadava paakanum</td></tr>
+  <tr><td>Insert / delete at end</td><td>O(1)</td><td>Shift venaam (space irundha)</td></tr>
+  <tr><td>Insert / delete at index i</td><td>O(n)</td><td><code>n - i</code> elements shift aaganum</td></tr>
+</table>
+
+<h3>🤔 Eppo use pannanum?</h3>
+<ul>
+  <li><b>"Maximum / minimum sum subarray"</b> nu vandha: Kadane's algorithm.</li>
+  <li><b>"In-place", "O(1) extra space", "return new length"</b> nu sonna: overwrite pointer (read/write pointer).</li>
+  <li><b>"Only 0, 1, 2"</b> or "3 groups-a partition pannu" na: Dutch National Flag.</li>
+  <li><b>"Element appears more than n/2 (or n/3) times"</b> na: Boyer-Moore voting.</li>
+  <li><b>"Rotate by k steps, in place"</b> na: reversal trick.</li>
+  <li><b>"Next lexicographically greater arrangement"</b> na: next permutation.</li>
+  <li><b>"Numbers in range 1..n"</b> + missing / duplicate + O(1) space na: cyclic sort / index marking.</li>
+  <li><b>"Without division"</b>, "product of all except self" na: prefix/suffix products.</li>
+  <li><b>2D matrix</b> + spiral / rotate 90 / transpose na: boundary pointers / transpose + reverse.</li>
+  <li>Constraints n = 10<sup>5</sup> irundha O(n) or O(n log n) dhaan expected, O(n²) TLE aagum.</li>
+</ul>
+
+<h3>🧠 Core idea step by step</h3>
+<p>Ella array problem-kkum common thinking process idhu dhaan:</p>
+<ol>
+  <li><b>Brute force first:</b> rendu nested loop pottu ellaa pair / subarray-aiyum check pannrom, usually O(n²). Idha interviewer-kitta sollunga, apram optimize pannalam.</li>
+  <li><b>Repeated work enga irukku nu paarunga:</b> ovvoru step-layum previous result-a reuse panna mudiyumaa? (Kadane: previous best ending sum-a reuse pannrom.)</li>
+  <li><b>Extra space venaam na array-ve storage:</b> write pointer, swap, sign marking (negative aakuradhu) moolama same array-la info store pannrom.</li>
+  <li><b>Overwrite pointer technique:</b> <code>read</code> pointer ellaa element-aiyum paakum, <code>write</code> pointer "adutha nalla element enga podanum" nu kaatum. Venumna <code>arr[write++] = arr[read]</code>. Ex: [3,2,3,4] la 3-a remove panna, write 0 → 1 → 2 aagum, result [2,4].</li>
+  <li><b>Edge cases check pannunga:</b> empty array, single element, all same (duplicates), all negative, k &gt; n, int overflow (sum / product periya value aana <code>long</code> use pannunga).</li>
+  <li><b>Complexity sollunga:</b> time O(n), extra space O(1) nu clear-a mention pannunga.</li>
+</ol>
+
+<h3>☕ Java template</h3>
+<p>Most used array template: <b>in-place overwrite (read / write pointer)</b>. Remove element, move zeroes, remove duplicates ellaame idhoda chinna maatram dhaan.</p>
+<pre class="kit-code"><code>int keepIf(int[] arr, int bad) {
+    int write = 0;                          // adutha nalla element enga podanum
+    for (int read = 0; read &lt; arr.length; read++) {
+        if (arr[read] != bad) {             // venumna mattum keep pannu
+            arr[write++] = arr[read];
+        }
+    }
+    return write;                           // pudhu length
+}</code></pre>
+<p>Basic insert / delete: shift loop-a paarunga, adhu dhaan O(n) cost-ku reason.</p>
+<pre class="kit-code"><code>int insertAt(int[] arr, int size, int idx, int val) {
+    for (int i = size; i &gt; idx; i--) arr[i] = arr[i - 1];   // right-ku shift
+    arr[idx] = val;
+    return size + 1;
+}
+
+int deleteAt(int[] arr, int size, int idx) {
+    for (int i = idx; i &lt; size - 1; i++) arr[i] = arr[i + 1]; // left-ku shift
+    return size - 1;
+}</code></pre>
+
+<h3>🔀 Variations / patterns</h3>
+
+<h4>1. Overwrite pointer: Move Zeroes / Remove Duplicates</h4>
+<p>Move zeroes-la non-zero ellaam munnaadi copy panni, meedhi idathula zero fill pannrom. Sorted array duplicates-la <code>arr[read] != arr[write - 1]</code> na mattum copy pannrom. Rendume O(n) time, O(1) space.</p>
+<pre class="kit-code"><code>void moveZeroes(int[] arr) {
+    int write = 0;
+    for (int read = 0; read &lt; arr.length; read++)
+        if (arr[read] != 0) arr[write++] = arr[read];
+    while (write &lt; arr.length) arr[write++] = 0;            // meedhi ellam zero
+}
+
+int removeDuplicates(int[] arr) {
+    if (arr.length == 0) return 0;
+    int write = 1;
+    for (int read = 1; read &lt; arr.length; read++)
+        if (arr[read] != arr[write - 1]) arr[write++] = arr[read];
+    return write;
+}</code></pre>
+
+<h4>2. Kadane's algorithm (maximum subarray)</h4>
+<p>Ovvoru index-layum oru decision: "previous subarray kooda continue pannalaamaa, illa inga irundhu pudhusa start pannalaamaa?" <code>cur + arr[i]</code> vida <code>arr[i]</code> periyadhu na, pazhaya sum burden, adha vittudrom. [-2,1,-3,4,-1,2,1,-5,4] la cur 4 → 3 → 5 → 6 aagi best = 6. <code>cur = 0</code> nu start panna koodadhu, <code>arr[0]</code> la start pannunga, appo dhaan all-negative case correct-a varum.</p>
+<pre class="kit-code"><code>int maxSubArray(int[] arr) {
+    int cur = arr[0], best = arr[0];
+    for (int i = 1; i &lt; arr.length; i++) {
+        cur = Math.max(arr[i], cur + arr[i]);   // continue pannu illa pudhusa start pannu
+        best = Math.max(best, cur);
+    }
+    return best;
+}</code></pre>
+<p><b>Maximum product subarray:</b> negative × negative = positive, adhanala max kooda <b>min</b>-aiyum track pannanum. Negative number vandha max, min swap pannrom.</p>
+<pre class="kit-code"><code>int maxProduct(int[] arr) {
+    int maxP = arr[0], minP = arr[0], best = arr[0];
+    for (int i = 1; i &lt; arr.length; i++) {
+        int x = arr[i];
+        if (x &lt; 0) { int t = maxP; maxP = minP; minP = t; } // negative vandha swap
+        maxP = Math.max(x, maxP * x);
+        minP = Math.min(x, minP * x);
+        best = Math.max(best, maxP);
+    }
+    return best;
+}</code></pre>
+
+<h4>3. Dutch National Flag (3-way partition, Sort Colors)</h4>
+<p>Moonu pointers: <code>[0, lo)</code> ellaam 0, <code>[lo, mid)</code> ellaam 1, <code>(hi, n-1]</code> ellaam 2. 2-a <code>hi</code> kooda swap panna, vandha element innum check pannala, adhanala <code>mid</code>-a increment pannakoodadhu. One pass, O(n), O(1).</p>
+<pre class="kit-code"><code>void sortColors(int[] arr) {
+    int lo = 0, mid = 0, hi = arr.length - 1;
+    while (mid &lt;= hi) {
+        if (arr[mid] == 0) swap(arr, lo++, mid++);
+        else if (arr[mid] == 1) mid++;
+        else swap(arr, mid, hi--);          // mid-a increment panna koodadhu
+    }
+}
+
+void swap(int[] arr, int i, int j) { int t = arr[i]; arr[i] = arr[j]; arr[j] = t; }</code></pre>
+
+<h4>4. Boyer-Moore majority vote</h4>
+<p>Election maadhiri: different vote vandha oru majority vote-um oru other vote-um cancel aagidum. n/2-ku mela vandha element kandippa last-la nikkum. n/3 version-la max rendu candidates irukka mudiyum, aana kandippa <b>second pass-la verify</b> pannanum.</p>
+<pre class="kit-code"><code>int majorityElement(int[] arr) {
+    int cand = 0, count = 0;
+    for (int x : arr) {
+        if (count == 0) cand = x;
+        count += (x == cand) ? 1 : -1;
+    }
+    return cand;                            // &gt; n/2 guarantee irundha mattum
+}
+
+List&lt;Integer&gt; majorityElementII(int[] arr) {
+    int c1 = 0, c2 = 1, n1 = 0, n2 = 0;
+    for (int x : arr) {
+        if (x == c1) n1++;
+        else if (x == c2) n2++;
+        else if (n1 == 0) { c1 = x; n1 = 1; }
+        else if (n2 == 0) { c2 = x; n2 = 1; }
+        else { n1--; n2--; }
+    }
+    n1 = 0; n2 = 0;                         // second pass-la verify
+    for (int x : arr) { if (x == c1) n1++; else if (x == c2) n2++; }
+    List&lt;Integer&gt; res = new ArrayList&lt;&gt;();
+    if (n1 &gt; arr.length / 3) res.add(c1);
+    if (n2 &gt; arr.length / 3) res.add(c2);
+    return res;
+}</code></pre>
+
+<h4>5. Array rotation (reversal trick)</h4>
+<p>Right-ku k step rotate panna: full array reverse, apram first k reverse, apram meedhi reverse. [1..7], k=3: [7,6,5,4,3,2,1] → [5,6,7,4,3,2,1] → [5,6,7,1,2,3,4]. <code>k %= n</code> marakkaadheenga.</p>
+<pre class="kit-code"><code>void rotate(int[] arr, int k) {
+    int n = arr.length;
+    if (n == 0) return;
+    k %= n;                                 // k &gt; n aana kooda safe
+    reverse(arr, 0, n - 1);
+    reverse(arr, 0, k - 1);
+    reverse(arr, k, n - 1);
+}
+
+void reverse(int[] arr, int i, int j) { while (i &lt; j) swap(arr, i++, j--); }</code></pre>
+
+<h4>6. Next permutation</h4>
+<p>Right side-la irundhu first <b>dip</b> (<code>arr[i] &lt; arr[i+1]</code>) kandupidi. Adhukku right-la irukkura, arr[i]-a vida konjam periya element kooda swap pannu, apram suffix-a reverse pannu (adhu descending-la irundhadhu, ippo ascending aagum). Dip illana (3,2,1) full reverse, smallest permutation varum.</p>
+<pre class="kit-code"><code>void nextPermutation(int[] arr) {
+    int n = arr.length, i = n - 2;
+    while (i &gt;= 0 &amp;&amp; arr[i] &gt;= arr[i + 1]) i--;    // right-la irundhu first dip
+    if (i &gt;= 0) {
+        int j = n - 1;
+        while (arr[j] &lt;= arr[i]) j--;              // arr[i]-a vida konjam periyadhu
+        swap(arr, i, j);
+    }
+    reverse(arr, i + 1, n - 1);                    // suffix-a ascending aakku
+}</code></pre>
+
+<h4>7. Prefix / suffix products (Product Except Self)</h4>
+<p>Division use panna koodadhu (zero vandha crash). <code>ans[i]</code> = left-la irukkura ellaam product × right-la irukkura ellaam product. Output array-ve left products-ku use pannrom, right product oru variable mattum, so extra space O(1).</p>
+<pre class="kit-code"><code>int[] productExceptSelf(int[] arr) {
+    int n = arr.length;
+    int[] ans = new int[n];
+    ans[0] = 1;
+    for (int i = 1; i &lt; n; i++) ans[i] = ans[i - 1] * arr[i - 1];   // left product
+    int right = 1;
+    for (int i = n - 1; i &gt;= 0; i--) { ans[i] *= right; right *= arr[i]; }
+    return ans;
+}</code></pre>
+
+<h4>8. Array itself as hash: cyclic sort / index marking</h4>
+<p>Values 1..n range-la irundha, value <code>v</code>-oda "correct seat" index <code>v - 1</code>. <b>Cyclic sort:</b> ovvoru value-aiyum adhoda seat-ku swap panni anuppu, apram <code>arr[i] != i + 1</code> nu irukkura first index dhaan missing. <b>Index marking:</b> <code>arr[v - 1]</code>-a negative aakki "v paathachu" nu mark pannu; already negative na v duplicate.</p>
+<pre class="kit-code"><code>int firstMissingPositive(int[] arr) {
+    int n = arr.length;
+    for (int i = 0; i &lt; n; i++) {
+        while (arr[i] &gt; 0 &amp;&amp; arr[i] &lt;= n &amp;&amp; arr[arr[i] - 1] != arr[i])
+            swap(arr, i, arr[i] - 1);       // value v-a index v-1-ku anuppu
+    }
+    for (int i = 0; i &lt; n; i++) if (arr[i] != i + 1) return i + 1;
+    return n + 1;
+}
+
+List&lt;Integer&gt; findDuplicates(int[] arr) {
+    List&lt;Integer&gt; res = new ArrayList&lt;&gt;();
+    for (int i = 0; i &lt; arr.length; i++) {
+        int idx = Math.abs(arr[i]) - 1;
+        if (arr[idx] &lt; 0) res.add(idx + 1); // already negative = munnaadiye paathachu
+        else arr[idx] = -arr[idx];          // mark pannu
+    }
+    return res;
+}</code></pre>
+
+<h4>9. Matrix traversal: spiral, transpose, rotate</h4>
+<p><b>Spiral:</b> top, bottom, left, right nu 4 boundaries vechu, ovvoru side-um mudinja udane andha boundary-a ulla nagathrom. Single row / column-la duplicate aagaama irukka <code>top &lt;= bottom</code>, <code>left &lt;= right</code> check thirumba pannanum. <b>Rotate 90° clockwise:</b> transpose (<code>mat[i][j] ↔ mat[j][i]</code>) apram ovvoru row reverse.</p>
+<pre class="kit-code"><code>List&lt;Integer&gt; spiralOrder(int[][] mat) {
+    List&lt;Integer&gt; res = new ArrayList&lt;&gt;();
+    if (mat.length == 0) return res;
+    int top = 0, bottom = mat.length - 1, left = 0, right = mat[0].length - 1;
+    while (top &lt;= bottom &amp;&amp; left &lt;= right) {
+        for (int c = left; c &lt;= right; c++) res.add(mat[top][c]);
+        top++;
+        for (int r = top; r &lt;= bottom; r++) res.add(mat[r][right]);
+        right--;
+        if (top &lt;= bottom) { for (int c = right; c &gt;= left; c--) res.add(mat[bottom][c]); bottom--; }
+        if (left &lt;= right) { for (int r = bottom; r &gt;= top; r--) res.add(mat[r][left]); left++; }
+    }
+    return res;
+}
+
+void rotateImage(int[][] mat) {
+    int n = mat.length;
+    for (int i = 0; i &lt; n; i++)                 // 1. transpose
+        for (int j = i + 1; j &lt; n; j++) {
+            int t = mat[i][j]; mat[i][j] = mat[j][i]; mat[j][i] = t;
+        }
+    for (int[] row : mat) reverse(row, 0, n - 1); // 2. ovvoru row reverse
+}</code></pre>
+
+<h3>⚠️ Common mistakes</h3>
+<div class="kit-box warn">
+<ul>
+  <li><b>Off-by-one:</b> <code>i &lt;= n</code> pottaa <code>ArrayIndexOutOfBoundsException</code>. Size 0, 1, 2 arrays-la dry run pannunga.</li>
+  <li><b>Kadane-la <code>cur = 0</code> / <code>best = 0</code> start:</b> all-negative array [-3,-1,-2] ku 0 return aagum, correct answer -1. <code>arr[0]</code>-la start pannunga.</li>
+  <li><b>Iterate pannum podhe array modify:</b> for-each loop-la remove panna mudiyaadhu; read/write pointer use pannunga.</li>
+  <li><b>Rotate-la <code>k %= n</code> marandhaa</b> k &gt; n case-la index crash.</li>
+  <li><b>Dutch flag-la 2-a swap panna apram <code>mid++</code></b> pannidradhu: swap aagi vandha value check aagaama poyidum.</li>
+  <li><b>Boyer-Moore n/3 la verify pass skip</b> pannradhu: candidates majority-nu guarantee illa.</li>
+  <li><b>Index marking-la <code>Math.abs</code> marandhaa</b> already negative aana value-la wrong index varum.</li>
+  <li><b>Overflow:</b> sum / product periya value aana <code>int</code> overflow, <code>long</code> use pannunga.</li>
+</ul>
+</div>
+
+<h3>🎤 Interview-la eppadi explain pannanum</h3>
+<div class="kit-box tip">"First brute force sollren: ellaa subarray-aiyum check panna O(n²). Aana ovvoru index-layum, previous subarray kooda continue pannalaamaa illa inga irundhu fresh-a start pannalaamaa nu oru choice dhaan irukku. Adhanala Kadane use panni, <code>cur = max(arr[i], cur + arr[i])</code>, <code>best = max(best, cur)</code> nu oru pass-la mudikkren. Time O(n), extra space O(1). All-negative array handle panna <code>arr[0]</code>-la initialize pannren. Edge cases: single element, all negative, overflow irundha long use pannuven."<br><br>Idhe structure ella array problem-kkum: brute force → repeated work → in-place / O(1) trick → complexity → edge cases.</div>
+
+<h3>📝 Quick revision</h3>
+<ul>
+  <li>Access O(1); middle insert/delete O(n) (shift); end-la O(1).</li>
+  <li>In-place remove / compact = read/write pointer, <code>arr[write++] = arr[read]</code>.</li>
+  <li>Max sum subarray = Kadane, <code>arr[0]</code>-la init; product-ku max + min rendum track.</li>
+  <li>0/1/2 sort = Dutch flag (lo, mid, hi), 2 swap aana mid move aagaadhu.</li>
+  <li>&gt; n/2 or &gt; n/3 = Boyer-Moore, n/3 ku verify pass kandippa.</li>
+  <li>Rotate k = 3 reverses, <code>k %= n</code>. Next permutation = dip, swap, reverse suffix.</li>
+  <li>1..n range + O(1) space = cyclic sort / negative marking. Without division = prefix × suffix.</li>
+  <li>Matrix: spiral = 4 boundaries; rotate 90° = transpose + row reverse.</li>
+</ul>
