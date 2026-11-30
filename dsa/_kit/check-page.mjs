@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 // QA checker for a generated topic page.
-// Usage: node dsa/_kit/check-page.mjs <slug|number> [--relaxed] [--links] [--dir <path>]
+// Usage: node dsa/_kit/check-page.mjs <slug|number> [--relaxed] [--dir <path>]
 //   --relaxed  smaller minimum counts (used for dsa/_kit/example)
-//   --links    also request every problem / GFG URL and report dead links
 //   --dir      check a content folder somewhere else (e.g. dsa/_kit/example)
 // Writes <dir>/content/qa-report.json. Exit code 0 = all checks passed, 1 = something failed.
 //
@@ -20,7 +19,7 @@ const args = process.argv.slice(2);
 const flag = (f) => args.includes(f);
 const dirArg = args.includes("--dir") ? args[args.indexOf("--dir") + 1] : null;
 const relaxed = flag("--relaxed");
-const MIN = relaxed ? { problems: 5, questions: 3, gfg: 3, frames: 5 } : { problems: 15, questions: 10, gfg: 10, frames: 8 };
+const MIN = relaxed ? { problems: 5, questions: 3, gfg: 3, frames: 5 } : { problems: 20, questions: 15, gfg: 10, frames: 8 };
 
 const win = {}; new Function("window", fs.readFileSync(path.join(KIT, "topics.js"), "utf8"))(win);
 const TOPICS = win.DSA_TOPICS;
@@ -154,18 +153,27 @@ function staticChecks() {
     } else add("dsa-complexity-animator", "makeInput(n) provided", false, "missing makeInput");
   } else add("dsa-complexity-animator", "DSAKit.complexity registered", false, "");
 
-  // problems
+  // problem cards (problems.js + interview gfg)
+  const cardChecks = (owner, label, list, min) => {
+    add(owner, `>= ${min} ${label}`, list.length >= min, `${list.length}`);
+    const need = ["title", "source", "question", "approach", "code", "time", "space"];
+    const bad = list.filter((x) => need.some((k) => !x[k] || !String(x[k]).trim()) || !["Easy", "Medium", "Hard"].includes(x.difficulty));
+    add(owner, `every ${label} card has title, source, difficulty, question, approach, Java code, time, space`, !bad.length,
+      bad.slice(0, 6).map((x) => `#${x.no} ${x.title || ""} missing ${need.filter((k) => !x[k]).join("/") || "difficulty"}`).join("; "));
+    add(owner, `${label} numbered 1..n`, list.every((x, i) => Number(x.no) === i + 1), "");
+    const titles = list.map((x) => String(x.title || "").toLowerCase().trim());
+    add(owner, `${label} titles unique`, new Set(titles).size === titles.length, titles.filter((t, i) => titles.indexOf(t) !== i).join(", "));
+    const nonJava = list.filter((x) => /\bdef |console\.log|print\(|#include|\bfunc |\blet \w+ =|std::/.test(String(x.code || "")));
+    add(owner, `${label} solutions are Java`, !nonJava.length, nonJava.map((x) => "#" + x.no).join(", "));
+    const t = isTanglish(list.map((x) => (x.question || "") + " " + (x.approach || "")).join(" "));
+    add(owner, `${label} explanations Tanglish`, t.ok && !hasTamilScript(list.map((x) => x.approach).join(" ")), `ratio ${(t.r.ratio * 100).toFixed(1)}%`);
+  };
   const p = reg.problems;
   if (Array.isArray(p)) {
-    add("dsa-problem-curator", `>= ${MIN.problems} problems`, p.length >= MIN.problems, `${p.length}`);
-    const bad = p.filter((x) => !x.title || !/^https:\/\//.test(x.url || "") || !["Easy", "Medium", "Hard"].includes(x.difficulty));
-    add("dsa-problem-curator", "every problem has title, https url, difficulty", !bad.length, bad.map((x) => x.title || x.no).join(", "));
-    add("dsa-problem-curator", "urls unique", new Set(p.map((x) => x.url)).size === p.length, "");
+    cardChecks("dsa-problem-curator", "problems", p, MIN.problems);
     const lv = new Set(p.map((x) => x.difficulty));
     add("dsa-problem-curator", "Easy + Medium + Hard all present", relaxed || (lv.has("Easy") && lv.has("Medium") && lv.has("Hard")), [...lv].join(","));
     add("dsa-problem-curator", "must-do problems marked", p.some((x) => x.mustDo), "");
-    const t = isTanglish(p.map((x) => x.why || "").join(" "));
-    add("dsa-problem-curator", "problem notes Tanglish", t.ok, `ratio ${(t.r.ratio * 100).toFixed(1)}%`);
   } else add("dsa-problem-curator", "DSAKit.problems registered", false, "");
 
   // interview
@@ -175,10 +183,12 @@ function staticChecks() {
     add("dsa-interview-coach", `>= ${MIN.questions} interview questions`, qs.length >= MIN.questions, `${qs.length}`);
     add("dsa-interview-coach", "every question answered", qs.every((q) => q.q && q.a), "");
     const t = isTanglish(qs.map((q) => q.a).join(" "));
-    add("dsa-interview-coach", "answers Tanglish", t.ok, `ratio ${(t.r.ratio * 100).toFixed(1)}%`);
-    add("dsa-interview-coach", `>= ${MIN.gfg} GFG problems`, g.length >= MIN.gfg, `${g.length}`);
-    add("dsa-interview-coach", "GFG links on geeksforgeeks.org", g.every((x) => /^https:\/\/(www\.|practice\.)?geeksforgeeks\.org\//.test(x.url || "")), g.filter((x) => !/geeksforgeeks\.org/.test(x.url || "")).map((x) => x.title).join(", "));
-    add("dsa-interview-coach", "GFG numbered 1..n", g.every((x, i) => Number(x.no) === i + 1), "");
+    add("dsa-interview-coach", "answers Tanglish", t.ok && !hasTamilScript(qs.map((q) => q.a).join(" ")), `ratio ${(t.r.ratio * 100).toFixed(1)}%`);
+    cardChecks("dsa-interview-coach", "GFG", g, MIN.gfg);
+    add("dsa-interview-coach", "GFG sources start with 'GFG'", g.every((x) => /^GFG/i.test(x.source || "")), g.filter((x) => !/^GFG/i.test(x.source || "")).map((x) => "#" + x.no).join(", "));
+    const pt = new Set((reg.problems || []).map((x) => String(x.title).toLowerCase().trim()));
+    const dup = g.filter((x) => pt.has(String(x.title).toLowerCase().trim()));
+    add("dsa-interview-coach", "GFG list does not repeat problems.js", !dup.length, dup.map((x) => x.title).join(", "));
   } else add("dsa-interview-coach", "DSAKit.interview registered", false, "");
 
   // java tests present
@@ -186,21 +196,6 @@ function staticChecks() {
   const javaFiles = fs.existsSync(jdir) ? fs.readdirSync(jdir).filter((f) => f.endsWith(".java")) : [];
   add("dsa-visualizer", "Java test files present", javaFiles.length >= 1, `${javaFiles.length} files in content/java`);
   return reg;
-}
-
-/* ---------- link check ---------- */
-async function linkChecks(reg) {
-  const urls = [...(reg.problems || []).map((x) => ["dsa-problem-curator", x.url]), ...((reg.interview && reg.interview.gfg) || []).map((x) => ["dsa-interview-coach", x.url])];
-  const dead = { "dsa-problem-curator": [], "dsa-interview-coach": [] }, unknown = [];
-  await Promise.all(urls.map(async ([owner, u]) => {
-    try {
-      const r = await fetch(u, { method: "GET", redirect: "follow", headers: { "user-agent": "Mozilla/5.0 dsa-link-check" }, signal: AbortSignal.timeout(15000) });
-      if (r.status === 404 || r.status === 410) dead[owner].push(`${u} (${r.status})`);
-      else if (r.status >= 400) unknown.push(`${u} (${r.status})`);
-    } catch (e) { unknown.push(`${u} (${e.cause?.code || e.name})`); }
-  }));
-  for (const [owner, list] of Object.entries(dead)) add(owner, "no dead links (404)", !list.length, list.join(" | "));
-  if (unknown.length) console.log(`Note: ${unknown.length} links could not be verified (blocked or rate-limited), check them by hand:\n  ` + unknown.join("\n  "));
 }
 
 /* ---------- browser checks ---------- */
@@ -224,6 +219,7 @@ async function browserChecks() {
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
     page.on("requestfailed", (r) => errors.push("failed to load " + r.url()));
+    page.on("dialog", (d) => d.dismiss());
     await page.goto(pathToFileURL(file).href);
     await page.waitForSelector("body[data-kit-ready]", { timeout: 10000 }).catch(() => {});
     add("dsa-page-builder", "page loads without JS errors", !errors.length, errors.slice(0, 5).join(" | "));
@@ -248,6 +244,11 @@ async function browserChecks() {
       const hl = await page.locator("#visual .kit-code-view .ln.active").count();
       add("dsa-visualizer", "code line highlighted while playing", hl === 1, `${hl} active lines`);
     }
+    const cards = await page.locator("#problems details.pb-card").count();
+    add("dsa-problem-curator", "problem cards rendered", cards === (reg.problems || []).length, `${cards} cards`);
+    if (cards) { await page.locator("#problems details.pb-card").first().locator("summary").click(); add("dsa-problem-curator", "problem card opens with Java solution", await page.locator("#problems details.pb-card[open] pre.kit-code").count() >= 1, ""); }
+    const gcards = await page.locator("#gfg details.pb-card").count();
+    add("dsa-interview-coach", "GFG cards rendered", gcards === ((reg.interview && reg.interview.gfg) || []).length, `${gcards} cards`);
     const svgs = await page.locator("#complexity svg").count();
     add("dsa-complexity-animator", "complexity charts drawn", svgs >= 2, `${svgs} charts`);
     const others = TOPICS.filter((t) => t.slug !== slug).map((t) => t.slug);
@@ -266,7 +267,6 @@ async function browserChecks() {
 
 /* ---------- run ---------- */
 const reg = staticChecks();
-if (flag("--links")) await linkChecks(reg);
 await browserChecks();
 const failed = checks.filter((c) => !c.ok);
 const report = { slug, checkedAt: new Date().toISOString(), passed: !failed.length, total: checks.length, failed: failed.length, owners: [...new Set(failed.map((c) => c.owner))], checks };

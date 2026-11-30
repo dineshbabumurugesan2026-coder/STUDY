@@ -1,6 +1,6 @@
 ---
 name: dsaagent
-description: DSA page generator. Run as /dsaagent <topic> (e.g. /dsaagent sliding window, /dsaagent 07, /dsaagent all). Orchestrates the DSA sub-agents to build a complete Tanglish + Java learning page for that topic (script, 3-scenario animated visual, live complexity flow, problem list, interview questions, numbered GeeksforGeeks list, links to every other topic), tests it, and regenerates anything missing or broken.
+description: DSA page generator. Run as /dsaagent <topic> (e.g. /dsaagent sliding window, /dsaagent 07, /dsaagent all). Orchestrates the DSA sub-agents to build a complete Tanglish + Java learning page for that topic (script, 3-scenario animated visual, live complexity flow, every important problem and GeeksforGeeks problem explained as question + Tanglish answer + Java solution, interview Q&A, links to every other topic), tests it, and regenerates anything missing or broken.
 argument-hint: <topic name or number | all>
 disable-model-invocation: true
 ---
@@ -18,8 +18,10 @@ Read first: `dsa/_kit/CONTRACT.md` (the file contract every agent follows).
 ## Phase 0: resolve the topic
 
 1. If `$ARGUMENTS` is empty, ask the user which topic (show the list from `dsa/_kit/topics.js`) and stop.
-2. If it is `all`, run Phases 1-6 for every topic in `dsa/_kit/topics.js` whose `ready` is false, one topic
-   at a time, in order. Tell the user first that this is long and uses a lot of tokens, and ask to confirm.
+2. If it is `all`, run Phases 1-5 for every topic in `dsa/_kit/topics.js` whose `ready` is false. Tell the user first
+   that this is long and uses a lot of tokens, and ask to confirm. Several topics may run at the same time: then
+   every build uses `node dsa/_kit/build-page.mjs <slug> --no-ready`, and at the end run
+   `node dsa/_kit/build-page.mjs --all` once (marks all built topics ready, rebuilds every page and the hub).
 3. Otherwise map it to a slug: `node -e 'import("./dsa/_kit/build-page.mjs").then(m=>console.log(m.resolveSlug(process.argv[1])))' "$ARGUMENTS"`.
    If that prints `null`, match by meaning yourself (e.g. "kadane" → `01-arrays`, "dijkstra" → `15-graphs`,
    "LRU cache" → `20-advanced`). If the request is a sub-topic, build the parent topic page and tell the
@@ -40,8 +42,8 @@ the README path, the sub-topic focus (if any) and the instruction to follow `dsa
 |---|---|
 | `dsa-script-writer` | `content/script.html`, `content/java/<Topic>TemplateTest.java` |
 | `dsa-visualizer` | `content/visual.js`, `content/java/<Topic>VisualTest.java` |
-| `dsa-problem-curator` | `content/problems.js` |
-| `dsa-interview-coach` | `content/interview.js` |
+| `dsa-problem-curator` | `content/problems.js` (20-40 problem cards: number, question, Tanglish answer, Java) |
+| `dsa-interview-coach` | `content/interview.js` (15-30 Q&A + 10-20 GFG cards) |
 
 ## Phase 2: complexity + page meta (parallel, after Phase 1)
 
@@ -60,7 +62,7 @@ If the page-builder did not build (or anything changed since), run `node dsa/_ki
 ## Phase 4: test
 
 Launch `dsa-qa-tester` with the slug. It runs `node dsa/_kit/run-java.mjs <slug>` and
-`node dsa/_kit/check-page.mjs <slug> --links`, reviews correctness by reading the content, and returns a
+`node dsa/_kit/check-page.mjs <slug>`, reviews correctness by reading the content, and returns a
 list of failures, each with its owner agent. The report is also in `dsa/<slug>/content/qa-report.json`.
 
 ## Phase 5: repair loop (max 3 rounds)
@@ -79,7 +81,6 @@ If QA failed:
   and the Java test result.
 - How to open it: `dsa/<slug>/index.html` in a browser (double click works, no server needed), and once merged
   to `main`, `https://dineshbabumurugesan2026-coder.github.io/STUDY/dsa/<slug>/`.
-- Links that could not be verified (network blocked / rate-limited) so the user can click-check them.
 - Do not commit unless the user asks. If they ask, commit `dsa/<slug>/`, `dsa/_kit/topics.js` and `dsa/index.html`.
 
 ## Rules

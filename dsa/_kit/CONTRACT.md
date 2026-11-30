@@ -119,18 +119,44 @@ DSAKit.complexity({
 `makeInput(n)` must return an input that `visual.generate` accepts; the engine runs it and plots measured
 `ops` against the theory curve, so `ops` counting in visual.js must be honest.
 
+## Problem card format (used by problems.js and interview.js gfg)
+
+No links. Every problem is explained **inside the page**: the question, a Tanglish walkthrough and a Java solution.
+
+```js
+{
+  no: 1,                                   // running number on this page, 1..n
+  title: "Maximum Average Subarray I",
+  source: "LeetCode 643",                  // problem number to search later: "LeetCode 643" | "GFG: Max Sum Subarray of size K" | "Classic"
+  difficulty: "Easy",                      // exactly Easy | Medium | Hard
+  pattern: "fixed size window",
+  scenario: "Window size fixed-a irukkum podhu",   // which scenario of the topic this covers (Tanglish)
+  companies: "Amazon, Microsoft",          // optional, only if commonly reported
+  mustDo: true,
+  question: "<p>Tanglish-la question: enna kudupaanga, enna kekuraanga, constraints.</p>",
+  example: "Input: nums = [1,12,-5,-6,50,3], k = 4\nOutput: 12.75\nWhy: (12 - 5 - 6 + 50) / 4",
+  approach: "<ol><li>Tanglish step-by-step: brute force enna, yen slow, optimal idea, dry run</li></ol>",
+  code: `double findMaxAverage(int[] nums, int k) {\n    ...\n}`,   // Java method(s) only, compiles inside a class
+  time: "O(n)", space: "O(1)",
+  followUp: "Optional Tanglish follow-up interviewers ask",
+}
+```
+
+`code` is compiled by `run-java.mjs` inside `import java.util.*; class P { <code> }`, so it must be one or more
+complete Java methods (helper classes allowed as `static class`), no `main`, no package.
+`ListNode` (val, next), `TreeNode` (val, left, right) and `Node` (val, next, random, left, right, prev, child,
+neighbors, children) are already provided, LeetCode style; use them without redefining.
+
 ## content/problems.js (dsa-problem-curator)
 
 ```js
-DSAKit.problems([
-  { no: 1, title: "Maximum Average Subarray I", url: "https://leetcode.com/problems/maximum-average-subarray-i/",
-    platform: "LeetCode 643", difficulty: "Easy", scenario: "Fixed window", pattern: "fixed size k",
-    why: "Tanglish: indha problem enna scenario-va cover pannudhu", mustDo: true },
-]);
+DSAKit.problems([ { no: 1, ... }, { no: 2, ... } ]);
 ```
 
-At least 15 problems, Easy → Medium → Hard, covering every scenario/pattern in the topic README.
-Every URL must be checked to exist. `difficulty` is exactly `Easy`, `Medium` or `Hard`.
+**At least 20 problems, aim for 25-40**: every important / most-asked problem of this topic that you know from
+interview lists (Blind 75, NeetCode 150, Striver SDE sheet, LeetCode Top Interview 150, GFG must-do), plus every
+must-do problem in the topic README. Every scenario and pattern of the topic covered. Ordered Easy → Medium → Hard.
+Long pages are fine; completeness matters more than length.
 
 ## content/interview.js (dsa-interview-coach)
 
@@ -138,12 +164,13 @@ Every URL must be checked to exist. `difficulty` is exactly `Easy`, `Medium` or 
 DSAKit.interview({
   intro: "<p>Tanglish…</p>",
   questions: [ { q: "Sliding window eppo work aagadhu?", a: "<p>Tanglish answer with Java if needed</p>", level: "Medium", askedBy: "Amazon" } ],
-  gfg: [ { no: 1, title: "Max Sum Subarray of size K", url: "https://www.geeksforgeeks.org/problems/…", difficulty: "Easy", concept: "fixed window" } ],
+  gfg: [ /* problem cards, source starts with "GFG", numbered 1..n */ ],
 });
 ```
 
-At least 10 interview questions (concept + follow-ups + "why not X" + edge cases) and at least 10 GeeksforGeeks
-problems, numbered from 1, every URL on `geeksforgeeks.org` and checked to exist.
+**At least 15 interview questions** (aim 20-30: concepts, why-this-not-that, follow-ups, edge cases, dry runs,
+tricky variants) and **at least 10 GeeksforGeeks problems** (aim 12-20) as problem cards whose `source` is
+`"GFG: <exact GFG problem name>"`. Don't repeat problems already in problems.js.
 
 ## content/java/*.java
 
@@ -158,11 +185,12 @@ public class SlidingWindowTest {
 ```
 
 Expected answers in Java tests and the final frame of each visual scenario must agree.
+Problem-card solutions are compile-checked automatically; add `check(...)` tests for the must-do ones here.
 
 ## Tools
 
 | command | what it does |
 |---|---|
-| `node dsa/_kit/build-page.mjs <slug>` | builds `dsa/<slug>/index.html` from `content/`, marks the topic ready in `topics.js`, rebuilds the hub `dsa/index.html` |
-| `node dsa/_kit/check-page.mjs <slug>` | opens the page in Chromium and checks every section; writes `content/qa-report.json`; exit 1 on failure |
-| `node dsa/_kit/run-java.mjs <slug>` | compiles and runs every `content/java/*.java`; exit 1 on failure |
+| `node dsa/_kit/build-page.mjs <slug>` | builds `dsa/<slug>/index.html` from `content/`, marks the topic ready in `topics.js`, rebuilds the hub `dsa/index.html` (add `--no-ready` to only write the page, used when many topics build in parallel) |
+| `node dsa/_kit/check-page.mjs <slug>` | static checks + opens the page in Chromium and checks every section; writes `content/qa-report.json`; exit 1 on failure |
+| `node dsa/_kit/run-java.mjs <slug>` | compiles and runs every `content/java/*.java`, and compile-checks every problem-card `code`; exit 1 on failure |

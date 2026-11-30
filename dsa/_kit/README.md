@@ -17,11 +17,11 @@ learning page for that topic: **Tanglish** explanations, **Java** code, tested.
 | 1 | Tanglish script: idea, when to use, Java template, variations, mistakes, interview explanation, revision | `dsa-script-writer` | `dsa-script` |
 | 2 | Visual: 3 different scenarios, Play / Pause / Step / slow-motion, Java line highlight, loop status, variables old → new, your own input | `dsa-visualizer` | `dsa-visual` |
 | 3 | Time & space complexity flowing live with the animation, growth explorer, measured vs theory chart | `dsa-complexity-animator` | `dsa-complexity` |
-| 4 | Problem list from the internet covering every scenario (15-30, Easy → Hard, verified links, tick progress) | `dsa-problem-curator` | `dsa-problems` |
+| 4 | Problem list from the internet covering every scenario (20-40 cards: problem number, question, Tanglish answer, Java solution) | `dsa-problem-curator` | `dsa-problems` |
 | 5 | Interview questions with Tanglish answers | `dsa-interview-coach` | `dsa-interview` |
-| 6 | Numbered GeeksforGeeks problems with links | `dsa-interview-coach` | `dsa-interview` |
+| 6 | Numbered GeeksforGeeks problems: question + answer + Java | `dsa-interview-coach` | `dsa-interview` |
 | 7 | Links to every other DSA topic (top bar, grid, previous / next) | `dsa-page-builder` | `dsa-page` |
-| ✔ | Tests: Java tests compiled and run, browser checks, link checks, manual review | `dsa-qa-tester` | `dsa-qa` |
+| ✔ | Tests: Java tests compiled and run, browser checks, solution compile checks, manual review | `dsa-qa-tester` | `dsa-qa` |
 | ↻ | Regenerates anything missing or broken, up to 3 rounds | `dsa-page-fixer` | `dsa-fix` |
 
 All agents also load `dsa-house-style` (Tanglish voice + Java rules). The orchestrator is the `dsaagent` skill.
@@ -37,7 +37,7 @@ All agents also load `dsa-house-style` (Tanglish voice + Java rules). The orches
            interview-coach┘
   Phase 2  complexity-animator + page-builder (meta.json, build)
   Phase 3  build-page.mjs  → index.html, topics.js ready, hub dsa/index.html
-  Phase 4  qa-tester       → run-java.mjs + check-page.mjs --links + review
+  Phase 4  qa-tester       → run-java.mjs + check-page.mjs + review
   Phase 5  failed? → re-run owner agent / page-fixer → rebuild → re-test (max 3)
   Phase 6  report in Tanglish
 ```
@@ -69,7 +69,7 @@ Run the tools by hand any time:
 ```bash
 node dsa/_kit/build-page.mjs 05
 node dsa/_kit/run-java.mjs 05
-node dsa/_kit/check-page.mjs 05 --links
+node dsa/_kit/check-page.mjs 05
 ```
 
 Optional: to stop Claude Code asking permission for these three commands and for problem-site lookups

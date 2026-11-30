@@ -461,39 +461,65 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Problems                                                             */
+  /* Problem cards (question + Tanglish answer + Java solution, no links)  */
   /* ------------------------------------------------------------------ */
-  function mountProblems(list) {
-    const host = $("#problems .kit-body") || $("#problems");
-    if (!host) return;
+  function problemCards(host, list, storeKey, { label = "problems" } = {}) {
     host.innerHTML = "";
-    const key = "dsa-done-" + currentSlug();
-    const done = new Set(store.get(key, []));
-    let filter = "All";
+    const done = new Set(store.get(storeKey, []));
+    const idOf = (p) => `${p.no}-${p.title}`;
+    let filter = "All", query = "";
     const filters = el("div", { class: "pb-filters" });
     const prog = el("span", { class: "pb-progress" });
-    const wrap = el("div", { class: "pb-wrap" });
+    const search = el("input", { type: "search", class: "pb-search", placeholder: "🔎 Problem thedunga…", "aria-label": "Search " + label });
+    const box = el("div", { class: "pb-cards" });
+    const levels = ["All", "Must do", "Easy", "Medium", "Hard"];
     const draw = () => {
-      const rows = list.filter((p) => filter === "All" || p.difficulty === filter || (filter === "Must do" && p.mustDo));
-      const t = el("table", { class: "pb-table" }, el("tr", {}, el("th", {}, "✓"), el("th", {}, "#"), el("th", {}, "Problem"), el("th", {}, "Level"), el("th", {}, "Scenario / pattern"), el("th", {}, "Yen mukkiyam")));
+      const q = query.toLowerCase();
+      const rows = list.filter((p) => (filter === "All" || p.difficulty === filter || (filter === "Must do" && p.mustDo))
+        && (!q || [p.title, p.source, p.pattern, p.scenario, p.companies].join(" ").toLowerCase().includes(q)));
+      box.innerHTML = "";
+      if (!rows.length) box.append(el("p", { class: "vz-idx" }, "Match aagura problem illa."));
       rows.forEach((p) => {
-        const id = p.url;
-        const cb = el("input", { type: "checkbox", checked: done.has(id), "aria-label": "done", onchange: (e) => { e.target.checked ? done.add(id) : done.delete(id); store.set(key, [...done]); draw(); } });
-        t.append(el("tr", { class: done.has(id) ? "done" : "" }, el("td", {}, cb), el("td", {}, p.no),
-          el("td", {}, el("a", { href: p.url, target: "_blank", rel: "noopener" }, p.title), el("div", { class: "vz-idx" }, p.platform || ""), p.mustDo ? el("div", { class: "must" }, "★ MUST DO") : null),
-          el("td", {}, el("span", { class: "diff " + p.difficulty }, p.difficulty)),
-          el("td", {}, p.scenario || "", p.pattern ? el("div", { class: "vz-idx" }, p.pattern) : null),
-          el("td", { html: p.why || "" })));
+        const id = idOf(p);
+        const cb = el("input", { type: "checkbox", checked: done.has(id), "aria-label": "Mudinjiduchu", onclick: (e) => e.stopPropagation(),
+          onchange: (e) => { e.target.checked ? done.add(id) : done.delete(id); store.set(storeKey, [...done]); card.classList.toggle("done", e.target.checked); upd(); } });
+        const code = p.code ? el("pre", { class: "kit-code" }, el("code", {}, String(p.code).replace(/\s+$/, ""))) : null;
+        const card = el("details", { class: "pb-card" + (done.has(id) ? " done" : "") },
+          el("summary", {},
+            cb,
+            el("span", { class: "pb-no" }, `#${p.no}`),
+            el("span", { class: "pb-title" }, p.title, el("small", {}, [p.source, p.pattern].filter(Boolean).join(" · "))),
+            p.mustDo ? el("span", { class: "must" }, "★ MUST DO") : null,
+            el("span", { class: "diff " + p.difficulty }, p.difficulty)),
+          el("div", { class: "pb-body" },
+            p.scenario || p.companies ? el("div", { class: "pb-meta" }, p.scenario ? el("span", {}, "🎯 Scenario: ", p.scenario) : null, p.companies ? el("span", {}, "🏢 ", p.companies) : null) : null,
+            el("h4", {}, "❓ Question"), el("div", { html: p.question || "" }),
+            p.example ? el("div", { class: "pb-example" }, el("b", {}, "Example"), el("pre", {}, p.example)) : null,
+            el("h4", {}, "💡 Eppadi solve pannuradhu"), el("div", { html: p.approach || "" }),
+            code ? el("h4", {}, "☕ Java solution") : null, code,
+            p.time || p.space ? el("div", { class: "pb-cx" }, "⏱ Time ", el("code", {}, p.time || "?"), "  📦 Space ", el("code", {}, p.space || "?")) : null,
+            p.followUp ? el("div", { class: "kit-box tip", html: "<b>🔁 Follow-up:</b> " + p.followUp }) : null));
+        box.append(card);
       });
-      wrap.innerHTML = ""; wrap.append(t);
-      prog.textContent = `Mudichadhu: ${list.filter((p) => done.has(p.url)).length} / ${list.length}`;
+      enhanceCode();
+      upd();
     };
-    ["All", "Must do", "Easy", "Medium", "Hard"].forEach((f) => filters.append(el("button", { class: "pb-chip" + (f === filter ? " active" : ""), type: "button", onclick: (e) => {
+    const upd = () => { prog.textContent = `Mudichadhu: ${list.filter((p) => done.has(idOf(p))).length} / ${list.length}`; };
+    levels.forEach((f) => filters.append(el("button", { class: "pb-chip" + (f === filter ? " active" : ""), type: "button", onclick: (e) => {
       filter = f; [...filters.querySelectorAll(".pb-chip")].forEach((c) => c.classList.toggle("active", c === e.target)); draw();
     } }, f)));
-    filters.append(prog);
-    host.append(filters, wrap);
+    filters.append(
+      el("button", { class: "pb-chip", type: "button", onclick: () => box.querySelectorAll("details").forEach((d) => (d.open = true)) }, "Ellam open"),
+      el("button", { class: "pb-chip", type: "button", onclick: () => box.querySelectorAll("details").forEach((d) => (d.open = false)) }, "Ellam close"),
+      search, prog);
+    search.addEventListener("input", () => { query = search.value; draw(); });
+    host.append(filters, box);
     draw();
+  }
+
+  function mountProblems(list) {
+    const host = $("#problems .kit-body") || $("#problems");
+    if (host) problemCards(host, list, "dsa-done-" + currentSlug());
   }
 
   /* ------------------------------------------------------------------ */
@@ -509,14 +535,7 @@
         el("div", { class: "ans", html: q.a + (q.askedBy ? `<div class="vz-idx">Asked at: ${esc(q.askedBy)}</div>` : "") }))));
     }
     const g = $("#gfg .kit-body") || $("#gfg");
-    if (g) {
-      g.innerHTML = "";
-      const t = el("table", { class: "pb-table" }, el("tr", {}, el("th", {}, "No."), el("th", {}, "GeeksforGeeks problem"), el("th", {}, "Level"), el("th", {}, "Concept")));
-      (def.gfg || []).forEach((p) => t.append(el("tr", {}, el("td", {}, el("b", {}, p.no)),
-        el("td", {}, el("a", { href: p.url, target: "_blank", rel: "noopener" }, p.title)),
-        el("td", {}, el("span", { class: "diff " + p.difficulty }, p.difficulty)), el("td", { html: p.concept || "" }))));
-      g.append(el("div", { class: "pb-wrap" }, t));
-    }
+    if (g) problemCards(g, def.gfg || [], "dsa-gfg-" + currentSlug(), { label: "GFG problems" });
   }
 
   /* ------------------------------------------------------------------ */

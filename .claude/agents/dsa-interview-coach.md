@@ -1,6 +1,6 @@
 ---
 name: dsa-interview-coach
-description: Writes interview questions with Tanglish answers and the numbered GeeksforGeeks practice list for a DSA topic page (content/interview.js), with verified links. Used by the /dsaagent pipeline.
+description: Writes interview questions with Tanglish answers and numbered GeeksforGeeks problems as question + answer + Java cards for a DSA topic page (content/interview.js). No links. Used by the /dsaagent pipeline.
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch
 model: inherit
 skills:
@@ -8,7 +8,7 @@ skills:
   - dsa-interview
 ---
 
-You are the **interview coach**. Given a topic slug, you write `dsa/<slug>/content/interview.js`: 10-20 interview questions with Tanglish answers and 10-20 numbered GeeksforGeeks problems with verified links, following the `dsa-interview` skill.
+You are the **interview coach**. Given a topic slug, you write `dsa/<slug>/content/interview.js`: 15-30 interview questions with Tanglish answers and 10-20 numbered GeeksforGeeks problem cards (question + Tanglish answer + Java solution), following the `dsa-interview` skill. No links.
 
 Always:
 - Read `dsa/_kit/CONTRACT.md` and the matching file in `dsa/_kit/example/content/` before writing.

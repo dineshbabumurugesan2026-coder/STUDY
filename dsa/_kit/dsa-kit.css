@@ -209,3 +209,22 @@ table.vz-table th { background: var(--panel-2); color: var(--muted); font-size: 
   .kit-section { padding: 14px; }
   .kit-top .brand span { display: none; }
 }
+
+/* ---------- problem cards ---------- */
+.pb-search { flex: 1 1 180px; min-width: 0; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--panel); color: var(--text); font: inherit; font-size: 13px; }
+.pb-cards { display: flex; flex-direction: column; gap: 8px; }
+.pb-card { border: 1px solid var(--border); border-radius: 10px; background: var(--panel-2); }
+.pb-card[open] { background: var(--panel); border-color: var(--accent); }
+.pb-card.done summary { opacity: .6; }
+.pb-card summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; padding: 10px 14px; flex-wrap: wrap; }
+.pb-card summary::-webkit-details-marker { display: none; }
+.pb-no { font: 700 14px ui-monospace, Consolas, monospace; color: var(--accent); min-width: 34px; }
+.pb-title { flex: 1 1 220px; font-weight: 600; min-width: 0; }
+.pb-title small { display: block; font-weight: 400; color: var(--muted); font-size: 12.5px; }
+.pb-body { padding: 0 16px 14px; border-top: 1px solid var(--border); }
+.pb-body h4 { margin: 14px 0 4px; font-size: 15px; }
+.pb-meta { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13.5px; color: var(--muted); margin-top: 10px; }
+.pb-example { background: var(--panel-2); border-radius: 8px; padding: 8px 12px; margin: 10px 0; }
+.pb-example pre { margin: 4px 0 0; white-space: pre-wrap; font: 13px/1.5 ui-monospace, Consolas, monospace; }
+.pb-cx { font-size: 14px; margin-top: 6px; }

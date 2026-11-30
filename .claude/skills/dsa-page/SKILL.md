@@ -12,7 +12,7 @@ page has all styles and scripts and links to every other topic automatically (fr
 ## Steps
 1. Write `dsa/<slug>/content/meta.json`: `title` (English topic name), `tagline` (one Tanglish line that sells
    the topic), `icon` (one emoji).
-2. Run `node dsa/_kit/build-page.mjs <slug>`. It:
+2. Run `node dsa/_kit/build-page.mjs <slug>` (add `--no-ready` when the orchestrator says several topics build in parallel). It:
    - fills `template.html` with meta + `content/script.html` → `dsa/<slug>/index.html`
    - sets `ready: true` for the topic in `dsa/_kit/topics.js` (so all other pages now link to this page instead of its README)
    - rebuilds the hub `dsa/index.html`

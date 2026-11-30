@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Build dsa/<slug>/index.html from dsa/<slug>/content/, mark the topic ready, rebuild the hub page.
 // Usage: node dsa/_kit/build-page.mjs <slug|number>     (e.g. 05-sliding-window or 05)
+//        node dsa/_kit/build-page.mjs <slug> --no-ready   (only write the page; leave topics.js + hub alone)
 //        node dsa/_kit/build-page.mjs --hub              (only rebuild dsa/index.html)
+//        node dsa/_kit/build-page.mjs --all              (rebuild every topic that has content/, mark ready, rebuild hub)
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -70,7 +72,7 @@ ${cards}
   fs.writeFileSync(path.join(DSA, "index.html"), html);
 }
 
-function build(slug, { example = false } = {}) {
+function build(slug, { example = false, noReady = false } = {}) {
   const dir = example ? path.join(KIT, "example") : path.join(DSA, slug);
   const content = path.join(dir, "content");
   if (!fs.existsSync(content)) throw new Error(`missing ${path.relative(DSA, content)}/`);
@@ -94,8 +96,7 @@ function build(slug, { example = false } = {}) {
     console.log("Built dsa/_kit/example/index.html");
   } else {
     fs.writeFileSync(path.join(dir, "index.html"), html);
-    setReady(slug);
-    buildHub();
+    if (!noReady) { setReady(slug); buildHub(); }
     console.log(`Built dsa/${slug}/index.html`);
   }
   if (missing.length) { console.log(`Missing content files: ${missing.join(", ")}`); process.exitCode = 2; }
@@ -105,11 +106,17 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const arg = process.argv[2];
   try {
     if (arg === "--hub") { buildHub(); console.log("Built dsa/index.html"); }
+    else if (arg === "--all") {
+      const { topics } = loadTopics();
+      for (const t of topics) if (fs.existsSync(path.join(DSA, t.slug, "content", "meta.json"))) build(t.slug, { noReady: true });
+      for (const t of topics) if (fs.existsSync(path.join(DSA, t.slug, "index.html"))) setReady(t.slug);
+      buildHub(); console.log("Rebuilt hub");
+    }
     else if (arg === "--example") build("07-binary-search", { example: true });
     else {
       const slug = resolveSlug(arg);
       if (!slug) { console.error(`Unknown topic "${arg}". Use a slug like 05-sliding-window or a number like 05.`); process.exit(1); }
-      build(slug);
+      build(slug, { noReady: process.argv.includes("--no-ready") });
     }
   } catch (e) { console.error("Build failed: " + e.message); process.exit(1); }
 }

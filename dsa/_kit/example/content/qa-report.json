@@ -1,8 +1,8 @@
 {
   "slug": "example",
-  "checkedAt": "2026-11-30T14:59:55.844Z",
+  "checkedAt": "2026-11-30T15:11:52.475Z",
   "passed": true,
-  "total": 81,
+  "total": 91,
   "failed": 0,
   "owners": [],
   "checks": [
@@ -314,15 +314,33 @@
     },
     {
       "owner": "dsa-problem-curator",
-      "name": "every problem has title, https url, difficulty",
+      "name": "every problems card has title, source, difficulty, question, approach, Java code, time, space",
       "ok": true,
       "detail": ""
     },
     {
       "owner": "dsa-problem-curator",
-      "name": "urls unique",
+      "name": "problems numbered 1..n",
       "ok": true,
       "detail": ""
+    },
+    {
+      "owner": "dsa-problem-curator",
+      "name": "problems titles unique",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-problem-curator",
+      "name": "problems solutions are Java",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-problem-curator",
+      "name": "problems explanations Tanglish",
+      "ok": true,
+      "detail": "ratio 21.6%"
     },
     {
       "owner": "dsa-problem-curator",
@@ -335,12 +353,6 @@
       "name": "must-do problems marked",
       "ok": true,
       "detail": ""
-    },
-    {
-      "owner": "dsa-problem-curator",
-      "name": "problem notes Tanglish",
-      "ok": true,
-      "detail": "ratio 26.3%"
     },
     {
       "owner": "dsa-interview-coach",
@@ -362,19 +374,49 @@
     },
     {
       "owner": "dsa-interview-coach",
-      "name": ">= 3 GFG problems",
+      "name": ">= 3 GFG",
       "ok": true,
       "detail": "3"
     },
     {
       "owner": "dsa-interview-coach",
-      "name": "GFG links on geeksforgeeks.org",
+      "name": "every GFG card has title, source, difficulty, question, approach, Java code, time, space",
       "ok": true,
       "detail": ""
     },
     {
       "owner": "dsa-interview-coach",
       "name": "GFG numbered 1..n",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-interview-coach",
+      "name": "GFG titles unique",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-interview-coach",
+      "name": "GFG solutions are Java",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-interview-coach",
+      "name": "GFG explanations Tanglish",
+      "ok": true,
+      "detail": "ratio 27.1%"
+    },
+    {
+      "owner": "dsa-interview-coach",
+      "name": "GFG sources start with 'GFG'",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-interview-coach",
+      "name": "GFG list does not repeat problems.js",
       "ok": true,
       "detail": ""
     },
@@ -424,19 +466,19 @@
       "owner": "dsa-problem-curator",
       "name": "section #problems rendered",
       "ok": true,
-      "detail": "896 chars"
+      "detail": "518 chars"
     },
     {
       "owner": "dsa-interview-coach",
       "name": "section #interview rendered",
       "ok": true,
-      "detail": "344 chars"
+      "detail": "354 chars"
     },
     {
       "owner": "dsa-interview-coach",
       "name": "section #gfg rendered",
       "ok": true,
-      "detail": "257 chars"
+      "detail": "338 chars"
     },
     {
       "owner": "dsa-page-builder",
@@ -473,6 +515,24 @@
       "name": "code line highlighted while playing",
       "ok": true,
       "detail": "1 active lines"
+    },
+    {
+      "owner": "dsa-problem-curator",
+      "name": "problem cards rendered",
+      "ok": true,
+      "detail": "5 cards"
+    },
+    {
+      "owner": "dsa-problem-curator",
+      "name": "problem card opens with Java solution",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-interview-coach",
+      "name": "GFG cards rendered",
+      "ok": true,
+      "detail": "3 cards"
     },
     {
       "owner": "dsa-complexity-animator",
