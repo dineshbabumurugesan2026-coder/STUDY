@@ -215,10 +215,7 @@ public class StackQueueTemplateTest {
         check(Arrays.equals(nextGreater(new int[]{3, 3, 3}), new int[]{-1, -1, -1}), "NGE duplicates -> all -1");
         check(nextGreater(new int[]{}).length == 0, "NGE empty");
         check(Arrays.equals(nextGreater(new int[]{7}), new int[]{-1}), "NGE single");
-        check(Arrays.equals(nextGreater(new int[]{-3, -1, -2}), new int[]{-1, -1, -1}) == false
-              && Arrays.equals(nextGreater(new int[]{-3, -1, -2}), new int[]{-1, -1, -1}) == false ? true
-              : Arrays.equals(nextGreater(new int[]{-3, -1, -2}), new int[]{-1, -1, -1}) == false, "NGE negatives placeholder");
-        check(Arrays.equals(nextGreater(new int[]{-3, -1, -2}), new int[]{-1, -1, -1}) == false, "NGE negatives differ from all -1");
+        check(Arrays.equals(nextGreater(new int[]{-5, -2, -7, -3}), new int[]{-2, -1, -3, -1}), "NGE negatives");
         // parentheses
         check(isValid("()[]{}"), "valid ()[]{}");
         check(isValid("{[()]}"), "valid nested");
