@@ -365,8 +365,9 @@ $("#enquiryForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const f = Object.fromEntries(new FormData(e.target));
   const msg = `*Wholesale enquiry*\nName: ${f.name}\nBusiness: ${f.biz || "-"}\nPhone: ${f.phone}\nCity: ${f.city}\nBuyer type: ${f.type}\nProduct: ${f.product}\nQuantity: ${f.qty} pcs\nNotes: ${f.notes || "-"}`;
-  window.open(wa(msg), "_blank", "noopener");
-  $("#formMsg").textContent = "Opening WhatsApp with your enquiry…";
+  const link = wa(msg);
+  const w = window.open(link, "_blank", "noopener");
+  $("#formMsg").innerHTML = `${w ? "Opening WhatsApp…" : "Enquiry ready."} <a href="${link}" target="_blank" rel="noopener">Tap here to send it on WhatsApp</a>.`;
 });
 
 // rotating announcement
