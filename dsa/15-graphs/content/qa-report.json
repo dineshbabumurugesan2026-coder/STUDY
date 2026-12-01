@@ -1,15 +1,10 @@
 {
   "slug": "15-graphs",
-  "checkedAt": "2026-12-01T09:50:16.917Z",
-  "passed": false,
-  "total": 86,
-  "failed": 7,
-  "owners": [
-    "dsa-complexity-animator",
-    "dsa-problem-curator",
-    "dsa-interview-coach",
-    "dsa-page-builder"
-  ],
+  "checkedAt": "2026-12-01T09:55:29.076Z",
+  "passed": true,
+  "total": 91,
+  "failed": 0,
+  "owners": [],
   "checks": [
     {
       "owner": "dsa-page-builder",
@@ -61,9 +56,9 @@
     },
     {
       "owner": "dsa-complexity-animator",
-      "name": "complexity.js exists",
-      "ok": false,
-      "detail": "file missing"
+      "name": "complexity.js runs",
+      "ok": true,
+      "detail": ""
     },
     {
       "owner": "dsa-problem-curator",
@@ -277,15 +272,45 @@
     },
     {
       "owner": "dsa-complexity-animator",
-      "name": "DSAKit.complexity registered",
-      "ok": false,
+      "name": "time + space given",
+      "ok": true,
       "detail": ""
+    },
+    {
+      "owner": "dsa-complexity-animator",
+      "name": "curve valid",
+      "ok": true,
+      "detail": "curve=n"
+    },
+    {
+      "owner": "dsa-complexity-animator",
+      "name": "why + spaceWhy explained",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "owner": "dsa-complexity-animator",
+      "name": "complexity Tanglish",
+      "ok": true,
+      "detail": "ratio 22.2%"
+    },
+    {
+      "owner": "dsa-complexity-animator",
+      "name": "makeInput(n) works with visual.generate",
+      "ok": true,
+      "detail": "ops: 10, 36, 96, 216, 336, 456, 576"
+    },
+    {
+      "owner": "dsa-complexity-animator",
+      "name": "measured ops grow with n",
+      "ok": true,
+      "detail": "ops: 10, 36, 96, 216, 336, 456, 576"
     },
     {
       "owner": "dsa-problem-curator",
       "name": ">= 20 problems",
       "ok": true,
-      "detail": "20"
+      "detail": "40"
     },
     {
       "owner": "dsa-problem-curator",
@@ -315,13 +340,13 @@
       "owner": "dsa-problem-curator",
       "name": "problems explanations Tanglish",
       "ok": true,
-      "detail": "ratio 18.4%"
+      "detail": "ratio 16.9%"
     },
     {
       "owner": "dsa-problem-curator",
       "name": "Easy + Medium + Hard all present",
-      "ok": false,
-      "detail": "Easy,Medium"
+      "ok": true,
+      "detail": "Easy,Medium,Hard"
     },
     {
       "owner": "dsa-problem-curator",
@@ -351,7 +376,7 @@
       "owner": "dsa-interview-coach",
       "name": ">= 10 GFG",
       "ok": true,
-      "detail": "20"
+      "detail": "19"
     },
     {
       "owner": "dsa-interview-coach",
@@ -381,7 +406,7 @@
       "owner": "dsa-interview-coach",
       "name": "GFG explanations Tanglish",
       "ok": true,
-      "detail": "ratio 19.5%"
+      "detail": "ratio 19.4%"
     },
     {
       "owner": "dsa-interview-coach",
@@ -392,8 +417,8 @@
     {
       "owner": "dsa-interview-coach",
       "name": "GFG list does not repeat problems.js",
-      "ok": false,
-      "detail": "Detect cycle in an undirected graph"
+      "ok": true,
+      "detail": ""
     },
     {
       "owner": "dsa-visualizer",
@@ -410,8 +435,8 @@
     {
       "owner": "dsa-page-builder",
       "name": "page loads without JS errors",
-      "ok": false,
-      "detail": "failed to load file:///home/user/STUDY/dsa/15-graphs/content/complexity.js | Failed to load resource: net::ERR_FILE_NOT_FOUND"
+      "ok": true,
+      "detail": ""
     },
     {
       "owner": "dsa-page-builder",
@@ -434,14 +459,14 @@
     {
       "owner": "dsa-complexity-animator",
       "name": "section #complexity rendered",
-      "ok": false,
-      "detail": "shows 'not generated' warning"
+      "ok": true,
+      "detail": "4823 chars"
     },
     {
       "owner": "dsa-problem-curator",
       "name": "section #problems rendered",
       "ok": true,
-      "detail": "1690 chars"
+      "detail": "3476 chars"
     },
     {
       "owner": "dsa-interview-coach",
@@ -453,7 +478,7 @@
       "owner": "dsa-interview-coach",
       "name": "section #gfg rendered",
       "ok": true,
-      "detail": "1725 chars"
+      "detail": "1632 chars"
     },
     {
       "owner": "dsa-page-builder",
@@ -495,7 +520,7 @@
       "owner": "dsa-problem-curator",
       "name": "problem cards rendered",
       "ok": true,
-      "detail": "20 cards"
+      "detail": "40 cards"
     },
     {
       "owner": "dsa-problem-curator",
@@ -507,13 +532,13 @@
       "owner": "dsa-interview-coach",
       "name": "GFG cards rendered",
       "ok": true,
-      "detail": "20 cards"
+      "detail": "19 cards"
     },
     {
       "owner": "dsa-complexity-animator",
       "name": "complexity charts drawn",
-      "ok": false,
-      "detail": "0 charts"
+      "ok": true,
+      "detail": "2 charts"
     },
     {
       "owner": "dsa-page-builder",

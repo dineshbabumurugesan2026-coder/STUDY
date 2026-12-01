@@ -355,3 +355,153 @@ int minMeetingRoomsSweep(int[][] intervals) {
     time: "O(n)", space: "O(1)",
     followUp: "Transaction fee / cooldown / at most k transactions vandha greedy podhaadhu, DP venum.",
   },
+  {
+    no: 19, title: "Valid Parenthesis String", source: "LeetCode 678", difficulty: "Medium", pattern: "track range [lo, hi] of open count", scenario: "Wildcard irukkum podhu possibilities range-a track", companies: "Amazon, Facebook",
+    question: "<p>String-la <code>(</code>, <code>)</code>, <code>*</code> mattum. <code>*</code> = '(' illa ')' illa empty. String valid-a aakka mudiyuma nu return pannanum.</p>",
+    example: "Input: s = \"(*))\"\nOutput: true\nWhy: * = '(' aana \"(())\".",
+    approach: "<ol><li><b>Brute force:</b> ovvoru * -ku 3 choice: O(3^n).</li><li><b>Greedy:</b> open brackets count oru single number illa, oru <b>range</b> <code>[lo, hi]</code>. '(' → lo++, hi++. ')' → lo--, hi--. '*' → lo-- (adhu ')' aana), hi++ (adhu '(' aana).</li><li><code>hi &lt; 0</code> na eppadi pannaalum close adhigam: false. <code>lo &lt; 0</code> na 0-ku clamp (negative open count possible illa).</li><li>Last-la <code>lo == 0</code> na valid.</li><li><b>Dry run</b> \"(*))\": ( → [1,1]; * → [0,2]; ) → [-1→0,1]; ) → [-1→0,0]. lo 0, true.</li></ol>",
+    code: `boolean checkValidString(String s) {
+    int lo = 0, hi = 0; // possible open count range
+    for (char c : s.toCharArray()) {
+        if (c == '(') { lo++; hi++; }
+        else if (c == ')') { lo--; hi--; }
+        else { lo--; hi++; }       // * : ')' or '(' or empty
+        if (hi < 0) return false;  // close romba adhigam
+        if (lo < 0) lo = 0;
+    }
+    return lo == 0;
+}`,
+    time: "O(n)", space: "O(1)",
+  },
+  {
+    no: 20, title: "Merge Triplets to Form Target Triplet", source: "LeetCode 1899", difficulty: "Medium", pattern: "filter bad candidates, then OR coverage", scenario: "Target-a thaandura candidate-a skip pannu", companies: "Google",
+    question: "<p>Triplets list and <code>target = [x,y,z]</code>. Operation: rendu triplets-a element-wise max panni update. Target triplet create panna mudiyuma nu return pannanum.</p>",
+    example: "Input: triplets = [[2,5,3],[1,8,4],[1,7,5]], target = [2,7,5]\nOutput: true\nWhy: [2,5,3] and [1,7,5] max = [2,7,5]",
+    approach: "<ol><li>Max operation value-a kammi panna mudiyaadhu. Adhanala endha triplet-la target-a vida periya value irundhaalum, adha use panna mudiyaadhu: skip.</li><li>Meedhi 'safe' triplets ellathayum merge pannalaam, harm illa. Ovvoru position-la target value-a exact-a ethavadhu safe triplet tharudha nu check.</li><li><b>Dry run:</b> [1,8,4]: 8 &gt; 7 skip. [2,5,3] → pos0 ok. [1,7,5] → pos1, pos2 ok. All 3 found, true.</li></ol>",
+    code: `boolean mergeTriplets(int[][] triplets, int[] target) {
+    boolean[] found = new boolean[3];
+    for (int[] t : triplets) {
+        if (t[0] > target[0] || t[1] > target[1] || t[2] > target[2]) continue; // target thaandudhu, use panna koodadhu
+        for (int k = 0; k < 3; k++) if (t[k] == target[k]) found[k] = true;
+    }
+    return found[0] && found[1] && found[2];
+}`,
+    time: "O(n)", space: "O(1)",
+  },
+  {
+    no: 21, title: "Car Pooling", source: "LeetCode 1094", difficulty: "Medium", pattern: "sweep line / difference array", scenario: "Any point-la load capacity thaandudha", companies: "Amazon, Google, Lyft",
+    question: "<p><code>trips[i] = [numPassengers, from, to]</code>. Car east direction mattum pogum, capacity <code>capacity</code>. Ella trips-um mudikka mudiyuma nu return pannanum. Locations 0..1000. <code>to</code>-la passengers irangiduvaanga.</p>",
+    example: "Input: trips = [[2,1,5],[3,3,7]], capacity = 4\nOutput: false\nWhy: location 3-4 la 2 + 3 = 5 passengers.",
+    approach: "<ol><li><b>Brute force:</b> ovvoru trip-ku from..to ella location-um +num: O(n · range).</li><li><b>Sweep line:</b> <code>diff[from] += num</code>, <code>diff[to] -= num</code>. Apram left-to-right prefix sum = ovvoru point-la car load. Bus stop maadhiri: ovvoru stop-la yaaru eranguraanga, yaaru eruraanga nu mattum note pannrom.</li><li>Load &gt; capacity endha point-laiyum aana false.</li><li><b>Dry run:</b> diff[1]+=2, diff[5]-=2, diff[3]+=3, diff[7]-=3. Load: loc1 2, loc3 5 &gt; 4 → false.</li></ol>",
+    code: `boolean carPooling(int[][] trips, int capacity) {
+    int[] diff = new int[1002];
+    for (int[] t : trips) {
+        diff[t[1]] += t[0]; // ivlo per eraanga
+        diff[t[2]] -= t[0]; // ivlo per eranguraanga
+    }
+    int load = 0;
+    for (int x = 0; x < diff.length; x++) {
+        load += diff[x];
+        if (load > capacity) return false;
+    }
+    return true;
+}`,
+    time: "O(n + R), R = range", space: "O(R)",
+    followUp: "Range romba periya (10^9) na? Events-a (point, delta) list-a sort panni sweep pannu, illa TreeMap use pannu: O(n log n).",
+  },
+  {
+    no: 22, title: "Remove Covered Intervals", source: "LeetCode 1288", difficulty: "Medium", pattern: "sort by start asc, end desc", scenario: "Oru interval innoru interval kulla fully irukka", companies: "Google",
+    question: "<p>Intervals list. <code>[a,b]</code> fully <code>[c,d]</code> kulla (<code>c &lt;= a</code> and <code>b &lt;= d</code>) irundha adhu covered, remove pannu. Meedhi count return pannanum.</p>",
+    example: "Input: [[1,4],[3,6],[2,8]]\nOutput: 2\nWhy: [3,6] is covered by [2,8].",
+    approach: "<ol><li>Start ascending, same start-ku end <b>descending</b> sort. Same start-la periya interval first vandhaa, chinnadhu adhula covered nu correct-a detect aagum.</li><li><code>maxEnd</code> = ippo varaikkum paatha max end. Current end &lt;= maxEnd na covered (start already &gt;= previous start). Illana count++, maxEnd update.</li><li><b>Dry run:</b> sorted [1,4],[2,8],[3,6]. [1,4] count 1, maxEnd 4. [2,8] count 2, maxEnd 8. [3,6]: 6 &lt;= 8 covered. Answer 2.</li></ol>",
+    code: `int removeCoveredIntervals(int[][] intervals) {
+    Arrays.sort(intervals, (a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(b[1], a[1]));
+    int count = 0, maxEnd = Integer.MIN_VALUE;
+    for (int[] in : intervals) {
+        if (in[1] > maxEnd) {   // munnadi yaarum idha cover pannala
+            count++;
+            maxEnd = in[1];
+        }
+    }
+    return count;
+}`,
+    time: "O(n log n)", space: "O(log n)",
+  },
+  {
+    no: 23, title: "Task Scheduler", source: "LeetCode 621", difficulty: "Medium", pattern: "most frequent first (count formula)", scenario: "Cooldown irukkum podhu minimum time", companies: "Facebook, Amazon, Microsoft",
+    question: "<p>CPU tasks (letters A-Z) and cooldown <code>n</code>: same task rendu time naduvula at least n slots gap venum (idle allowed). Ella tasks-um mudikka minimum time slots return pannanum.</p>",
+    example: "Input: tasks = [A,A,A,B,B,B], n = 2\nOutput: 8\nWhy: A B idle A B idle A B",
+    approach: "<ol><li>Most frequent task (count <code>maxF</code>) dhaan bottleneck. Adha first arrange panna <code>maxF - 1</code> frames, ovvondrum size <code>n + 1</code>, plus last frame.</li><li>Last frame-la maxF count irukkura ella tasks-um (<code>maxCount</code>) varum.</li><li>Formula: <code>(maxF - 1) * (n + 1) + maxCount</code>. Aana tasks romba adhigam na idle venave venaam, answer <code>tasks.length</code>. So <code>max</code> edu.</li><li><b>Dry run:</b> maxF 3, maxCount 2 (A,B): (3-1)*3 + 2 = 8. max(8, 6) = 8.</li></ol>",
+    code: `int leastInterval(char[] tasks, int n) {
+    int[] freq = new int[26];
+    for (char t : tasks) freq[t - 'A']++;
+    int maxF = 0, maxCount = 0;
+    for (int f : freq) {
+        if (f > maxF) { maxF = f; maxCount = 1; }
+        else if (f == maxF) maxCount++;
+    }
+    int frames = (maxF - 1) * (n + 1) + maxCount; // bottleneck task vachu frame
+    return Math.max(frames, tasks.length);        // idle venaam na tasks count dhaan
+}`,
+    time: "O(T)", space: "O(1)",
+    followUp: "Actual order venum na? Max-heap + cooldown queue simulation (Reorganize String LeetCode 767 maadhiri).",
+  },
+  {
+    no: 24, title: "Boats to Save People", source: "LeetCode 881", difficulty: "Medium", pattern: "sort + two pointers (heaviest with lightest)", scenario: "Pairing with a limit", companies: "Amazon, Google",
+    question: "<p><code>people[i]</code> = weight. Ovvoru boat-la max 2 per, total weight &lt;= <code>limit</code>. Ellarayum kondu poga minimum boats.</p>",
+    example: "Input: people = [3,2,2,1], limit = 3\nOutput: 3\nWhy: (1,2), (2), (3)",
+    approach: "<ol><li>Sort pannu. Heaviest person kandippa oru boat edukkanum. Avan kooda yaaravadhu fit aana adhu <b>lightest</b> dhaan best chance.</li><li><code>people[l] + people[r] &lt;= limit</code> na l++ (pair). Eppovume r--, boats++.</li><li><b>Dry run</b> [1,2,2,3]: 1+3=4 &gt; 3, boat 3 alone (1). 1+2 ok, boat (2). 2 alone (3).</li></ol>",
+    code: `int numRescueBoats(int[] people, int limit) {
+    Arrays.sort(people);
+    int l = 0, r = people.length - 1, boats = 0;
+    while (l <= r) {
+        if (people[l] + people[r] <= limit) l++; // lightest heaviest kooda pogalaam
+        r--;                                     // heaviest eppovume pogiraan
+        boats++;
+    }
+    return boats;
+}`,
+    time: "O(n log n)", space: "O(log n)",
+  },
+  {
+    no: 25, title: "Queue Reconstruction by Height", source: "LeetCode 406", difficulty: "Medium", pattern: "sort tallest first + insert at k", scenario: "Two-key sort then greedy placement", companies: "Google, Amazon",
+    question: "<p><code>people[i] = [h, k]</code>: height h, avanukku munnadi height &gt;= h irukkura k per. Shuffle aana list-la irundhu original queue reconstruct pannanum.</p>",
+    example: "Input: [[7,0],[4,4],[7,1],[5,0],[6,1],[5,2]]\nOutput: [[5,0],[7,0],[5,2],[6,1],[4,4],[7,1]]",
+    approach: "<ol><li>Height descending, same height-ku k ascending sort.</li><li>Tallest first insert pannumbodhu, chinna aalunga apram vandhu edhula insert aanaalum tall aalunga-oda k change aagaadhu (avanga chinnavangala count panna maattanga).</li><li>Adhanala ovvoru person-ayum list-la index <code>k</code>-la insert pannu: munnadi exactly k tall/equal people irupaanga.</li><li><b>Dry run:</b> sorted [7,0],[7,1],[6,1],[5,0],[5,2],[4,4]. Insert: [7,0] → [[7,0]]; [7,1] → [[7,0],[7,1]]; [6,1] → [[7,0],[6,1],[7,1]]; [5,0] at 0; [5,2] at 2; [4,4] at 4.</li></ol>",
+    code: `int[][] reconstructQueue(int[][] people) {
+    Arrays.sort(people, (a, b) -> a[0] != b[0] ? b[0] - a[0] : a[1] - b[1]);
+    List<int[]> q = new ArrayList<>();
+    for (int[] p : people) q.add(p[1], p); // k index-la insert
+    return q.toArray(new int[0][]);
+}`,
+    time: "O(n²) (list insert)", space: "O(n)",
+  },
+  {
+    no: 26, title: "Largest Number", source: "LeetCode 179", difficulty: "Medium", pattern: "custom comparator greedy (a+b vs b+a)", scenario: "Ordering greedy with exchange argument", companies: "Amazon, Microsoft, Zoho",
+    question: "<p>Non-negative integers list. Avangala arrange panni form aagura largest number-a String-a return pannanum.</p>",
+    example: "Input: nums = [3,30,34,5,9]\nOutput: \"9534330\"",
+    approach: "<ol><li>Simple descending sort wrong: 3 vs 30 → \"330\" &gt; \"303\", so 3 first varanum.</li><li>Comparator: <code>a + b</code> vs <code>b + a</code> string compare. Periyadhu varra order-a vai. Exchange argument: adjacent swap panni better aagum na swap pannanum, sort adha ella pairs-kum pannudhu.</li><li><b>Edge:</b> [0,0] → \"00\" illa, \"0\". First char '0' na \"0\" return.</li></ol>",
+    code: `String largestNumber(int[] nums) {
+    String[] arr = new String[nums.length];
+    for (int i = 0; i < nums.length; i++) arr[i] = String.valueOf(nums[i]);
+    Arrays.sort(arr, (a, b) -> (b + a).compareTo(a + b)); // periya concatenation first
+    if (arr[0].equals("0")) return "0";                   // ellam zero
+    StringBuilder sb = new StringBuilder();
+    for (String s : arr) sb.append(s);
+    return sb.toString();
+}`,
+    time: "O(n log n · L)", space: "O(n · L)",
+  },
+  {
+    no: 27, title: "Two City Scheduling", source: "LeetCode 1029", difficulty: "Medium", pattern: "sort by cost difference", scenario: "Exactly half-half split with minimum cost", companies: "Bloomberg, Amazon",
+    question: "<p><code>2n</code> people, <code>costs[i] = [aCost, bCost]</code>. Exactly n per city A, n per city B. Minimum total cost.</p>",
+    example: "Input: costs = [[10,20],[30,200],[400,50],[30,20]]\nOutput: 110\nWhy: A: 10 + 30, B: 50 + 20",
+    approach: "<ol><li>Ellarayum B-ku anuppina maadhiri start panni, A-ku move panna extra <code>a - b</code>. Andha extra chinnadha irukkura n peru-a A-ku anuppu.</li><li>So <code>a - b</code> ascending sort; first n → A, meedhi → B.</li><li><b>Dry run:</b> diffs -10, -170, 350, 10. Sorted: [30,200](-170), [10,20](-10), [30,20](10), [400,50](350). A: 30 + 10, B: 20 + 50 = 110.</li></ol>",
+    code: `int twoCitySchedCost(int[][] costs) {
+    Arrays.sort(costs, (x, y) -> Integer.compare(x[0] - x[1], y[0] - y[1])); // A-ku save adhigam first
+    int n = costs.length / 2, total = 0;
+    for (int i = 0; i < costs.length; i++) total += i < n ? costs[i][0] : costs[i][1];
+    return total;
+}`,
+    time: "O(n log n)", space: "O(log n)",
+  },
