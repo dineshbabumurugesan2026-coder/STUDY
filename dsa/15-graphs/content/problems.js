@@ -474,4 +474,3 @@ int find(int[] parent, int x) {
     time: "O(n * α(n))", space: "O(n)",
     followUp: "Redundant Connection II (LC 685, Hard): directed version, indegree 2 node case separate-a handle pannanum.",
   },
-]);

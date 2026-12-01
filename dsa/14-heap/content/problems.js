@@ -368,4 +368,3 @@ long dist(int[] p) { return (long) p[0] * p[0] + (long) p[1] * p[1]; }`,
     time: "O(T log 26) = O(T), T = answer", space: "O(26)",
     followUp: "Formula version sollunga: (maxFreq - 1) * (n + 1) + maxCount, tasks.length kooda max.",
   },
-]);
