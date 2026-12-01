@@ -87,3 +87,179 @@ Arrays.sort(points, Comparator.comparingInt(a -&gt; a[1]));</code></pre>` },
     { q: "Greedy problem-a interview-la 30 second-la eppadi explain pannuvinga?", level: "Easy",
       a: `<p>\"Brute force-na ella subsets / orders try pannanum, exponential. Aana inga oru greedy choice irukku: <i>[sort key]</i>-la sort panni ovvoru step-la <i>[choice]</i> edukkalam. Yen correct-na, optimal answer-la vera choice irundhaa adha idhoda swap panna answer worse aagadhu. Sort O(n log n), scan O(n), extra space O(1) or heap O(n). Edge cases: empty, touching intervals, duplicates, overflow.\"</p>` },
   ],
+  gfg: [
+    {
+      no: 1, title: "Activity Selection", source: "GFG: Activity Selection", difficulty: "Easy", pattern: "sort by end", scenario: "Maximum non-overlapping intervals select pannanum", mustDo: true, companies: "Amazon, Flipkart, Microsoft",
+      question: "<p><code>start[]</code> and <code>finish[]</code> kudupaanga. Oru aal ore time-la oru activity dhaan pannalam. Maximum evlo activities pannalam? Next activity-oda start, previous finish-a vida <b>strictly periya</b>-va irukkanum.</p>",
+      example: "Input: start = [1,3,0,5,8,5], finish = [2,4,6,7,9,9]\nOutput: 4\nWhy: (1,2), (3,4), (5,7), (8,9)",
+      approach: "<ol><li>Brute force: ella subsets check, O(2^n).</li><li>Greedy: finish time-la sort. Seekiram mudiyura activity-a eduthaa meedhi time maximum.</li><li><code>lastEnd = -1</code>. Ovvoru activity-kum <code>start &gt; lastEnd</code> aana count++, <code>lastEnd = finish</code>.</li><li>Dry run: sorted (1,2),(3,4),(0,6),(5,7),(8,9),(5,9). lastEnd -1→2→4, (0,6) skip, 4→7, 7→9. Count 4.</li></ol>",
+      code: `int activitySelection(int[] start, int[] finish) {
+    int n = start.length;
+    Integer[] idx = new Integer[n];
+    for (int i = 0; i < n; i++) idx[i] = i;
+    // finish time-la sort pannrom
+    Arrays.sort(idx, (a, b) -> Integer.compare(finish[a], finish[b]));
+    int count = 0, lastEnd = -1;
+    for (int i : idx) {
+        if (start[i] > lastEnd) { // clash illa, eduthukko
+            count++;
+            lastEnd = finish[i];
+        }
+    }
+    return count;
+}`,
+      time: "O(n log n)", space: "O(n)",
+      followUp: "Weighted activity (ovvoru activity-kum profit) na greedy fail: sort by end + binary search + DP (Weighted Job Scheduling).",
+    },
+    {
+      no: 2, title: "N meetings in one room", source: "GFG: N meetings in one room", difficulty: "Easy", pattern: "sort by end", scenario: "Selected meetings-oda order-um venum", mustDo: true, companies: "Amazon, Microsoft, Flipkart",
+      question: "<p>Oru meeting room, N meetings (<code>S[i]</code>, <code>F[i]</code>). Maximum meetings nadathanum; edhu edhu nadakkum nu 1-based index list return pannunga (finish order-la). Same finish-na chinna index first.</p>",
+      example: "Input: S = [1,3,0,5,8,5], F = [2,4,6,7,9,9]\nOutput: [1,2,4,5]",
+      approach: "<ol><li>Activity selection adhe; ippo count-ku badhila index store pannrom.</li><li>Sort (finish, index). Tie-la index chinnadhu first: stable answer.</li><li><code>S[i] &gt; lastEnd</code> aana list-la <code>i + 1</code> add.</li></ol>",
+      code: `List<Integer> maxMeetings(int[] S, int[] F) {
+    int n = S.length;
+    Integer[] idx = new Integer[n];
+    for (int i = 0; i < n; i++) idx[i] = i;
+    Arrays.sort(idx, (a, b) -> F[a] != F[b] ? Integer.compare(F[a], F[b]) : Integer.compare(a, b));
+    List<Integer> res = new ArrayList<>();
+    int lastEnd = -1;
+    for (int i : idx) {
+        if (S[i] > lastEnd) {
+            res.add(i + 1); // 1-based index
+            lastEnd = F[i];
+        }
+    }
+    return res;
+}`,
+      time: "O(n log n)", space: "O(n)",
+    },
+    {
+      no: 3, title: "Minimum number of Coins", source: "GFG: Minimum number of Coins", difficulty: "Easy", pattern: "largest first", scenario: "Canonical coin system-la greedy", companies: "Paytm, Amazon",
+      question: "<p>Indian currency {1, 2, 5, 10, 20, 50, 100, 200, 500, 2000} unlimited-a irukku. Value <code>N</code>-a minimum notes/coins-la kudukkanum; use panna denominations-a descending order-la return pannunga.</p>",
+      example: "Input: N = 43\nOutput: [20, 20, 2, 1]",
+      approach: "<ol><li>Periya denomination-la irundhu start. <code>N &gt;= coin</code> irukkura varaikkum adha eduthu N-la kazhikkalam.</li><li>Indha set canonical, adhanala greedy optimal. {1,3,4} maadhiri set-la DP venum (interview-la idha sollunga).</li><li>Dry run 43: 20 → 23, 20 → 3, 2 → 1, 1 → 0.</li></ol>",
+      code: `List<Integer> minPartition(int N) {
+    int[] coins = {2000, 500, 200, 100, 50, 20, 10, 5, 2, 1};
+    List<Integer> res = new ArrayList<>();
+    for (int c : coins) {
+        while (N >= c) { // indha coin evlo mudiyumo avlo
+            res.add(c);
+            N -= c;
+        }
+    }
+    return res;
+}`,
+      time: "O(N / smallest) worst, practically O(answer)", space: "O(1) extra",
+      followUp: "Arbitrary coins-na? DP: dp[x] = min(dp[x - c] + 1), O(N·k).",
+    },
+    {
+      no: 4, title: "Maximize Toys", source: "GFG: Maximize Toys", difficulty: "Easy", pattern: "cheapest first", scenario: "Budget-kulla maximum items", 
+      question: "<p>Toys-oda prices <code>arr[]</code>, budget <code>K</code>. Maximum evlo toys vaangalam?</p>",
+      example: "Input: arr = [1,12,5,111,200,1000,10], K = 50\nOutput: 4\nWhy: 1 + 5 + 10 + 12 = 28 <= 50",
+      approach: "<ol><li>Count maximize pannanum, so cheapest toys first. Sort ascending.</li><li>Running sum <code>K</code>-a thaandura varaikkum count++.</li><li>Exchange: costly toy-a cheap toy-oda replace panna budget kammi aagum, count maaradhu.</li></ol>",
+      code: `int toyCount(int[] arr, int K) {
+    Arrays.sort(arr);
+    long spent = 0;
+    int count = 0;
+    for (int p : arr) {
+        if (spent + p > K) break; // budget thaandudhu
+        spent += p;
+        count++;
+    }
+    return count;
+}`,
+      time: "O(n log n)", space: "O(1)",
+    },
+    {
+      no: 5, title: "Shop in Candy Store", source: "GFG: Shop in Candy Store", difficulty: "Easy", pattern: "two ends greedy", scenario: "Buy one, get K free offer", companies: "Microsoft",
+      question: "<p>N candies, prices <code>candies[]</code>. Ovvoru candy vaangum podhu, K vera candies free-a edukkalam. Ella candies-um vaanga <b>minimum</b> and <b>maximum</b> cost enna?</p>",
+      example: "Input: candies = [3,2,1,4], K = 2\nOutput: [3, 7]\nWhy: min: 1 vaangu (3,4 free), 2 vaangu = 3. max: 4 vaangu (1,2 free), 3 vaangu = 7.",
+      approach: "<ol><li>Sort. Min-ku: left-la irundhu cheapest vaangu, right end-la irundhu K costly free. <code>i++</code>, <code>j -= K</code>.</li><li>Max-ku: right-la irundhu costliest vaangu, left-la irundhu K cheap free.</li><li><code>i &lt;= j</code> irukkura varaikkum loop.</li></ol>",
+      code: `int[] candyStore(int[] candies, int K) {
+    int[] a = candies.clone();
+    Arrays.sort(a);
+    int n = a.length;
+    int minCost = 0;
+    for (int i = 0, j = n - 1; i <= j; i++, j -= K) minCost += a[i]; // cheap vaangu, costly free
+    int maxCost = 0;
+    for (int i = 0, j = n - 1; i <= j; j--, i += K) maxCost += a[j]; // costly vaangu, cheap free
+    return new int[]{minCost, maxCost};
+}`,
+      time: "O(n log n)", space: "O(n)",
+    },
+    {
+      no: 6, title: "Minimum Cost of ropes", source: "GFG: Minimum Cost of ropes", difficulty: "Easy", pattern: "min-heap greedy", scenario: "Rendu chinnadha merge pannu (Huffman style)", mustDo: true, companies: "Amazon, Google, Microsoft",
+      question: "<p>N ropes-oda lengths. Rendu ropes join panna cost = rendoda length sum. Ella ropes-ayum ore rope-a join panna minimum total cost?</p>",
+      example: "Input: arr = [4,3,2,6]\nOutput: 29\nWhy: 2+3=5, 4+5=9, 6+9=15; 5+9+15 = 29",
+      approach: "<ol><li>Mudhalla join panna rope-oda length aduthaduthu ella join-layum thirumba add aagum. Adhanala chinna ropes-a first join pannanum.</li><li>Min-heap: rendu smallest poll, sum cost-la add, sum-a thirumba push.</li><li>Heap size 1 aagura varaikkum. Sum overflow aagalam, <code>long</code>.</li></ol>",
+      code: `long minCost(long[] arr) {
+    PriorityQueue<Long> pq = new PriorityQueue<>();
+    for (long x : arr) pq.add(x);
+    long cost = 0;
+    while (pq.size() > 1) {
+        long a = pq.poll(), b = pq.poll(); // rendu chinna ropes
+        cost += a + b;
+        pq.add(a + b);
+    }
+    return cost;
+}`,
+      time: "O(n log n)", space: "O(n)",
+    },
+    {
+      no: 7, title: "Chocolate Distribution Problem", source: "GFG: Chocolate Distribution Problem", difficulty: "Easy", pattern: "sort + fixed window", scenario: "Max - min difference minimize", companies: "Flipkart",
+      question: "<p>N packets-la chocolates <code>a[]</code>. M students-ku ovvoruthanukkum oru packet. Kudutha packets-la max - min minimum-a irukkanum. Adha return pannunga.</p>",
+      example: "Input: a = [3,4,1,9,56,7,9,12], M = 5\nOutput: 6\nWhy: sorted [1,3,4,7,9,9,12,56], window [3,4,7,9,9] -> 9 - 3",
+      approach: "<ol><li>Sort pannina, best M packets kandippa <b>continuous</b> window-a irukkum (naduvula oru value-a skip panna difference kurayadhu).</li><li>Size M window ellathayum paarunga: <code>a[i + M - 1] - a[i]</code>, min edunga.</li></ol>",
+      code: `int findMinDiff(int[] a, int M) {
+    if (M == 0 || a.length == 0) return 0;
+    int[] b = a.clone();
+    Arrays.sort(b);
+    int best = Integer.MAX_VALUE;
+    for (int i = 0; i + M - 1 < b.length; i++) {
+        best = Math.min(best, b[i + M - 1] - b[i]); // window max - min
+    }
+    return best;
+}`,
+      time: "O(n log n)", space: "O(n)",
+    },
+    {
+      no: 8, title: "Largest number possible", source: "GFG: Largest number possible", difficulty: "Easy", pattern: "digit greedy", scenario: "Digits sum fixed, number maximize", companies: "Amazon",
+      question: "<p>N digits and digit sum S kudupaanga. Adha satisfy pannura <b>largest</b> N-digit number return pannunga; mudiyalana \"-1\".</p>",
+      example: "Input: N = 2, S = 9\nOutput: 90\nInput: N = 3, S = 20\nOutput: 992",
+      approach: "<ol><li>S &gt; 9·N aana impossible. S == 0 aana N == 1-ku mattum \"0\" (illana leading zero), else \"-1\".</li><li>Left-la irundhu ovvoru position-layum <code>min(9, S)</code> podunga, S kurainjidum. Left digit periyadhaa irundha number periyadhu.</li></ol>",
+      code: `String findLargest(int N, int S) {
+    if (S == 0) return N == 1 ? "0" : "-1";
+    if (S > 9 * N) return "-1";
+    StringBuilder sb = new StringBuilder();
+    for (int i = 0; i < N; i++) {
+        int d = Math.min(9, S); // mudinja alavu periya digit
+        sb.append(d);
+        S -= d;
+    }
+    return sb.toString();
+}`,
+      time: "O(N)", space: "O(N)",
+    },
+    {
+      no: 9, title: "Fractional Knapsack", source: "GFG: Fractional Knapsack", difficulty: "Medium", pattern: "sort by ratio", scenario: "Items-a udaikkalam", mustDo: true, companies: "Amazon, Microsoft, Flipkart",
+      question: "<p><code>val[]</code>, <code>wt[]</code>, bag capacity W. Item-a fraction-a edukkalam. Maximum total value enna?</p>",
+      example: "Input: val = [60,100,120], wt = [10,20,30], W = 50\nOutput: 240.0\nWhy: 60 + 100 + (20/30)·120 = 240",
+      approach: "<ol><li>Value/weight ratio descending sort: per kg best item first.</li><li>Full-a podhum na full edu, W kurai. Illana meedhi W alavu fraction edu, break.</li><li>Ratio compare panna division badhila cross multiply (<code>val[a]·wt[b]</code>) safe, long use.</li></ol>",
+      code: `double fractionalKnapsack(int[] val, int[] wt, int W) {
+    int n = val.length;
+    Integer[] idx = new Integer[n];
+    for (int i = 0; i < n; i++) idx[i] = i;
+    // ratio descending: val[a]/wt[a] > val[b]/wt[b]
+    Arrays.sort(idx, (a, b) -> Long.compare((long) val[b] * wt[a], (long) val[a] * wt[b]));
+    double total = 0;
+    int cap = W;
+    for (int i : idx) {
+        if (cap == 0) break;
+        if (wt[i] <= cap) { total += val[i]; cap -= wt[i]; }
+        else { total += (double) val[i] * cap / wt[i]; cap = 0; } // fraction
+    }
+    return total;
+}`,
+      time: "O(n log n)", space: "O(n)",
+      followUp: "0/1 version-na greedy fail, DP O(n·W).",
+    },

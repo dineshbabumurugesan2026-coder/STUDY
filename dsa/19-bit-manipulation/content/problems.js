@@ -165,7 +165,7 @@ int toggleBit(int x, int i) { return x ^ (1 << i); }`,
     no: 14, title: "Single Number II", source: "LeetCode 137", difficulty: "Medium", pattern: "bit counting mod 3 / ones-twos state", scenario: "Ellam 3 thadava, onnu mattum oru thadava", mustDo: true, companies: "Google, Amazon",
     question: "<p>Array-la ovvoru element-um exactly 3 thadava varum, oru element mattum oru thadava. Adha O(n) time, O(1) space-la kandupidi.</p>",
     example: "Input: nums = [0,1,0,1,0,1,99]\nOutput: 99",
-    approach: "<ol><li>XOR inga work aagaadhu: a^a^a = a, cancel aagaadhu.</li><li><b>Idea 1 (bit count):</b> ovvoru bit position-kum (0..31) ethana numbers-la adhu 1 nu count pannu. 3 thadava vara numbers contribute pannradhu 3-oda multiple. So <code>count % 3</code> = single number-oda andha bit. O(32n).</li><li><b>Idea 2 (ones/twos):</b> <code>ones</code> = 1 thadava (mod 3) paatha bits, <code>twos</code> = 2 thadava paatha bits. Puthu x varumbodhu: <code>ones = (ones ^ x) &amp; ~twos</code>, <code>twos = (twos ^ x) &amp; ~ones</code>. 3-vadhu thadava vandha rendulayum clear aagidum.</li><li>Dry run [2,2,3,2] (2=10, 3=11): x=2: ones=10, twos=00. x=2: ones=00, twos=10. x=3: ones=(00^11)&amp;~10=01, twos=(10^11)&amp;~01=00. x=2: ones=(01^10)&amp;~00=11, twos=(00^10)&amp;~11=00... wait, adhu 3-vadhu 2, so: ones=11 then twos=(00^10)&amp;~11=00; aanaa bit1 ippo 3 thadava paathachu, ones-la irukkaadhu nu expect pannrom. Indha ordering subtle-aa irukkradhaala interview-la <b>bit count version</b> dhaan explain panna easy; adha code-la kuduthirukken. Negative numbers-kum work aagum, bit 31 kooda count aagum.</li></ol>",
+    approach: "<ol><li>XOR inga work aagaadhu: a^a^a = a, cancel aagaadhu.</li><li><b>Idea 1 (bit count):</b> ovvoru bit position-kum (0..31) ethana numbers-la adhu 1 nu count pannu. 3 thadava vara numbers contribute pannradhu 3-oda multiple. So <code>count % 3</code> = single number-oda andha bit. O(32n).</li><li><b>Idea 2 (ones/twos):</b> <code>ones</code> = 1 thadava (mod 3) paatha bits, <code>twos</code> = 2 thadava paatha bits. Puthu x varumbodhu: <code>ones = (ones ^ x) &amp; ~twos</code>, <code>twos = (twos ^ x) &amp; ~ones</code>. 3-vadhu thadava vandha rendulayum clear aagidum.</li><li>Dry run ones/twos [2,2,3,2] (2=10, 3=11): x=2: ones=10, twos=00. x=2: ones=00, twos=10. x=3: ones=(00^11)&amp;~10=01, twos=(10^11)&amp;~01=00 (bit1 3 thadava aachu, rendulayum clear). x=2: ones=(01^10)&amp;~00=11, twos=(00^10)&amp;~11=00. Final ones=11=3. Correct.</li><li>Interview-la <b>bit count version</b> explain panna easy; ones/twos O(n) with less constant. Rendum code-la irukku. Negative numbers-kum work aagum, bit 31 kooda count aagum.</li></ol>",
     code: `int singleNumberII(int[] nums) {
     int res = 0;
     for (int bit = 0; bit < 32; bit++) {
@@ -174,6 +174,14 @@ int toggleBit(int x, int i) { return x ^ (1 << i); }`,
         if (count % 3 != 0) res |= (1 << bit);       // single number-oda bit
     }
     return res;
+}
+int singleNumberIIStates(int[] nums) {
+    int ones = 0, twos = 0;
+    for (int x : nums) {
+        ones = (ones ^ x) & ~twos; // 1 thadava (mod 3) paatha bits
+        twos = (twos ^ x) & ~ones; // 2 thadava paatha bits
+    }
+    return ones;
 }`,
     time: "O(32 · n) = O(n)", space: "O(1)",
     followUp: "Ellam k thadava, single oru thadava na? <code>count % k</code>. Same code, 3-ku badhila k.",

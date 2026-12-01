@@ -581,3 +581,218 @@ long dist(int[] p) { return (long) p[0] * p[0] + (long) p[1] * p[1]; }`,
     time: "O((V + E) log V)", space: "O(V + E)",
     followUp: "Negative weights irundha Dijkstra fail aagum: Bellman-Ford. Path with Minimum Effort (LeetCode 1631) same template.",
   },
+  {
+    no: 25, title: "Find Median from Data Stream", source: "LeetCode 295", difficulty: "Hard", pattern: "two heaps (max-heap low half, min-heap high half)", scenario: "Stream-la running median venum", mustDo: true, companies: "Amazon, Google, Microsoft, Facebook, Uber",
+    question: "<p><code>MedianFinder</code> class: <code>addNum(num)</code> stream-la number add pannum, <code>findMedian()</code> ippo varaikum irukura numbers-oda median return pannum (even count na naduvula rendu-oda average).</p>",
+    example: "addNum(1), addNum(2), findMedian() -> 1.5, addNum(3), findMedian() -> 2.0",
+    approach: "<ol><li><b>Brute force:</b> sorted list maintain panni insert: O(n) per add (shift). Illana ovvoru findMedian-kum sort: O(n log n).</li><li><b>Two heaps:</b> <code>low</code> = max-heap (chinna half), <code>high</code> = min-heap (periya half). low top and high top dhaan naduvula irukura rendu values.</li><li><b>Invariant:</b> low size == high size, illana low oru element adhigam. Ellaa low values &lt;= ellaa high values.</li><li>Add: first low-la podu, low top-a high-ku move (order correct aagum), high size adhigam aana high top-a low-ku thirumba move.</li><li><b>Dry run:</b> add 1: low {1}. add 2: low {2,1} -> 2 high-ku -> low {1}, high {2}: median (1+2)/2 = 1.5. add 3: low {3,1} -> 3 high-ku -> high {2,3} bigger -> 2 low-ku -> low {2,1}, high {3}: median 2.</li><li>Analogy: class-la uyaram order; kuttai pasanga oru line (uyaramaanavan munnaadi), uyaramaana pasanga innoru line (kuttaiyaanavan munnaadi); rendu line front-la median.</li></ol>",
+    code: `static class MedianFinder {
+    private final PriorityQueue<Integer> low = new PriorityQueue<>(Collections.reverseOrder()); // max-heap
+    private final PriorityQueue<Integer> high = new PriorityQueue<>();                         // min-heap
+    void addNum(int num) {
+        low.offer(num);
+        high.offer(low.poll());                 // low-oda periya value high-ku
+        if (high.size() > low.size()) low.offer(high.poll()); // size balance
+    }
+    double findMedian() {
+        if (low.size() > high.size()) return low.peek();
+        return ((long) low.peek() + high.peek()) / 2.0;       // overflow safe
+    }
+}`,
+    time: "addNum O(log n), findMedian O(1)", space: "O(n)",
+    followUp: "Ellaa numbers 0..100 range-la irundha? Count array 101 size, O(100) median. 99% range-la irundha count array + outside-ku counters.",
+  },
+  {
+    no: 26, title: "Merge k Sorted Lists", source: "LeetCode 23", difficulty: "Hard", pattern: "K-way merge (min-heap of heads)", scenario: "K sorted lists-a onna merge pannanum", mustDo: true, companies: "Amazon, Google, Microsoft, Facebook, Flipkart",
+    question: "<p>k sorted linked lists array-a kudupaanga. Ellaathayum onna merge panni oru sorted linked list return pannanum.</p>",
+    example: "Input: lists = [[1,4,5],[1,3,4],[2,6]]\nOutput: [1,1,2,3,4,4,5,6]",
+    approach: "<ol><li><b>Brute force:</b> ellaa values-um array-la potu sort, list build: O(N log N). Illana list-a ondonna merge: O(N * k).</li><li><b>Optimal:</b> ovvoru list-oda <b>head</b>-a min-heap-la podu (size k). Poll = global smallest. Adha result-la attach panni, adhoda <code>next</code>-a heap-la push.</li><li>Dummy node use panna head handle easy.</li><li><b>Dry run:</b> heap {1a,1b,2}. poll 1a push 4a. poll 1b push 3b. poll 2 push 6. poll 3 push 4b. poll 4a push 5 ... -> 1,1,2,3,4,4,5,6.</li><li>Edge: empty array, null lists skip pannanum.</li><li>Analogy: k queues bus stop-la; ovvoru queue front-la irukuravangala mattum paathu, chinna token number-a first anuppurom.</li></ol>",
+    code: `ListNode mergeKLists(ListNode[] lists) {
+    PriorityQueue<ListNode> pq = new PriorityQueue<>((a, b) -> Integer.compare(a.val, b.val));
+    for (ListNode head : lists) if (head != null) pq.offer(head); // null skip
+    ListNode dummy = new ListNode(0), tail = dummy;
+    while (!pq.isEmpty()) {
+        ListNode node = pq.poll();             // global smallest
+        tail.next = node;
+        tail = node;
+        if (node.next != null) pq.offer(node.next); // adhe list-oda adutha node
+    }
+    return dummy.next;
+}`,
+    time: "O(N log k), N = total nodes", space: "O(k)",
+    followUp: "Heap illama divide and conquer: lists-a pair-pair-a merge (merge sort maadhiri), adhuvum O(N log k), extra space O(1) iterative-a.",
+  },
+  {
+    no: 27, title: "Sliding Window Maximum (heap version)", source: "LeetCode 239", difficulty: "Hard", pattern: "max-heap with lazy deletion by index", scenario: "Window move aagumbodhu max venum, pazhaya elements expire aagum", mustDo: true, companies: "Amazon, Google, Microsoft",
+    question: "<p><code>nums</code> array and window size <code>k</code>. Window left-la irundhu right-ku ovvoru step-a move aagum. Ovvoru window-oda <b>maximum</b> return pannanum.</p>",
+    example: "Input: nums = [1,3,-1,-3,5,3,6,7], k = 3\nOutput: [3,3,5,5,6,7]",
+    approach: "<ol><li><b>Brute force:</b> ovvoru window-kum k elements scan: O(n*k).</li><li><b>Heap:</b> max-heap of <code>[value, index]</code>. Window max = heap top, aana top window-ku veliya (index &lt;= i-k) irundha adha <b>lazy-a</b> poll pannrom; ulla irukura top varaikum.</li><li>Middle-la irukura expired elements-a remove panna vendaam; top-la vandha mattum thookuvom. Idhu dhaan lazy deletion.</li><li><b>Dry run</b> k=3: i=2 heap {3@1,1@0,-1@2} -> 3. i=3 push -3, top 3@1 valid -> 3. i=4 push 5 -> 5. i=5 -> 5. i=6 push 6 -> 6. i=7 push 7 -> 7.</li><li>Optimal O(n): monotonic deque (Sliding Window topic). Interview-la heap solution sonna, \"deque-la O(n) pannalaam\" nu sollunga.</li></ol>",
+    code: `int[] maxSlidingWindow(int[] nums, int k) {
+    int n = nums.length;
+    int[] ans = new int[n - k + 1];
+    PriorityQueue<int[]> maxHeap = new PriorityQueue<>((a, b) -> b[0] != a[0] ? Integer.compare(b[0], a[0]) : Integer.compare(b[1], a[1]));
+    for (int i = 0; i < n; i++) {
+        maxHeap.offer(new int[]{nums[i], i});
+        if (i >= k - 1) {
+            while (maxHeap.peek()[1] <= i - k) maxHeap.poll(); // window veliya irukura top thookidu
+            ans[i - k + 1] = maxHeap.peek()[0];
+        }
+    }
+    return ans;
+}`,
+    time: "O(n log n)", space: "O(n)",
+    followUp: "Monotonic decreasing deque-la O(n) time, O(k) space.",
+  },
+  {
+    no: 28, title: "IPO", source: "LeetCode 502", difficulty: "Hard", pattern: "two heaps: locked (min capital) + available (max profit)", scenario: "Resource unlock aaga aaga best option pick pannanum", mustDo: true, companies: "Amazon, Google",
+    question: "<p>n projects: <code>profits[i]</code>, <code>capital[i]</code> (start panna venum minimum capital). Starting capital <code>w</code>, at most <code>k</code> projects. Project mudinjaa profit capital-la add aagum. Final maximum capital return pannanum.</p>",
+    example: "Input: k = 2, w = 0, profits = [1,2,3], capital = [0,1,1]\nOutput: 4\nWhy: w=0 -> project 0 (profit 1), w=1 -> project 2 (profit 3), w=4",
+    approach: "<ol><li><b>Brute force:</b> ovvoru round-um ellaa projects scan panni affordable-la max profit: O(k*n).</li><li><b>Two heaps:</b> <code>locked</code> = min-heap by capital (innum afford panna mudiyaadhavai). <code>available</code> = max-heap of profits.</li><li>Ovvoru round: locked top capital &lt;= w varaikum available-ku move. Available empty na stop. Illana max profit edu, <code>w += profit</code>.</li><li><b>Dry run:</b> w=0: unlock (0,1) -> avail {1}. take 1, w=1. unlock (1,2),(1,3) -> avail {3,2}. take 3, w=4. k mudinjadhu.</li><li>Analogy: savings increase aaga aaga periya business ideas unlock aagum; unlock aanadhula best profit idea-va first pannrom.</li></ol>",
+    code: `int findMaximizedCapital(int k, int w, int[] profits, int[] capital) {
+    int n = profits.length;
+    PriorityQueue<int[]> locked = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0])); // [capital, profit]
+    PriorityQueue<Integer> available = new PriorityQueue<>(Collections.reverseOrder());
+    for (int i = 0; i < n; i++) locked.offer(new int[]{capital[i], profits[i]});
+    while (k-- > 0) {
+        while (!locked.isEmpty() && locked.peek()[0] <= w) available.offer(locked.poll()[1]); // unlock
+        if (available.isEmpty()) break;          // edhuvum afford panna mudiyaadhu
+        w += available.poll();                   // best profit
+    }
+    return w;
+}`,
+    time: "O(n log n + k log n)", space: "O(n)",
+  },
+  {
+    no: 29, title: "Sliding Window Median", source: "LeetCode 480", difficulty: "Hard", pattern: "two heaps + removal on window slide", scenario: "Two heaps-la element-a remove kooda pannanum", companies: "Google, Amazon, Facebook",
+    question: "<p><code>nums</code> and window size <code>k</code>. Ovvoru window-oda median-a double array-a return pannanum.</p>",
+    example: "Input: nums = [1,3,-1,-3,5,3,6,7], k = 3\nOutput: [1,-1,-1,3,5,6]",
+    approach: "<ol><li><b>Brute force:</b> ovvoru window-um sort: O(n * k log k).</li><li><b>Two heaps</b> (Median from Data Stream maadhiri): <code>low</code> max-heap, <code>high</code> min-heap. Window slide aagumbodhu outgoing element-a adhu irukura heap-la irundhu remove pannanum, apram rebalance.</li><li>Outgoing <code>&lt;= low.peek()</code> na low-la irukku, illana high-la.</li><li><code>PriorityQueue.remove(Object)</code> O(k). Simple-a explain panna idhu podhum; follow-up-la lazy deletion (HashMap of to-delete counts) sollunga, adhu O(log k).</li><li>Median-ku <code>long</code> cast: <code>Integer.MAX_VALUE</code> rendu add panna overflow.</li><li><b>Dry run:</b> [1,3,-1] -> low {1,-1}, high {3} -> 1. Remove 1, add -3 -> low {-1,-3}, high {3} -> -1.</li></ol>",
+    code: `double[] medianSlidingWindow(int[] nums, int k) {
+    PriorityQueue<Integer> low = new PriorityQueue<>(Collections.reverseOrder());
+    PriorityQueue<Integer> high = new PriorityQueue<>();
+    double[] ans = new double[nums.length - k + 1];
+    for (int i = 0; i < nums.length; i++) {
+        low.offer(nums[i]);
+        high.offer(low.poll());
+        if (high.size() > low.size()) low.offer(high.poll());
+        if (i >= k) {                                  // window veliya pona element remove
+            int out = nums[i - k];
+            if (out <= low.peek()) low.remove(out); else high.remove(out);
+            while (low.size() > high.size() + 1) high.offer(low.poll());   // rebalance
+            while (high.size() > low.size()) low.offer(high.poll());
+        }
+        if (i >= k - 1) {
+            ans[i - k + 1] = (k % 2 == 1) ? low.peek() : ((long) low.peek() + high.peek()) / 2.0;
+        }
+    }
+    return ans;
+}`,
+    time: "O(n * k) with remove(Object); O(n log k) with lazy deletion", space: "O(k)",
+    followUp: "Lazy deletion: delete panna vendiya values HashMap-la count; top-la vandha mattum poll. Illana TreeMap/TreeSet of indices use pannalaam.",
+  },
+  {
+    no: 30, title: "Smallest Range Covering Elements from K Lists", source: "LeetCode 632", difficulty: "Hard", pattern: "K-way merge + track current max", scenario: "Ovvoru list-la irundhum oru element irukura chinna window", mustDo: true, companies: "Google, Amazon, Microsoft",
+    question: "<p>k sorted integer lists. Ovvoru list-la irundhum at least oru number irukura <b>smallest range [a, b]</b> return pannanum. Same length na chinna <code>a</code>.</p>",
+    example: "Input: nums = [[4,10,15,24,26],[0,9,12,20],[5,18,22,30]]\nOutput: [20,24]\nWhy: 24 (list1), 20 (list2), 22 (list3) ellaam [20,24] kulla",
+    approach: "<ol><li><b>Brute force:</b> ellaa (a,b) pairs check: romba slow.</li><li><b>Idea:</b> ovvoru list-la irundhum oru pointer. Heap-la k elements (oru list-ku onnu). Range = [heap min, current max].</li><li>Range-a chinnadhakka <b>min</b>-a mattum dhaan move panna mudiyum (max-a kurachaa list miss aagum). Adhanala min-a poll, adhe list-oda adutha element push, max update.</li><li>Edhavadhu oru list mudinjaa stop (appram ellaa list-um cover panna mudiyaadhu).</li><li><b>Dry run:</b> start {4,0,5} max 5 -> range [0,5]. poll 0 push 9 -> [4,9]. poll 4 push 10 -> [5,10]. poll 5 push 18 -> [9,18] ... eventually {20,24,22} -> [20,24] size 4 = best.</li></ol>",
+    code: `int[] smallestRange(List<List<Integer>> nums) {
+    PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0])); // [val, row, col]
+    int max = Integer.MIN_VALUE;
+    for (int r = 0; r < nums.size(); r++) {
+        int v = nums.get(r).get(0);
+        pq.offer(new int[]{v, r, 0});
+        max = Math.max(max, v);
+    }
+    int start = 0, end = Integer.MAX_VALUE;
+    while (true) {
+        int[] cur = pq.poll();                       // current min
+        if ((long) max - cur[0] < (long) end - start) { start = cur[0]; end = max; }
+        int r = cur[1], c = cur[2] + 1;
+        if (c == nums.get(r).size()) break;          // oru list mudinjadhu
+        int v = nums.get(r).get(c);
+        pq.offer(new int[]{v, r, c});
+        max = Math.max(max, v);
+    }
+    return new int[]{start, end};
+}`,
+    time: "O(N log k), N = total elements", space: "O(k)",
+  },
+  {
+    no: 31, title: "Minimum Cost to Hire K Workers", source: "LeetCode 857", difficulty: "Hard", pattern: "sort by ratio + max-heap of quality", scenario: "Oru key fix panni, matha key-la top-k sum minimize pannanum", companies: "Google, Amazon",
+    question: "<p>n workers: <code>quality[i]</code>, <code>wage[i]</code> (minimum expected). Exactly k workers hire pannanum. Rules: ovvoruthar pay-um avanga quality-ku proportional, and pay &gt;= avanga minimum wage. Minimum total cost return pannanum.</p>",
+    example: "Input: quality = [10,20,5], wage = [70,50,30], k = 2\nOutput: 105.0\nWhy: worker 0 and 2: ratio 7 -> pay 70 + 35 = 105",
+    approach: "<ol><li><b>Key insight:</b> group-la ellaarukkum same rate (per quality). Rate = group-la max <code>wage/quality</code> ratio irukanum (illana avan minimum wage kidaikaadhu). Cost = rate x sum(quality).</li><li>Workers-a ratio ascending sort. Index i-a <b>captain</b> (max ratio) aa eduthaa, munnaadi irukuravangala-la <b>smallest quality k</b> venum.</li><li>Max-heap of quality + running sum; size k thaandina periya quality-a poll.</li><li><b>Dry run:</b> ratios: w2=6 (q5), w0=7 (q10), w1=2.5 (q20) -> sorted: w1 2.5, w2 6, w0 7. i=w2: heap {20,5} sum 25 x 6 = 150. i=w0: push 10, poll 20 -> sum 15 x 7 = 105. Min 105.</li></ol>",
+    code: `double mincostToHireWorkers(int[] quality, int[] wage, int k) {
+    int n = quality.length;
+    Integer[] idx = new Integer[n];
+    for (int i = 0; i < n; i++) idx[i] = i;
+    Arrays.sort(idx, (a, b) -> Double.compare((double) wage[a] / quality[a], (double) wage[b] / quality[b]));
+    PriorityQueue<Integer> maxHeap = new PriorityQueue<>(Collections.reverseOrder()); // qualities
+    long sumQ = 0;
+    double best = Double.MAX_VALUE;
+    for (int id : idx) {
+        maxHeap.offer(quality[id]);
+        sumQ += quality[id];
+        if (maxHeap.size() > k) sumQ -= maxHeap.poll();   // periya quality thookidu
+        if (maxHeap.size() == k) best = Math.min(best, sumQ * ((double) wage[id] / quality[id]));
+    }
+    return best;
+}`,
+    time: "O(n log n)", space: "O(n)",
+  },
+  {
+    no: 32, title: "Minimum Number of Refueling Stops", source: "LeetCode 871", difficulty: "Hard", pattern: "greedy max-heap of passed options (retroactive choice)", scenario: "Pass panna options-la best-a late-a choose pannanum", companies: "Google, Amazon",
+    question: "<p>Car <code>target</code> miles poganum, starting fuel <code>startFuel</code> (1 mile = 1 litre). <code>stations[i] = [position, fuel]</code> sorted. Minimum evlo stops-la target reach pannalaam? Mudiyalana -1.</p>",
+    example: "Input: target = 100, startFuel = 10, stations = [[10,60],[20,30],[30,30],[60,40]]\nOutput: 2\nWhy: 10-la 60 eduthu (70 reach), 60-la 40 eduthu 110 -> target",
+    approach: "<ol><li><b>DP:</b> dp[i] = i stops-la max reach: O(n^2).</li><li><b>Greedy heap:</b> drive pannumbodhu pass panna stations fuel-a max-heap-la vechukko (\"edukka mudinjadhu\"). Fuel theerndhaa, pass panna stations-la <b>periya fuel</b>-a <b>pinnaadi poi</b> eduthadha assume pannu: stops++.</li><li>Heap empty and innum reach aagala na -1.</li><li><b>Dry run:</b> reach=10. station 10 reachable -> heap {60}. 20 &gt; 10 -> poll 60, reach 70, stops 1. 20,30,60 reachable -> heap {30,30,40}. 100 &gt; 70 -> poll 40, reach 110, stops 2. Done.</li><li>Analogy: highway-la petrol bunks paathukitte po; tank kaali aana, \"andha periya bunk-la potirukkalaam\" nu adha count pannikko.</li></ol>",
+    code: `int minRefuelStops(int target, int startFuel, int[][] stations) {
+    PriorityQueue<Integer> maxHeap = new PriorityQueue<>(Collections.reverseOrder());
+    long reach = startFuel;
+    int stops = 0, i = 0, n = stations.length;
+    while (reach < target) {
+        while (i < n && stations[i][0] <= reach) maxHeap.offer(stations[i++][1]); // pass panna stations
+        if (maxHeap.isEmpty()) return -1;      // fuel illa, station illa
+        reach += maxHeap.poll();               // best station-la fuel potta maadhiri
+        stops++;
+    }
+    return stops;
+}`,
+    time: "O(n log n)", space: "O(n)",
+  },
+  {
+    no: 33, title: "Trapping Rain Water II", source: "LeetCode 407", difficulty: "Hard", pattern: "min-heap boundary BFS", scenario: "2D grid-la water level boundary-la irundhu ulla poganum", companies: "Google, Amazon, Microsoft",
+    question: "<p><code>m x n</code> height map. Mazhai pinnaadi evlo water trap aagum (total volume) return pannanum.</p>",
+    example: "Input: heightMap = [[1,4,3,1,3,2],[3,2,1,3,2,4],[2,3,3,2,3,1]]\nOutput: 4",
+    approach: "<ol><li>1D version-la left max and right max podhum; 2D-la oru cell-oda water level = adha surround pannra <b>boundary-la lowest wall</b>.</li><li><b>Idea:</b> ellaa border cells-um min-heap-la podu (visited). Eppovum <b>lowest</b> boundary cell-a poll; adhu dhaan water leak aagura point.</li><li>Adhoda unvisited neighbour height &lt; current level na <code>level - height</code> water. Neighbour-a <code>max(level, height)</code> height-oda heap-la push (pudhu boundary).</li><li>Why min first: lowest wall-a vida water uyara mudiyaadhu; adhanala adhu decide pannra level correct.</li><li><b>Dry run</b> (small idea): border min 1; inner cell 1 (row1,col2) surrounding lowest wall 3 -> 2 water; cells 2 -> 1 each -> total 4.</li><li>Analogy: swimming pool-la suthi wall; lowest wall height varaikum dhaan thanni nikkum.</li></ol>",
+    code: `int trapRainWater(int[][] heightMap) {
+    int m = heightMap.length;
+    if (m < 3 || heightMap[0].length < 3) return 0;
+    int n = heightMap[0].length;
+    boolean[][] seen = new boolean[m][n];
+    PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0])); // [height, r, c]
+    for (int r = 0; r < m; r++) {
+        for (int c = 0; c < n; c++) {
+            if (r == 0 || c == 0 || r == m - 1 || c == n - 1) {   // border cells
+                pq.offer(new int[]{heightMap[r][c], r, c});
+                seen[r][c] = true;
+            }
+        }
+    }
+    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+    int water = 0;
+    while (!pq.isEmpty()) {
+        int[] cur = pq.poll();                      // lowest boundary
+        for (int[] d : dirs) {
+            int nr = cur[1] + d[0], nc = cur[2] + d[1];
+            if (nr < 0 || nc < 0 || nr >= m || nc >= n || seen[nr][nc]) continue;
+            seen[nr][nc] = true;
+            water += Math.max(0, cur[0] - heightMap[nr][nc]);  // level-ku keela na water
+            pq.offer(new int[]{Math.max(cur[0], heightMap[nr][nc]), nr, nc});
+        }
+    }
+    return water;
+}`,
+    time: "O(m n log(m n))", space: "O(m n)",
+    followUp: "Swim in Rising Water (LeetCode 778) same min-heap BFS template.",
+  },
+]);

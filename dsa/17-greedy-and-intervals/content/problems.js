@@ -227,3 +227,131 @@ DSAKit.problems([
 }`,
     time: "O(n log n)", space: "O(log n)",
   },
+  {
+    no: 13, title: "Meeting Rooms II", source: "LeetCode 253", difficulty: "Medium", pattern: "sort by start + min-heap of ends / sweep line", scenario: "Minimum rooms = maximum overlap at any time", mustDo: true, companies: "Google, Amazon, Facebook, Microsoft, Uber",
+    question: "<p>Meeting intervals <code>[start, end]</code>. Ellathayum nadathha minimum evlo conference rooms venum nu return pannanum. Oru meeting end aagura same time-la innoru start aana, adhe room use pannalaam.</p>",
+    example: "Input: [[0,30],[5,10],[15,20]]\nOutput: 2",
+    approach: "<ol><li><b>Brute force:</b> ovvoru time point-la evlo meetings running nu count: O(n · range).</li><li><b>Heap way:</b> start-ah sort pannu. Min-heap-la ovvoru busy room-oda end time. Pudhu meeting start &gt;= heap.peek() na andha room free aachu, poll pannu. Apram indha meeting end-a offer pannu. Heap size max = answer.</li><li><b>Sweep line way:</b> starts[] and ends[] separate-a sort. Two pointers: start &lt; end[e] na rooms++, illana oru meeting mudinjiduchu e++. Hospital bed maadhiri: oruthar discharge aanaa dhaan bed free.</li><li><b>Dry run (heap):</b> [0,30]: heap {30}. [5,10]: 5 &lt; 30, heap {10,30} size 2. [15,20]: 15 &gt;= 10 poll, heap {20,30} size 2. Answer 2.</li></ol>",
+    code: `int minMeetingRooms(int[][] intervals) {
+    Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));
+    PriorityQueue<Integer> ends = new PriorityQueue<>(); // busy rooms-oda end time
+    int rooms = 0;
+    for (int[] m : intervals) {
+        if (!ends.isEmpty() && ends.peek() <= m[0]) ends.poll(); // room free aachu, reuse
+        ends.offer(m[1]);
+        rooms = Math.max(rooms, ends.size());
+    }
+    return rooms;
+}
+
+int minMeetingRoomsSweep(int[][] intervals) {
+    int n = intervals.length;
+    int[] starts = new int[n], endsArr = new int[n];
+    for (int i = 0; i < n; i++) { starts[i] = intervals[i][0]; endsArr[i] = intervals[i][1]; }
+    Arrays.sort(starts);
+    Arrays.sort(endsArr);
+    int rooms = 0, best = 0, e = 0;
+    for (int s = 0; s < n; s++) {
+        while (e < n && endsArr[e] <= starts[s]) { e++; rooms--; } // mudinja meetings room-a vidudhu
+        rooms++;
+        best = Math.max(best, rooms);
+    }
+    return best;
+}`,
+    time: "O(n log n)", space: "O(n)",
+    followUp: "Endha room-ku endha meeting nu assign pannanum na? Meeting Rooms III (LeetCode 2402): free rooms heap + busy rooms heap.",
+  },
+  {
+    no: 14, title: "Partition Labels", source: "LeetCode 763", difficulty: "Medium", pattern: "last occurrence + extend window", scenario: "String-a max pieces-a cut, ovvoru letter oru piece-la mattum", mustDo: true, companies: "Amazon",
+    question: "<p>String <code>s</code>-a maximum number of parts-a split pannanum, ovvoru letter oru part-la mattum dhaan varanum. Parts-oda sizes list return pannanum.</p>",
+    example: "Input: s = \"ababcbacadefegdehijhklij\"\nOutput: [9,7,8]",
+    approach: "<ol><li>Ovvoru letter-oda <b>last index</b> first pass-la store pannu.</li><li>Second pass: <code>end = max(end, last[c])</code>. Ippo part-la vandha letter ellam end varaikkum varum, adhanala end-ku munnadi cut panna mudiyaadhu.</li><li><code>i == end</code> aana cut safe: size <code>end - start + 1</code> add, <code>start = i + 1</code>.</li><li>Idhu hidden interval problem: ovvoru letter oru interval [first, last]; merge intervals panna adhe answer.</li><li><b>Dry run:</b> 'a' last 8. i0 end 8, 'b' last 5, 'c' last 7... i8 == end 8, size 9.</li></ol>",
+    code: `List<Integer> partitionLabels(String s) {
+    int[] last = new int[26];
+    for (int i = 0; i < s.length(); i++) last[s.charAt(i) - 'a'] = i;
+    List<Integer> res = new ArrayList<>();
+    int start = 0, end = 0;
+    for (int i = 0; i < s.length(); i++) {
+        end = Math.max(end, last[s.charAt(i) - 'a']); // indha letter end varaikkum part extend
+        if (i == end) {                               // ippo cut pannalaam
+            res.add(end - start + 1);
+            start = i + 1;
+        }
+    }
+    return res;
+}`,
+    time: "O(n)", space: "O(1) (26 letters)",
+  },
+  {
+    no: 15, title: "Hand of Straights", source: "LeetCode 846", difficulty: "Medium", pattern: "smallest first + TreeMap counts", scenario: "Consecutive groups-a split panna mudiyuma", mustDo: true, companies: "Google",
+    question: "<p>Cards array <code>hand</code> and <code>groupSize</code>. Ella cards-um size <code>groupSize</code> consecutive groups-a (eg 1,2,3) arrange panna mudiyuma nu return pannanum. (Same as LeetCode 1296.)</p>",
+    example: "Input: hand = [1,2,3,6,2,3,4,7,8], groupSize = 3\nOutput: true\nWhy: [1,2,3], [2,3,4], [6,7,8]",
+    approach: "<ol><li><code>n % groupSize != 0</code> na direct false.</li><li><b>Greedy:</b> ippo irukkura <b>smallest</b> card kandippa oru group-oda start-a dhaan irukkanum (adhukku munnadi number illa). So smallest x-la irundhu x, x+1, ..., x+k-1 ellam count-la irundhu kurai.</li><li>TreeMap sorted counts tharum. Smallest card count c na, c groups adhula start aagum: ovvoru next number count-um c kurai; c-a vida kammi na false.</li><li><b>Dry run:</b> counts {1:1,2:2,3:2,4:1,6:1,7:1,8:1}. 1 start: 1,2,3 kurai → {2:1,3:1,4:1,...}. 2 start: 2,3,4 → {6,7,8}. 6 start → empty. true.</li></ol>",
+    code: `boolean isNStraightHand(int[] hand, int groupSize) {
+    if (hand.length % groupSize != 0) return false;
+    TreeMap<Integer, Integer> count = new TreeMap<>();
+    for (int c : hand) count.merge(c, 1, Integer::sum);
+    while (!count.isEmpty()) {
+        int first = count.firstKey();
+        int need = count.get(first);              // ivlo groups first-la start aaganum
+        for (int x = first; x < first + groupSize; x++) {
+            int have = count.getOrDefault(x, 0);
+            if (have < need) return false;        // consecutive card shortage
+            if (have == need) count.remove(x);
+            else count.put(x, have - need);
+        }
+    }
+    return true;
+}`,
+    time: "O(n log n)", space: "O(n)",
+  },
+  {
+    no: 16, title: "Interval List Intersections", source: "LeetCode 986", difficulty: "Medium", pattern: "two pointers on two sorted interval lists", scenario: "Rendu list-oda common time", companies: "Facebook, Uber, Google",
+    question: "<p>Rendu lists, ovvondrum sorted and pairwise disjoint closed intervals. Rendukkum common intersection intervals list return pannanum.</p>",
+    example: "Input: A = [[0,2],[5,10],[13,23],[24,25]], B = [[1,5],[8,12],[15,24],[25,26]]\nOutput: [[1,2],[5,5],[8,10],[15,23],[24,24],[25,25]]",
+    approach: "<ol><li>Two pointers <code>i</code>, <code>j</code>. Intersection = <code>[max(starts), min(ends)]</code>, <code>lo &lt;= hi</code> na valid.</li><li>Yaaroda end chinnadho, avanga pointer move: adhu inimel B-la endha interval kooda overlap aagaadhu.</li><li><b>Dry run:</b> [0,2] & [1,5] → [1,2]; 2 &lt; 5 so i++. [5,10] & [1,5] → [5,5]; j++. [5,10] & [8,12] → [8,10]; i++ ...</li></ol>",
+    code: `int[][] intervalIntersection(int[][] A, int[][] B) {
+    List<int[]> res = new ArrayList<>();
+    int i = 0, j = 0;
+    while (i < A.length && j < B.length) {
+        int lo = Math.max(A[i][0], B[j][0]);
+        int hi = Math.min(A[i][1], B[j][1]);
+        if (lo <= hi) res.add(new int[]{lo, hi}); // common part irukku
+        if (A[i][1] < B[j][1]) i++;              // seekiram mudiyuravan move
+        else j++;
+    }
+    return res.toArray(new int[0][]);
+}`,
+    time: "O(m + n)", space: "O(m + n) output",
+  },
+  {
+    no: 17, title: "Maximum Subarray", source: "LeetCode 53", difficulty: "Medium", pattern: "Kadane (drop negative prefix)", scenario: "Running sum negative aana throw away", companies: "Amazon, Microsoft, Google, Apple",
+    question: "<p>Integer array <code>nums</code>. Non-empty contiguous subarray-oda maximum sum return pannanum.</p>",
+    example: "Input: nums = [-2,1,-3,4,-1,2,1,-5,4]\nOutput: 6\nWhy: [4,-1,2,1]",
+    approach: "<ol><li><b>Brute force:</b> ella subarray-um: O(n²).</li><li><b>Greedy (Kadane):</b> running sum <code>cur</code> negative aana, adha carry panradhu future-a kammi dhaan pannum. Adhanala throw away: <code>cur = max(x, cur + x)</code>.</li><li><b>Edge:</b> all negative: best = max element. <code>best</code>-a <code>nums[0]</code>-la start pannu, 0 illa.</li><li><b>Dry run:</b> cur: -2, 1, -2, 4, 3, 5, 6, 1, 5. best 6.</li></ol>",
+    code: `int maxSubArray(int[] nums) {
+    int cur = nums[0], best = nums[0];
+    for (int i = 1; i < nums.length; i++) {
+        cur = Math.max(nums[i], cur + nums[i]); // negative prefix-a drop pannu
+        best = Math.max(best, cur);
+    }
+    return best;
+}`,
+    time: "O(n)", space: "O(1)",
+    followUp: "Subarray indexes venum na? cur reset aagura podhu tempStart = i, best update aagum podhu start/end save pannu.",
+  },
+  {
+    no: 18, title: "Best Time to Buy and Sell Stock II", source: "LeetCode 122", difficulty: "Medium", pattern: "collect every positive difference", scenario: "Unlimited transactions", companies: "Amazon, Microsoft, Bloomberg",
+    question: "<p><code>prices[i]</code> = i-th day price. Evlo transactions venaalum pannalaam, aana oru time-la oru share mattum hold. Maximum profit return pannanum.</p>",
+    example: "Input: prices = [7,1,5,3,6,4]\nOutput: 7\nWhy: 1→5 (+4), 3→6 (+3)",
+    approach: "<ol><li>Endha rising stretch-um small daily climbs-a split pannalaam: 1→3→5 profit = (3-1)+(5-3) = 5-1.</li><li>Adhanala <code>prices[i] &gt; prices[i-1]</code> aana ella difference-um add pannu. Local best choice = global best.</li><li><b>Dry run:</b> diffs -6, +4, -2, +3, -2 → 4 + 3 = 7.</li></ol>",
+    code: `int maxProfit(int[] prices) {
+    int profit = 0;
+    for (int i = 1; i < prices.length; i++) {
+        if (prices[i] > prices[i - 1]) profit += prices[i] - prices[i - 1]; // ovvoru climb-um edu
+    }
+    return profit;
+}`,
+    time: "O(n)", space: "O(1)",
+    followUp: "Transaction fee / cooldown / at most k transactions vandha greedy podhaadhu, DP venum.",
+  },
