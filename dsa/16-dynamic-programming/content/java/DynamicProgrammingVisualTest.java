@@ -28,7 +28,7 @@ public class DynamicProgrammingVisualTest {
     }
 
     public static void main(String[] args) {
-        check(lcs("ABCD", "BAD").equals("BD"), "normal strings ABCD vs BAD -> \"BD\" (length 2)");
+        check(lcs("ABCD", "BAD").equals("AD"), "normal strings ABCD vs BAD -> \"AD\" (length 2; \"BD\" is also valid, tie-break picks AD)");
         check(lcs("ABC", "XYZ").equals(""), "no common char -> \"\" (length 0)");
         check(lcs("ABC", "ABC").equals("ABC"), "identical strings -> \"ABC\" (length 3)");
         check(lcs("abcde", "ace").equals("ace"), "LeetCode 1143 example -> \"ace\"");

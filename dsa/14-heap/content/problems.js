@@ -368,3 +368,216 @@ long dist(int[] p) { return (long) p[0] * p[0] + (long) p[1] * p[1]; }`,
     time: "O(T log 26) = O(T), T = answer", space: "O(26)",
     followUp: "Formula version sollunga: (maxFreq - 1) * (n + 1) + maxCount, tasks.length kooda max.",
   },
+  {
+    no: 17, title: "Reorganize String", source: "LeetCode 767", difficulty: "Medium", pattern: "greedy max-heap, hold previous", scenario: "Adjacent same characters varakoodadhu", mustDo: true, companies: "Amazon, Google, Facebook",
+    question: "<p>Oru string <code>s</code> kudupaanga. Characters-a rearrange panni <b>rendu adjacent characters same-a illama</b> oru string return pannanum. Mudiyalana <code>\"\"</code> return pannanum.</p>",
+    example: "Input: s = \"aab\"\nOutput: \"aba\"\nWhy: 'a' rendu thadava, naduvula 'b' vechaa adjacent same illa. \"aaab\" na \"\" (a romba adhigam)",
+    approach: "<ol><li><b>Brute force:</b> ellaa permutations-um try panni check: O(n!). Mudiyaadhu.</li><li><b>Impossible check:</b> oru char count <code>&gt; (n+1)/2</code> na answer illa.</li><li><b>Greedy:</b> eppovum adhigam meedhi irukura char-a podu. Max-heap of <code>[count, char]</code>. Aana just-a pottadha udane thirumba podakoodadhu, adhanala adha <code>prev</code>-la one step hold pannrom.</li><li>Ovvoru step: poll top, append, prev count &gt; 0 na prev-a heap-ku thirumba push, ippo pottadha prev aakku (count-1).</li><li><b>Dry run</b> \"aab\": heap {a:2,b:1}. poll a -> \"a\", prev=a:1. poll b -> \"ab\", prev a:1 push, prev=b:0. poll a -> \"aba\". Done.</li><li>Analogy: class-la same team kids pakkathula ukaara koodadhu; periya team-la irundhu first, apram vera team, apram thirumba periya team.</li></ol>",
+    code: `String reorganizeString(String s) {
+    int n = s.length();
+    int[] cnt = new int[26];
+    for (char c : s.toCharArray()) cnt[c - 'a']++;
+    PriorityQueue<int[]> maxHeap = new PriorityQueue<>((a, b) -> b[0] - a[0]); // [count, char]
+    for (int i = 0; i < 26; i++) {
+        if (cnt[i] > (n + 1) / 2) return "";       // impossible
+        if (cnt[i] > 0) maxHeap.offer(new int[]{cnt[i], i});
+    }
+    StringBuilder sb = new StringBuilder();
+    int[] prev = null;
+    while (!maxHeap.isEmpty()) {
+        int[] cur = maxHeap.poll();
+        sb.append((char) ('a' + cur[1]));
+        cur[0]--;
+        if (prev != null && prev[0] > 0) maxHeap.offer(prev); // hold mudinjadhu, thirumba podu
+        prev = cur;
+    }
+    return sb.length() == n ? sb.toString() : "";
+}`,
+    time: "O(n log 26) = O(n)", space: "O(26)",
+    followUp: "Rearrange String k Distance Apart (LeetCode 358): prev-a single hold-ku badhila size-k queue-la hold pannunga.",
+  },
+  {
+    no: 18, title: "Design Twitter", source: "LeetCode 355", difficulty: "Medium", pattern: "K-way merge on feeds", scenario: "Pala users-oda sorted tweet lists-la latest 10 venum", mustDo: true, companies: "Amazon, Twitter, Microsoft",
+    question: "<p>Simple Twitter design pannanum: <code>postTweet(userId, tweetId)</code>, <code>getNewsFeed(userId)</code> (user + avar follow pannravanga tweets-la latest 10, newest first), <code>follow(a, b)</code>, <code>unfollow(a, b)</code>.</p>",
+    example: "post(1,5); feed(1) -> [5]; follow(1,2); post(2,6); feed(1) -> [6,5]; unfollow(1,2); feed(1) -> [5]",
+    approach: "<ol><li>Ovvoru tweet-kum global <code>time</code> counter. Ovvoru user-kum tweets list (time order-la already sorted).</li><li><b>Brute force:</b> ellaa followees tweets-um oru list-la potu sort: O(T log T).</li><li><b>Optimal:</b> idhu merge K sorted lists dhaan. Ovvoru followee-oda <b>latest</b> tweet-a max-heap (time-by) la podu. Poll panna adhe user-oda adutha older tweet-a push. 10 vandhaa stop.</li><li>Heap entry: <code>[time, tweetId, userId, indexInList]</code>.</li><li>Analogy: pala newspaper stacks; ovvoru stack top-la latest; ellaa tops-um paathu latest-a eduthu, andha stack-la adutha paper-a top-ku kondu varrom.</li></ol>",
+    code: `static class Twitter {
+    private int time = 0;
+    private final Map<Integer, List<int[]>> tweets = new HashMap<>(); // user -> [time, tweetId]
+    private final Map<Integer, Set<Integer>> follows = new HashMap<>();
+    void postTweet(int userId, int tweetId) {
+        tweets.computeIfAbsent(userId, x -> new ArrayList<>()).add(new int[]{time++, tweetId});
+    }
+    List<Integer> getNewsFeed(int userId) {
+        PriorityQueue<int[]> maxHeap = new PriorityQueue<>((a, b) -> b[0] - a[0]); // [time, tweetId, user, idx]
+        Set<Integer> users = new HashSet<>(follows.getOrDefault(userId, new HashSet<>()));
+        users.add(userId);
+        for (int u : users) {
+            List<int[]> list = tweets.get(u);
+            if (list != null && !list.isEmpty()) {
+                int i = list.size() - 1;                 // latest tweet
+                maxHeap.offer(new int[]{list.get(i)[0], list.get(i)[1], u, i});
+            }
+        }
+        List<Integer> feed = new ArrayList<>();
+        while (!maxHeap.isEmpty() && feed.size() < 10) {
+            int[] top = maxHeap.poll();
+            feed.add(top[1]);
+            int i = top[3] - 1;                          // adhe user-oda older tweet
+            if (i >= 0) {
+                int[] t = tweets.get(top[2]).get(i);
+                maxHeap.offer(new int[]{t[0], t[1], top[2], i});
+            }
+        }
+        return feed;
+    }
+    void follow(int a, int b) { if (a != b) follows.computeIfAbsent(a, x -> new HashSet<>()).add(b); }
+    void unfollow(int a, int b) { Set<Integer> s = follows.get(a); if (s != null) s.remove(b); }
+}`,
+    time: "getNewsFeed O(F + 10 log F), F = followees; post/follow O(1)", space: "O(users + tweets)",
+    followUp: "Million followers irukura celebrity-ku push (fan-out on write) vs pull (fan-out on read) trade-off pesunga.",
+  },
+  {
+    no: 19, title: "Ugly Number II", source: "LeetCode 264", difficulty: "Medium", pattern: "min-heap generation + dedupe", scenario: "Smallest-la irundhu numbers generate pannanum", companies: "Amazon, Google",
+    question: "<p>Ugly number = prime factors 2, 3, 5 mattum irukura positive number (1 kooda ugly). <code>n</code>-th ugly number return pannanum. <code>1 &lt;= n &lt;= 1690</code>.</p>",
+    example: "Input: n = 10\nOutput: 12\nWhy: 1, 2, 3, 4, 5, 6, 8, 9, 10, 12",
+    approach: "<ol><li><b>Brute force:</b> 1, 2, 3... ovvonnayum 2,3,5-la divide panni check. n-th ugly romba periya number (2 billion range), romba slow.</li><li><b>Heap idea:</b> min-heap-la 1 podu. n thadava: smallest-a poll, adha x2, x3, x5 panni push. Duplicates (6 = 2x3 = 3x2) varaama HashSet use pannu.</li><li>Overflow avoid panna <code>long</code>.</li><li><b>Dry run:</b> {1} -> poll 1, push 2,3,5. poll 2, push 4,6,10. poll 3, push 9,15 (6 already). poll 4 ... 10-th poll = 12.</li></ol>",
+    code: `int nthUglyNumber(int n) {
+    PriorityQueue<Long> minHeap = new PriorityQueue<>();
+    Set<Long> seen = new HashSet<>();
+    minHeap.offer(1L);
+    seen.add(1L);
+    long cur = 1;
+    int[] primes = {2, 3, 5};
+    for (int i = 0; i < n; i++) {
+        cur = minHeap.poll();                 // i-th smallest ugly
+        for (int p : primes) {
+            long next = cur * p;
+            if (seen.add(next)) minHeap.offer(next); // duplicate skip
+        }
+    }
+    return (int) cur;
+}`,
+    time: "O(n log n)", space: "O(n)",
+    followUp: "Heap illama O(n): moonu pointers (p2, p3, p5) DP. Super Ugly Number (LeetCode 313) k primes-ku heap version nalla fit.",
+  },
+  {
+    no: 20, title: "Furthest Building You Can Reach", source: "LeetCode 1642", difficulty: "Medium", pattern: "min-heap of largest climbs (ladders)", scenario: "Limited resource-a periya cost-ku save pannanum", companies: "Google, Amazon",
+    question: "<p><code>heights</code> array, <code>bricks</code> and <code>ladders</code> kudupaanga. Building i-la irundhu i+1 ku poga, adutha building uyarama irundha difference alavu bricks illana oru ladder venum. Evlo dhooram (index) poga mudiyum?</p>",
+    example: "Input: heights = [4,2,7,6,9,14,12], bricks = 5, ladders = 1\nOutput: 4\nWhy: 2->7 bricks 5, 6->9 ladder; 9->14 ku resource illa",
+    approach: "<ol><li><b>Brute force:</b> ovvoru climb-kum brick-a ladder-a nu ellaa combinations: exponential.</li><li><b>Greedy:</b> ladders-a <b>periya climbs</b>-ku use pannanum. Adhanala ovvoru climb-um min-heap-la podu (ladder use pannradha assume).</li><li>Heap size ladders-a thaandina, heap-la <b>chinna climb</b>-a poll panni bricks-la pay pannu. Bricks negative aana, angeye stop: answer = i.</li><li><b>Dry run:</b> climbs 5 (2->7), 3 (6->9), 5 (9->14). heap {5} ok; heap {3,5} size 2 &gt; 1 -> poll 3, bricks 5-3=2; i=4 (9-bricks 5-3=2; i=5: heap {5,5}gt;14): heap {5,5} -> poll 5, bricks -3 -> stop at index 4.</li><li>Analogy: limited lift passes; periya floors-ku lift, chinna floors-ku stairs.</li></ol>",
+    code: `int furthestBuilding(int[] heights, int bricks, int ladders) {
+    PriorityQueue<Integer> minHeap = new PriorityQueue<>(); // ladders use panna climbs
+    for (int i = 0; i < heights.length - 1; i++) {
+        int climb = heights[i + 1] - heights[i];
+        if (climb <= 0) continue;
+        minHeap.offer(climb);
+        if (minHeap.size() > ladders) bricks -= minHeap.poll(); // chinna climb-ku bricks
+        if (bricks < 0) return i;
+    }
+    return heights.length - 1;
+}`,
+    time: "O(n log L)", space: "O(L), L = ladders",
+  },
+  {
+    no: 21, title: "Meeting Rooms II", source: "LeetCode 253", difficulty: "Medium", pattern: "min-heap of end times", scenario: "Intervals overlap-ku evlo resources venum", mustDo: true, companies: "Google, Facebook, Amazon, Microsoft",
+    question: "<p>Meetings intervals <code>[start, end]</code> kudupaanga. Ellaa meetings-um nadakka <b>minimum conference rooms</b> evlo venum?</p>",
+    example: "Input: intervals = [[0,30],[5,10],[15,20]]\nOutput: 2\nWhy: [0,30] full-a oru room; [5,10] and [15,20] innoru room share pannum",
+    approach: "<ol><li><b>Brute force:</b> ovvoru time point-layum evlo meetings active nu count: O(n * range).</li><li><b>Optimal:</b> start time-by sort. Min-heap-la ovvoru room-oda <b>end time</b>.</li><li>Pudhu meeting start &gt;= heap top (earliest free room end) na andha room free: poll (reuse). Apram pudhu end push.</li><li>Answer = heap size kadaisila (max rooms at once).</li><li><b>Dry run:</b> [0,30] -> {30}. [5,10]: 5 &lt; 30 -> {10,30}. [15,20]: 15 &gt;= 10 -> poll, push 20 -> {20,30}. Size 2.</li><li>Analogy: hotel rooms; checkout aana room-a adutha guest-ku kudukkurom.</li></ol>",
+    code: `int minMeetingRooms(int[][] intervals) {
+    if (intervals.length == 0) return 0;
+    Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));
+    PriorityQueue<Integer> ends = new PriorityQueue<>();
+    for (int[] m : intervals) {
+        if (!ends.isEmpty() && ends.peek() <= m[0]) ends.poll(); // room free, reuse
+        ends.offer(m[1]);
+    }
+    return ends.size();
+}`,
+    time: "O(n log n)", space: "O(n)",
+    followUp: "Heap illama: starts and ends separate-a sort panni two pointers. Meeting Rooms III (LeetCode 2402) rendu heaps use pannum.",
+  },
+  {
+    no: 22, title: "Single-Threaded CPU", source: "LeetCode 1834", difficulty: "Medium", pattern: "sort by arrival + min-heap of available", scenario: "Time simulate panni available items-la best pick pannanum", companies: "Amazon, Google",
+    question: "<p><code>tasks[i] = [enqueueTime, processingTime]</code>. Single CPU: idle-a irundhu task available-a irundha, <b>shortest processing time</b> (tie na chinna index) task-a eduthu full-a mudikkum. Tasks process aagura order (indices) return pannanum.</p>",
+    example: "Input: tasks = [[1,2],[2,4],[3,2],[4,1]]\nOutput: [0,2,3,1]\nWhy: t=1 task0 (ends 3); t=3 available {1,2} -> 2 shortest; t=5 {1,3} -> 3; apram 1",
+    approach: "<ol><li>Indices-a enqueueTime-by sort pannu (original index maranthudakoodadhu).</li><li>Min-heap key <code>(processingTime, index)</code>.</li><li>Loop: <code>time</code> varaikum vandha tasks ellaam heap-ku push. Heap empty na time-a adutha task enqueueTime-ku jump. Illana poll, answer-la add, <code>time += processing</code>.</li><li><code>time</code> long-a vechukko: sum overflow aagalaam.</li><li><b>Dry run:</b> time=1: push 0 -> run 0, time 3. push 1,2 -> heap {(2,2),(4,1)} -> run 2, time 5. push 3 -> {(1,3),(4,1)} -> run 3, time 6 -> run 1.</li></ol>",
+    code: `int[] getOrder(int[][] tasks) {
+    int n = tasks.length;
+    Integer[] idx = new Integer[n];
+    for (int i = 0; i < n; i++) idx[i] = i;
+    Arrays.sort(idx, (a, b) -> Integer.compare(tasks[a][0], tasks[b][0]));
+    PriorityQueue<Integer> pq = new PriorityQueue<>((a, b) ->
+        tasks[a][1] != tasks[b][1] ? Integer.compare(tasks[a][1], tasks[b][1]) : Integer.compare(a, b));
+    int[] ans = new int[n];
+    long time = 0;
+    int i = 0, k = 0;
+    while (k < n) {
+        if (pq.isEmpty() && time < tasks[idx[i]][0]) time = tasks[idx[i]][0]; // CPU idle, jump
+        while (i < n && tasks[idx[i]][0] <= time) pq.offer(idx[i++]);        // vandha tasks
+        int t = pq.poll();
+        ans[k++] = t;
+        time += tasks[t][1];
+    }
+    return ans;
+}`,
+    time: "O(n log n)", space: "O(n)",
+  },
+  {
+    no: 23, title: "Maximum Subsequence Score", source: "LeetCode 2542", difficulty: "Medium", pattern: "sort by one key + size-K min-heap on other", scenario: "Sum x min maadhiri rendu dimension optimize pannanum", companies: "Google, Amazon",
+    question: "<p><code>nums1</code>, <code>nums2</code> (same length n) and <code>k</code>. k indices choose pannanum. Score = (chosen nums1 values sum) x (chosen nums2 values-la minimum). Maximum score return pannanum.</p>",
+    example: "Input: nums1 = [1,3,3,2], nums2 = [2,1,3,4], k = 3\nOutput: 12\nWhy: indices 0,2,3 -> (1+3+2) x min(2,3,4) = 6 x 2 = 12",
+    approach: "<ol><li><b>Brute force:</b> ellaa k-subsets: C(n,k). Romba slow.</li><li><b>Idea:</b> nums2 descending-a sort. Index i process pannumbodhu, nums2[i] dhaan minimum (munnaadi vandha ellaam periya).</li><li>Appo i varaikum irukura nums1 values-la <b>top k sum</b> venum: size-k min-heap + running sum. Size k thaandina chinnadha poll, sum-la kurai.</li><li>Heap size == k aana <code>sum * nums2[i]</code> check.</li><li><b>Dry run:</b> sorted pairs (nums2,nums1): (4,2),(3,3),(2,1),(1,3). After 3: heap {2,3,1}, sum 6, x2 = 12. Next (1,3): push 3, poll 1, sum 8, x1 = 8. Max 12.</li><li>Sum <code>long</code>-a vechukko.</li></ol>",
+    code: `long maxScore(int[] nums1, int[] nums2, int k) {
+    int n = nums1.length;
+    Integer[] idx = new Integer[n];
+    for (int i = 0; i < n; i++) idx[i] = i;
+    Arrays.sort(idx, (a, b) -> Integer.compare(nums2[b], nums2[a])); // nums2 descending
+    PriorityQueue<Integer> minHeap = new PriorityQueue<>();
+    long sum = 0, best = 0;
+    for (int id : idx) {
+        minHeap.offer(nums1[id]);
+        sum += nums1[id];
+        if (minHeap.size() > k) sum -= minHeap.poll();      // chinna nums1 thookidu
+        if (minHeap.size() == k) best = Math.max(best, sum * nums2[id]); // nums2[id] = min
+    }
+    return best;
+}`,
+    time: "O(n log n)", space: "O(n)",
+    followUp: "Same pattern: Minimum Cost to Hire K Workers (Hard, keela irukku), Maximum Performance of a Team (LeetCode 1383).",
+  },
+  {
+    no: 24, title: "Network Delay Time (Dijkstra with heap)", source: "LeetCode 743", difficulty: "Medium", pattern: "Dijkstra: min-heap of (dist, node)", scenario: "Weighted graph-la shortest path, heap-oda", mustDo: true, companies: "Google, Amazon, Microsoft",
+    question: "<p>n nodes (1..n), directed weighted edges <code>times[i] = [u, v, w]</code>. Node <code>k</code>-la irundhu signal anuppina, ellaa nodes-kum reach aaga minimum time? Ellaa node-kum poga mudiyalana -1.</p>",
+    example: "Input: times = [[2,1,1],[2,3,1],[3,4,1]], n = 4, k = 2\nOutput: 2\nWhy: 2->1 (1), 2->3 (1), 3->4 (2); max = 2",
+    approach: "<ol><li><b>Brute force:</b> Bellman-Ford O(V*E), illana ellaa paths DFS: exponential.</li><li><b>Dijkstra:</b> min-heap-la <code>[dist, node]</code>. Eppovum chinna distance node-a first finalize pannrom; weights non-negative adhanala adhu final.</li><li>Poll panna node-ku already better dist irundha skip (stale entry). Illana neighbours relax panni push.</li><li>Answer = max of dist; yaaravadhu INF na -1.</li><li><b>Dry run:</b> heap {(0,2)} -> poll 2: push (1,1),(1,3). poll 1. poll 3: push (2,4). poll 4. dist = [1,0,1,2] -> max 2.</li><li>Analogy: thanni oothina, pakkathula irukura idam first nanaiyum; heap adha order-la tharum.</li></ol>",
+    code: `int networkDelayTime(int[][] times, int n, int k) {
+    List<List<int[]>> g = new ArrayList<>();
+    for (int i = 0; i <= n; i++) g.add(new ArrayList<>());
+    for (int[] t : times) g.get(t[0]).add(new int[]{t[1], t[2]});
+    int[] dist = new int[n + 1];
+    Arrays.fill(dist, Integer.MAX_VALUE);
+    dist[k] = 0;
+    PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0])); // [dist, node]
+    pq.offer(new int[]{0, k});
+    while (!pq.isEmpty()) {
+        int[] cur = pq.poll();
+        int d = cur[0], u = cur[1];
+        if (d > dist[u]) continue;                 // stale entry skip
+        for (int[] e : g.get(u)) {
+            if (d + e[1] < dist[e[0]]) {
+                dist[e[0]] = d + e[1];
+                pq.offer(new int[]{dist[e[0]], e[0]});
+            }
+        }
+    }
+    int ans = 0;
+    for (int i = 1; i <= n; i++) {
+        if (dist[i] == Integer.MAX_VALUE) return -1;
+        ans = Math.max(ans, dist[i]);
+    }
+    return ans;
+}`,
+    time: "O((V + E) log V)", space: "O(V + E)",
+    followUp: "Negative weights irundha Dijkstra fail aagum: Bellman-Ford. Path with Minimum Effort (LeetCode 1631) same template.",
+  },
