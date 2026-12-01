@@ -379,5 +379,213 @@ int robRange(int[] nums, int lo, int hi) {
     time: "O(n log n)", space: "O(n)",
     followUp: "Actual LIS print pannanum na O(n^2) dp-la <code>parent[i]</code> store panni back-track pannu. Non-decreasing venum na binary search-la <code>&lt;=</code> use pannu.",
   },
-  // PART3
+  {
+    no: 21, title: "Number of Longest Increasing Subsequence", source: "LeetCode 673", difficulty: "Medium", pattern: "LIS with count array", scenario: "Length kooda count-um track pannanum", companies: "Google, Facebook",
+    question: "<p>Array-la longest strictly increasing subsequences <b>evlo irukku</b> nu return pannu.</p>",
+    example: "Input: nums = [1,3,5,4,7]\nOutput: 2\nWhy: [1,3,4,7] and [1,3,5,7]",
+    approach: "<ol><li>O(n^2) LIS-la rendu arrays: <code>len[i]</code> (i-la mudiyura LIS length), <code>cnt[i]</code> (adhu evlo ways).</li><li>j &lt; i, nums[j] &lt; nums[i]: <code>len[j]+1 &gt; len[i]</code> na len update, <code>cnt[i] = cnt[j]</code>. Equal na <code>cnt[i] += cnt[j]</code>.</li><li>Answer = max len ulla ellaa i-oda cnt sum.</li><li><b>Dry run:</b> len=[1,2,3,3,4], cnt=[1,1,1,1,2] (7 ku 5 and 4 rendu vazhi). Answer 2.</li></ol>",
+    code: `int findNumberOfLIS(int[] nums) {
+    int n = nums.length, maxLen = 0, ans = 0;
+    int[] len = new int[n], cnt = new int[n];
+    for (int i = 0; i < n; i++) {
+        len[i] = 1; cnt[i] = 1;
+        for (int j = 0; j < i; j++) {
+            if (nums[j] < nums[i]) {
+                if (len[j] + 1 > len[i]) { len[i] = len[j] + 1; cnt[i] = cnt[j]; }
+                else if (len[j] + 1 == len[i]) cnt[i] += cnt[j];
+            }
+        }
+        if (len[i] > maxLen) { maxLen = len[i]; ans = cnt[i]; }
+        else if (len[i] == maxLen) ans += cnt[i];
+    }
+    return ans;
+}`,
+    time: "O(n^2)", space: "O(n)",
+  },
+  {
+    no: 22, title: "Largest Divisible Subset", source: "LeetCode 368", difficulty: "Medium", pattern: "LIS variant + path reconstruction", scenario: "LIS condition maathi, actual subset print pannradhu", companies: "Amazon, Google",
+    question: "<p>Distinct positive integers. Largest subset return pannu: adhula ovvoru pair (a, b)-kum <code>a % b == 0</code> illa <code>b % a == 0</code>.</p>",
+    example: "Input: nums = [1,2,4,8,3]\nOutput: [1,2,4,8]",
+    approach: "<ol><li>Sort pannina, chain a1 | a2 | a3 ... maadhiri irundha podhum (divisibility transitive).</li><li>LIS maadhiri: <code>dp[i] = 1 + max dp[j]</code> where <code>nums[i] % nums[j] == 0</code>. <code>parent[i] = j</code> store pannu.</li><li>Max dp index-la irundhu parent follow panni subset build pannu.</li><li><b>Dry run sorted [1,2,3,4,8]:</b> dp=[1,2,2,3,4]; 8 → 4 → 2 → 1.</li></ol>",
+    code: `List<Integer> largestDivisibleSubset(int[] nums) {
+    Arrays.sort(nums);
+    int n = nums.length, best = 0;
+    int[] dp = new int[n], parent = new int[n];
+    for (int i = 0; i < n; i++) {
+        dp[i] = 1; parent[i] = -1;
+        for (int j = 0; j < i; j++) {
+            if (nums[i] % nums[j] == 0 && dp[j] + 1 > dp[i]) { dp[i] = dp[j] + 1; parent[i] = j; }
+        }
+        if (dp[i] > dp[best]) best = i;
+    }
+    List<Integer> res = new ArrayList<>();
+    for (int i = best; i != -1; i = parent[i]) res.add(nums[i]); // back-track
+    Collections.reverse(res);
+    return res;
+}`,
+    time: "O(n^2)", space: "O(n)",
+  },
+  {
+    no: 23, title: "Longest Common Subsequence", source: "LeetCode 1143", difficulty: "Medium", pattern: "Two-string DP (match / skip)", scenario: "Rendu strings compare pannra ellaa DP-kum base", mustDo: true, companies: "Amazon, Google, Microsoft",
+    question: "<p>Rendu strings <code>a</code>, <code>b</code>. Rendukkum common-a irukkura longest subsequence length return pannu.</p>",
+    example: "Input: a = \"abcde\", b = \"ace\"\nOutput: 3\nWhy: \"ace\"",
+    approach: "<ol><li><code>dp[i][j]</code> = a-oda first i chars, b-oda first j chars-ku LCS.</li><li>Last chars match aana <code>dp[i-1][j-1] + 1</code>. Illana <code>max(dp[i-1][j], dp[i][j-1])</code> (oru pakkam oru char skip).</li><li>Brute force 2^n subsequences; DP O(m·n).</li><li><b>Dry run:</b> 'e' == 'e' at (5,3): dp[4][2] + 1 = 2 + 1 = 3.</li></ol>",
+    code: `int longestCommonSubsequence(String a, String b) {
+    int m = a.length(), n = b.length();
+    int[][] dp = new int[m + 1][n + 1];
+    for (int i = 1; i <= m; i++) {
+        for (int j = 1; j <= n; j++) {
+            if (a.charAt(i - 1) == b.charAt(j - 1)) dp[i][j] = dp[i - 1][j - 1] + 1; // match
+            else dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);                 // skip one
+        }
+    }
+    return dp[m][n];
+}`,
+    time: "O(m·n)", space: "O(m·n) (rendu rows-a O(n) aakkalaam)",
+    followUp: "LCS string print, Shortest Common Supersequence (m + n - LCS), min insertions/deletions to convert (m + n - 2·LCS): ellaam idhe table.",
+  },
+  {
+    no: 24, title: "Edit Distance", source: "LeetCode 72", difficulty: "Medium", pattern: "Two-string DP (3 operations)", scenario: "Oru string-a innonnaa maathra min operations", mustDo: true, companies: "Google, Amazon, Microsoft",
+    question: "<p><code>word1</code>-a <code>word2</code>-a maatha minimum operations: insert, delete, replace (ovvonnum cost 1).</p>",
+    example: "Input: word1 = \"horse\", word2 = \"ros\"\nOutput: 3\nWhy: horse → rorse → rose → ros",
+    approach: "<ol><li><code>dp[i][j]</code> = word1[0..i) to word2[0..j) min ops. Base: <code>dp[i][0] = i</code> (ellaam delete), <code>dp[0][j] = j</code> (ellaam insert).</li><li>Chars equal na <code>dp[i-1][j-1]</code> (free).</li><li>Illana <code>1 + min(replace dp[i-1][j-1], delete dp[i-1][j], insert dp[i][j-1])</code>.</li><li><b>Dry run:</b> table last cell dp[5][3] = 3.</li></ol>",
+    code: `int minDistance(String word1, String word2) {
+    int m = word1.length(), n = word2.length();
+    int[][] dp = new int[m + 1][n + 1];
+    for (int i = 0; i <= m; i++) dp[i][0] = i;
+    for (int j = 0; j <= n; j++) dp[0][j] = j;
+    for (int i = 1; i <= m; i++) {
+        for (int j = 1; j <= n; j++) {
+            if (word1.charAt(i - 1) == word2.charAt(j - 1)) dp[i][j] = dp[i - 1][j - 1];
+            else dp[i][j] = 1 + Math.min(dp[i - 1][j - 1], Math.min(dp[i - 1][j], dp[i][j - 1]));
+        }
+    }
+    return dp[m][n];
+}`,
+    time: "O(m·n)", space: "O(m·n)",
+    followUp: "One Edit Distance (LC 161): DP venaam, two pointers O(n). Spell-checker / diff tool real-life use.",
+  },
+  {
+    no: 25, title: "Longest Palindromic Subsequence", source: "LeetCode 516", difficulty: "Medium", pattern: "Interval DP on string / LCS(s, reverse s)", scenario: "Palindrome subsequence (contiguous illa)", mustDo: true, companies: "Amazon, Uber",
+    question: "<p>String <code>s</code>-la longest palindromic <b>subsequence</b> length return pannu.</p>",
+    example: "Input: s = \"bbbab\"\nOutput: 4\nWhy: \"bbbb\"",
+    approach: "<ol><li><b>Trick:</b> LPS(s) = LCS(s, reverse(s)).</li><li><b>Interval DP:</b> <code>dp[i][j]</code> = s[i..j] la LPS. s[i]==s[j] na <code>dp[i+1][j-1] + 2</code>, illana <code>max(dp[i+1][j], dp[i][j-1])</code>.</li><li>i keezha irundhu mela (n-1 → 0), j i-la irundhu right: chinna intervals first ready aagum.</li><li><b>Dry run \"bbbab\":</b> dp[0][4]: 'b'=='b' → dp[1][3] (\"bba\" = 2) + 2 = 4.</li></ol>",
+    code: `int longestPalindromeSubseq(String s) {
+    int n = s.length();
+    int[][] dp = new int[n][n];
+    for (int i = n - 1; i >= 0; i--) {
+        dp[i][i] = 1;
+        for (int j = i + 1; j < n; j++) {
+            if (s.charAt(i) == s.charAt(j)) dp[i][j] = dp[i + 1][j - 1] + 2;
+            else dp[i][j] = Math.max(dp[i + 1][j], dp[i][j - 1]);
+        }
+    }
+    return dp[0][n - 1];
+}`,
+    time: "O(n^2)", space: "O(n^2)",
+    followUp: "Min insertions to make palindrome (LC 1312) = n - LPS.",
+  },
+  {
+    no: 26, title: "Longest Palindromic Substring", source: "LeetCode 5", difficulty: "Medium", pattern: "Palindrome DP / expand around center", scenario: "Contiguous palindrome (substring)", mustDo: true, companies: "Amazon, Microsoft, Zoho",
+    question: "<p>String <code>s</code>-la longest palindromic <b>substring</b> return pannu.</p>",
+    example: "Input: s = \"babad\"\nOutput: \"bab\" (\"aba\" kooda ok)",
+    approach: "<ol><li><b>DP:</b> <code>pal[i][j] = s[i]==s[j] &amp;&amp; (j - i &lt; 3 || pal[i+1][j-1])</code>. O(n^2) time and space.</li><li><b>Better space:</b> expand around center. 2n-1 centers (odd and even length). Ovvonnu-layum rendu pakkam match aagura varaikkum expand.</li><li><b>Dry run \"babad\":</b> center 1 ('a'): b-a-b expand → length 3. Center 2: a-b-a → 3. Best \"bab\".</li></ol>",
+    code: `String longestPalindrome(String s) {
+    int start = 0, best = 0;
+    for (int c = 0; c < s.length(); c++) {
+        int odd = expand(s, c, c), even = expand(s, c, c + 1);
+        int len = Math.max(odd, even);
+        if (len > best) { best = len; start = c - (len - 1) / 2; }
+    }
+    return s.substring(start, start + best);
+}
+int expand(String s, int l, int r) {
+    while (l >= 0 && r < s.length() && s.charAt(l) == s.charAt(r)) { l--; r++; }
+    return r - l - 1; // palindrome length
+}`,
+    time: "O(n^2)", space: "O(1)",
+    followUp: "Palindromic Substrings count (LC 647): same expand, count++ ovvoru match-kum. O(n) venum na Manacher's algorithm.",
+  },
+  {
+    no: 27, title: "Best Time to Buy and Sell Stock II", source: "LeetCode 122", difficulty: "Medium", pattern: "State machine DP (hold / free)", scenario: "Unlimited transactions", companies: "Amazon, Microsoft, Bloomberg",
+    question: "<p>Evlo transactions venaalum pannalaam, aana oru time-la oru share mattum hold pannalaam. Max profit.</p>",
+    example: "Input: prices = [7,1,5,3,6,4]\nOutput: 7\nWhy: (5-1) + (6-3)",
+    approach: "<ol><li><b>States:</b> <code>hold</code> (share kaila irukku) and <code>free</code> (illa).</li><li><code>free = max(free, hold + p)</code> (sell), <code>hold = max(hold, free - p)</code> (buy).</li><li>Greedy equivalent: ellaa positive day-to-day difference-um add pannu. Aana state machine dhaan cooldown / fee / k variants-ku extend aagum.</li><li><b>Dry run:</b> end-la free = 4 + 3 = 7.</li></ol>",
+    code: `int maxProfit(int[] prices) {
+    int hold = -prices[0], free = 0;
+    for (int i = 1; i < prices.length; i++) {
+        int p = prices[i];
+        int newFree = Math.max(free, hold + p); // inniku sell
+        int newHold = Math.max(hold, free - p); // inniku buy
+        free = newFree; hold = newHold;
+    }
+    return free;
+}`,
+    time: "O(n)", space: "O(1)",
+    followUp: "Transaction fee (LC 714): sell pannum podhu <code>hold + p - fee</code>.",
+  },
+  {
+    no: 28, title: "Best Time to Buy and Sell Stock with Cooldown", source: "LeetCode 309", difficulty: "Medium", pattern: "State machine DP (3 states)", scenario: "Sell pannina next day buy panna mudiyaadhu", mustDo: true, companies: "Google, Amazon",
+    question: "<p>Unlimited transactions, aana sell pannina adutha naal buy panna koodadhu (1 day cooldown). Max profit.</p>",
+    example: "Input: prices = [1,2,3,0,2]\nOutput: 3\nWhy: buy, sell, cooldown, buy, sell",
+    approach: "<ol><li>Moonu states: <code>hold</code>, <code>sold</code> (inniku dhaan sell pannom, naalaiku cooldown), <code>rest</code> (free, buy pannalaam).</li><li><code>hold' = max(hold, rest - p)</code>, <code>sold' = hold + p</code>, <code>rest' = max(rest, sold)</code>.</li><li>Answer = max(sold, rest).</li><li><b>Dry run:</b> day4 (p=2): hold = 1 (rest 1 - 0), sold = 1 + 2 = 3. Answer 3.</li></ol>",
+    code: `int maxProfit(int[] prices) {
+    int hold = Integer.MIN_VALUE / 2, sold = 0, rest = 0;
+    for (int p : prices) {
+        int prevSold = sold;
+        sold = hold + p;                 // inniku sell
+        hold = Math.max(hold, rest - p); // rest-la irundhu dhaan buy
+        rest = Math.max(rest, prevSold); // cooldown mudinjidhu
+    }
+    return Math.max(sold, rest);
+}`,
+    time: "O(n)", space: "O(1)",
+  },
+  {
+    no: 29, title: "House Robber III", source: "LeetCode 337", difficulty: "Medium", pattern: "Tree DP (pair return)", scenario: "Tree-la parent-child rendum edukka koodadhu", mustDo: true, companies: "Amazon, Google, Uber",
+    question: "<p>Veedugal binary tree maadhiri. Direct parent-child rendaiyum thiruda koodadhu. Max loot.</p>",
+    example: "Input: root = [3,2,3,null,3,null,1]\nOutput: 7\nWhy: 3 + 3 + 1",
+    approach: "<ol><li>Ovvoru node-um rendu values return pannum: <code>[rob, skip]</code>.</li><li><code>rob = node.val + left.skip + right.skip</code> (children edukka mudiyaadhu).</li><li><code>skip = max(left) + max(right)</code> (children free choice).</li><li>Post-order DFS, memo HashMap venaam. O(n).</li><li><b>Dry run:</b> leaf 3 → [3,0], leaf 1 → [1,0]. Node 2 → [2,3]; node 3 (right) → [3,1]. Root → rob = 3+3+1 = 7, skip = 3+3 = 6. Answer 7.</li></ol>",
+    code: `int rob(TreeNode root) {
+    int[] r = dfs(root);
+    return Math.max(r[0], r[1]);
+}
+int[] dfs(TreeNode node) { // {rob, skip}
+    if (node == null) return new int[]{0, 0};
+    int[] l = dfs(node.left), r = dfs(node.right);
+    int rob = node.val + l[1] + r[1];
+    int skip = Math.max(l[0], l[1]) + Math.max(r[0], r[1]);
+    return new int[]{rob, skip};
+}`,
+    time: "O(n)", space: "O(h) recursion",
+    followUp: "Tree DP-oda innoru classic: Binary Tree Maximum Path Sum (LC 124), Diameter of Binary Tree: same 'child info return, global answer update' pattern.",
+  },
+  {
+    no: 30, title: "Partition to K Equal Sum Subsets", source: "LeetCode 698", difficulty: "Medium", pattern: "Bitmask DP", scenario: "n chinnadhu (&lt;= 16): used elements set-a state-a vekkrom", companies: "LinkedIn, Amazon, Google",
+    question: "<p>Array-a <code>k</code> non-empty subsets-a, ellaa sum-um equal-a varra maadhiri split panna mudiyumaa? <code>n &lt;= 16</code>.</p>",
+    example: "Input: nums = [4,3,2,3,5,2,1], k = 4\nOutput: true\nWhy: (5), (1,4), (2,3), (2,3)",
+    approach: "<ol><li>Total % k != 0 na false. target = total / k.</li><li><b>State:</b> mask = endha elements use aachu. <code>dp[mask]</code> = andha mask use pannina current bucket-la evlo sum irukku (target modulo), reachable illana -1.</li><li>Mask-la illaadha element i add pannalaam only if <code>dp[mask] + nums[i] &lt;= target</code>. New value = <code>(dp[mask] + nums[i]) % target</code>.</li><li>Full mask reachable na true. 2^n · n states-transitions.</li></ol>",
+    code: `boolean canPartitionKSubsets(int[] nums, int k) {
+    int total = 0, n = nums.length;
+    for (int x : nums) total += x;
+    if (total % k != 0) return false;
+    int target = total / k;
+    int[] dp = new int[1 << n];
+    Arrays.fill(dp, -1);
+    dp[0] = 0;
+    for (int mask = 0; mask < (1 << n); mask++) {
+        if (dp[mask] == -1) continue;
+        for (int i = 0; i < n; i++) {
+            int next = mask | (1 << i);
+            if (next != mask && dp[next] == -1 && dp[mask] + nums[i] <= target) {
+                dp[next] = (dp[mask] + nums[i]) % target; // bucket full aana 0-ku reset
+            }
+        }
+    }
+    return dp[(1 << n) - 1] == 0;
+}`,
+    time: "O(n · 2^n)", space: "O(2^n)",
+    followUp: "Backtracking with sorting (descending) + pruning kooda interview-la accept aagum. Bitmask DP-oda innoru classic: Travelling Salesman (dp[mask][last]).",
+  },
+  // PART4
 ]);
