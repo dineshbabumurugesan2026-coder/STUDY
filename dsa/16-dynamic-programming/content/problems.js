@@ -528,7 +528,7 @@ int expand(String s, int l, int r) {
     no: 28, title: "Best Time to Buy and Sell Stock with Cooldown", source: "LeetCode 309", difficulty: "Medium", pattern: "State machine DP (3 states)", scenario: "Sell pannina next day buy panna mudiyaadhu", mustDo: true, companies: "Google, Amazon",
     question: "<p>Unlimited transactions, aana sell pannina adutha naal buy panna koodadhu (1 day cooldown). Max profit.</p>",
     example: "Input: prices = [1,2,3,0,2]\nOutput: 3\nWhy: buy, sell, cooldown, buy, sell",
-    approach: "<ol><li>Moonu states: <code>hold</code>, <code>sold</code> (inniku dhaan sell pannom, naalaiku cooldown), <code>rest</code> (free, buy pannalaam).</li><li><code>hold' = max(hold, rest - p)</code>, <code>sold' = hold + p</code>, <code>rest' = max(rest, sold)</code>.</li><li>Answer = max(sold, rest).</li><li><b>Dry run:</b> day4 (p=2): hold = 1 (rest 1 - 0), sold = 1 + 2 = 3. Answer 3.</li></ol>",
+    approach: "<ol><li>Moonu states: <code>hold</code>, <code>sold</code> (inniku dhaan sell pannom, naalaiku cooldown), <code>rest</code> (free, buy pannalaam).</li><li><code>hold' = max(hold, rest - p)</code>, <code>sold' = hold + p</code>, <code>rest' = max(rest, sold)</code>.</li><li>Answer = max(sold, rest).</li><li><b>Dry run:</b> p=3 day-la sold = 2, rest = 1. p=0 day-la hold = rest 1 - 0 = 1. Last p=2: sold = 1 + 2 = 3. Answer 3.</li></ol>",
     code: `int maxProfit(int[] prices) {
     int hold = Integer.MIN_VALUE / 2, sold = 0, rest = 0;
     for (int p : prices) {

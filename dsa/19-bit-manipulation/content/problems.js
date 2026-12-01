@@ -186,3 +186,95 @@ int singleNumberIIStates(int[] nums) {
     time: "O(32 · n) = O(n)", space: "O(1)",
     followUp: "Ellam k thadava, single oru thadava na? <code>count % k</code>. Same code, 3-ku badhila k.",
   },
+  {
+    no: 15, title: "Single Number III", source: "LeetCode 260", difficulty: "Medium", pattern: "XOR + split by lowest set bit (x & -x)", scenario: "Rendu single numbers, matha ellam rendu thadava", mustDo: true, companies: "Amazon, Google, Microsoft",
+    question: "<p>Array-la exactly rendu elements oru thadava mattum varum, matha ellam rendu thadava. Andha rendu numbers-ayum (any order) O(n) time, O(1) space-la return pannu.</p>",
+    example: "Input: nums = [1,2,1,3,2,5]\nOutput: [3,5]",
+    approach: "<ol><li>Ellathayum XOR panna <code>xor = a ^ b</code> kidaikkum (jodi ellam cancel). Aanaa a, b-a thaniya eppadi pirikkiradhu?</li><li>a != b, so xor-la kandippa oru 1 bit irukkum: andha position-la a, b different. <code>diff = xor &amp; -xor</code> lowest set bit-a isolate pannum (two's complement: -x = ~x + 1).</li><li>Andha bit 1-aa irukkura numbers oru group, 0-aa irukkura numbers innoru group. a, b different groups-la poyidum; jodi numbers rendum same group-la dhaan pogum (same value, same bit).</li><li>Ovvoru group-ayum thaniya XOR panna a, b kidaikkum. Class-la boys/girls-aa pirichu ovvoru line-layum single-a kandupidikkura maadhiri.</li><li>Dry run: xor = 3 ^ 5 = 011 ^ 101 = 110. diff = 010. Bit1 set: 2,3,2 -&gt; XOR = 3. Bit1 illa: 1,1,5 -&gt; 5. Answer [3,5].</li><li>Edge: xor = Integer.MIN_VALUE aanaalum <code>x &amp; -x</code> correct-aa MIN_VALUE dhaan tharum, work aagum.</li></ol>",
+    code: `int[] singleNumberIII(int[] nums) {
+    int xor = 0;
+    for (int x : nums) xor ^= x;      // a ^ b
+    int diff = xor & -xor;            // a, b differ aagura lowest bit
+    int a = 0, b = 0;
+    for (int x : nums) {
+        if ((x & diff) != 0) a ^= x;  // group 1
+        else b ^= x;                  // group 2
+    }
+    return new int[]{a, b};
+}`,
+    time: "O(n)", space: "O(1)",
+  },
+  {
+    no: 16, title: "Sum of Two Integers", source: "LeetCode 371", difficulty: "Medium", pattern: "XOR = sum without carry, AND<<1 = carry", scenario: "+ / - operator illama add pannanum", mustDo: true, companies: "Facebook, Amazon, Microsoft",
+    question: "<p>Rendu integers <code>a</code>, <code>b</code>. <code>+</code>, <code>-</code> use pannaama avanga sum-a return pannu. Negative numbers kooda varum.</p>",
+    example: "Input: a = 2, b = 3\nOutput: 5",
+    approach: "<ol><li>School-la column addition nyabagam irukka? Ovvoru column-la digit sum and carry. Binary-la: <code>a ^ b</code> = carry illadha sum, <code>(a &amp; b) &lt;&lt; 1</code> = carry (rendum 1 aana adutha column-ku 1 pogum).</li><li>Carry 0 aagura varaikkum repeat: <code>a = a ^ b</code>, <code>b = carry</code>.</li><li>Dry run 2 (010) + 3 (011): sum=001, carry=(010)&lt;&lt;1=100. Next: sum=101, carry=000. Answer 101 = 5.</li><li>Negative numbers: Java int two's complement, overflow wrap aagum, carry left side-la 32 bits thaandi pogum, so loop eventually 0 aagum (max 32 rounds).</li></ol>",
+    code: `int getSum(int a, int b) {
+    while (b != 0) {
+        int carry = (a & b) << 1; // rendum 1 aana carry
+        a = a ^ b;                // carry illadha sum
+        b = carry;
+    }
+    return a;
+}`,
+    time: "O(32) = O(1)", space: "O(1)",
+    followUp: "Subtract venum na? <code>a - b = a + (~b + 1)</code>, adhe getSum use pannalaam.",
+  },
+  {
+    no: 17, title: "Subsets (bitmask)", source: "LeetCode 78", difficulty: "Medium", pattern: "mask 0..2^n - 1 enumerate", scenario: "Ella subsets-ayum bitmask vechu generate", mustDo: true, companies: "Amazon, Facebook, Google",
+    question: "<p>Distinct integers array <code>nums</code>. Ella possible subsets-ayum (power set) return pannu. Order mukkiyam illa.</p>",
+    example: "Input: nums = [1,2,3]\nOutput: [[],[1],[2],[1,2],[3],[1,3],[2,3],[1,2,3]]",
+    approach: "<ol><li>n elements-ku 2^n subsets. Ovvoru element-um 'edu / edukkaadhe' rendu choice, adhu oru bit maadhiri.</li><li>So 0 la irundhu <code>(1 &lt;&lt; n) - 1</code> varaikkum ovvoru number (mask)-um oru subset: mask-la i-th bit 1 na nums[i] include.</li><li>Pizza toppings menu maadhiri: ovvoru topping-kum oru switch, ella switch combinations-um oru order.</li><li>Dry run n=3: mask 5 = 101 -&gt; nums[0], nums[2] = [1,3]. mask 6 = 110 -&gt; [2,3].</li><li>Backtracking kooda pannalaam; bitmask iterative, recursion stack illa. n &lt;= ~20 varaikkum dhaan practical (2^n).</li></ol>",
+    code: `List<List<Integer>> subsets(int[] nums) {
+    int n = nums.length;
+    List<List<Integer>> res = new ArrayList<>();
+    for (int mask = 0; mask < (1 << n); mask++) {
+        List<Integer> cur = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            if ((mask & (1 << i)) != 0) cur.add(nums[i]); // i-th bit on na include
+        }
+        res.add(cur);
+    }
+    return res;
+}`,
+    time: "O(n · 2^n)", space: "O(n · 2^n) output",
+    followUp: "Duplicates irundha (Subsets II, LeetCode 90)? Sort panni backtracking-la same level duplicates skip pannanum; illa Set&lt;List&gt; vechu dedupe.",
+  },
+  {
+    no: 18, title: "XOR of All Numbers from L to R", source: "Classic (GFG: Find XOR of numbers from L to R)", difficulty: "Medium", pattern: "prefix XOR 0..n pattern (n % 4)", scenario: "Range XOR in O(1)", companies: "Amazon, Zoho",
+    question: "<p>Rendu integers <code>L</code>, <code>R</code> (0 &lt;= L &lt;= R). L ^ (L+1) ^ ... ^ R-a O(1)-la return pannu.</p>",
+    example: "Input: L = 4, R = 8\nOutput: 8\nWhy: 4^5^6^7^8 = 8",
+    approach: "<ol><li>Brute force loop O(R - L).</li><li>Observe <code>f(n) = 0 ^ 1 ^ ... ^ n</code>: n%4 == 0 -&gt; n, ==1 -&gt; 1, ==2 -&gt; n+1, ==3 -&gt; 0. 4 numbers group-aa cancel aagudhu (4k ^ 4k+1 ^ 4k+2 ^ 4k+3 = 0).</li><li>Prefix sum maadhiri: <code>XOR(L..R) = f(R) ^ f(L-1)</code>, common prefix cancel aagum.</li><li>Dry run L=4, R=8: f(8)=8 (8%4=0), f(3)=0. 8 ^ 0 = 8.</li></ol>",
+    code: `int xorTill(int n) {
+    if (n < 0) return 0;
+    switch (n % 4) {
+        case 0: return n;
+        case 1: return 1;
+        case 2: return n + 1;
+        default: return 0;
+    }
+}
+int xorRange(int L, int R) {
+    return xorTill(R) ^ xorTill(L - 1); // prefix XOR cancel
+}`,
+    time: "O(1)", space: "O(1)",
+  },
+  {
+    no: 19, title: "Set Mismatch (Repeating and Missing Number)", source: "LeetCode 645", difficulty: "Medium", pattern: "XOR + split by lowest set bit", scenario: "Onnu repeat, onnu missing: rendu unknowns", companies: "Amazon, Microsoft",
+    question: "<p>Array size n, values 1..n irukkanum, aanaa oru number rendu thadava vandhuchu, oru number missing. <code>[repeated, missing]</code> return pannu. O(1) extra space try pannu. (LeetCode-la Easy tag, aanaa XOR approach Medium level, Striver sheet-la idhu must.)</p>",
+    example: "Input: nums = [1,2,2,4]\nOutput: [2,3]",
+    approach: "<ol><li>Easy way: count array O(n) space. Math way: sum and sum of squares equations, overflow careful-aa (long).</li><li><b>XOR way:</b> nums ellam ^ 1..n ellam = <code>repeat ^ missing</code> (matha ellam jodi). Idhu Single Number III maadhiri dhaan: lowest set bit vechu rendu group, rendu values x, y kidaikkum.</li><li>Endha onnu repeat nu theriyaadhu: array-la x irundha x repeat, illana y repeat.</li><li>Dry run [1,2,2,4]: xor = (1^2^2^4)^(1^2^3^4) = 2^3 = 1. diff=1. Odd group: 1,1,3 -&gt; 3; even group: 2,2,4,2,4 -&gt; 2. Array-la 2 irukku so [2,3].</li></ol>",
+    code: `int[] findErrorNums(int[] nums) {
+    int n = nums.length, xor = 0;
+    for (int i = 0; i < n; i++) xor ^= nums[i] ^ (i + 1); // repeat ^ missing
+    int diff = xor & -xor;
+    int x = 0, y = 0;
+    for (int i = 0; i < n; i++) {
+        if ((nums[i] & diff) != 0) x ^= nums[i]; else y ^= nums[i];
+        if (((i + 1) & diff) != 0) x ^= (i + 1); else y ^= (i + 1);
+    }
+    for (int v : nums) if (v == x) return new int[]{x, y}; // x array-la irundha adhu repeat
+    return new int[]{y, x};
+}`,
+    time: "O(n)", space: "O(1)",
+  },

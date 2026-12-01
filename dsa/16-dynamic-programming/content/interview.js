@@ -356,3 +356,148 @@ int nthStairDp(int n) {
 }`,
       time: "O(n²)", space: "O(n²)",
     },
+    {
+      no: 13, title: "Minimum number of deletions and insertions", source: "GFG: Minimum number of deletions and insertions", difficulty: "Medium", pattern: "LCS application", scenario: "Edit distance with only insert / delete",
+      companies: "Amazon",
+      question: "<p>s1-a s2-aa maatha minimum ethana operations (oru character delete or oru character insert)?</p>",
+      example: "Input: s1 = \"heap\", s2 = \"pea\"\nOutput: 3\nWhy: LCS \"ea\" = 2 → delete 2 (h, p) + insert 1 (p)",
+      approach: "<ol><li>LCS-la irukura characters-a appadiye vechukalam.</li><li>s1-la LCS illadha ellam delete: n - lcs. s2-la LCS illadha ellam insert: m - lcs.</li><li>Answer = n + m - 2·lcs. LCS rolling 1D array-la O(m) space.</li></ol>",
+      code: `int minOperations(String s1, String s2) {
+    int n = s1.length(), m = s2.length();
+    int[] dp = new int[m + 1];
+    for (int i = 1; i <= n; i++) {
+        int prevDiag = 0;                       // dp[i-1][j-1]
+        for (int j = 1; j <= m; j++) {
+            int temp = dp[j];
+            if (s1.charAt(i - 1) == s2.charAt(j - 1)) dp[j] = prevDiag + 1;
+            else dp[j] = Math.max(dp[j], dp[j - 1]);
+            prevDiag = temp;
+        }
+    }
+    return n + m - 2 * dp[m];
+}`,
+      time: "O(n·m)", space: "O(m)",
+    },
+    {
+      no: 14, title: "Dice throw", source: "GFG: Dice throw", difficulty: "Medium", pattern: "knapsack style counting", scenario: "Ovvoru item-kum pala choices, count ways",
+      companies: "Amazon",
+      question: "<p>n dice, ovvonnum m faces (1..m). Ellaa dice-um podum bodhu sum exact-a x varura ways count pannunga.</p>",
+      example: "Input: m = 6, n = 3, x = 12\nOutput: 25",
+      approach: "<ol><li><code>dp[d][s]</code> = d dice vechu sum s ethana ways.</li><li>dp[d][s] = sum of dp[d-1][s-f] for f = 1..m. dp[0][0] = 1.</li><li>O(n·x·m); prefix sum vechu inner loop-a O(1) aakalam → O(n·x). Two rows podhum.</li></ol>",
+      code: `long noOfWays(int m, int n, int x) {
+    long[] prev = new long[x + 1];
+    prev[0] = 1;                                 // 0 dice, sum 0
+    for (int d = 1; d <= n; d++) {
+        long[] cur = new long[x + 1];
+        for (int s = 1; s <= x; s++)
+            for (int f = 1; f <= m && f <= s; f++)
+                cur[s] += prev[s - f];           // indha dice face f
+        prev = cur;
+    }
+    return prev[x];
+}`,
+      time: "O(n·x·m)", space: "O(x)",
+    },
+    {
+      no: 15, title: "Egg Dropping Puzzle", source: "GFG: Egg Dropping Puzzle", difficulty: "Hard", pattern: "DP on answer (moves × eggs)", scenario: "Worst case minimise, min-max DP",
+      companies: "Google, Amazon, Microsoft",
+      question: "<p>n eggs, k floors. Egg udaiyura threshold floor-a worst case-la kandupidikka minimum ethana attempts venum?</p>",
+      example: "Input: n = 2, k = 10\nOutput: 4\nWhy: 4 attempts-la 4+3+2+1 = 10 floors cover aagum",
+      approach: "<ol><li>Classic: <code>f(e, f) = 1 + min over x of max(f(e-1, x-1), f(e, f-x))</code> (break / not break). O(n·k²), k periya na TLE.</li><li>Reverse thinking: <code>dp[moves][e]</code> = moves attempts, e eggs vechu max ethana floors check pannalam.</li><li>Oru drop: break aana keezha dp[m-1][e-1] floors, illana mela dp[m-1][e] floors, plus indha floor 1. <code>dp[m][e] = dp[m-1][e-1] + dp[m-1][e] + 1</code>.</li><li>dp[m][n] &gt;= k aagura first m dhaan answer. O(n·k) worst, usually much faster.</li></ol>",
+      code: `int eggDrop(int n, int k) {
+    int[] dp = new int[n + 1];                  // dp[e] = floors covered with current moves
+    int moves = 0;
+    while (dp[n] < k) {
+        moves++;
+        for (int e = n; e >= 1; e--)            // backward: old dp[e-1] venum
+            dp[e] = dp[e - 1] + dp[e] + 1;      // break + no break + this floor
+    }
+    return moves;
+}`,
+      time: "O(n·answer) ≤ O(n·k)", space: "O(n)",
+      followUp: "Interviewer O(n·k²) recursion first kekkalam; adha sollitu, binary search on x or moves-DP-ku move pannunga.",
+    },
+    {
+      no: 16, title: "Matrix Chain Multiplication", source: "GFG: Matrix Chain Multiplication", difficulty: "Hard", pattern: "interval / partition DP", scenario: "Split point k try pannradhu",
+      companies: "Amazon, Microsoft, Flipkart",
+      question: "<p><code>arr</code> length n: matrix i-oda dimension arr[i-1] x arr[i]. Ellaa matrices-um multiply panna minimum scalar multiplications enna (best bracketing)?</p>",
+      example: "Input: arr = [40, 20, 30, 10, 30]\nOutput: 26000\nWhy: (A(BC))D = 20·30·10 + 40·20·10 + 40·10·30",
+      approach: "<ol><li><code>dp[i][j]</code> = matrices i..j multiply panna min cost.</li><li>Last multiplication split k: <code>dp[i][k] + dp[k+1][j] + arr[i-1]·arr[k]·arr[j]</code>.</li><li>Length order-la fill (chinna chain mudhal). n² states × n splits = O(n³).</li></ol>",
+      code: `int matrixMultiplication(int[] arr) {
+    int n = arr.length;                          // matrices 1..n-1
+    int[][] dp = new int[n][n];
+    for (int len = 2; len < n; len++) {
+        for (int i = 1; i + len - 1 < n; i++) {
+            int j = i + len - 1;
+            dp[i][j] = Integer.MAX_VALUE;
+            for (int k = i; k < j; k++) {        // last split
+                int cost = dp[i][k] + dp[k + 1][j] + arr[i - 1] * arr[k] * arr[j];
+                dp[i][j] = Math.min(dp[i][j], cost);
+            }
+        }
+    }
+    return dp[1][n - 1];
+}`,
+      time: "O(n³)", space: "O(n²)",
+      followUp: "Bracketing string print pannanum na split[i][j] store panni recursion-la build pannunga.",
+    },
+    {
+      no: 17, title: "Boolean Parenthesization", source: "GFG: Boolean Parenthesization", difficulty: "Hard", pattern: "interval DP with true/false counts", scenario: "Ovvoru interval-kum rendu values",
+      companies: "Amazon, Microsoft",
+      question: "<p>String s-la symbols T / F and operators &amp;, |, ^ alternate-a irukku. Expression TRUE-a evaluate aagura maadhiri ethana parenthesization ways?</p>",
+      example: "Input: s = \"T|T&F^T\"\nOutput: 4",
+      approach: "<ol><li>Symbols index 0, 2, 4...; operators odd index. <code>T[i][j]</code>, <code>F[i][j]</code> = symbols i..j true/false aagura ways.</li><li>Operator k split: left (lt, lf), right (rt, rf).<br>&amp;: true = lt·rt; |: true = total - lf·rf; ^: true = lt·rf + lf·rt. False = total - true.</li><li>MCM maadhiri length order-la fill. O(n³).</li></ol>",
+      code: `int countWays(String s) {
+    int n = s.length();
+    long[][] T = new long[n][n], F = new long[n][n];
+    for (int i = 0; i < n; i += 2) {
+        T[i][i] = s.charAt(i) == 'T' ? 1 : 0;
+        F[i][i] = s.charAt(i) == 'F' ? 1 : 0;
+    }
+    for (int len = 3; len <= n; len += 2) {
+        for (int i = 0; i + len - 1 < n; i += 2) {
+            int j = i + len - 1;
+            for (int k = i + 1; k < j; k += 2) {      // k = operator
+                long lt = T[i][k - 1], lf = F[i][k - 1], rt = T[k + 1][j], rf = F[k + 1][j];
+                long total = (lt + lf) * (rt + rf), t;
+                char op = s.charAt(k);
+                if (op == '&') t = lt * rt;
+                else if (op == '|') t = total - lf * rf;
+                else t = lt * rf + lf * rt;
+                T[i][j] += t;
+                F[i][j] += total - t;
+            }
+        }
+    }
+    return (int) T[0][n - 1];
+}`,
+      time: "O(n³)", space: "O(n²)",
+    },
+    {
+      no: 18, title: "Optimal Binary Search Tree", source: "GFG: Optimal binary search tree", difficulty: "Hard", pattern: "interval DP (root choice)", scenario: "Range-la root choose panni cost minimise",
+      companies: "Google",
+      question: "<p>Sorted keys[] and search freq[]. BST build pannanum, cost = sum of freq[i] × depth(i) (root depth 1). Minimum total cost?</p>",
+      example: "Input: keys = [10, 12, 20], freq = [34, 8, 50]\nOutput: 142\nWhy: root 20, left 10, 10-oda right 12 → 50·1 + 34·2 + 8·3",
+      approach: "<ol><li><code>dp[i][j]</code> = keys i..j vechu optimal BST cost.</li><li>Root r choose pannina, ellaa keys-um oru level keezha pogudhu, so freq sum(i..j) add aagum: <code>dp[i][j] = sum(i..j) + min over r (dp[i][r-1] + dp[r+1][j])</code>.</li><li>Prefix sum vechu range sum O(1). Length order fill → O(n³). (Knuth optimisation vechu O(n²) aakalam, advanced follow-up.)</li></ol>",
+      code: `int optimalSearchTree(int[] keys, int[] freq) {
+    int n = keys.length;
+    int[] pre = new int[n + 1];
+    for (int i = 0; i < n; i++) pre[i + 1] = pre[i] + freq[i];
+    int[][] dp = new int[n + 2][n + 1];          // dp[i][i-1] = 0 (empty)
+    for (int len = 1; len <= n; len++) {
+        for (int i = 0; i + len - 1 < n; i++) {
+            int j = i + len - 1, best = Integer.MAX_VALUE;
+            for (int r = i; r <= j; r++) {       // r = root
+                int left = r > i ? dp[i][r - 1] : 0;
+                int right = r < j ? dp[r + 1][j] : 0;
+                best = Math.min(best, left + right);
+            }
+            dp[i][j] = best + pre[j + 1] - pre[i];   // ellam oru level keezha
+        }
+    }
+    return dp[0][n - 1];
+}`,
+      time: "O(n³)", space: "O(n²)",
+    },
+  ],
+});

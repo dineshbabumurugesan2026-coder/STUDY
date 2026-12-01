@@ -1,12 +1,10 @@
 {
   "slug": "14-heap",
-  "checkedAt": "2026-12-01T09:50:07.911Z",
-  "passed": false,
+  "checkedAt": "2026-12-01T09:55:08.226Z",
+  "passed": true,
   "total": 91,
-  "failed": 2,
-  "owners": [
-    "dsa-problem-curator"
-  ],
+  "failed": 0,
+  "owners": [],
   "checks": [
     {
       "owner": "dsa-page-builder",
@@ -311,8 +309,8 @@
     {
       "owner": "dsa-problem-curator",
       "name": ">= 20 problems",
-      "ok": false,
-      "detail": "16"
+      "ok": true,
+      "detail": "33"
     },
     {
       "owner": "dsa-problem-curator",
@@ -342,13 +340,13 @@
       "owner": "dsa-problem-curator",
       "name": "problems explanations Tanglish",
       "ok": true,
-      "detail": "ratio 16.5%"
+      "detail": "ratio 16.2%"
     },
     {
       "owner": "dsa-problem-curator",
       "name": "Easy + Medium + Hard all present",
-      "ok": false,
-      "detail": "Easy,Medium"
+      "ok": true,
+      "detail": "Easy,Medium,Hard"
     },
     {
       "owner": "dsa-problem-curator",
@@ -468,7 +466,7 @@
       "owner": "dsa-problem-curator",
       "name": "section #problems rendered",
       "ok": true,
-      "detail": "1467 chars"
+      "detail": "3029 chars"
     },
     {
       "owner": "dsa-interview-coach",
@@ -522,7 +520,7 @@
       "owner": "dsa-problem-curator",
       "name": "problem cards rendered",
       "ok": true,
-      "detail": "16 cards"
+      "detail": "33 cards"
     },
     {
       "owner": "dsa-problem-curator",

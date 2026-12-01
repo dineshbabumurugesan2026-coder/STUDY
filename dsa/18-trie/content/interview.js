@@ -29,5 +29,216 @@ DSAKit.interview({
     { q: "Interview-la Trie solution-a 30 seconds-la eppadi explain pannuvinga?", a: "<p>\"Ellaa words-um prefix share pannradhaala oru prefix tree build pannren. Ovvoru node-la 26 children array and end flag. Insert, search, startsWith ellaam word length L-ku O(L), dictionary size-a depend pannadhu. Space worst case O(total chars × 26). Prefix count venum-na node-la counter vechukkuren.\" Apram oru chinna example dry run kaattunga.</p>", level: "Easy" },
   ],
   gfg: [
+    {
+      no: 1, title: "Prefix match with other strings", source: "GFG: Prefix match with other strings", difficulty: "Easy", pattern: "prefix count", scenario: "Prefix-la evlo words start aagudhu",
+      question: "<p>Strings array <code>arr</code>, oru number <code>k</code>, oru string <code>str</code> kudupaanga. <code>str</code>-oda mudhal k characters-um same-a irukura evlo strings arr-la irukku nu sollanum. Lowercase mattum.</p>",
+      example: "Input: arr = [\"abba\",\"abbb\",\"abbc\",\"abbd\",\"abaa\",\"abca\"], k = 3, str = \"abbg\"\nOutput: 4\nWhy: \"abb\" prefix-la abba, abbb, abbc, abbd",
+      approach: "<ol><li>Brute force: ovvoru string-um k chars compare, O(n·k). Single query-ku idhuve podhum.</li><li>Trie way: ovvoru string-oda mudhal k chars mattum insert pannrom, path-la ovvoru node-la <code>cnt++</code>.</li><li>k-a vida chinna string skip, avanga match aaga mudiyadhu.</li><li>Query: str-oda k chars walk pannrom; null vandha 0, illana last node-oda <code>cnt</code> dhaan answer.</li><li>Many queries vandha trie build oru murai, ovvoru query O(k) dhaan.</li></ol>",
+      code: `static class TNode { TNode[] ch = new TNode[26]; int cnt; }
+int klengthpref(String[] arr, int n, int k, String str) {
+    if (str.length() < k) return 0;
+    TNode root = new TNode();
+    for (String w : arr) {
+        if (w.length() < k) continue;          // chinna string match aagadhu
+        TNode cur = root;
+        for (int i = 0; i < k; i++) {
+            int c = w.charAt(i) - 'a';
+            if (cur.ch[c] == null) cur.ch[c] = new TNode();
+            cur = cur.ch[c];
+            cur.cnt++;                          // indha prefix-la innoru word
+        }
+    }
+    TNode cur = root;
+    for (int i = 0; i < k; i++) {
+        cur = cur.ch[str.charAt(i) - 'a'];
+        if (cur == null) return 0;              // path illa, yaarum match illa
+    }
+    return cur.cnt;
+}`,
+      time: "O(n·k)", space: "O(n·k·26)",
+    },
+    {
+      no: 2, title: "Longest Common Prefix in an Array", source: "GFG: Longest Common Prefix in an Array", difficulty: "Easy", pattern: "single-child walk", scenario: "Ellaa words-um share pannra prefix",
+      question: "<p>Strings array kudupaanga. Ellaa strings-kum common-a irukura longest prefix return pannanum. Common prefix illana \"-1\" (GFG style).</p>",
+      example: "Input: arr = [\"geeksforgeeks\",\"geeks\",\"geek\",\"geezer\"]\nOutput: \"gee\"",
+      approach: "<ol><li>Ellaa words-um trie-la insert, ovvoru node-la evlo children (<code>kids</code>) nu count pannrom.</li><li>Root-la irundhu walk: node-ku <b>exactly oru child</b> and adhu word end illana, andha char common, append panni keezh pogrom.</li><li>Rendu children vandha words pirinjiduchu; end flag vandha oru word mudinjiduchu. Rendulayum stop.</li><li>Empty string irundha answer udane empty.</li></ol>",
+      code: `static class LNode { LNode[] ch = new LNode[26]; int kids; boolean end; }
+String longestCommonPrefix(String[] arr) {
+    if (arr.length == 0) return "-1";
+    LNode root = new LNode();
+    for (String w : arr) {
+        if (w.isEmpty()) return "-1";
+        LNode cur = root;
+        for (char c : w.toCharArray()) {
+            int i = c - 'a';
+            if (cur.ch[i] == null) { cur.ch[i] = new LNode(); cur.kids++; }
+            cur = cur.ch[i];
+        }
+        cur.end = true;
+    }
+    StringBuilder sb = new StringBuilder();
+    LNode cur = root;
+    while (cur.kids == 1 && !cur.end) {         // oru vazhi mattum irukka varaikkum
+        for (int i = 0; i < 26; i++) {
+            if (cur.ch[i] != null) { sb.append((char) ('a' + i)); cur = cur.ch[i]; break; }
+        }
+    }
+    return sb.length() == 0 ? "-1" : sb.toString();
+}`,
+      time: "O(total chars)", space: "O(total chars·26)",
+      followUp: "Oru query mattum-na vertical scanning O(1) extra space-la pannalam; trie many queries-ku.",
+    },
+    {
+      no: 3, title: "Unique rows in boolean matrix", source: "GFG: Unique rows in boolean matrix", difficulty: "Easy", pattern: "binary trie", scenario: "Bits sequence-a trie-la store",
+      question: "<p>0/1 matrix (r rows, c columns) kudupaanga. Unique rows-a mattum, mudhal thadava vandha order-la return pannanum.</p>",
+      example: "Input: [[1,1,0,1],[1,0,0,1],[1,1,0,1]]\nOutput: [[1,1,0,1],[1,0,0,1]]",
+      approach: "<ol><li>Brute force: ovvoru row-um munnadi irukura ellaa rows-oda compare, O(r²·c).</li><li>Ovvoru row-um oru 'word', alphabet {0,1}. Binary trie-la insert pannrom, depth = c.</li><li>Last node-la <code>end</code> already true-na duplicate, skip. Illana end = true panni result-la add.</li><li>HashSet&lt;String&gt; kooda O(r·c), aana trie string build illama nadakkum.</li></ol>",
+      code: `static class BNode { BNode[] ch = new BNode[2]; boolean end; }
+List<List<Integer>> uniqueRow(int[][] a, int r, int c) {
+    BNode root = new BNode();
+    List<List<Integer>> res = new ArrayList<>();
+    for (int i = 0; i < r; i++) {
+        BNode cur = root;
+        for (int j = 0; j < c; j++) {
+            int b = a[i][j];
+            if (cur.ch[b] == null) cur.ch[b] = new BNode();
+            cur = cur.ch[b];
+        }
+        if (!cur.end) {                         // mudhal thadava indha row
+            cur.end = true;
+            List<Integer> row = new ArrayList<>();
+            for (int j = 0; j < c; j++) row.add(a[i][j]);
+            res.add(row);
+        }
+    }
+    return res;
+}`,
+      time: "O(r·c)", space: "O(r·c)",
+    },
+    {
+      no: 4, title: "Trie Delete", source: "GFG: Trie | (Delete)", difficulty: "Medium", pattern: "recursive delete", scenario: "Word-a remove panni unused nodes cut pannradhu",
+      question: "<p>Trie-la irundhu oru key-a delete pannanum. Vera words-oda prefix-a irukura nodes-a thodakoodadhu; yaarum use pannadha nodes mattum remove aaganum. Key irundhu delete aanaa true return.</p>",
+      example: "Insert: \"the\", \"there\", \"a\"\ndelete(\"the\") -> true, search(\"the\") = false, search(\"there\") = true\ndelete(\"there\") -> e, r, e, h, t nodes ellaam remove",
+      approach: "<ol><li>Recursion depth d-la key-oda d-th char child-ku pogrom.</li><li>d == key length aana, <code>end</code> true-na adha false aakkrom (found = true).</li><li>Thirumbi varum podhu (bottom-up): node end illa, children-um illa-na adhu useless, null return panni parent link-a cut pannrom.</li><li>\"the\" delete-la e node-ku \"there\" child (r) irukku, adhanala end flag mattum maarum.</li></ol>",
+      code: `static class DNode { DNode[] ch = new DNode[26]; boolean end; }
+boolean found;
+void insert(DNode root, String w) {
+    DNode cur = root;
+    for (char c : w.toCharArray()) {
+        int i = c - 'a';
+        if (cur.ch[i] == null) cur.ch[i] = new DNode();
+        cur = cur.ch[i];
+    }
+    cur.end = true;
+}
+boolean deleteKey(DNode root, String key) {
+    found = false;
+    remove(root, key, 0);
+    return found;
+}
+DNode remove(DNode node, String key, int d) {
+    if (node == null) return null;              // key trie-la illa
+    if (d == key.length()) {
+        if (node.end) { node.end = false; found = true; }
+    } else {
+        int i = key.charAt(d) - 'a';
+        node.ch[i] = remove(node.ch[i], key, d + 1);
+    }
+    if (d > 0 && !node.end && isEmpty(node)) return null; // useless node, cut
+    return node;
+}
+boolean isEmpty(DNode node) {
+    for (DNode x : node.ch) if (x != null) return false;
+    return true;
+}`,
+      time: "O(L·26)", space: "O(L) recursion",
+      followUp: "prefixCount vechirundha recursion illama iterative-a count-- panni 0 aana child-a cut pannalam.",
+    },
+    {
+      no: 5, title: "Count of distinct substrings", source: "GFG: Count of distinct substrings", difficulty: "Medium", pattern: "suffix trie", scenario: "Ellaa substrings-um oru trie path",
+      question: "<p>String <code>s</code> (lowercase) kudupaanga. Distinct substrings evlo nu sollanum, empty string-um count pannanum.</p>",
+      example: "Input: s = \"ab\"\nOutput: 4\nWhy: \"\", \"a\", \"b\", \"ab\"",
+      approach: "<ol><li>Brute force: ellaa O(n²) substrings-um HashSet-la, string build O(n), mothama O(n³) time, O(n³) memory.</li><li>Observation: ovvoru substring = edhaavadhu oru suffix-oda prefix.</li><li>Ovvoru index i-la irundhu suffix-a trie-la insert pannrom. Pudhu node create aana adhu oru pudhu distinct substring, <code>count++</code>.</li><li>Answer = nodes count + 1 (empty string).</li><li>\"aaa\": suffixes aaa, aa, a. Mudhal insert 3 nodes, apram ellaam already irukku. 3 + 1 = 4.</li></ol>",
+      code: `static class SNode { SNode[] ch = new SNode[26]; }
+int countDistinctSubstring(String s) {
+    SNode root = new SNode();
+    int count = 0;
+    for (int i = 0; i < s.length(); i++) {      // ovvoru suffix start
+        SNode cur = root;
+        for (int j = i; j < s.length(); j++) {
+            int c = s.charAt(j) - 'a';
+            if (cur.ch[c] == null) { cur.ch[c] = new SNode(); count++; } // pudhu substring
+            cur = cur.ch[c];
+        }
+    }
+    return count + 1;                           // empty string-um serthu
+}`,
+      time: "O(n²)", space: "O(n²·26)",
+      followUp: "n = 10^5 maadhiri periya input-ku suffix array + LCP (n(n+1)/2 - sum LCP) or suffix automaton.",
+    },
+    {
+      no: 6, title: "Shortest Unique prefix for every word", source: "GFG: Shortest Unique prefix for every word", difficulty: "Medium", pattern: "prefix count", scenario: "Prefix count 1 aagura point",
+      question: "<p>Words array kudupaanga (edhuvum vera word-oda prefix illa). Ovvoru word-kum, adha mattum unique-a identify pannra shortest prefix return pannanum.</p>",
+      example: "Input: arr = [\"zebra\",\"dog\",\"duck\",\"dove\"]\nOutput: [\"z\",\"dog\",\"du\",\"dov\"]",
+      approach: "<ol><li>Ellaa words-um insert, path-la ovvoru node-la <code>cnt++</code> (indha prefix evlo words share pannudhu).</li><li>Ovvoru word-kum root-la irundhu walk, char append pannrom; node <code>cnt == 1</code> aana andha prefix indha word-ku mattum, stop.</li><li>dog / dove: d cnt 3, do cnt 2, dog cnt 1 -&gt; \"dog\".</li></ol>",
+      code: `static class PNode { PNode[] ch = new PNode[26]; int cnt; }
+String[] findPrefixes(String[] arr, int n) {
+    PNode root = new PNode();
+    for (String w : arr) {
+        PNode cur = root;
+        for (char c : w.toCharArray()) {
+            int i = c - 'a';
+            if (cur.ch[i] == null) cur.ch[i] = new PNode();
+            cur = cur.ch[i];
+            cur.cnt++;
+        }
+    }
+    String[] res = new String[n];
+    for (int k = 0; k < n; k++) {
+        StringBuilder sb = new StringBuilder();
+        PNode cur = root;
+        for (char c : arr[k].toCharArray()) {
+            sb.append(c);
+            cur = cur.ch[c - 'a'];
+            if (cur.cnt == 1) break;            // ini indha word mattum
+        }
+        res[k] = sb.toString();
+    }
+    return res;
+}`,
+      time: "O(total chars)", space: "O(total chars·26)",
+    },
+    {
+      no: 7, title: "Most frequent word in an array of strings", source: "GFG: Most frequent word in an array of strings", difficulty: "Medium", pattern: "end count", scenario: "Word frequency trie node-la",
+      question: "<p>Words array kudupaanga. Adhigama vara word return pannanum. Tie aana, <b>first occurrence kadaisila</b> irukura word-a return pannanum.</p>",
+      example: "Input: [\"geeks\",\"for\",\"geeks\",\"a\",\"portal\",\"to\",\"learn\",\"can\",\"be\",\"computer\",\"science\",\"zoom\",\"yup\",\"fire\",\"in\",\"be\",\"data\",\"geeks\"]\nOutput: \"geeks\" (3 times)",
+      approach: "<ol><li>HashMap&lt;String,Integer&gt; kooda work aagum; trie version-la end node-la <code>cnt</code> and <code>first</code> index store pannrom.</li><li>Insert pannum podhu end node-la cnt++, first == -1 na first = i.</li><li>Ovvoru word-oda end node-a <code>ends[i]</code>-la vechu, kadaisila max cnt, tie-na periya first edukkrom.</li></ol>",
+      code: `static class FNode { FNode[] ch = new FNode[26]; int cnt; int first = -1; }
+String mostFrequentWord(String[] arr, int n) {
+    FNode root = new FNode();
+    FNode[] ends = new FNode[n];
+    for (int i = 0; i < n; i++) {
+        FNode cur = root;
+        for (char c : arr[i].toCharArray()) {
+            int k = c - 'a';
+            if (cur.ch[k] == null) cur.ch[k] = new FNode();
+            cur = cur.ch[k];
+        }
+        cur.cnt++;
+        if (cur.first == -1) cur.first = i;     // mudhal thadava vandha index
+        ends[i] = cur;
+    }
+    String ans = "";
+    int bestCnt = 0, bestFirst = -1;
+    for (int i = 0; i < n; i++) {
+        FNode e = ends[i];
+        if (e.cnt > bestCnt || (e.cnt == bestCnt && e.first > bestFirst)) {
+            bestCnt = e.cnt; bestFirst = e.first; ans = arr[i];
+        }
+    }
+    return ans;
+}`,
+      time: "O(total chars)", space: "O(total chars·26)",
+    },
   ],
 });

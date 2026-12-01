@@ -817,3 +817,249 @@ double dfs(String cur, String target, double product, Set<String> seen) {
 }`,
     time: "O(n)", space: "O(n)",
   },
+  {
+    no: 33, title: "Word Ladder", source: "LeetCode 127", difficulty: "Hard", pattern: "BFS on implicit graph (word = node)", scenario: "Nodes-a naame generate pannra shortest path", mustDo: true, companies: "Amazon, Google, Facebook, Microsoft",
+    question: "<p><code>beginWord</code>, <code>endWord</code>, <code>wordList</code> kudupaanga. Ovvoru step-la oru letter mattum maathalaam, pudhu word wordList-la irukkanum. beginWord-la irundhu endWord-ku shortest sequence-la evvalavu words (begin and end serthu)? Mudiyalana 0.</p>",
+    example: "Input: beginWord = \"hit\", endWord = \"cog\", wordList = [\"hot\",\"dot\",\"dog\",\"lot\",\"log\",\"cog\"]\nOutput: 5\nWhy: hit -> hot -> dot -> dog -> cog",
+    approach: "<ol><li>Ovvoru word oru node; oru letter difference = edge. Shortest transformation = unweighted shortest path = <b>BFS</b>.</li><li>Brute edge building: ovvoru pair compare -> O(N^2 * L). Better: current word-la ovvoru position-layum 'a'..'z' try panni set-la irukkaa paaru -> O(N * L * 26).</li><li>Set-la irundhu word-a queue-ku podumbodhe <b>remove</b> pannidu (visited maadhiri), thirumba varaadhu.</li><li>Edge case: endWord wordList-la illana udane 0.</li><li>Dry run: level1 {hit} -> level2 {hot} -> level3 {dot, lot} -> level4 {dog, log} -> level5 {cog} = end -> 5.</li></ol>",
+    code: `int ladderLength(String beginWord, String endWord, List<String> wordList) {
+    Set<String> words = new HashSet<>(wordList);
+    if (!words.contains(endWord)) return 0;
+    Deque<String> q = new ArrayDeque<>();
+    q.offer(beginWord);
+    words.remove(beginWord);
+    int level = 1;
+    while (!q.isEmpty()) {
+        for (int size = q.size(); size > 0; size--) {
+            String w = q.poll();
+            if (w.equals(endWord)) return level;
+            char[] arr = w.toCharArray();
+            for (int i = 0; i < arr.length; i++) {
+                char orig = arr[i];
+                for (char ch = 'a'; ch <= 'z'; ch++) {
+                    arr[i] = ch;
+                    String next = new String(arr);
+                    if (words.remove(next)) q.offer(next);   // remove = visited mark
+                }
+                arr[i] = orig;
+            }
+        }
+        level++;
+    }
+    return 0;
+}`,
+    time: "O(N * L^2 * 26)", space: "O(N * L)",
+    followUp: "Bidirectional BFS (rendu pakkam irundhu, chinna frontier-a expand) search space-a romba kuraikkum. All shortest paths venum-na Word Ladder II.",
+  },
+  {
+    no: 34, title: "Swim in Rising Water", source: "LeetCode 778", difficulty: "Hard", pattern: "Dijkstra minimax on grid", scenario: "Path-la maximum value-a minimize", companies: "Google, Amazon",
+    question: "<p><code>n x n</code> grid, <code>grid[i][j]</code> = elevation (0..n^2-1, distinct). Time t-la water level t. Elevation ≤ t irukkura adjacent cells-ku swim pannalaam (instant). (0,0)-la irundhu (n-1,n-1) reach aaga minimum time?</p>",
+    example: "Input: grid = [[0,2],[1,3]]\nOutput: 3\nWhy: (1,1) = 3, adhu varaikkum wait pannanum",
+    approach: "<ol><li>Path-oda cost = path-la irukkura <b>maximum elevation</b>. Adha minimize pannanum (Path With Minimum Effort maadhiri, inga cell value).</li><li>Dijkstra: heap-la (time, r, c). <code>newTime = max(time, grid[nr][nc])</code>. Lowest time cell-a mudhal-la expand pannrom, so target first pop = answer.</li><li>Visited array podhum: max monotonic, first pop dhaan best.</li><li>Alternatives: binary search on t + BFS (O(n^2 log n)), or Union-Find: cells-a elevation order-la add panni (0,0) and end connect aagura t.</li><li>Dry run: pop (0,0,t0) -> push (2 at (0,1)), (1 at (1,0)). Pop t1 (1,0) -> push (1,1) with max(1,3)=3. Pop t2 (0,1) -> (1,1) already pushed. Pop t3 end -> 3.</li></ol>",
+    code: `int swimInWater(int[][] grid) {
+    int n = grid.length;
+    boolean[][] seen = new boolean[n][n];
+    PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> a[0] - b[0]);
+    pq.offer(new int[]{grid[0][0], 0, 0});
+    seen[0][0] = true;
+    int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};
+    while (!pq.isEmpty()) {
+        int[] top = pq.poll();
+        int t = top[0], r = top[1], c = top[2];
+        if (r == n - 1 && c == n - 1) return t;
+        for (int[] d : dirs) {
+            int nr = r + d[0], nc = c + d[1];
+            if (nr < 0 || nc < 0 || nr >= n || nc >= n || seen[nr][nc]) continue;
+            seen[nr][nc] = true;
+            pq.offer(new int[]{Math.max(t, grid[nr][nc]), nr, nc});   // path-la max
+        }
+    }
+    return -1;
+}`,
+    time: "O(n^2 log n)", space: "O(n^2)",
+  },
+  {
+    no: 35, title: "Critical Connections in a Network", source: "LeetCode 1192", difficulty: "Hard", pattern: "Tarjan bridges (disc / low)", scenario: "Remove panna graph udaiyura edges (bridges)", mustDo: true, companies: "Amazon, Google, Microsoft",
+    question: "<p><code>n</code> servers, undirected <code>connections</code>. Oru connection-a remove panna sila servers reach aagaadhu-na adhu <b>critical connection</b> (bridge). Ellaa bridges-um return pannu.</p>",
+    example: "Input: n = 4, connections = [[0,1],[1,2],[2,0],[1,3]]\nOutput: [[1,3]]\nWhy: 0-1-2 cycle-la irukkura edge poanaalum vera vazhi irukku; 1-3 poana 3 thaniya",
+    approach: "<ol><li>Brute: ovvoru edge-a remove panni connectivity check -> O(E * (V+E)), 10^5-ku TLE.</li><li><b>Tarjan</b>: DFS-la ovvoru node-kum <code>disc[u]</code> (discovery time), <code>low[u]</code> = u-oda subtree-la irundhu back edge vazhiya reach aagura minimum disc.</li><li>Tree edge u -> v: v-a DFS panni <code>low[u] = min(low[u], low[v])</code>. <b><code>low[v] &gt; disc[u]</code></b>-na v subtree u-ku mela poga vera vazhi illa -> (u, v) bridge.</li><li>Back edge u -> v (already visited, parent illa): <code>low[u] = min(low[u], disc[v])</code>.</li><li>Dry run: disc 0:0, 1:1, 2:2. 2 -> 0 back edge, low[2]=0, low[1]=0. 1 -> 3: disc 3, low[3]=3 &gt; disc[1]=1 -> bridge [1,3]. Edges in cycle low 0, not bridges.</li></ol>",
+    code: `List<List<Integer>> adj = new ArrayList<>();
+int[] disc, low;
+int timer = 0;
+List<List<Integer>> bridges = new ArrayList<>();
+List<List<Integer>> criticalConnections(int n, List<List<Integer>> connections) {
+    for (int i = 0; i < n; i++) adj.add(new ArrayList<>());
+    for (List<Integer> c : connections) { adj.get(c.get(0)).add(c.get(1)); adj.get(c.get(1)).add(c.get(0)); }
+    disc = new int[n]; low = new int[n];
+    Arrays.fill(disc, -1);
+    for (int i = 0; i < n; i++) if (disc[i] == -1) dfs(i, -1);
+    return bridges;
+}
+void dfs(int u, int parent) {
+    disc[u] = low[u] = timer++;
+    for (int v : adj.get(u)) {
+        if (v == parent) continue;                 // vandha edge-a thirumba use pannaadhe
+        if (disc[v] == -1) {
+            dfs(v, u);
+            low[u] = Math.min(low[u], low[v]);
+            if (low[v] > disc[u]) bridges.add(Arrays.asList(u, v));   // vera vazhi illa
+        } else {
+            low[u] = Math.min(low[u], disc[v]);    // back edge
+        }
+    }
+}`,
+    time: "O(V + E)", space: "O(V + E)",
+    followUp: "Articulation points-ku condition <code>low[v] &gt;= disc[u]</code> (root-ku 2+ children). n 10^5-na recursion depth problem, iterative DFS pathi pesalaam.",
+  },
+  {
+    no: 36, title: "Bus Routes", source: "LeetCode 815", difficulty: "Hard", pattern: "BFS on routes (nodes = buses)", scenario: "Correct-aana node choose pannradhu dhaan trick", companies: "Google, Amazon, Uber",
+    question: "<p><code>routes[i]</code> = bus i loop-a poga stops list. <code>source</code> stop-la irundhu <code>target</code> stop-ku minimum evvalavu buses edukkanum? Mudiyalana -1.</p>",
+    example: "Input: routes = [[1,2,7],[3,6,7]], source = 1, target = 6\nOutput: 2\nWhy: bus 0-la 7 varaikkum, apram bus 1-la 6",
+    approach: "<ol><li>Count pannradhu <b>buses</b>, stops illa. So stops-a node-a vacha edges explode aagum (oru route-la k stops -> k^2 edges).</li><li>Map <code>stop -&gt; list of buses</code> build pannu. BFS level = buses count. Source stop-la irukkura ellaa buses level 1.</li><li>Oru bus-a pop panna adhoda ellaa stops-um paaru; target irundha return level. Illana andha stops-la irukkura unvisited buses next level.</li><li>Bus visited and stop visited rendum mark pannu, illana same route-a thirumba scan pannum (TLE).</li><li>Edge case: source == target -> 0.</li><li>Dry run: stop 1 -> bus 0 (level 1). Bus 0 stops {1,2,7}; 7 -> bus 1 (level 2). Bus 1 stops has 6 -> 2.</li></ol>",
+    code: `int numBusesToDestination(int[][] routes, int source, int target) {
+    if (source == target) return 0;
+    Map<Integer, List<Integer>> stopToBus = new HashMap<>();
+    for (int b = 0; b < routes.length; b++)
+        for (int s : routes[b]) stopToBus.computeIfAbsent(s, k -> new ArrayList<>()).add(b);
+    if (!stopToBus.containsKey(source)) return -1;
+    boolean[] busSeen = new boolean[routes.length];
+    Set<Integer> stopSeen = new HashSet<>();
+    Deque<Integer> q = new ArrayDeque<>();
+    for (int b : stopToBus.get(source)) { busSeen[b] = true; q.offer(b); }
+    stopSeen.add(source);
+    int buses = 1;
+    while (!q.isEmpty()) {
+        for (int size = q.size(); size > 0; size--) {
+            int bus = q.poll();
+            for (int s : routes[bus]) {
+                if (s == target) return buses;
+                if (!stopSeen.add(s)) continue;           // already scan pannina stop
+                for (int nb : stopToBus.get(s))
+                    if (!busSeen[nb]) { busSeen[nb] = true; q.offer(nb); }
+            }
+        }
+        buses++;                                          // innoru bus maaranum
+    }
+    return -1;
+}`,
+    time: "O(sum of route lengths)", space: "O(sum of route lengths)",
+  },
+  {
+    no: 37, title: "Reconstruct Itinerary", source: "LeetCode 332", difficulty: "Hard", pattern: "Eulerian path (Hierholzer)", scenario: "Ellaa edges-um exactly once use pannanum", companies: "Google, Facebook, Uber",
+    question: "<p><code>tickets[i] = [from, to]</code>. Ellaa tickets-um exactly once use panni \"JFK\"-la start aagura itinerary return pannu. Pala valid answers irundha <b>lexicographically smallest</b>.</p>",
+    example: "Input: tickets = [[\"JFK\",\"SFO\"],[\"JFK\",\"ATL\"],[\"SFO\",\"ATL\"],[\"ATL\",\"JFK\"],[\"ATL\",\"SFO\"]]\nOutput: [JFK, ATL, JFK, SFO, ATL, SFO]",
+    approach: "<ol><li>Ellaa <b>edges</b>-um once = Eulerian path. Nodes illa, edges dhaan count.</li><li>Greedy 'smallest neighbour first' mattum podhaadhu: dead end-la maatikkalaam (JFK -> KUL dead end, JFK -> NRT -> JFK vazhiya poganum).</li><li><b>Hierholzer</b>: ovvoru airport-kum min-heap of destinations. DFS: heap-la irundhu poll panni (ticket use aagidichu) recursive pogu. Outgoing edges theerndha appram dhaan airport-a result <b>front</b>-la add (post-order). Dead end automatic-a kadaisi-la poidum.</li><li>Dry run: JFK -> ATL -> JFK -> SFO -> ATL -> SFO (stuck, add SFO) -> back ATL add ... reverse post-order = answer.</li></ol>",
+    code: `Map<String, PriorityQueue<String>> graph = new HashMap<>();
+LinkedList<String> route = new LinkedList<>();
+List<String> findItinerary(List<List<String>> tickets) {
+    for (List<String> t : tickets)
+        graph.computeIfAbsent(t.get(0), k -> new PriorityQueue<>()).add(t.get(1));
+    visit("JFK");
+    return route;
+}
+void visit(String airport) {
+    PriorityQueue<String> next = graph.get(airport);
+    while (next != null && !next.isEmpty()) visit(next.poll());   // ticket use pannu
+    route.addFirst(airport);                                       // post-order, front-la
+}`,
+    time: "O(E log E)", space: "O(E)",
+  },
+  {
+    no: 38, title: "Making A Large Island", source: "LeetCode 827", difficulty: "Hard", pattern: "component labelling + size map", scenario: "Oru cell flip panna component merge", companies: "Google, Amazon, Facebook",
+    question: "<p><code>n x n</code> binary grid. Atmost oru 0-a 1-a maathalaam. Apram largest island (4-direction connected 1s) size enna?</p>",
+    example: "Input: grid = [[1,0],[0,1]]\nOutput: 3\nWhy: (0,1)-a flip panna 3 cells connect aagum",
+    approach: "<ol><li>Brute: ovvoru 0-a flip panni full DFS -> O(n^4).</li><li>Optimal 2 pass: Pass 1-la ovvoru island-kum unique id (2, 3, 4...) kuduthu grid-la write pannu, <code>size[id]</code> store.</li><li>Pass 2: ovvoru 0 cell-kum 4 neighbours-oda distinct island ids (Set, illana same island rendu thadava count aagum) eduthu <code>1 + sum sizes</code>.</li><li>Edge case: 0 illave illa (full 1s) -> answer n*n. Adhanala answer-a max island size-la initialise pannu.</li><li>Dry run: island 2 = {(0,0)} size 1, island 3 = {(1,1)} size 1. Cell (0,1): neighbours ids {2,3} -> 1+1+1 = 3.</li></ol>",
+    code: `int n;
+int largestIsland(int[][] grid) {
+    n = grid.length;
+    Map<Integer, Integer> size = new HashMap<>();
+    int id = 2, best = 0;
+    for (int r = 0; r < n; r++)
+        for (int c = 0; c < n; c++)
+            if (grid[r][c] == 1) {
+                int s = paint(grid, r, c, id);
+                size.put(id++, s);
+                best = Math.max(best, s);          // flip illaama kooda answer
+            }
+    int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};
+    for (int r = 0; r < n; r++)
+        for (int c = 0; c < n; c++) {
+            if (grid[r][c] != 0) continue;
+            Set<Integer> ids = new HashSet<>();
+            for (int[] d : dirs) {
+                int nr = r + d[0], nc = c + d[1];
+                if (nr >= 0 && nc >= 0 && nr < n && nc < n && grid[nr][nc] > 1) ids.add(grid[nr][nc]);
+            }
+            int total = 1;
+            for (int x : ids) total += size.get(x);  // distinct islands mattum
+            best = Math.max(best, total);
+        }
+    return best;
+}
+int paint(int[][] grid, int r, int c, int id) {
+    if (r < 0 || c < 0 || r >= n || c >= n || grid[r][c] != 1) return 0;
+    grid[r][c] = id;
+    return 1 + paint(grid, r + 1, c, id) + paint(grid, r - 1, c, id) + paint(grid, r, c + 1, id) + paint(grid, r, c - 1, id);
+}`,
+    time: "O(n^2)", space: "O(n^2)",
+  },
+  {
+    no: 39, title: "Minimum Cost to Make at Least One Valid Path in a Grid", source: "LeetCode 1368", difficulty: "Hard", pattern: "0-1 BFS (deque)", scenario: "Edge weights 0 or 1 mattum", companies: "Google, Amazon",
+    question: "<p><code>m x n</code> grid, ovvoru cell-la oru sign: 1 right, 2 left, 3 down, 4 up. Sign follow panna free. Oru cell-oda sign-a maatha cost 1 (oru thadava). (0,0)-la irundhu (m-1,n-1) reach aaga minimum cost?</p>",
+    example: "Input: grid = [[1,1,1,1],[2,2,2,2],[1,1,1,1],[2,2,2,2]]\nOutput: 3",
+    approach: "<ol><li>Ovvoru cell-la irundhu 4 edges: sign direction-la weight 0, matha 3 direction weight 1.</li><li>Dijkstra work aagum, aana weights 0/1 mattum-na <b>0-1 BFS</b> faster: Deque use pannu. Weight 0 edge -> <code>offerFirst</code>, weight 1 -> <code>offerLast</code>. Deque eppovum distance order-la irukkum, O(V + E).</li><li>Stale entries skip pannradhukku dist array check.</li><li>Dry run (example): row 0 free-a right poyi (0,3), down ponaa cost 1; row 1 left-a free; ippadi ovvoru row maarum podhu 1 cost -> total 3.</li></ol>",
+    code: `int minCost(int[][] grid) {
+    int m = grid.length, n = grid[0].length;
+    int[][] dirs = {{0,1},{0,-1},{1,0},{-1,0}};   // sign 1,2,3,4
+    int[][] dist = new int[m][n];
+    for (int[] row : dist) Arrays.fill(row, Integer.MAX_VALUE);
+    dist[0][0] = 0;
+    Deque<int[]> dq = new ArrayDeque<>();
+    dq.offerFirst(new int[]{0, 0});
+    while (!dq.isEmpty()) {
+        int[] cur = dq.pollFirst();
+        int r = cur[0], c = cur[1];
+        for (int k = 0; k < 4; k++) {
+            int nr = r + dirs[k][0], nc = c + dirs[k][1];
+            if (nr < 0 || nc < 0 || nr >= m || nc >= n) continue;
+            int w = (grid[r][c] == k + 1) ? 0 : 1;   // sign follow pannina free
+            if (dist[r][c] + w < dist[nr][nc]) {
+                dist[nr][nc] = dist[r][c] + w;
+                if (w == 0) dq.offerFirst(new int[]{nr, nc});
+                else dq.offerLast(new int[]{nr, nc});
+            }
+        }
+    }
+    return dist[m - 1][n - 1];
+}`,
+    time: "O(mn)", space: "O(mn)",
+  },
+  {
+    no: 40, title: "Longest Increasing Path in a Matrix", source: "LeetCode 329", difficulty: "Hard", pattern: "DFS + memo on DAG (or topo sort)", scenario: "Grid-la implicit DAG, longest path", mustDo: true, companies: "Google, Amazon, Facebook, Microsoft",
+    question: "<p><code>m x n</code> integer matrix. 4 directions-la strictly increasing-a pogura longest path length enna?</p>",
+    example: "Input: matrix = [[9,9,4],[6,6,8],[2,1,1]]\nOutput: 4\nWhy: 1 -> 2 -> 6 -> 9",
+    approach: "<ol><li>Edge a -> b only if <code>b &gt; a</code>, so cycle vara mudiyaadhu -> idhu <b>DAG</b>. General graph-la longest path NP-hard, aana DAG-la easy.</li><li>Brute: ovvoru cell-la irundhu full DFS, memo illaama exponential.</li><li><code>memo[r][c]</code> = (r,c)-la start aagura longest path. DFS: 4 bigger neighbours-oda max + 1. Ovvoru cell oru thadava dhaan compute aagum. Visited array kooda venaam (increasing condition cycle-a thadukkudhu).</li><li>Dry run: cell 1 (2,1) -> 2 (2,0) -> 6 (1,0) -> 9 (0,0). memo[0][0]=1, memo[1][0]=2, memo[2][0]=3, memo[2][1]=4.</li></ol>",
+    code: `int[][] memo;
+int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};
+int longestIncreasingPath(int[][] matrix) {
+    int m = matrix.length, n = matrix[0].length;
+    memo = new int[m][n];
+    int best = 0;
+    for (int r = 0; r < m; r++)
+        for (int c = 0; c < n; c++) best = Math.max(best, dfs(matrix, r, c));
+    return best;
+}
+int dfs(int[][] matrix, int r, int c) {
+    if (memo[r][c] != 0) return memo[r][c];   // already compute pannitom
+    int best = 1;
+    for (int[] d : dirs) {
+        int nr = r + d[0], nc = c + d[1];
+        if (nr >= 0 && nc >= 0 && nr < matrix.length && nc < matrix[0].length && matrix[nr][nc] > matrix[r][c])
+            best = Math.max(best, 1 + dfs(matrix, nr, nc));
+    }
+    return memo[r][c] = best;
+}`,
+    time: "O(mn)", space: "O(mn)",
+    followUp: "Recursion illaama: outdegree 0 cells-la irundhu Kahn's topo sort (peel layers), layers count = answer.",
+  },
+]);
