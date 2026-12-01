@@ -75,7 +75,7 @@ DSAKit.problems([
   },
   {
     no: 5, title: "Summary Ranges", source: "LeetCode 228", difficulty: "Easy", pattern: "build intervals from sorted values", scenario: "Continuous run-a interval-a group pannu", companies: "Google, Yandex",
-    question: "<p>Sorted unique integer array <code>nums</code>. Continuous numbers-a ranges-a summarize panni <code>\"a->b\"</code> illa single <code>\"a\"</code> strings list return pannanum.</p>",
+    question: "<p>Sorted unique integer array <code>nums</code>. Continuous numbers-a ranges-a summarize panni <code>\"a-&gt;b\"</code> illa single <code>\"a\"</code> strings list return pannanum.</p>",
     example: "Input: nums = [0,1,2,4,5,7]\nOutput: [\"0->2\",\"4->5\",\"7\"]",
     approach: "<ol><li>Run start <code>start = nums[i]</code>. <code>nums[i+1] == nums[i] + 1</code> varaikkum <code>i</code> move pannu.</li><li>Break aana podhu <code>start == nums[i]</code> na single, illana <code>start->nums[i]</code>.</li><li><b>Edge:</b> <code>nums[i] + 1</code> overflow aagaama irukka <code>long</code> illa difference check use pannu (Integer.MAX_VALUE).</li></ol>",
     code: `List<String> summaryRanges(int[] nums) {
@@ -505,3 +505,155 @@ int minMeetingRoomsSweep(int[][] intervals) {
 }`,
     time: "O(n log n)", space: "O(log n)",
   },
+  {
+    no: 28, title: "Maximum Number of Events That Can Be Attended", source: "LeetCode 1353", difficulty: "Medium", pattern: "sort by start + min-heap of deadlines", scenario: "Ovvoru day-ku earliest deadline event-a attend pannu", companies: "Google, Amazon",
+    question: "<p><code>events[i] = [startDay, endDay]</code>. Oru day-la oru event mattum attend pannalaam, event-oda range-la endha day-um pogalaam. Maximum events count.</p>",
+    example: "Input: events = [[1,2],[2,3],[3,4],[1,2]]\nOutput: 4",
+    approach: "<ol><li>Start-ah sort pannu. Day by day pogrom. Indha day start aagura events-oda end days-a min-heap-la podu.</li><li>Expire aana events (end &lt; day) heap-la irundhu remove. Apram <b>earliest end</b> event-a attend pannu: adhu dhaan seekiram miss aagum (deadline first, exam prep maadhiri).</li><li><b>Dry run:</b> day1: heap {2,2} → attend one (count 1). day2: add 3, heap {2,3} → attend 2 (count 2). day3: add 4, heap {3,4} → attend 3 (3). day4: attend 4 (4).</li></ol>",
+    code: `int maxEvents(int[][] events) {
+    Arrays.sort(events, (a, b) -> Integer.compare(a[0], b[0]));
+    PriorityQueue<Integer> ends = new PriorityQueue<>();
+    int i = 0, n = events.length, count = 0, day = 0;
+    while (i < n || !ends.isEmpty()) {
+        if (ends.isEmpty()) day = Math.max(day, events[i][0]); // gap-a skip pannu
+        while (i < n && events[i][0] <= day) ends.offer(events[i++][1]);
+        while (!ends.isEmpty() && ends.peek() < day) ends.poll(); // expire aanavanga
+        if (!ends.isEmpty()) { ends.poll(); count++; }            // earliest deadline attend
+        day++;
+    }
+    return count;
+}`,
+    time: "O(n log n + D)", space: "O(n)",
+  },
+  {
+    no: 29, title: "Candy", source: "LeetCode 135", difficulty: "Hard", pattern: "two-pass greedy (left and right neighbours)", scenario: "Rendu side constraint-um satisfy pannanum", mustDo: true, companies: "Amazon, Microsoft, Flipkart",
+    question: "<p>Line-la children, <code>ratings[i]</code>. Ovvoruthan-kum at least 1 candy. Neighbour-a vida higher rating irundha adhigam candy venum. Minimum total candies.</p>",
+    example: "Input: ratings = [1,0,2]\nOutput: 5\nWhy: candies [2,1,2]",
+    approach: "<ol><li><b>Brute force:</b> ellarukkum 1, apram rule break aagura varaikkum repeat-a fix: O(n²).</li><li><b>Two pass:</b> Left pass: <code>ratings[i] &gt; ratings[i-1]</code> na <code>c[i] = c[i-1] + 1</code> (left rule mattum). Right pass: <code>ratings[i] &gt; ratings[i+1]</code> na <code>c[i] = max(c[i], c[i+1] + 1)</code>. <code>max</code> yen? Left rule-a break panna koodadhu.</li><li><b>Dry run</b> [1,0,2]: start [1,1,1]. Left: i2 2 &gt; 0 → c[2] = 2 → [1,1,2]. Right: i0 1 &gt; 0 → c[0] = max(1, 2) = 2 → [2,1,2]. Sum 5.</li><li><b>Edge:</b> equal ratings-ku extra venaam: [1,2,2] → [1,2,1] = 4.</li></ol>",
+    code: `int candy(int[] ratings) {
+    int n = ratings.length;
+    int[] c = new int[n];
+    Arrays.fill(c, 1);
+    for (int i = 1; i < n; i++)
+        if (ratings[i] > ratings[i - 1]) c[i] = c[i - 1] + 1;           // left neighbour rule
+    for (int i = n - 2; i >= 0; i--)
+        if (ratings[i] > ratings[i + 1]) c[i] = Math.max(c[i], c[i + 1] + 1); // right rule, left-a break pannaama
+    int total = 0;
+    for (int x : c) total += x;
+    return total;
+}`,
+    time: "O(n)", space: "O(n)",
+    followUp: "O(1) space: up-slope / down-slope lengths count panni single pass-la pannalaam (peak-a longer slope-ku match).",
+  },
+  {
+    no: 30, title: "Minimum Number of Taps to Open to Water a Garden", source: "LeetCode 1326", difficulty: "Hard", pattern: "interval covering = Jump Game II", scenario: "[0, n] range-a minimum intervals vachu cover", companies: "Google, Amazon",
+    question: "<p>Garden 0..n. Tap i, <code>[i - ranges[i], i + ranges[i]]</code> area water pannum. Full garden cover panna minimum taps, mudiyaadhu na -1. (Video Stitching LeetCode 1024 same pattern.)</p>",
+    example: "Input: n = 5, ranges = [3,4,1,1,0,0]\nOutput: 1\nWhy: tap 1 covers [-3,5].",
+    approach: "<ol><li>Ovvoru tap-um oru interval. Ovvoru left point-ku adhilirundhu farthest right-a <code>reach[left]</code>-la store pannu: ippo idhu Jump Game II array.</li><li>Jump Game II maadhiri: <code>curEnd</code> varaikkum covered. Adhukkulla irukkura points-la irundhu <code>farthest</code> update. <code>i == curEnd</code> aana pudhu tap open (taps++), <code>curEnd = farthest</code>. <code>farthest &lt;= i</code> na gap: -1.</li><li><b>Dry run:</b> reach[0] = max(3, 5) = 5 (tap1 left clamp 0). i0: far 5, i == curEnd 0 → taps 1, curEnd 5. Loop end (i &lt; n). Answer 1.</li></ol>",
+    code: `int minTaps(int n, int[] ranges) {
+    int[] reach = new int[n + 1];
+    for (int i = 0; i <= n; i++) {
+        int l = Math.max(0, i - ranges[i]), r = Math.min(n, i + ranges[i]);
+        reach[l] = Math.max(reach[l], r); // l-la irundhu evlo dhooram pogalaam
+    }
+    int taps = 0, curEnd = 0, farthest = 0;
+    for (int i = 0; i < n; i++) {
+        farthest = Math.max(farthest, reach[i]);
+        if (i == curEnd) {
+            if (farthest <= i) return -1;  // gap, cover panna mudiyala
+            taps++;
+            curEnd = farthest;
+        }
+    }
+    return taps;
+}`,
+    time: "O(n)", space: "O(n)",
+  },
+  {
+    no: 31, title: "Employee Free Time", source: "LeetCode 759", difficulty: "Hard", pattern: "merge all + find gaps", scenario: "Ellarukkum common free intervals", companies: "Google, Airbnb, Uber",
+    question: "<p>Ovvoru employee-kum sorted non-overlapping working intervals list. Ella employees-kum common-a free-a irukkura finite positive-length intervals return pannanum. (Original-la Interval class; inga <code>int[][][]</code> use pannrom.)</p>",
+    example: "Input: schedule = [[[1,3],[6,7]],[[2,4]],[[2,5],[9,12]]]\nOutput: [[5,6],[7,9]]",
+    approach: "<ol><li>Ella intervals-um oru list-la podu, start-ah sort (illa k sorted lists-a min-heap vachu merge).</li><li>Merge Intervals maadhiri scan: <code>prevEnd</code> track. Current start &gt; prevEnd na <code>[prevEnd, start]</code> free gap. Apram <code>prevEnd = max(prevEnd, end)</code>.</li><li><b>Dry run:</b> sorted [1,3],[2,4],[2,5],[6,7],[9,12]. prevEnd 3 → 4 → 5. 6 &gt; 5 gap [5,6], prevEnd 7. 9 &gt; 7 gap [7,9].</li></ol>",
+    code: `int[][] employeeFreeTime(int[][][] schedule) {
+    List<int[]> all = new ArrayList<>();
+    for (int[][] emp : schedule) for (int[] in : emp) all.add(in);
+    all.sort((a, b) -> Integer.compare(a[0], b[0]));
+    List<int[]> free = new ArrayList<>();
+    if (all.isEmpty()) return new int[0][];
+    int prevEnd = all.get(0)[1];
+    for (int[] in : all) {
+        if (in[0] > prevEnd) free.add(new int[]{prevEnd, in[0]}); // yaarum work pannala
+        prevEnd = Math.max(prevEnd, in[1]);
+    }
+    return free.toArray(new int[0][]);
+}`,
+    time: "O(N log N), N = total intervals", space: "O(N)",
+    followUp: "k lists already sorted, so min-heap of (employee, index) vachu O(N log k)-la pannalaam.",
+  },
+  {
+    no: 32, title: "Course Schedule III", source: "LeetCode 630", difficulty: "Hard", pattern: "sort by deadline + max-heap swap out longest", scenario: "Deadline irukkura jobs-la maximum count", companies: "Google, Amazon",
+    question: "<p><code>courses[i] = [duration, lastDay]</code>. Day 1-la start, oru time-la oru course. Course lastDay-kulla mudiyanum. Maximum evlo courses edukkalaam?</p>",
+    example: "Input: [[100,200],[200,1300],[1000,1250],[2000,3200]]\nOutput: 3",
+    approach: "<ol><li>Deadline (lastDay) ascending sort: earliest deadline first edukkanum (EDF).</li><li>Course add pannu: <code>time += duration</code>, max-heap-la duration podu. <code>time &gt; lastDay</code> aana, ippo edutha courses-la <b>longest</b> ondra drop pannu. Count same aana time kammi aagum: future-ku better.</li><li><b>Dry run:</b> sorted by deadline: [100,200] t100; [1000,1250] t1100; [200,1300] t1300 ok; [2000,3200] t3300 &gt; 3200 → drop 2000, t1300. Heap size 3.</li></ol>",
+    code: `int scheduleCourse(int[][] courses) {
+    Arrays.sort(courses, (a, b) -> Integer.compare(a[1], b[1]));
+    PriorityQueue<Integer> taken = new PriorityQueue<>(Collections.reverseOrder());
+    int time = 0;
+    for (int[] c : courses) {
+        time += c[0];
+        taken.offer(c[0]);
+        if (time > c[1]) time -= taken.poll(); // deadline miss, longest course-a drop
+    }
+    return taken.size();
+}`,
+    time: "O(n log n)", space: "O(n)",
+  },
+  {
+    no: 33, title: "IPO", source: "LeetCode 502", difficulty: "Hard", pattern: "two heaps: unlock by capital, pick max profit", scenario: "Budget-kulla best project repeat-a pick", companies: "Amazon, Google",
+    question: "<p>Start capital <code>w</code>, at most <code>k</code> projects. Project i-ku <code>capital[i]</code> venum, mudinja <code>profits[i]</code> pure profit add aagum. Final maximum capital.</p>",
+    example: "Input: k = 2, w = 0, profits = [1,2,3], capital = [0,1,1]\nOutput: 4\nWhy: project 0 (w 0→1), apram project 2 (w 1→4).",
+    approach: "<ol><li>Projects-a capital-ah sort. <code>w</code> &gt;= capital aana ellathayum profit max-heap-la unlock pannu.</li><li>Heap top (max profit) edu, w increase. k times repeat. Heap empty na stop.</li><li>Yen greedy? Profit ellam positive, edutha capital kammi aagaadhu; adhigam profit edutha adhigam projects unlock aagum.</li><li><b>Dry run:</b> w0: unlock p0 → heap {1}, take, w 1. Unlock p1, p2 → heap {2,3}, take 3, w 4.</li></ol>",
+    code: `int findMaximizedCapital(int k, int w, int[] profits, int[] capital) {
+    int n = profits.length;
+    Integer[] idx = new Integer[n];
+    for (int i = 0; i < n; i++) idx[i] = i;
+    Arrays.sort(idx, (a, b) -> Integer.compare(capital[a], capital[b]));
+    PriorityQueue<Integer> best = new PriorityQueue<>(Collections.reverseOrder());
+    int i = 0;
+    while (k-- > 0) {
+        while (i < n && capital[idx[i]] <= w) best.offer(profits[idx[i++]]); // afford pannalaam
+        if (best.isEmpty()) break;
+        w += best.poll();
+    }
+    return w;
+}`,
+    time: "O(n log n + k log n)", space: "O(n)",
+  },
+  {
+    no: 34, title: "Minimum Interval to Include Each Query", source: "LeetCode 1851", difficulty: "Hard", pattern: "offline queries + sweep + min-heap by size", scenario: "Ovvoru point-ku covering smallest interval", companies: "Google",
+    question: "<p>Intervals <code>[l, r]</code> and queries. Ovvoru query q-ku, <code>l &lt;= q &lt;= r</code> aagura intervals-la smallest size (<code>r - l + 1</code>) return, illana -1.</p>",
+    example: "Input: intervals = [[1,4],[2,4],[3,6],[4,4]], queries = [2,3,4,5]\nOutput: [3,3,1,4]",
+    approach: "<ol><li><b>Brute force:</b> ovvoru query-kum ella intervals: O(n·q).</li><li><b>Offline sweep:</b> intervals start-ah sort, queries-um sort (original index save). Query q-ku: start &lt;= q aana intervals-a heap-la <code>(size, end)</code> push.</li><li>Heap top end &lt; q na adhu q-a cover pannala, inimel kooda pannadhu (queries increasing): poll. Top = answer.</li><li><b>Dry run:</b> q2: push [1,4](4),[2,4](3) → top 3. q3: push [3,6](4) → top 3. q4: push [4,4](1) → 1. q5: pop 1, 3, 4(end 4) → [3,6] size 4.</li></ol>",
+    code: `int[] minInterval(int[][] intervals, int[] queries) {
+    Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));
+    int q = queries.length;
+    Integer[] order = new Integer[q];
+    for (int i = 0; i < q; i++) order[i] = i;
+    Arrays.sort(order, (a, b) -> Integer.compare(queries[a], queries[b]));
+    PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(a[1], b[1]));
+    int[] ans = new int[q];
+    int i = 0;
+    for (int qi : order) {
+        int x = queries[qi];
+        while (i < intervals.length && intervals[i][0] <= x) {
+            pq.offer(new int[]{intervals[i][1] - intervals[i][0] + 1, intervals[i][1]});
+            i++;
+        }
+        while (!pq.isEmpty() && pq.peek()[1] < x) pq.poll(); // x-a cover pannala
+        ans[qi] = pq.isEmpty() ? -1 : pq.peek()[0];
+    }
+    return ans;
+}`,
+    time: "O((n + q) log n + q log q)", space: "O(n + q)",
+  },
+]);

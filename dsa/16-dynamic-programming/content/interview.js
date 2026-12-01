@@ -418,31 +418,7 @@ int nthStairDp(int n) {
       followUp: "Interviewer O(n·k²) recursion first kekkalam; adha sollitu, binary search on x or moves-DP-ku move pannunga.",
     },
     {
-      no: 16, title: "Matrix Chain Multiplication", source: "GFG: Matrix Chain Multiplication", difficulty: "Hard", pattern: "interval / partition DP", scenario: "Split point k try pannradhu",
-      companies: "Amazon, Microsoft, Flipkart",
-      question: "<p><code>arr</code> length n: matrix i-oda dimension arr[i-1] x arr[i]. Ellaa matrices-um multiply panna minimum scalar multiplications enna (best bracketing)?</p>",
-      example: "Input: arr = [40, 20, 30, 10, 30]\nOutput: 26000\nWhy: (A(BC))D = 20·30·10 + 40·20·10 + 40·10·30",
-      approach: "<ol><li><code>dp[i][j]</code> = matrices i..j multiply panna min cost.</li><li>Last multiplication split k: <code>dp[i][k] + dp[k+1][j] + arr[i-1]·arr[k]·arr[j]</code>.</li><li>Length order-la fill (chinna chain mudhal). n² states × n splits = O(n³).</li></ol>",
-      code: `int matrixMultiplication(int[] arr) {
-    int n = arr.length;                          // matrices 1..n-1
-    int[][] dp = new int[n][n];
-    for (int len = 2; len < n; len++) {
-        for (int i = 1; i + len - 1 < n; i++) {
-            int j = i + len - 1;
-            dp[i][j] = Integer.MAX_VALUE;
-            for (int k = i; k < j; k++) {        // last split
-                int cost = dp[i][k] + dp[k + 1][j] + arr[i - 1] * arr[k] * arr[j];
-                dp[i][j] = Math.min(dp[i][j], cost);
-            }
-        }
-    }
-    return dp[1][n - 1];
-}`,
-      time: "O(n³)", space: "O(n²)",
-      followUp: "Bracketing string print pannanum na split[i][j] store panni recursion-la build pannunga.",
-    },
-    {
-      no: 17, title: "Boolean Parenthesization", source: "GFG: Boolean Parenthesization", difficulty: "Hard", pattern: "interval DP with true/false counts", scenario: "Ovvoru interval-kum rendu values",
+      no: 16, title: "Boolean Parenthesization", source: "GFG: Boolean Parenthesization", difficulty: "Hard", pattern: "interval DP with true/false counts", scenario: "Ovvoru interval-kum rendu values",
       companies: "Amazon, Microsoft",
       question: "<p>String s-la symbols T / F and operators &amp;, |, ^ alternate-a irukku. Expression TRUE-a evaluate aagura maadhiri ethana parenthesization ways?</p>",
       example: "Input: s = \"T|T&F^T\"\nOutput: 4",
@@ -474,7 +450,7 @@ int nthStairDp(int n) {
       time: "O(n³)", space: "O(n²)",
     },
     {
-      no: 18, title: "Optimal Binary Search Tree", source: "GFG: Optimal binary search tree", difficulty: "Hard", pattern: "interval DP (root choice)", scenario: "Range-la root choose panni cost minimise",
+      no: 17, title: "Optimal Binary Search Tree", source: "GFG: Optimal binary search tree", difficulty: "Hard", pattern: "interval DP (root choice)", scenario: "Range-la root choose panni cost minimise",
       companies: "Google",
       question: "<p>Sorted keys[] and search freq[]. BST build pannanum, cost = sum of freq[i] × depth(i) (root depth 1). Minimum total cost?</p>",
       example: "Input: keys = [10, 12, 20], freq = [34, 8, 50]\nOutput: 142\nWhy: root 20, left 10, 10-oda right 12 → 50·1 + 34·2 + 8·3",

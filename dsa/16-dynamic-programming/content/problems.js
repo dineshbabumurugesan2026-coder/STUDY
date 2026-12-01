@@ -587,5 +587,243 @@ int[] dfs(TreeNode node) { // {rob, skip}
     time: "O(n · 2^n)", space: "O(2^n)",
     followUp: "Backtracking with sorting (descending) + pruning kooda interview-la accept aagum. Bitmask DP-oda innoru classic: Travelling Salesman (dp[mask][last]).",
   },
-  // PART4
+  {
+    no: 31, title: "Russian Doll Envelopes", source: "LeetCode 354", difficulty: "Hard", pattern: "2D LIS (sort + O(n log n) LIS)", scenario: "Rendu dimensions-la increasing chain", companies: "Google, Amazon",
+    question: "<p>Envelopes <code>[w, h]</code>. Width and height rendum strictly periyadha irundha dhaan oru envelope innonnukkulla pogum. Max evlo nest pannalaam?</p>",
+    example: "Input: envelopes = [[5,4],[6,4],[6,7],[2,3]]\nOutput: 3\nWhy: [2,3] → [5,4] → [6,7]",
+    approach: "<ol><li>Width ascending sort pannu. <b>Same width-ku height descending</b>: appo same width ulla rendu envelopes heights-la increasing-a vara mudiyaadhu (strict condition protect aagum).</li><li>Apram heights mela LIS (O(n log n) tails method). n = 1e5 varaikkum varum, O(n^2) TLE.</li><li><b>Dry run:</b> sorted [[2,3],[5,4],[6,7],[6,4]] → heights [3,4,7,4] → tails [3,4,7] → 4 replaces 4 → size 3.</li></ol>",
+    code: `int maxEnvelopes(int[][] envelopes) {
+    Arrays.sort(envelopes, (a, b) -> a[0] != b[0] ? a[0] - b[0] : b[1] - a[1]);
+    int[] tails = new int[envelopes.length];
+    int size = 0;
+    for (int[] e : envelopes) {
+        int h = e[1], lo = 0, hi = size;
+        while (lo < hi) {
+            int mid = (lo + hi) / 2;
+            if (tails[mid] < h) lo = mid + 1; else hi = mid;
+        }
+        tails[lo] = h;
+        if (lo == size) size++;
+    }
+    return size;
+}`,
+    time: "O(n log n)", space: "O(n)",
+  },
+  {
+    no: 32, title: "Distinct Subsequences", source: "LeetCode 115", difficulty: "Hard", pattern: "Two-string DP (count)", scenario: "Oru string innonnula subsequence-a evlo thadava varudhu", companies: "Google, Amazon",
+    question: "<p>Strings <code>s</code>, <code>t</code>. <code>s</code>-oda evlo distinct subsequences <code>t</code>-ku equal?</p>",
+    example: "Input: s = \"rabbbit\", t = \"rabbit\"\nOutput: 3\nWhy: moonu 'b'-la endha rendu nu choose: 3 ways",
+    approach: "<ol><li><code>dp[i][j]</code> = s first i chars-la t first j chars evlo ways. <code>dp[i][0] = 1</code> (empty t).</li><li>s[i-1] == t[j-1] na <code>dp[i-1][j-1]</code> (match use) + <code>dp[i-1][j]</code> (skip). Illana skip mattum.</li><li>1D: j-a <b>right to left</b> loop pannu, appo dp[j-1] old row value-a irukkum.</li><li><b>Dry run:</b> 'b' x3 vs \"bb\": C(3,2) = 3.</li></ol>",
+    code: `int numDistinct(String s, String t) {
+    int n = t.length();
+    long[] dp = new long[n + 1];
+    dp[0] = 1;
+    for (int i = 1; i <= s.length(); i++) {
+        for (int j = Math.min(i, n); j >= 1; j--) { // right to left: old row values
+            if (s.charAt(i - 1) == t.charAt(j - 1)) dp[j] += dp[j - 1];
+        }
+    }
+    return (int) dp[n];
+}`,
+    time: "O(m·n)", space: "O(n)",
+  },
+  {
+    no: 33, title: "Wildcard Matching", source: "LeetCode 44", difficulty: "Hard", pattern: "Two-string DP (pattern matching)", scenario: "'?' and '*' wildcards", companies: "Google, Facebook, Microsoft",
+    question: "<p>String <code>s</code>, pattern <code>p</code>. '?' = edhaavadhu oru char, '*' = edhaavadhu sequence (empty kooda). Full string match aagumaa?</p>",
+    example: "Input: s = \"adceb\", p = \"*a*b\"\nOutput: true",
+    approach: "<ol><li><code>dp[i][j]</code> = s first i, p first j match aagumaa. <code>dp[0][0] = true</code>; <code>dp[0][j]</code> true only if p first j ellaam '*'.</li><li>p[j-1] == '*': <code>dp[i][j-1]</code> (star empty) || <code>dp[i-1][j]</code> (star innum oru char saapdudhu).</li><li>p[j-1] == '?' illa same char: <code>dp[i-1][j-1]</code>.</li><li><b>Dry run:</b> \"*a*b\": first * empty, 'a' match, second * \"dce\" saapdum, 'b' match → true.</li></ol>",
+    code: `boolean isMatch(String s, String p) {
+    int m = s.length(), n = p.length();
+    boolean[][] dp = new boolean[m + 1][n + 1];
+    dp[0][0] = true;
+    for (int j = 1; j <= n; j++) dp[0][j] = dp[0][j - 1] && p.charAt(j - 1) == '*';
+    for (int i = 1; i <= m; i++) {
+        for (int j = 1; j <= n; j++) {
+            char pc = p.charAt(j - 1);
+            if (pc == '*') dp[i][j] = dp[i][j - 1] || dp[i - 1][j];   // empty or one more char
+            else if (pc == '?' || pc == s.charAt(i - 1)) dp[i][j] = dp[i - 1][j - 1];
+        }
+    }
+    return dp[m][n];
+}`,
+    time: "O(m·n)", space: "O(m·n)",
+    followUp: "Greedy two-pointer with last-star backtrack O(m·n) worst, aana practical-a fast, O(1) space.",
+  },
+  {
+    no: 34, title: "Regular Expression Matching", source: "LeetCode 10", difficulty: "Hard", pattern: "Two-string DP ('*' previous char-oda bind)", scenario: "'.' and 'x*' regex", mustDo: true, companies: "Google, Facebook, Amazon",
+    question: "<p>'.' = edhaavadhu oru char, '*' = <b>mundhaina char</b> zero or more times. Full string <code>s</code> pattern <code>p</code>-oda match aagumaa?</p>",
+    example: "Input: s = \"aab\", p = \"c*a*b\"\nOutput: true\nWhy: c* = zero c, a* = \"aa\", b = b",
+    approach: "<ol><li>Wildcard-la '*' thaniya; inga '*' always <code>x*</code> pair-a paakkanum.</li><li>p[j-1] == '*': <b>zero times</b> → <code>dp[i][j-2]</code>; <b>one more</b> → s[i-1] matches p[j-2] (same char or '.') and <code>dp[i-1][j]</code>.</li><li>Illana normal: match aana <code>dp[i-1][j-1]</code>.</li><li>Base: <code>dp[0][j] = p[j-1]=='*' &amp;&amp; dp[0][j-2]</code> (\"a*b*\" empty-a match aagum).</li><li><b>Dry run:</b> dp[0][2] (c*) true, dp[2][4] (\"aa\" vs c*a*) true, dp[3][5] 'b' match → true.</li></ol>",
+    code: `boolean isMatch(String s, String p) {
+    int m = s.length(), n = p.length();
+    boolean[][] dp = new boolean[m + 1][n + 1];
+    dp[0][0] = true;
+    for (int j = 2; j <= n; j++) dp[0][j] = p.charAt(j - 1) == '*' && dp[0][j - 2];
+    for (int i = 1; i <= m; i++) {
+        for (int j = 1; j <= n; j++) {
+            char pc = p.charAt(j - 1), sc = s.charAt(i - 1);
+            if (pc == '*') {
+                char prev = p.charAt(j - 2);
+                dp[i][j] = dp[i][j - 2]                                        // x* zero times
+                        || ((prev == '.' || prev == sc) && dp[i - 1][j]);     // x* innum oru char
+            } else if (pc == '.' || pc == sc) {
+                dp[i][j] = dp[i - 1][j - 1];
+            }
+        }
+    }
+    return dp[m][n];
+}`,
+    time: "O(m·n)", space: "O(m·n)",
+  },
+  {
+    no: 35, title: "Best Time to Buy and Sell Stock IV", source: "LeetCode 188", difficulty: "Hard", pattern: "State machine DP with k transactions", scenario: "At most k transactions (k = 2 na LC 123)", mustDo: true, companies: "Amazon, Google",
+    question: "<p>At most <code>k</code> transactions (buy + sell = 1). Max profit return pannu.</p>",
+    example: "Input: k = 2, prices = [3,2,6,5,0,3]\nOutput: 7\nWhy: (6-2) + (3-0)",
+    approach: "<ol><li>States: <code>buy[t]</code> = t-th buy pannina apram max cash, <code>sell[t]</code> = t-th sell pannina apram max cash.</li><li>Ovvoru price-kum t = 1..k: <code>buy[t] = max(buy[t], sell[t-1] - p)</code>, <code>sell[t] = max(sell[t], buy[t] + p)</code>.</li><li>k &gt;= n/2 na unlimited (LC 122) maadhiri greedy: idhu memory/time save pannum.</li><li><b>Dry run:</b> buy1 = -2, sell1 = 4 (at 6), buy2 = 4 - 0 = 4 (at 0), sell2 = 4 + 3 = 7.</li></ol>",
+    code: `int maxProfit(int k, int[] prices) {
+    int n = prices.length;
+    if (k >= n / 2) { // unlimited maadhiri
+        int profit = 0;
+        for (int i = 1; i < n; i++) profit += Math.max(0, prices[i] - prices[i - 1]);
+        return profit;
+    }
+    int[] buy = new int[k + 1], sell = new int[k + 1];
+    Arrays.fill(buy, Integer.MIN_VALUE / 2);
+    for (int p : prices) {
+        for (int t = 1; t <= k; t++) {
+            buy[t] = Math.max(buy[t], sell[t - 1] - p);  // t-th buy
+            sell[t] = Math.max(sell[t], buy[t] + p);     // t-th sell
+        }
+    }
+    return sell[k];
+}`,
+    time: "O(n·k)", space: "O(k)",
+    followUp: "k = 2 (LC 123) interview-la direct-a kekkalam: same code k = 2, illa 4 variables (buy1, sell1, buy2, sell2).",
+  },
+  {
+    no: 36, title: "Matrix Chain Multiplication", source: "GFG: Matrix Chain Multiplication", difficulty: "Hard", pattern: "Interval / partition DP (MCM)", scenario: "Range-a split point k-la pirichu best split", mustDo: true, companies: "Amazon, Microsoft, Flipkart",
+    question: "<p><code>arr</code> size n: matrix i-oda dimension <code>arr[i-1] x arr[i]</code>. Ellaa matrices-um multiply panna minimum scalar multiplications evlo? (Bracket order mattum choose pannalaam.)</p>",
+    example: "Input: arr = [40,20,30,10,30]\nOutput: 26000\nWhy: (A(BC))D order",
+    approach: "<ol><li><code>dp[i][j]</code> = matrices i..j multiply panna min cost.</li><li>Kadaisi multiplication enga split aagudhu nu k try pannu: <code>dp[i][k] + dp[k+1][j] + arr[i-1]·arr[k]·arr[j]</code>.</li><li>Length 2 intervals la irundhu periya intervals-ku fill (chinna range first ready aaganum).</li><li>States O(n^2) x split O(n) = O(n^3). Burst Balloons, Min Cost Cut Stick, Palindrome Partitioning ellaam idhe template.</li></ol>",
+    code: `int matrixMultiplication(int[] arr) {
+    int n = arr.length; // matrices 1..n-1
+    int[][] dp = new int[n][n];
+    for (int len = 2; len < n; len++) {
+        for (int i = 1; i + len - 1 < n; i++) {
+            int j = i + len - 1;
+            dp[i][j] = Integer.MAX_VALUE;
+            for (int k = i; k < j; k++) { // split point
+                int cost = dp[i][k] + dp[k + 1][j] + arr[i - 1] * arr[k] * arr[j];
+                dp[i][j] = Math.min(dp[i][j], cost);
+            }
+        }
+    }
+    return dp[1][n - 1];
+}`,
+    time: "O(n^3)", space: "O(n^2)",
+    followUp: "Bracket string print pannanum na <code>split[i][j] = k</code> store panni recursion-la '(' ')' podu.",
+  },
+  {
+    no: 37, title: "Burst Balloons", source: "LeetCode 312", difficulty: "Hard", pattern: "Interval DP (last element choose pannradhu)", scenario: "Burst order-a reverse-a yosi: kadaisi-a burst aagura balloon", mustDo: true, companies: "Google, Amazon, Microsoft",
+    question: "<p>Balloon i burst pannina <code>nums[left] · nums[i] · nums[right]</code> coins (left/right = innum alive-a irukkura neighbours, boundary-la 1). Max coins.</p>",
+    example: "Input: nums = [3,1,5,8]\nOutput: 167\nWhy: 3·1·5 + 3·5·8 + 1·3·8 + 1·8·1 = 15+120+24+8",
+    approach: "<ol><li>First burst-a choose pannina neighbours maaridum, subproblems independent illa.</li><li><b>Reverse thinking:</b> range (l, r) kulla (exclusive) <b>kadaisi-a</b> burst aagura balloon k-a choose pannu. Appo k burst aagum podhu neighbours fixed-a <code>a[l]</code>, <code>a[r]</code>.</li><li>Rendu pakkamum 1 pad pannu. <code>dp[l][r] = max(dp[l][k] + a[l]·a[k]·a[r] + dp[k][r])</code>.</li><li>Gap (r - l) chinnadhu la irundhu periyadhu fill. Answer <code>dp[0][n+1]</code>.</li></ol>",
+    code: `int maxCoins(int[] nums) {
+    int n = nums.length;
+    int[] a = new int[n + 2];
+    a[0] = a[n + 1] = 1; // boundary padding
+    for (int i = 0; i < n; i++) a[i + 1] = nums[i];
+    int[][] dp = new int[n + 2][n + 2];
+    for (int gap = 2; gap <= n + 1; gap++) {
+        for (int l = 0; l + gap <= n + 1; l++) {
+            int r = l + gap;
+            for (int k = l + 1; k < r; k++) { // k = kadaisi-a burst
+                dp[l][r] = Math.max(dp[l][r], dp[l][k] + a[l] * a[k] * a[r] + dp[k][r]);
+            }
+        }
+    }
+    return dp[0][n + 1];
+}`,
+    time: "O(n^3)", space: "O(n^2)",
+  },
+  {
+    no: 38, title: "Minimum Cost to Cut a Stick", source: "LeetCode 1547", difficulty: "Hard", pattern: "Interval DP over cut positions", scenario: "Cuts order choose pannradhu (MCM maadhiri)", companies: "Amazon, Google",
+    question: "<p>Length <code>n</code> stick, <code>cuts[]</code> positions. Ovvoru cut-um cost = andha neram irukkura piece length. Cuts order choose panni min total cost.</p>",
+    example: "Input: n = 7, cuts = [1,3,4,5]\nOutput: 16\nWhy: order [3,5,1,4]: 7 + 4 + 3 + 2",
+    approach: "<ol><li>Cuts sort pannu, 0 and n rendu pakkamum add: <code>c = [0, ...cuts, n]</code>.</li><li><code>dp[i][j]</code> = c[i] to c[j] piece-kulla ulla cuts ellaam panna min cost.</li><li><b>First</b> cut k pannina cost = <code>c[j] - c[i]</code>, apram rendu independent pieces: <code>dp[i][k] + dp[k][j]</code>.</li><li>Burst Balloons maadhiri gap order-la fill. m = cuts count, O(m^3) (n periyadha irundhaalum paravaa illa).</li></ol>",
+    code: `int minCost(int n, int[] cuts) {
+    int m = cuts.length;
+    int[] c = new int[m + 2];
+    Arrays.sort(cuts);
+    c[m + 1] = n;
+    for (int i = 0; i < m; i++) c[i + 1] = cuts[i];
+    int[][] dp = new int[m + 2][m + 2];
+    for (int gap = 2; gap <= m + 1; gap++) {
+        for (int i = 0; i + gap <= m + 1; i++) {
+            int j = i + gap;
+            dp[i][j] = Integer.MAX_VALUE;
+            for (int k = i + 1; k < j; k++) {
+                dp[i][j] = Math.min(dp[i][j], dp[i][k] + dp[k][j] + c[j] - c[i]);
+            }
+        }
+    }
+    return dp[0][m + 1];
+}`,
+    time: "O(m^3)", space: "O(m^2)",
+  },
+  {
+    no: 39, title: "Palindrome Partitioning II", source: "LeetCode 132", difficulty: "Hard", pattern: "Partition DP + palindrome table", scenario: "String-a palindromes-a cut panna min cuts", mustDo: true, companies: "Google, Amazon",
+    question: "<p>String <code>s</code>-a ovvoru piece-um palindrome-a irukkura maadhiri cut pannanum. Minimum cuts evlo?</p>",
+    example: "Input: s = \"aab\"\nOutput: 1\nWhy: \"aa\" | \"b\"",
+    approach: "<ol><li>MCM style O(n^3) work aagum, aana better: <b>front partition</b>. <code>cuts[i]</code> = s[0..i] ku min cuts.</li><li>s[j..i] palindrome na <code>cuts[i] = min(cuts[i], j == 0 ? 0 : cuts[j-1] + 1)</code>.</li><li><code>pal[j][i]</code> same loop-la fill: <code>s[j]==s[i] &amp;&amp; (i - j &lt; 2 || pal[j+1][i-1])</code>.</li><li><b>Dry run \"aab\":</b> cuts[0]=0, cuts[1]=0 (\"aa\"), cuts[2]: \"b\" pal → cuts[1]+1 = 1.</li></ol>",
+    code: `int minCut(String s) {
+    int n = s.length();
+    boolean[][] pal = new boolean[n][n];
+    int[] cuts = new int[n];
+    for (int i = 0; i < n; i++) {
+        cuts[i] = i; // worst: ovvoru char-um thani piece
+        for (int j = 0; j <= i; j++) {
+            if (s.charAt(j) == s.charAt(i) && (i - j < 2 || pal[j + 1][i - 1])) {
+                pal[j][i] = true;
+                cuts[i] = Math.min(cuts[i], j == 0 ? 0 : cuts[j - 1] + 1);
+            }
+        }
+    }
+    return cuts[n - 1];
+}`,
+    time: "O(n^2)", space: "O(n^2)",
+    followUp: "Ellaa partitions-um list pannanum na (LC 131 Palindrome Partitioning): backtracking + same pal table.",
+  },
+  {
+    no: 40, title: "Cherry Pickup II", source: "LeetCode 1463", difficulty: "Hard", pattern: "3D DP (two walkers same time)", scenario: "Rendu robots orey neram grid-la move", companies: "Google, Amazon",
+    question: "<p><code>rows x cols</code> grid-la cherries. Robot 1 (0,0), robot 2 (0, cols-1) la start. Ovvoru step-um next row-ku, column -1/0/+1. Rendum same cell-la irundha cherries oru thadava mattum count. Max cherries.</p>",
+    example: "Input: grid = [[3,1,1],[2,5,1],[1,5,5],[2,1,1]]\nOutput: 24",
+    approach: "<ol><li>Rendu robots-um same row-la dhaan irukkum, so state = <code>(row, c1, c2)</code>.</li><li><code>dp[c1][c2]</code> = indha row-la irundhu keezha varaikkum max. Next row-la 3 x 3 = 9 combos try pannu.</li><li>Gain = <code>grid[r][c1] + (c1 != c2 ? grid[r][c2] : 0)</code>.</li><li>Bottom row la irundhu mela fill, rendu 2D layers mattum vechu space save. Answer <code>dp[0][cols-1]</code>.</li></ol>",
+    code: `int cherryPickup(int[][] grid) {
+    int rows = grid.length, cols = grid[0].length;
+    int[][] next = new int[cols][cols];
+    for (int r = rows - 1; r >= 0; r--) {
+        int[][] cur = new int[cols][cols];
+        for (int c1 = 0; c1 < cols; c1++) {
+            for (int c2 = 0; c2 < cols; c2++) {
+                int gain = grid[r][c1] + (c1 != c2 ? grid[r][c2] : 0);
+                int best = 0;
+                if (r < rows - 1) {
+                    for (int d1 = -1; d1 <= 1; d1++) {
+                        for (int d2 = -1; d2 <= 1; d2++) {
+                            int n1 = c1 + d1, n2 = c2 + d2;
+                            if (n1 >= 0 && n1 < cols && n2 >= 0 && n2 < cols) best = Math.max(best, next[n1][n2]);
+                        }
+                    }
+                }
+                cur[c1][c2] = gain + best;
+            }
+        }
+        next = cur; // keezha row ready
+    }
+    return next[0][cols - 1];
+}`,
+    time: "O(rows · cols^2 · 9)", space: "O(cols^2)",
+    followUp: "Cherry Pickup I (LC 741): go and return = rendu persons orey neram (0,0) la irundhu start pannura maadhiri, state (step, r1, r2).",
+  },
 ]);

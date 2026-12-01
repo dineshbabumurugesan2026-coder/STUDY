@@ -104,3 +104,219 @@ DSAKit.problems([
 }`,
     time: "O(log k) per add", space: "O(k)",
   },
+  {
+    no: 6, title: "Min Stack", source: "LeetCode 155", difficulty: "Medium", pattern: "augmented stack (extra info per element)", scenario: "Stack-la O(1)-la min venum", mustDo: true, companies: "Amazon, Google, Microsoft, Bloomberg",
+    question: "<p><code>push</code>, <code>pop</code>, <code>top</code>, <code>getMin</code> ellam O(1)-la work aagura stack design pannanum.</p>",
+    example: "Input: push(-2), push(0), push(-3), getMin(), pop(), top(), getMin()\nOutput: -3, 0, -2",
+    approach: "<ol><li><b>Brute force:</b> getMin-ku full stack scan, O(n).</li><li><b>Idea:</b> ovvoru element push pannum podhu 'indha level varaikkum min enna' nu kooda store pannrom: <code>{val, minSoFar}</code>. Pop pannaa min automatic-a pazhaya value-ku pogum.</li><li>Tiffin box stack analogy: ovvoru box mela oru sticker 'keezha irukkura ellathulayum chinna item idhu' nu.</li><li><b>Dry run:</b> push -2 -> [(-2,-2)], push 0 -> (0,-2), push -3 -> (-3,-3). getMin = -3. pop -> top (0,-2): top 0, getMin -2.</li></ol>",
+    code: `static class MinStack {
+    Deque<int[]> stack = new ArrayDeque<>(); // {val, min so far}
+    void push(int val) {
+        int min = stack.isEmpty() ? val : Math.min(val, stack.peek()[1]);
+        stack.push(new int[]{val, min});
+    }
+    void pop() { stack.pop(); }
+    int top() { return stack.peek()[0]; }
+    int getMin() { return stack.peek()[1]; }
+}`,
+    time: "O(1) every op", space: "O(n)",
+    followUp: "O(1) extra space-la? 2*val - min encode trick (long use pannanum overflow avoid panna). Max Stack (LC 716) popMax kooda venum-na TreeMap + doubly linked list.",
+  },
+  {
+    no: 7, title: "Range Sum Query - Mutable", source: "LeetCode 307", difficulty: "Medium", pattern: "segment tree (point update + range query)", scenario: "Update-um query-um mix-a varum", mustDo: true, companies: "Google, Amazon, Facebook",
+    question: "<p>Array <code>nums</code>; <code>update(index, val)</code> and <code>sumRange(left, right)</code> rendum 3*10^4 thadava varaikkum call aagum. Rendum fast-a venum.</p>",
+    example: "Input: nums = [1,3,5]; sumRange(0,2), update(1,2), sumRange(0,2)\nOutput: 9, 8",
+    approach: "<ol><li><b>Brute force 1:</b> plain array, update O(1), query O(n). <b>Brute 2:</b> prefix sum, query O(1), update O(n). Rendulayum oru side O(n), total O(n*q) slow.</li><li><b>Segment tree:</b> ovvoru node oru range [l..r]-oda sum vachirukkum. Root = full array, children = left half / right half. Height log n.</li><li><b>update:</b> leaf varaikkum poi value maathu, thirumbi varum podhu parent sum recompute. O(log n).</li><li><b>query:</b> node range full-a query-kulla irundha node sum return; overlap illana 0; partial-na rendu child-kum po. O(log n).</li><li>Array size <code>4 * n</code> allocate pannunga (common mistake!).</li><li><b>Dry run:</b> [1,3,5]: tree[1]=9 (0..2), tree[2]=4 (0..1), tree[3]=5, leaves 1,3. update(1,2): leaf 3 -> 2, tree[2] 4 -> 3, tree[1] 9 -> 8. sumRange(0,2) = tree[1] = 8.</li></ol>",
+    code: `static class NumArray {
+    int n;
+    int[] tree;
+    NumArray(int[] nums) {
+        n = nums.length;
+        tree = new int[4 * Math.max(1, n)]; // 4n size safe
+        if (n > 0) build(nums, 1, 0, n - 1);
+    }
+    void build(int[] a, int node, int l, int r) {
+        if (l == r) { tree[node] = a[l]; return; }
+        int m = (l + r) / 2;
+        build(a, 2 * node, l, m);
+        build(a, 2 * node + 1, m + 1, r);
+        tree[node] = tree[2 * node] + tree[2 * node + 1];
+    }
+    void update(int index, int val) { update(1, 0, n - 1, index, val); }
+    void update(int node, int l, int r, int idx, int val) {
+        if (l == r) { tree[node] = val; return; }
+        int m = (l + r) / 2;
+        if (idx <= m) update(2 * node, l, m, idx, val);
+        else update(2 * node + 1, m + 1, r, idx, val);
+        tree[node] = tree[2 * node] + tree[2 * node + 1]; // parent recompute
+    }
+    int sumRange(int left, int right) { return query(1, 0, n - 1, left, right); }
+    int query(int node, int l, int r, int ql, int qr) {
+        if (qr < l || r < ql) return 0;              // overlap illa
+        if (ql <= l && r <= qr) return tree[node];   // full overlap
+        int m = (l + r) / 2;                         // partial: rendu pakkamum
+        return query(2 * node, l, m, ql, qr) + query(2 * node + 1, m + 1, r, ql, qr);
+    }
+}`,
+    time: "Build O(n), update O(log n), query O(log n)", space: "O(4n)",
+    followUp: "Same problem Fenwick tree (BIT)-la: update(i, val - old) then prefix(r+1) - prefix(l). Code chinnadhu, constant kammi. Range update venum-na lazy propagation (problem 28).",
+  },
+  {
+    no: 8, title: "Corporate Flight Bookings", source: "LeetCode 1109", difficulty: "Medium", pattern: "difference array (offline range update)", scenario: "Range update neraya, query kadaisila mattum", companies: "Amazon, Goldman Sachs",
+    question: "<p>n flights (1..n). <code>bookings[i] = [first, last, seats]</code> na first to last flights ellathukkum seats add pannanum. Kadaisila ovvoru flight-oda total seats array return pannanum.</p>",
+    example: "Input: bookings = [[1,2,10],[2,3,20],[2,5,25]], n = 5\nOutput: [10,55,45,25,25]",
+    approach: "<ol><li><b>Brute force:</b> ovvoru booking-kum first..last loop, O(n*q).</li><li><b>Difference array:</b> range [l..r]-ku +v na <code>diff[l] += v</code>, <code>diff[r+1] -= v</code>. Kadaisila prefix sum eduthaa ovvoru index value kidaikkum.</li><li>Yen work aagudhu: prefix sum l-la irundhu v add aagi, r+1-la cancel aagudhu.</li><li>Segment tree lazy propagation-oda offline version idhu: ella updates mudinja apram dhaan query-na idhu podhum.</li><li><b>Dry run:</b> diff (0-index): [10,45,-10,-20,0] -> prefix [10,55,45,25,25].</li></ol>",
+    code: `int[] corpFlightBookings(int[][] bookings, int n) {
+    int[] diff = new int[n + 1];
+    for (int[] b : bookings) {
+        diff[b[0] - 1] += b[2]; // range start-la add
+        diff[b[1]] -= b[2];     // range mudinja apram cancel
+    }
+    int[] ans = new int[n];
+    int run = 0;
+    for (int i = 0; i < n; i++) { run += diff[i]; ans[i] = run; }
+    return ans;
+}`,
+    time: "O(n + q)", space: "O(n)",
+    followUp: "Updates-um queries-um interleave-a vandha difference array podhaadhu: BIT on difference array or lazy segment tree.",
+  },
+  {
+    no: 9, title: "Number of Provinces", source: "LeetCode 547", difficulty: "Medium", pattern: "Union-Find (count components)", scenario: "Connected groups count pannanum", mustDo: true, companies: "Amazon, Google, Microsoft",
+    question: "<p>n x n matrix <code>isConnected</code>; <code>isConnected[i][j] = 1</code> na city i and j directly connected. Directly or indirectly connected cities oru province. Total provinces count return pannanum.</p>",
+    example: "Input: isConnected = [[1,1,0],[1,1,0],[0,0,1]]\nOutput: 2\nWhy: {0,1} and {2}",
+    approach: "<ol><li>DFS/BFS kooda podhum, aana Union-Find template-a practice panna best problem.</li><li>Start-la <code>count = n</code> (ovvoru city thani group). <code>parent[i] = i</code>.</li><li>Ovvoru edge (i, j)-kum union: roots different-na merge, <code>count--</code>.</li><li><b>Path compression</b> (find-la parent-a root-ku point pannrom) + <b>union by rank</b> (chinna tree-a periya tree keezha) = almost O(1) (inverse Ackermann).</li><li>Family tree analogy: ovvoru family-kum oru thalaivar (root); rendu per same family-a nu thalaivar compare pannaa podhum.</li><li><b>Dry run:</b> count 3. edge(0,1): roots 0,1 diff -> merge, count 2. city 2 thaniya, answer 2.</li></ol>",
+    code: `int findCircleNum(int[][] isConnected) {
+    int n = isConnected.length;
+    int[] parent = new int[n], rank = new int[n];
+    for (int i = 0; i < n; i++) parent[i] = i;
+    int count = n;
+    for (int i = 0; i < n; i++)
+        for (int j = i + 1; j < n; j++)
+            if (isConnected[i][j] == 1 && union(parent, rank, i, j)) count--;
+    return count;
+}
+int find(int[] parent, int x) {
+    if (parent[x] != x) parent[x] = find(parent, parent[x]); // path compression
+    return parent[x];
+}
+boolean union(int[] parent, int[] rank, int a, int b) {
+    int ra = find(parent, a), rb = find(parent, b);
+    if (ra == rb) return false;                   // already same group
+    if (rank[ra] < rank[rb]) { int t = ra; ra = rb; rb = t; }
+    parent[rb] = ra;                              // chinna tree periya tree keezha
+    if (rank[ra] == rank[rb]) rank[ra]++;
+    return true;
+}`,
+    time: "O(n^2 * α(n))", space: "O(n)",
+  },
+  {
+    no: 10, title: "Redundant Connection", source: "LeetCode 684", difficulty: "Medium", pattern: "Union-Find (cycle detection)", scenario: "Undirected graph-la cycle create pannura edge", companies: "Google, Amazon",
+    question: "<p>Tree-la (n nodes, 1..n) oru extra edge add pannirukkaanga. Edges list kudupaanga. Adha remove panna tree aagura edge-a return pannanum; neraya irundha input-la kadaisiya varuradhu.</p>",
+    example: "Input: edges = [[1,2],[1,3],[2,3]]\nOutput: [2,3]",
+    approach: "<ol><li><b>Brute force:</b> ovvoru edge-a remove panni DFS-la tree-a check, O(n^2).</li><li><b>Union-Find:</b> edges order-la union pannrom. Union pannum podhu rendu end-um already same root-na, indha edge cycle create pannudhu; adhu dhaan answer.</li><li>Order-la process pannradhaala 'kadaisiya varum' condition automatic-a satisfy aagum.</li><li><b>Dry run:</b> [1,2] merge, [1,3] merge, [2,3]: find(2) = find(3) = same root -> return [2,3].</li></ol>",
+    code: `int[] findRedundantConnection(int[][] edges) {
+    int n = edges.length;
+    int[] parent = new int[n + 1];
+    for (int i = 0; i <= n; i++) parent[i] = i;
+    for (int[] e : edges) {
+        int ra = find(parent, e[0]), rb = find(parent, e[1]);
+        if (ra == rb) return e;   // already connected, cycle!
+        parent[ra] = rb;
+    }
+    return new int[0];
+}
+int find(int[] p, int x) {
+    while (p[x] != x) { p[x] = p[p[x]]; x = p[x]; } // path halving
+    return x;
+}`,
+    time: "O(n * α(n))", space: "O(n)",
+    followUp: "Directed version (LC 685 Redundant Connection II): indegree 2 node case-um cycle case-um thaniya handle pannanum.",
+  },
+  {
+    no: 11, title: "Accounts Merge", source: "LeetCode 721", difficulty: "Medium", pattern: "Union-Find on string keys", scenario: "Common item vachu groups merge pannanum", mustDo: true, companies: "Facebook, Google, Amazon, Microsoft",
+    question: "<p><code>accounts[i] = [name, email1, email2, ...]</code>. Rendu accounts-la oru common email irundhaa same person. Merge panni, ovvoru person-kum <code>[name, sorted emails...]</code> return pannanum. Same name irundhaalum different person aagalaam.</p>",
+    example: "Input: [[\"John\",\"a@m\",\"b@m\"],[\"John\",\"c@m\"],[\"John\",\"b@m\",\"d@m\"]]\nOutput: [[\"John\",\"a@m\",\"b@m\",\"d@m\"],[\"John\",\"c@m\"]]",
+    approach: "<ol><li><b>Brute force:</b> ovvoru pair accounts-um compare, O(n^2 * k), slow.</li><li><b>Idea:</b> account index-a DSU node-a vachukkalaam. HashMap <code>email -&gt; first account index</code>. Email already map-la irundhaa current account-a andha account kooda union.</li><li>Apram ovvoru email-um <code>find(owner)</code> root group-ku poradhu; TreeSet-la sorted-a collect.</li><li>Answer: root account-oda name + sorted emails.</li><li><b>Dry run:</b> acc0 a,b own pannudhu. acc1 c own. acc2: b already acc0-ku -> union(2,0); d -> acc2. Groups: root0 {a,b,d}, root1 {c}.</li></ol>",
+    code: `List<List<String>> accountsMerge(List<List<String>> accounts) {
+    int n = accounts.size();
+    int[] parent = new int[n];
+    for (int i = 0; i < n; i++) parent[i] = i;
+    Map<String, Integer> owner = new HashMap<>();
+    for (int i = 0; i < n; i++) {
+        for (int j = 1; j < accounts.get(i).size(); j++) {
+            String email = accounts.get(i).get(j);
+            if (owner.containsKey(email)) parent[find(parent, i)] = find(parent, owner.get(email)); // union
+            else owner.put(email, i);
+        }
+    }
+    Map<Integer, TreeSet<String>> groups = new HashMap<>();
+    for (Map.Entry<String, Integer> e : owner.entrySet())
+        groups.computeIfAbsent(find(parent, e.getValue()), k -> new TreeSet<>()).add(e.getKey());
+    List<List<String>> res = new ArrayList<>();
+    for (Map.Entry<Integer, TreeSet<String>> g : groups.entrySet()) {
+        List<String> acc = new ArrayList<>();
+        acc.add(accounts.get(g.getKey()).get(0)); // name
+        acc.addAll(g.getValue());                 // sorted emails
+        res.add(acc);
+    }
+    return res;
+}
+int find(int[] p, int x) {
+    while (p[x] != x) { p[x] = p[p[x]]; x = p[x]; }
+    return x;
+}`,
+    time: "O(E log E) E = total emails (sorting)", space: "O(E)",
+    followUp: "Same problem DFS-la: email-email graph build panni components edukkalaam. Interviewer edhu better nu ketta, DSU incremental merges-ku natural nu sollunga.",
+  },
+  {
+    no: 12, title: "Most Stones Removed with Same Row or Column", source: "LeetCode 947", difficulty: "Medium", pattern: "Union-Find (row and column as nodes)", scenario: "Coordinates-a nodes-a maathi union", companies: "Google, Amazon",
+    question: "<p>2D plane-la n stones <code>[x, y]</code>. Oru stone-oda same row or same column-la innoru stone irundhaa adha remove pannalaam. Max evlo stones remove pannalaam?</p>",
+    example: "Input: stones = [[0,0],[0,1],[1,0],[1,2],[2,1],[2,2]]\nOutput: 5\nWhy: ellam oru component, 6 - 1 = 5",
+    approach: "<ol><li><b>Key insight:</b> oru connected component-la (same row/col vachu connected) ellathaiyum remove panni oru stone mattum vida mudiyum. Answer = <code>n - components</code>.</li><li><b>Brute force:</b> stones-a nodes-a vachu ovvoru pair compare, O(n^2).</li><li><b>Trick:</b> stone (x, y) = row x and column y-a connect pannura edge. Row node = x, column node = y + 10001 (overlap avoid). Union(x, y+10001).</li><li>HashMap parent; new node vandha <code>comps++</code>, successful union-ku <code>comps--</code>.</li><li><b>Dry run:</b> example-la rows 0,1,2 and cols 0,1,2 ellam connect aagudhu -> comps 1 -> 6 - 1 = 5.</li></ol>",
+    code: `Map<Integer, Integer> parent = new HashMap<>();
+int comps = 0;
+int removeStones(int[][] stones) {
+    parent.clear();
+    comps = 0;
+    for (int[] s : stones) union(s[0], s[1] + 10001); // row node, column node
+    return stones.length - comps;
+}
+int find(int x) {
+    if (!parent.containsKey(x)) { parent.put(x, x); comps++; } // puthu node
+    int p = parent.get(x);
+    if (p != x) { p = find(p); parent.put(x, p); }           // path compression
+    return p;
+}
+void union(int a, int b) {
+    int ra = find(a), rb = find(b);
+    if (ra != rb) { parent.put(ra, rb); comps--; }
+}`,
+    time: "O(n * α(n))", space: "O(n)",
+  },
+  {
+    no: 13, title: "Range Minimum Query (Sparse Table)", source: "Classic", difficulty: "Medium", pattern: "sparse table (static RMQ)", scenario: "Static array-la O(1) range min", companies: "Google, Codenation, DE Shaw",
+    question: "<p>Static array <code>arr</code> (updates illa) and neraya queries <code>(l, r)</code>. Ovvoru query-kum <code>min(arr[l..r])</code> O(1)-la return pannanum.</p>",
+    example: "Input: arr = [5,2,4,7,1,3], queries (0,2), (1,4), (3,5)\nOutput: 2, 1, 1",
+    approach: "<ol><li><b>Brute force:</b> ovvoru query O(n). Segment tree O(log n). Updates illana innum fast-a pannalaam.</li><li><b>Sparse table:</b> <code>st[k][i] = min(arr[i .. i + 2^k - 1])</code>. Build: <code>st[k][i] = min(st[k-1][i], st[k-1][i + 2^(k-1)])</code>. O(n log n).</li><li><b>Query:</b> <code>k = log2(r - l + 1)</code>. Rendu overlapping blocks <code>[l, l+2^k-1]</code> and <code>[r-2^k+1, r]</code> full range-a cover pannum. Min idempotent (overlap paravaala), adhanala O(1).</li><li>Sum-ku overlap trick work aagadhu (double count); adhukku prefix sum.</li><li><b>Dry run:</b> (1,4): len 4, k=2: min(st[2][1], st[2][1]) = min(2,4,7,1) = 1.</li></ol>",
+    code: `static class SparseTable {
+    int[][] st;
+    int[] log;
+    SparseTable(int[] arr) {
+        int n = arr.length;
+        log = new int[n + 1];
+        for (int i = 2; i <= n; i++) log[i] = log[i / 2] + 1;
+        int K = log[Math.max(1, n)] + 1;
+        st = new int[K][n];
+        st[0] = arr.clone();
+        for (int k = 1; k < K; k++)
+            for (int i = 0; i + (1 << k) <= n; i++)
+                st[k][i] = Math.min(st[k - 1][i], st[k - 1][i + (1 << (k - 1))]); // rendu half-oda min
+    }
+    int query(int l, int r) {
+        int k = log[r - l + 1];
+        return Math.min(st[k][l], st[k][r - (1 << k) + 1]); // overlapping blocks, min-ku ok
+    }
+}`,
+    time: "Build O(n log n), query O(1)", space: "O(n log n)",
+    followUp: "Update vandha sparse table full rebuild venum, adhanala segment tree. LCA-um Euler tour + sparse table-la O(1) pannalaam.",
+  },

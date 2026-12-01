@@ -31,3 +31,152 @@ DSAKit.interview({
     { q: "Bit manipulation solution-a interview-la eppadi explain pannuvinga?", a: "<ol><li>Small example-a binary-la board-la ezhudhunga (e.g. 12 = 1100).</li><li>Enna property use pannreenga nu sollunga: \"XOR pairs-a cancel pannum\" / \"n &amp; (n-1) lowest bit-a remove pannum\".</li><li>Dry run 1-2 steps, which bits maarudhu nu kaatunga.</li><li>Edge cases: 0, negative, Integer.MIN_VALUE, all ones (-1), shift ≥ 32.</li><li>Complexity: usually O(32) = O(1) per number, O(1) space.</li></ol>", level: "Easy" },
   ],
   gfg: [
+    {
+      no: 1, title: "Check whether K-th bit is set or not", source: "GFG: Check whether K-th bit is set or not", difficulty: "Easy", pattern: "check i-th bit", scenario: "Oru specific bit ON-a OFF-a nu paakkanum", mustDo: true,
+      question: "<p>Number <code>n</code> and <code>k</code> (0-based, right-la irundhu) kudupaanga. n-oda k-th bit set-a (1) nu sollanum.</p>",
+      example: "Input: n = 4, k = 2\nOutput: true\nWhy: 4 = 100, bit 2 = 1",
+      approach: "<ol><li>n-a k times right shift pannina k-th bit last position-ku varum.</li><li><code>&amp; 1</code> panni adha mattum edukkurom.</li><li>Alternative: <code>(n &amp; (1 &lt;&lt; k)) != 0</code>. Rendume O(1).</li><li>Dry run: 4 = 100, 4 &gt;&gt; 2 = 1, 1 &amp; 1 = 1 → true.</li></ol>",
+      code: `boolean checkKthBit(int n, int k) {
+    return ((n >> k) & 1) == 1; // k-th bit-a last-ku kondu vandhu check
+}`,
+      time: "O(1)", space: "O(1)",
+    },
+    {
+      no: 2, title: "Find first set bit", source: "GFG: Find first set bit", difficulty: "Easy", pattern: "lowest set bit (x & -x)", scenario: "Right-la irundhu mudhal 1 enga irukku",
+      question: "<p>Integer <code>n</code>-la right-most set bit-oda position (1-based) return pannanum. n = 0 na 0.</p>",
+      example: "Input: n = 18\nOutput: 2\nWhy: 18 = 10010, right-la irundhu 2nd bit dhaan mudhal 1",
+      approach: "<ol><li>Brute: bit by bit right shift panni mudhal 1 varum varaikkum count, O(log n).</li><li>Trick: <code>n &amp; -n</code> lowest set bit-a mattum kudukkum (18 → 00010 = 2).</li><li>Andha power-of-two value-oda position = ethana times shift panna 1 aagum + 1.</li></ol>",
+      code: `int getFirstSetBit(int n) {
+    if (n == 0) return 0;
+    int low = n & -n;        // lowest set bit mattum
+    int pos = 1;
+    while (low > 1) {        // power of two-oda position
+        low >>= 1;
+        pos++;
+    }
+    return pos;
+}`,
+      time: "O(log n)", space: "O(1)",
+    },
+    {
+      no: 3, title: "Find position of set bit", source: "GFG: Find position of set bit", difficulty: "Easy", pattern: "power of two check", scenario: "Exactly oru bit mattum set-a irukkanum",
+      question: "<p><code>n</code>-la <b>exactly oru</b> set bit irundha adhoda position (1-based) return pannanum. Illana (0 or multiple set bits) -1.</p>",
+      example: "Input: n = 2\nOutput: 2\nInput: n = 5\nOutput: -1   (101-la rendu set bits)",
+      approach: "<ol><li>Oru set bit mattum = power of two. <code>n &gt; 0 &amp;&amp; (n &amp; (n-1)) == 0</code> check.</li><li>Fail aana -1.</li><li>Pass aana n 1 aagura varaikkum right shift panni position count.</li></ol>",
+      code: `int findPosition(int n) {
+    if (n <= 0 || (n & (n - 1)) != 0) return -1; // power of two illa
+    int pos = 1;
+    while (n > 1) {
+        n >>= 1;
+        pos++;
+    }
+    return pos;
+}`,
+      time: "O(log n)", space: "O(1)",
+    },
+    {
+      no: 4, title: "Swap two numbers", source: "GFG: Swap two numbers", difficulty: "Easy", pattern: "XOR properties", scenario: "Extra variable illama swap",
+      question: "<p>Rendu numbers <code>a</code>, <code>b</code>-a third variable illama swap panni [a, b] return pannanum.</p>",
+      example: "Input: a = 13, b = 9\nOutput: [9, 13]",
+      approach: "<ol><li><code>a = a ^ b</code>: ippo a-la rendu perum 'mix' aagi irukku.</li><li><code>b = b ^ a</code> = b ^ a ^ b = original a.</li><li><code>a = a ^ b</code> = (a^b) ^ a = original b.</li><li>Dry run: 13 = 1101, 9 = 1001 → a = 0100 (4), b = 1001^0100 = 1101 (13), a = 0100^1101 = 1001 (9).</li><li>Warning: same memory location (arr[i], arr[i]) na 0 aagidum.</li></ol>",
+      code: `int[] swap(int a, int b) {
+    a = a ^ b; // mix
+    b = a ^ b; // b = original a
+    a = a ^ b; // a = original b
+    return new int[]{a, b};
+}`,
+      time: "O(1)", space: "O(1)",
+    },
+    {
+      no: 5, title: "Set the rightmost unset bit", source: "GFG: Set the rightmost unset bit", difficulty: "Easy", pattern: "n | (n + 1)", scenario: "Lowest 0 bit-a 1 aakkanum",
+      question: "<p><code>n</code>-oda right-most 0 bit-a 1 aakkanum. Ellaa bits-um already 1 (like 7 = 111) na n-ae return.</p>",
+      example: "Input: n = 6\nOutput: 7   (110 → 111)\nInput: n = 15\nOutput: 15  (1111, unset bit illa)",
+      approach: "<ol><li>n + 1 pannumbodhu lowest 0 1 aagum, adhukku keela irukkura 1s 0 aagum.</li><li><code>n | (n + 1)</code>: keela irukkura 1s n-la irundhu thirumba varum, lowest 0 mattum pudhusa 1 aagum.</li><li>All ones check: <code>(n &amp; (n + 1)) == 0</code> (n = 0 thavira).</li><li>Dry: 6 = 110, 7 = 111, OR = 111.</li></ol>",
+      code: `int setBit(int n) {
+    if (n != 0 && (n & (n + 1)) == 0) return n; // ellaam 1 already
+    return n | (n + 1);                           // lowest 0-a 1 aakku
+}`,
+      time: "O(1)", space: "O(1)",
+    },
+    {
+      no: 6, title: "Rightmost different bit", source: "GFG: Rightmost different bit", difficulty: "Easy", pattern: "XOR + lowest set bit", scenario: "Rendu numbers mudhal-la enga differ aagudhu",
+      question: "<p><code>m</code>, <code>n</code> kudupaanga. Right-la irundhu mudhal-a different-a irukkura bit-oda position (1-based). Same number na -1.</p>",
+      example: "Input: m = 11, n = 9\nOutput: 2\nWhy: 1011 vs 1001, bit 2 dhaan mudhal difference",
+      approach: "<ol><li><code>m ^ n</code>: different bits mattum 1 aagum. 1011 ^ 1001 = 0010.</li><li>Adhoda lowest set bit position dhaan answer: <code>x &amp; -x</code> panni position count.</li><li>m == n na XOR 0, -1 return.</li></ol>",
+      code: `int posOfRightMostDiffBit(int m, int n) {
+    int x = m ^ n;            // differ aagura bits
+    if (x == 0) return -1;
+    int low = x & -x;         // mudhal difference
+    int pos = 1;
+    while (low != 1) {
+        low >>>= 1;
+        pos++;
+    }
+    return pos;
+}`,
+      time: "O(1)", space: "O(1)",
+    },
+    {
+      no: 7, title: "Number is sparse or not", source: "GFG: Number is sparse or not", difficulty: "Easy", pattern: "n & (n >> 1)", scenario: "Adjacent set bits irukka nu check",
+      question: "<p>Binary-la rendu adjacent 1s illana adhu sparse number. <code>n</code> sparse-a nu sollanum.</p>",
+      example: "Input: n = 2  (10)\nOutput: true\nInput: n = 3  (11)\nOutput: false",
+      approach: "<ol><li>n-a oru position right shift pannina ovvoru bit-um adhoda left neighbour kooda line up aagum.</li><li>AND 0 illana engeyo rendu adjacent 1s irukku.</li><li>Dry: 6 = 110, 6 &gt;&gt; 1 = 011, AND = 010 ≠ 0 → not sparse.</li></ol>",
+      code: `boolean isSparse(int n) {
+    return (n & (n >> 1)) == 0; // adjacent 1s illa na 0
+}`,
+      time: "O(1)", space: "O(1)",
+    },
+    {
+      no: 8, title: "Swap all odd and even bits", source: "GFG: Swap all odd and even bits", difficulty: "Easy", pattern: "masks 0xAAAAAAAA / 0x55555555", scenario: "Bit pairs-a swap pannanum",
+      question: "<p>Unsigned int <code>n</code>-la ovvoru even position bit-ayum adhukku adutha odd position bit kooda swap pannanum (bit 0 ↔ bit 1, bit 2 ↔ bit 3, ...).</p>",
+      example: "Input: n = 23  (00010111)\nOutput: 43  (00101011)",
+      approach: "<ol><li>Even bits mask: <code>0x55555555</code> (0101...), odd bits mask: <code>0xAAAAAAAA</code> (1010...).</li><li>Even bits-a edutthu left shift 1, odd bits-a edutthu right shift 1 (<code>&gt;&gt;&gt;</code>, sign bit problem varakoodadhu).</li><li>Rendaiyum OR. Dance partner swap maadhiri: ovvoru pair-um idam maarum.</li></ol>",
+      code: `int swapBits(int n) {
+    int even = n & 0x55555555; // bit 0,2,4...
+    int odd = n & 0xAAAAAAAA;  // bit 1,3,5...
+    return (even << 1) | (odd >>> 1);
+}`,
+      time: "O(1)", space: "O(1)",
+    },
+    {
+      no: 9, title: "Toggle bits given range", source: "GFG: Toggle bits given range", difficulty: "Easy", pattern: "range mask + XOR", scenario: "Oru range bits-a ellaam flip",
+      question: "<p><code>n</code>, <code>l</code>, <code>r</code> (1-based, right-la irundhu) kudupaanga. l to r varaikkum irukkura ellaa bits-ayum toggle pannanum.</p>",
+      example: "Input: n = 17, l = 2, r = 3\nOutput: 23\nWhy: 10001 → bits 2,3 flip → 10111",
+      approach: "<ol><li>Brute: l to r loop panni ovvoru bit-ayum <code>^ (1 &lt;&lt; i)</code>, O(r - l).</li><li>Better: oru mask-la (r - l + 1) ones, (l - 1) position shift: <code>((1 &lt;&lt; len) - 1) &lt;&lt; (l - 1)</code>.</li><li><code>n ^ mask</code> → range mattum flip. 17: mask = 11 &lt;&lt; 1 = 0110, 10001 ^ 00110 = 10111 = 23.</li><li>len = 32 aana overflow, adhanala long mask.</li></ol>",
+      code: `int toggleBits(int n, int l, int r) {
+    long ones = (1L << (r - l + 1)) - 1; // len ones
+    int mask = (int) (ones << (l - 1));  // correct position-ku move
+    return n ^ mask;
+}`,
+      time: "O(1)", space: "O(1)",
+    },
+    {
+      no: 10, title: "Longest Consecutive 1's", source: "GFG: Longest Consecutive 1's", difficulty: "Easy", pattern: "n & (n << 1)", scenario: "Binary-la longest 1s run",
+      question: "<p><code>n</code>-oda binary-la thodarndhu varra 1s-oda maximum length sollanum.</p>",
+      example: "Input: n = 14  (1110)\nOutput: 3\nInput: n = 222 (11011110)\nOutput: 4",
+      approach: "<ol><li>Brute: bits scan panni current run, max run track, O(32). Adhuvum ok.</li><li>Trick: <code>n = n &amp; (n &lt;&lt; 1)</code> ovvoru 1s run-oda length-ayum 1 kurakkum (run-oda oru end poiyidum).</li><li>n 0 aagura varaikkum ethana steps → longest run length.</li><li>14: 1110 → 1100 → 1000 → 0, 3 steps.</li></ol>",
+      code: `int maxConsecutiveOnes(int n) {
+    int count = 0;
+    while (n != 0) {
+        n = n & (n << 1); // ovvoru run-um 1 length kurayum
+        count++;
+    }
+    return count;
+}`,
+      time: "O(longest run) ≤ O(32)", space: "O(1)",
+    },
+    {
+      no: 11, title: "Gray to Binary equivalent", source: "GFG: Gray to Binary equivalent", difficulty: "Easy", pattern: "prefix XOR", scenario: "Gray code-la irundhu normal binary",
+      question: "<p>Gray code number <code>n</code> kudupaanga. Adhoda original binary number (decimal-a) return pannanum.</p>",
+      example: "Input: n = 4   (gray 100)\nOutput: 7   (binary 111)\nCheck: 7 ^ (7 >> 1) = 111 ^ 011 = 100",
+      approach: "<ol><li>Binary → gray: <code>g = b ^ (b &gt;&gt; 1)</code>. Reverse panna, binary bit i = gray-la bit i-ku mela irukkura ellaa bits-oda XOR.</li><li>So g, g&gt;&gt;1, g&gt;&gt;2, ... ellaathaiyum XOR pannunga.</li><li>Dry: g = 100 → b = 100 ^ 010 ^ 001 = 111 = 7.</li></ol>",
+      code: `int grayToBinary(int n) {
+    int b = 0;
+    while (n != 0) {
+        b ^= n;   // ella shifted copy-um XOR
+        n >>= 1;
+    }
+    return b;
+}`,
+      time: "O(log n)", space: "O(1)",
+    },

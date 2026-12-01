@@ -427,3 +427,101 @@ int findMaximumXOR(int[] nums) {
     time: "O(31 · n)", space: "O(31 · n)",
     followUp: "Trie illama: MSB-la irundhu prefix HashSet + 'candidate ^ prefix set-la irukka' greedy. Queries with limit vandha offline sort + trie (next card).",
   },
+  {
+    no: 28, title: "Maximum XOR With an Element From Array", source: "LeetCode 1707", difficulty: "Hard", pattern: "offline queries + binary trie", scenario: "XOR maximize with a limit condition", companies: "Google, Amazon",
+    question: "<p>Array <code>nums</code> and queries <code>[x, m]</code>. Ovvoru query-kum, <code>nums[j] &lt;= m</code> aana elements-la <code>x ^ nums[j]</code> maximum return pannu; apdi element illana -1.</p>",
+    example: "Input: nums = [0,1,2,3,4], queries = [[3,1],[1,3],[5,6]]\nOutput: [3,3,7]\nWhy: query [3,1]: 0,1 allowed, 3^0=3 best",
+    approach: "<ol><li>Brute force ovvoru query-kum ella nums: O(n · q), TLE.</li><li>Problem: trie-la 'value &lt;= m' filter panna mudiyaadhu. Trick: <b>offline</b>. nums sort pannu, queries-a m order-la sort pannu (original index nyabagam vechu).</li><li>Ovvoru query-kum, <code>nums[j] &lt;= m</code> aana elements-a mattum trie-la insert pannite po (pointer). Apram previous card maadhiri greedy opposite bit.</li><li>Trie empty (endha element-um &lt;= m illa) na -1.</li><li>Dry run [3,1]: insert 0,1. 3 = 11: bit1 want 0 -&gt; ok, bit0 want 0 -&gt; 0 child (number 0). XOR = 11 = 3.</li></ol>",
+    code: `static class BitTrie { BitTrie[] ch = new BitTrie[2]; }
+int[] maximizeXor(int[] nums, int[][] queries) {
+    Arrays.sort(nums);
+    int q = queries.length;
+    Integer[] order = new Integer[q];
+    for (int i = 0; i < q; i++) order[i] = i;
+    Arrays.sort(order, (p, r) -> Integer.compare(queries[p][1], queries[r][1]));
+    BitTrie root = new BitTrie();
+    int[] ans = new int[q];
+    int j = 0;
+    for (int idx : order) {
+        int x = queries[idx][0], m = queries[idx][1];
+        while (j < nums.length && nums[j] <= m) { // limit-kulla irukkuradha mattum insert
+            BitTrie cur = root;
+            for (int b = 30; b >= 0; b--) {
+                int bit = (nums[j] >> b) & 1;
+                if (cur.ch[bit] == null) cur.ch[bit] = new BitTrie();
+                cur = cur.ch[bit];
+            }
+            j++;
+        }
+        if (j == 0) { ans[idx] = -1; continue; }
+        BitTrie cur = root;
+        int val = 0;
+        for (int b = 30; b >= 0; b--) {
+            int bit = (x >> b) & 1;
+            if (cur.ch[1 - bit] != null) { val |= 1 << b; cur = cur.ch[1 - bit]; }
+            else cur = cur.ch[bit];
+        }
+        ans[idx] = val;
+    }
+    return ans;
+}`,
+    time: "O(n log n + q log q + 31 · (n + q))", space: "O(31 · n)",
+  },
+  {
+    no: 29, title: "Number of Valid Words for Each Puzzle", source: "LeetCode 1178", difficulty: "Hard", pattern: "letter mask + submask enumeration", scenario: "Ella submasks-ayum iterate: sub = (sub - 1) & mask", companies: "Dropbox, Google",
+    question: "<p>Words list and puzzles list (ovvoru puzzle 7 distinct letters). Word valid for puzzle if: word puzzle-oda first letter-a contain pannanum, and word-oda ovvoru letter-um puzzle-la irukkanum. Ovvoru puzzle-kum valid words count return pannu. words 10^5, puzzles 10^4.</p>",
+    example: "Input: words = [\"aaaa\",\"asas\",\"able\",\"ability\",\"actt\",\"actor\",\"access\"], puzzles = [\"aboveyz\",\"abrodyz\",\"abslute\",\"absoryz\",\"actresz\",\"gaswxyz\"]\nOutput: [1,1,3,2,4,0]",
+    approach: "<ol><li>Brute force ovvoru puzzle × word: 10^9, TLE.</li><li>Word-oda letters set mattum mukkiyam (repeat illa) -&gt; 26-bit mask. <code>Map&lt;mask, count&gt;</code>-la store.</li><li>Puzzle-ku 7 letters, so adhoda submasks 2^7 = 128 mattum. Ovvoru submask-um first letter bit contain pannina, map-la count add pannu.</li><li>Submask enumeration trick: <code>for (sub = mask; sub &gt; 0; sub = (sub - 1) &amp; mask)</code>. -1 lowest bit-a borrow pannum, &amp; mask puzzle-la illadha bits-a cut pannum.</li><li>Dry run puzzle \"abslute\" (letters a,b,e,l,s,t,u): word masks {a}, {a,s}, {a,b,e,l} submasks with 'a' -&gt; aaaa, asas, able = 3.</li></ol>",
+    code: `List<Integer> findNumOfValidWords(String[] words, String[] puzzles) {
+    Map<Integer, Integer> freq = new HashMap<>();
+    for (String w : words) {
+        int mask = 0;
+        for (char c : w.toCharArray()) mask |= 1 << (c - 'a');
+        freq.merge(mask, 1, Integer::sum);
+    }
+    List<Integer> res = new ArrayList<>();
+    for (String p : puzzles) {
+        int mask = 0;
+        for (char c : p.toCharArray()) mask |= 1 << (c - 'a');
+        int first = 1 << (p.charAt(0) - 'a'), count = 0;
+        for (int sub = mask; sub > 0; sub = (sub - 1) & mask) { // ella submasks
+            if ((sub & first) != 0) count += freq.getOrDefault(sub, 0);
+        }
+        res.add(count);
+    }
+    return res;
+}`,
+    time: "O(W · L + P · 2^7)", space: "O(W)",
+  },
+  {
+    no: 30, title: "Shortest Path Visiting All Nodes", source: "LeetCode 847", difficulty: "Hard", pattern: "BFS on (node, visited mask) state", scenario: "Bitmask as visited set in graph search", companies: "Google, Amazon",
+    question: "<p>Undirected connected graph, n nodes (n &lt;= 12), adjacency list <code>graph</code>. Ella nodes-ayum visit panra shortest path length (edges count) return pannu. Endha node-la vena start/end pannalaam, nodes/edges repeat aagalaam.</p>",
+    example: "Input: graph = [[1,2,3],[0],[0],[0]]\nOutput: 4\nWhy: 1 -> 0 -> 2 -> 0 -> 3",
+    approach: "<ol><li>Normal BFS-la visited node-a thirumba visit panna mudiyaadhu, aanaa inga repeat allowed. So state = (current node, ithuvarai visit panna nodes set).</li><li>Set-a bitmask-aa: n &lt;= 12, so 2^12 = 4096 masks. Total states n · 2^n ~ 49k, chinnadhu.</li><li>Multi-source BFS: ella nodes-um start, state (i, 1 &lt;&lt; i), dist 0. Neighbor v-ku pogumbodhu <code>mask | (1 &lt;&lt; v)</code>.</li><li>Mask = <code>(1 &lt;&lt; n) - 1</code> (ellame visited) vandha udane current distance answer, BFS adhanala shortest.</li><li>Edge: n = 1 na 0.</li><li>Dry run star graph: start 1: (1,0010) -&gt; (0,0011) -&gt; (2,0111) -&gt; (0,0111) -&gt; (3,1111), 4 steps.</li></ol>",
+    code: `int shortestPathLength(int[][] graph) {
+    int n = graph.length, full = (1 << n) - 1;
+    if (n == 1) return 0;
+    boolean[][] seen = new boolean[n][1 << n];
+    Deque<int[]> queue = new ArrayDeque<>();
+    for (int i = 0; i < n; i++) {
+        queue.offer(new int[]{i, 1 << i});
+        seen[i][1 << i] = true;
+    }
+    int steps = 0;
+    while (!queue.isEmpty()) {
+        steps++;
+        for (int sz = queue.size(); sz > 0; sz--) {
+            int[] cur = queue.poll();
+            for (int v : graph[cur[0]]) {
+                int mask = cur[1] | (1 << v); // v-a visited set-la add
+                if (mask == full) return steps;
+                if (!seen[v][mask]) { seen[v][mask] = true; queue.offer(new int[]{v, mask}); }
+            }
+        }
+    }
+    return -1;
+}`,
+    time: "O(n^2 · 2^n)", space: "O(n · 2^n)",
+    followUp: "Weighted graph-la idhe 'visit all' na Travelling Salesman: bitmask DP <code>dp[mask][last]</code>, O(n^2 · 2^n).",
+  },
+]);

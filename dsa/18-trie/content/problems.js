@@ -301,5 +301,278 @@ static class TrieNode { TrieNode[] next = new TrieNode[26]; List<String> top = n
     time: "O(n log n * L + S + |searchWord|)", space: "O(S) (top lists: 3 per node)",
     followUp: "Real autocomplete-la lexicographic illa, popularity (frequency) basis-la top 3 venum: Design Search Autocomplete System (card 22) paarunga.",
   },
-  /*PART2*/
+  {
+    no: 10, title: "Longest Word in Dictionary", source: "LeetCode 720", difficulty: "Medium", pattern: "DFS only through end nodes", scenario: "Ovvoru prefix-um word-a irukkanum", companies: "Google, Amazon",
+    question: "<p><code>words</code> kudupaanga. Oru word-a, list-la irukkura vera words-la irundhu <b>oru letter oru letter-a</b> build panna mudiyanum (ella prefixes-um list-la irukkanum). Appadi build aagura longest word return pannanum; tie-na lexicographically smallest.</p>",
+    example: "Input: words = [\"a\",\"banana\",\"app\",\"appl\",\"ap\",\"apply\",\"apple\"]\nOutput: \"apple\"\nWhy: a, ap, app, appl, apple ellam irukku; \"apply\"-um build aagum aana \"apple\" lexicographically chinnadhu.",
+    approach: "<ol><li><b>Brute force:</b> HashSet-la podu, ovvoru word-oda ella prefixes-um set-la irukka check: O(n * L^2).</li><li><b>Trie:</b> ella words insert, end node-la <code>word</code> store pannu.</li><li>Root-la irundhu DFS, aana <b>end node-ku mattum</b> keezha irangu (end illana chain break aagudhu).</li><li>Children-a a..z order-la visit pannradhaala, oru length-a first-a reach pannra word dhaan lexicographically smallest. Adhanala <b>strictly longer</b>-a irundha mattum best update.</li><li><b>Dry run:</b> a -&gt; ap -&gt; app -&gt; appl -&gt; apple (best \"apple\") -&gt; apply (same length, update illa). \"banana\": 'b' end illa, skip.</li></ol>",
+    code: `String best;
+String longestWord(String[] words) {
+    TrieNode root = new TrieNode();
+    for (String w : words) {
+        TrieNode cur = root;
+        for (char c : w.toCharArray()) {
+            int i = c - 'a';
+            if (cur.next[i] == null) cur.next[i] = new TrieNode();
+            cur = cur.next[i];
+        }
+        cur.word = w;
+    }
+    best = "";
+    dfs(root);
+    return best;
+}
+void dfs(TrieNode node) {
+    for (TrieNode ch : node.next) {                 // a..z order = lexicographic
+        if (ch != null && ch.word != null) {        // end node vazhiya mattum po
+            if (ch.word.length() > best.length()) best = ch.word;
+            dfs(ch);
+        }
+    }
+}
+static class TrieNode { TrieNode[] next = new TrieNode[26]; String word; }`,
+    time: "O(S)", space: "O(S)",
+  },
+  {
+    no: 11, title: "Map Sum Pairs", source: "LeetCode 677", difficulty: "Medium", pattern: "prefix sum stored in node", scenario: "Prefix-la start aagura keys-oda value sum", companies: "Akuna, Amazon",
+    question: "<p><code>MapSum</code>: <code>insert(key, val)</code> (key already irundha val overwrite), <code>sum(prefix)</code> = prefix-la start aagura ella keys-oda val total.</p>",
+    example: "insert(\"apple\", 3); sum(\"ap\") -> 3; insert(\"app\", 2); sum(\"ap\") -> 5; insert(\"apple\", 1); sum(\"ap\") -> 3",
+    approach: "<ol><li><b>Brute force:</b> HashMap-la vechu sum-ku ella keys scan: O(n * L).</li><li><b>Trie:</b> ovvoru node-la <code>score</code> = indha prefix-la start aagura keys-oda val sum.</li><li>Overwrite tricky: \"apple\" 3 -&gt; 1 aana path-la <code>delta = 1 - 3 = -2</code> add pannanum. Adhanala oru HashMap-la old value vechukrom.</li><li>sum(prefix): walk panni last node <code>score</code>; illana 0.</li><li><b>Dry run:</b> apple(3): a..e score 3. app(2): a,p,p score 5. apple(1): delta -2 -&gt; a,p,p 3, l,e 1. sum(\"ap\") = 3.</li></ol>",
+    code: `static class MapSum {
+    static class TrieNode { TrieNode[] next = new TrieNode[26]; int score; }
+    TrieNode root = new TrieNode();
+    Map<String, Integer> vals = new HashMap<>();
+
+    public void insert(String key, int val) {
+        int delta = val - vals.getOrDefault(key, 0);  // overwrite-na difference mattum
+        vals.put(key, val);
+        TrieNode cur = root;
+        for (char c : key.toCharArray()) {
+            int i = c - 'a';
+            if (cur.next[i] == null) cur.next[i] = new TrieNode();
+            cur = cur.next[i];
+            cur.score += delta;
+        }
+    }
+    public int sum(String prefix) {
+        TrieNode cur = root;
+        for (char c : prefix.toCharArray()) {
+            cur = cur.next[c - 'a'];
+            if (cur == null) return 0;
+        }
+        return cur.score;
+    }
+}`,
+    time: "O(L) per operation", space: "O(total chars)",
+  },
+  {
+    no: 12, title: "Implement Magic Dictionary", source: "LeetCode 676", difficulty: "Medium", pattern: "DFS with one-mismatch budget", scenario: "Exactly oru char maathi match aaganum", companies: "Google",
+    question: "<p><code>buildDict(dictionary)</code>, apram <code>search(searchWord)</code>: searchWord-la <b>exactly oru</b> character maathina dictionary word-a aaguma-nu return pannanum.</p>",
+    example: "buildDict([\"hello\",\"leetcode\"]);\nsearch(\"hello\") -> false (zero change); search(\"hhllo\") -> true; search(\"hell\") -> false",
+    approach: "<ol><li><b>Brute force:</b> same length dictionary words kooda char-by-char compare, diff == 1 check: O(n * L).</li><li><b>Trie + DFS:</b> state = (node, index, changed). Same char-ku child follow pannu (changed same). <code>changed == false</code>-na vera 25 children-layum try panni changed = true.</li><li>End-la <code>changed &amp;&amp; node.end</code> irukkanum: zero change match accept illa.</li><li><b>Dry run:</b> \"hhllo\": h match, 2nd 'h' child illa -&gt; 'e' child-a change-aa use (changed true), l,l,o match, end true -&gt; true.</li></ol>",
+    code: `static class MagicDictionary {
+    static class TrieNode { TrieNode[] next = new TrieNode[26]; boolean end; }
+    TrieNode root = new TrieNode();
+
+    public void buildDict(String[] dictionary) {
+        for (String w : dictionary) {
+            TrieNode cur = root;
+            for (char c : w.toCharArray()) {
+                int i = c - 'a';
+                if (cur.next[i] == null) cur.next[i] = new TrieNode();
+                cur = cur.next[i];
+            }
+            cur.end = true;
+        }
+    }
+    public boolean search(String searchWord) {
+        return dfs(root, searchWord, 0, false);
+    }
+    boolean dfs(TrieNode node, String w, int i, boolean changed) {
+        if (i == w.length()) return changed && node.end;     // exactly oru change venum
+        int c = w.charAt(i) - 'a';
+        if (node.next[c] != null && dfs(node.next[c], w, i + 1, changed)) return true;
+        if (!changed) {
+            for (int k = 0; k < 26; k++)
+                if (k != c && node.next[k] != null && dfs(node.next[k], w, i + 1, true)) return true;
+        }
+        return false;
+    }
+}`,
+    time: "build O(S); search O(26 * L^2) worst", space: "O(S)",
+    followUp: "Neighbor-key trick: \"hello\" -&gt; \"*ello\", \"h*llo\"... HashMap&lt;String, count&gt;-la podu; search-la O(L^2). Trie illama-um solve pannalaam.",
+  },
+  {
+    no: 13, title: "Short Encoding of Words", source: "LeetCode 820", difficulty: "Medium", pattern: "reversed-word (suffix) trie", scenario: "Suffix share pannra words", companies: "Google",
+    question: "<p><code>words</code>-a oru reference string-a encode pannanum: ovvoru word-um <code>#</code>-la mudiyanum. Oru word innoru word-oda <b>suffix</b>-a irundha thaniya ezhudha theva illa (\"me\" is suffix of \"time\" -&gt; \"time#\"). Shortest encoding length return pannu.</p>",
+    example: "Input: words = [\"time\",\"me\",\"bell\"]\nOutput: 10\nWhy: \"time#bell#\" -> \"me\" already \"time\" ulla irukku.",
+    approach: "<ol><li><b>Brute force:</b> HashSet-la ellam podu, ovvoru word-oda ovvoru proper suffix-ayum set-la irundhu remove pannu; meedhi words (len + 1) sum. O(n * L^2).</li><li><b>Trie on reversed words:</b> suffix share = reversed-la prefix share. Reverse panni insert pannina, vera word-kulla adangadha words dhaan <b>leaf</b> node-la mudiyum.</li><li>Duplicates-a mudhalla HashSet-aala remove pannu. Ovvoru word-oda end node-a map-la vechu, <code>kids == 0</code> (leaf) aana mattum <code>len + 1</code> add.</li><li><b>Dry run:</b> \"emit\" path e-m-i-t, \"em\" path e-m: m node-ku child irukku -&gt; skip. Leaves: t (4+1), b of \"llеb\" (4+1) = 10.</li></ol>",
+    code: `int minimumLengthEncoding(String[] words) {
+    TrieNode root = new TrieNode();
+    Map<TrieNode, Integer> ends = new HashMap<>();
+    for (String w : new HashSet<>(Arrays.asList(words))) {    // duplicates remove
+        TrieNode cur = root;
+        for (int j = w.length() - 1; j >= 0; j--) {            // reverse-a insert
+            int c = w.charAt(j) - 'a';
+            if (cur.next[c] == null) { cur.next[c] = new TrieNode(); cur.kids++; }
+            cur = cur.next[c];
+        }
+        ends.put(cur, w.length());
+    }
+    int ans = 0;
+    for (Map.Entry<TrieNode, Integer> e : ends.entrySet())
+        if (e.getKey().kids == 0) ans += e.getValue() + 1;     // leaf = thaniya ezhudhanum, +1 for '#'
+    return ans;
+}
+static class TrieNode { TrieNode[] next = new TrieNode[26]; int kids; }`,
+    time: "O(S)", space: "O(S)",
+  },
+  {
+    no: 14, title: "Number of Distinct Substrings in a String", source: "LeetCode 1698 (GFG: Count of distinct substrings)", difficulty: "Medium", pattern: "suffix trie node count", scenario: "Distinct substrings count = trie nodes", companies: "Amazon, Microsoft",
+    question: "<p>String <code>s</code> kudupaanga. <code>s</code>-oda distinct (non-empty) substrings evlo-nu return pannanum.</p>",
+    example: "Input: s = \"aabbaba\"\nOutput: 21",
+    approach: "<ol><li><b>Brute force:</b> ella O(n^2) substrings-ayum HashSet-la podu: substring create panna O(n) -&gt; O(n^3) time, memory-um adhigam.</li><li><b>Key insight:</b> ovvoru substring = edhavadhu oru suffix-oda prefix. Ella suffixes-ayum trie-la insert pannina, ovvoru trie node (root thavira) = oru unique substring.</li><li>Adhanala insert pannum podhu <b>pudhu node create aagum bodhu mattum</b> count++.</li><li><b>Dry run:</b> s = \"aba\": suffix \"aba\" -&gt; 3 new nodes; \"ba\" -&gt; 2 new; \"a\" -&gt; already irukku, 0. Total 5 (a, ab, aba, b, ba).</li></ol>",
+    code: `int countDistinct(String s) {
+    TrieNode root = new TrieNode();
+    int count = 0;
+    for (int i = 0; i < s.length(); i++) {          // ovvoru suffix s[i..]
+        TrieNode cur = root;
+        for (int j = i; j < s.length(); j++) {
+            int c = s.charAt(j) - 'a';
+            if (cur.next[c] == null) { cur.next[c] = new TrieNode(); count++; }  // pudhu substring
+            cur = cur.next[c];
+        }
+    }
+    return count;
+}
+static class TrieNode { TrieNode[] next = new TrieNode[26]; }`,
+    time: "O(n^2)", space: "O(n^2) nodes worst",
+    followUp: "n = 10^5 maadhiri periya input-ku suffix array + LCP (answer = n(n+1)/2 - sum LCP) or suffix automaton: O(n log n) / O(n).",
+  },
+  {
+    no: 15, title: "Word Break (Trie + DP)", source: "LeetCode 139", difficulty: "Medium", pattern: "trie-driven DP", scenario: "String-a dictionary words-a split pannu", companies: "Amazon, Google, Facebook, Microsoft",
+    question: "<p>String <code>s</code> and <code>wordDict</code> kudupaanga. <code>s</code>-a dictionary words sequence-a (words repeat aagalaam) split panna mudiyuma-nu return pannanum.</p>",
+    example: "Input: s = \"leetcode\", wordDict = [\"leet\",\"code\"]\nOutput: true",
+    approach: "<ol><li><b>Brute force recursion:</b> ovvoru prefix-um word-a-nu try panni meedhi-ku recurse: exponential.</li><li><b>DP:</b> <code>dp[i]</code> = <code>s[i..]</code> break aaguma. <code>dp[n] = true</code>. Normal DP-la ovvoru (i, j)-kum substring + HashSet lookup: O(n^2 * L).</li><li><b>Trie improvement:</b> i-la irundhu trie-la walk pannu. Node null aana udane break (indha i-la longer word illa). <code>node.end &amp;&amp; dp[j+1]</code>-na <code>dp[i] = true</code>. Substring create illa.</li><li><b>Dry run:</b> i=4: c-o-d-e end, dp[8] true -&gt; dp[4] true. i=0: l-e-e-t end, dp[4] true -&gt; dp[0] true.</li></ol>",
+    code: `boolean wordBreak(String s, List<String> wordDict) {
+    TrieNode root = new TrieNode();
+    for (String w : wordDict) {
+        TrieNode cur = root;
+        for (char c : w.toCharArray()) {
+            int i = c - 'a';
+            if (cur.next[i] == null) cur.next[i] = new TrieNode();
+            cur = cur.next[i];
+        }
+        cur.end = true;
+    }
+    int n = s.length();
+    boolean[] dp = new boolean[n + 1];
+    dp[n] = true;                                    // empty suffix always ok
+    for (int i = n - 1; i >= 0; i--) {
+        TrieNode cur = root;
+        for (int j = i; j < n && !dp[i]; j++) {
+            cur = cur.next[s.charAt(j) - 'a'];
+            if (cur == null) break;                  // longer word illa
+            if (cur.end && dp[j + 1]) dp[i] = true;
+        }
+    }
+    return dp[0];
+}
+static class TrieNode { TrieNode[] next = new TrieNode[26]; boolean end; }`,
+    time: "O(n * L + D) (L = longest word)", space: "O(D + n)",
+    followUp: "Ella sentences-um venum (Word Break II)-na: same trie + memo DFS, ovvoru i-kum list of sentences store pannu.",
+  },
+  {
+    no: 16, title: "Lexicographical Numbers", source: "LeetCode 386", difficulty: "Medium", pattern: "implicit 10-ary trie preorder", scenario: "Trie build pannaama trie order traverse", companies: "Bloomberg, Amazon",
+    question: "<p><code>n</code> kudupaanga. 1 to n numbers-a lexicographical (dictionary) order-la return pannanum. O(n) time, O(1) extra space.</p>",
+    example: "Input: n = 13\nOutput: [1,10,11,12,13,2,3,4,5,6,7,8,9]",
+    approach: "<ol><li><b>Brute force:</b> strings-a convert panni sort: O(n log n).</li><li><b>Insight:</b> numbers oru 10-ary trie maadhiri: 1-oda children 10..19, 10-oda children 100..109. Answer = adhoda preorder DFS.</li><li>Iterative: <code>cur*10 &lt;= n</code>-na child-ku po (<code>cur *= 10</code>). Illana next sibling: last digit 9 or <code>cur+1 &gt; n</code> irukka varaikkum parent-ku po (<code>cur /= 10</code>), apram <code>cur++</code>.</li><li><b>Dry run n=13:</b> 1 -&gt; 10 -&gt; 11 -&gt; 12 -&gt; 13 -&gt; (14 &gt; 13, so 13/10 = 1, then 2) -&gt; 2 -&gt; 3 ... 9.</li></ol>",
+    code: `List<Integer> lexicalOrder(int n) {
+    List<Integer> ans = new ArrayList<>();
+    int cur = 1;
+    for (int i = 0; i < n; i++) {
+        ans.add(cur);
+        if (cur * 10 <= n) cur *= 10;                 // first child-ku irangu
+        else {
+            while (cur % 10 == 9 || cur + 1 > n) cur /= 10;   // sibling illa, parent-ku po
+            cur++;                                     // next sibling
+        }
+    }
+    return ans;
+}`,
+    time: "O(n)", space: "O(1) extra",
+  },
+  {
+    no: 17, title: "Maximum XOR of Two Numbers in an Array", source: "LeetCode 421", difficulty: "Medium", pattern: "bitwise trie, greedy opposite bit", scenario: "XOR maximize (binary trie)", mustDo: true, companies: "Google, Amazon, Microsoft, Flipkart",
+    question: "<p>Non-negative integers <code>nums</code> kudupaanga. <code>nums[i] XOR nums[j]</code>-oda maximum value return pannanum (0 ≤ i ≤ j &lt; n).</p>",
+    example: "Input: nums = [3,10,5,25,2,8]\nOutput: 28\nWhy: 5 ^ 25 = 00101 ^ 11001 = 11100 = 28",
+    approach: "<ol><li><b>Brute force:</b> ella pairs XOR: O(n^2). n = 2*10^5-ku TLE.</li><li><b>Idea:</b> XOR periyadha irukka <b>high bit</b> first 1 aaganum (greedy: bit 30-oda 1 = keezha ulla ella bits sum-a vida periyadhu).</li><li>Ovvoru number-ayum 31 bits (bit 30 to 0) binary trie-la insert: node-ku rendu children 0/1.</li><li>Query x: ovvoru bit-layum <b>opposite bit</b> child irundha adhu pakkam po, result-la andha bit 1 set. Illana same bit pakkam po.</li><li><b>Dry run x = 5 (00101):</b> bit4: 0, opposite 1 irukku (25) -&gt; res 10000; bit3: 0, opposite 1 (25: 11001) -&gt; 11000; bit2: 1, opposite 0 -&gt; 11100; bit1: 0 opposite 1 illa -&gt; same; bit0: 1, opposite 0 illa -&gt; same. 28.</li></ol>",
+    code: `int findMaximumXOR(int[] nums) {
+    TrieNode root = new TrieNode();
+    for (int x : nums) insert(root, x);
+    int best = 0;
+    for (int x : nums) best = Math.max(best, query(root, x));
+    return best;
+}
+void insert(TrieNode root, int x) {
+    TrieNode cur = root;
+    for (int b = 30; b >= 0; b--) {
+        int bit = (x >> b) & 1;
+        if (cur.next[bit] == null) cur.next[bit] = new TrieNode();
+        cur = cur.next[bit];
+    }
+}
+int query(TrieNode root, int x) {
+    TrieNode cur = root;
+    int res = 0;
+    for (int b = 30; b >= 0; b--) {
+        int bit = (x >> b) & 1;
+        if (cur.next[1 - bit] != null) {             // opposite bit = XOR-la 1
+            res |= (1 << b);
+            cur = cur.next[1 - bit];
+        } else cur = cur.next[bit];
+    }
+    return res;
+}
+static class TrieNode { TrieNode[] next = new TrieNode[2]; }`,
+    time: "O(n * 31)", space: "O(n * 31)",
+    followUp: "Negative numbers irundha? 32 bits (bit 31 sign) edu, sign bit-ku opposite logic careful-a. Or prefix-set + greedy bit-by-bit HashSet approach-um sollalaam.",
+  },
+  {
+    no: 18, title: "Design File System", source: "LeetCode 1166", difficulty: "Medium", pattern: "HashMap-children trie on path tokens", scenario: "Characters illa, words / folders-a trie key", companies: "Amazon, Coinbase",
+    question: "<p><code>createPath(path, value)</code>: \"/a/b\" maadhiri path create panni value store; parent path illana or path already irundha false. <code>get(path)</code>: value, illana -1.</p>",
+    example: "createPath(\"/leet\", 1) -> true; createPath(\"/leet/code\", 2) -> true;\nget(\"/leet/code\") -> 2; createPath(\"/c/d\", 1) -> false (parent \"/c\" illa)",
+    approach: "<ol><li><b>Simple:</b> HashMap&lt;String, Integer&gt; full path -&gt; value; parent check-ku lastIndexOf('/') substring. Idhuvum valid, O(L) per call.</li><li><b>Trie view:</b> folder tree maadhiri: ovvoru node-la <code>Map&lt;String, Dir&gt; kids</code>. Token = folder name, char illa.</li><li>createPath: split(\"/\"), last token thavira ellaa token-um exist aaganum; last token already irundha false; illana pudhu node.</li><li>get: ellaa tokens-um walk, missing-na -1.</li><li><b>Dry run:</b> \"/leet/code\" -&gt; [\"\", \"leet\", \"code\"]; \"leet\" irukku, \"code\" illa -&gt; create, true.</li></ol>",
+    code: `static class FileSystem {
+    static class Dir { Map<String, Dir> kids = new HashMap<>(); int val = -1; }
+    Dir root = new Dir();
+
+    public boolean createPath(String path, int value) {
+        String[] parts = path.split("/");            // parts[0] = "" (leading slash)
+        Dir cur = root;
+        for (int i = 1; i < parts.length - 1; i++) {
+            cur = cur.kids.get(parts[i]);
+            if (cur == null) return false;           // parent folder illa
+        }
+        String last = parts[parts.length - 1];
+        if (cur.kids.containsKey(last)) return false;  // already irukku
+        Dir d = new Dir();
+        d.val = value;
+        cur.kids.put(last, d);
+        return true;
+    }
+    public int get(String path) {
+        String[] parts = path.split("/");
+        Dir cur = root;
+        for (int i = 1; i < parts.length; i++) {
+            cur = cur.kids.get(parts[i]);
+            if (cur == null) return -1;
+        }
+        return cur.val;
+    }
+}`,
+    time: "O(L) per call (L = path length)", space: "O(total path chars)",
+    followUp: "Delete folder / list children / in-memory file system (LeetCode 588) design-um same trie idea dhaan.",
+  },
+  /*PART3*/
 ]);
