@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Strings · DSA Tanglish</title>
+  <meta name="description" content="Character-by-character yosikkura problems: palindrome, anagram, KMP, StringBuilder tricks" />
+  <link rel="stylesheet" href="../_kit/dsa-kit.css" />
+  <script src="../_kit/topics.js"></script>
+  <script src="../_kit/dsa-kit.js"></script>
+</head>
+<body data-topic="02-strings">
+  <main class="kit-wrap">
+    <section class="kit-hero">
+      <h1>🔤 02 · Strings</h1>
+      <p>Character-by-character yosikkura problems: palindrome, anagram, KMP, StringBuilder tricks</p>
+      <nav class="kit-toc" aria-label="On this page">
+        <a href="#script">📖 Script</a>
+        <a href="#visual">🎬 Visual</a>
+        <a href="#complexity">⏱ Complexity</a>
+        <a href="#problems">🧩 Problems</a>
+        <a href="#interview">🎤 Interview</a>
+        <a href="#gfg">🟢 GFG practice</a>
+        <a href="#topics">🗺 Other topics</a>
+      </nav>
+    </section>
+
+    <section id="script" class="kit-section">
+      <h2><span class="num">1</span>Tanglish script: concept-a purinjukalam</h2>
+      <div class="kit-body">
+<h3>🎯 Idhu enna?</h3>
+<p><b>String</b> na characters-oda oru sequence. Java-la <code>String</code> <b>immutable</b>: oru dhadava create pannitta adha maatha mudiyaadhu. <code>s += "x"</code> pannaa pazhaya string maarala, pudhu string create aagi ellaa characters-um copy aagudhu. Loop-kulla idha n murai pannaa O(n²) aagidum. Adhanala mutable work-ku <code>StringBuilder</code> use pannrom: append O(1) amortized.</p>
+<p>Interview-la string questions mostly 5 tools-la mudiyum: <b>frequency array</b>, <b>two pointers</b> (palindrome), <b>sliding window</b>, <b>pattern matching</b> (KMP / Rabin-Karp / Z) and <b>stack</b>. Plus careful <b>parsing</b> (spaces, sign, overflow).</p>
+<div class="kit-box">🧠 Real life: String = kal-la sethuna peyar palagai (stone name board). Oru letter maathanum na pudhu palagai sethukanum, adhu dhaan immutability. <code>StringBuilder</code> = whiteboard: azhichu ezhudhalaam, pudhu board venaam. Frequency array = 26 tiffin box, ovvoru letter-ku oru box, letter vandha andha box-la oru idli podrom.</div>
+
+<h3>🤔 Eppo use pannanum?</h3>
+<ul>
+  <li>"anagram", "permutation", "contains all characters", "same characters" na <b>frequency array</b> (<code>int[26]</code> or <code>int[128]</code>).</li>
+  <li>"palindrome", "reads same backward" na <b>two pointers</b>; "longest / count palindromic substring" na <b>expand around center</b>.</li>
+  <li>"longest / shortest substring such that…" na <b>sliding window</b> + frequency.</li>
+  <li>"find pattern in text", "first occurrence", "repeated substring" na <b>KMP / Rabin-Karp / Z</b>, O(n + m).</li>
+  <li>"valid brackets", "decode k[...]", "remove adjacent duplicates" na <b>stack</b>.</li>
+  <li>"convert string to integer", "reverse words", "extra spaces" na careful <b>parsing</b>: spaces, sign, overflow edge cases.</li>
+  <li>Constraint n ≤ 10<sup>5</sup> na O(n²) substring check TLE aagum, O(n) or O(n log n) venum.</li>
+</ul>
+
+<h3>🧠 Core idea step by step</h3>
+<ol>
+  <li><b>Clarify first:</b> characters lowercase mattum-aa, ASCII-aa, Unicode-aa? Case sensitive-aa? Spaces count aagumaa? Empty string vandha enna return? Idhu interviewer-kitta kekkanum.</li>
+  <li><b>Character set fix pannunga:</b> a-z na <code>int[26]</code>, index = <code>c - 'a'</code> (example: <code>'c' - 'a'</code> = 2). ASCII na <code>int[128]</code>. Unicode na <code>HashMap&lt;Character, Integer&gt;</code>.</li>
+  <li><b>String-a modify panna venum na</b> <code>StringBuilder</code> or <code>char[] arr = s.toCharArray()</code>. <code>+=</code> loop-la venaam.</li>
+  <li><b>Pattern choose pannunga</b> (mela irukkura clues vachu): count, two pointer, window, matching, stack.</li>
+  <li><b>Indexes-a careful-aa handle pannunga:</b> <code>substring(start, end)</code>-la end exclusive. <code>left &lt; right</code> vs <code>left &lt;= right</code> clear-aa decide pannunga.</li>
+  <li><b>Edge cases dry run:</b> empty <code>""</code>, single char, ellaam same char (<code>"aaaa"</code>), odd/even length, overflow (atoi).</li>
+  <li><b>Complexity sollunga:</b> most string scans O(n) time; frequency array O(1) space (26 fixed size), HashMap O(k) space.</li>
+</ol>
+
+<h3>☕ Java template</h3>
+<p>Idhu ungaloda base toolkit: two pointer palindrome check (junk characters skip panni), frequency count, StringBuilder build. Mostly ella string problem-um idhula irundhu dhaan start aagum.</p>
+<pre class="kit-code"><code>// 1. Two pointer palindrome: alphanumeric mattum, case ignore
+boolean isPalindrome(String s) {
+    int left = 0, right = s.length() - 1;
+    while (left &lt; right) {
+        char a = s.charAt(left), b = s.charAt(right);
+        if (!Character.isLetterOrDigit(a)) { left++; continue; }   // junk char-a skip pannu
+        if (!Character.isLetterOrDigit(b)) { right--; continue; }
+        if (Character.toLowerCase(a) != Character.toLowerCase(b)) return false;
+        left++;
+        right--;
+    }
+    return true;
+}
+
+// 2. Frequency array (a-z)
+int[] countFreq(String s) {
+    int[] freq = new int[26];
+    for (char c : s.toCharArray()) freq[c - 'a']++;   // 'c' - 'a' = 2 -&gt; index 2
+    return freq;
+}
+
+// 3. StringBuilder: += loop-la venaam
+String repeatJoin(String[] words) {
+    StringBuilder sb = new StringBuilder();
+    for (String w : words) {
+        if (sb.length() &gt; 0) sb.append(' ');
+        sb.append(w);
+    }
+    return sb.toString();
+}</code></pre>
+
+<h3>🔀 Variations / patterns</h3>
+
+<h4>1. Frequency array: anagrams</h4>
+<p>Anagram check-ku rendu vazhi: <b>sort</b> panni compare (O(n log n)) or <b>count</b> (O(n)). Count better. s-la vandha char-ku +1, t-la vandha char-ku -1; kadaisila ellaa box-um 0 irundha anagram. Group Anagrams-la indha count array-ve HashMap key aagudhu.</p>
+<pre class="kit-code"><code>boolean isAnagram(String s, String t) {
+    if (s.length() != t.length()) return false;
+    int[] freq = new int[26];
+    for (int i = 0; i &lt; s.length(); i++) {
+        freq[s.charAt(i) - 'a']++;
+        freq[t.charAt(i) - 'a']--;
+    }
+    for (int f : freq) if (f != 0) return false;
+    return true;
+}
+
+List&lt;List&lt;String&gt;&gt; groupAnagrams(String[] strs) {
+    Map&lt;String, List&lt;String&gt;&gt; groups = new HashMap&lt;&gt;();
+    for (String w : strs) {
+        int[] freq = new int[26];
+        for (char c : w.toCharArray()) freq[c - 'a']++;
+        String key = Arrays.toString(freq);            // same count = same key
+        groups.computeIfAbsent(key, k -&gt; new ArrayList&lt;&gt;()).add(w);
+    }
+    return new ArrayList&lt;&gt;(groups.values());
+}</code></pre>
+
+<h4>2. Expand around center: palindromic substrings</h4>
+<p>Brute force: ellaa substring-um (O(n²)) edutthu palindrome-aa check (O(n)) = O(n³). Better: ovvoru index-aiyum <b>center</b>-aa vechu rendu pakkamum expand pannrom. Odd length-ku center <code>(i, i)</code>, even length-ku <code>(i, i+1)</code>. Total 2n−1 centers, ovvonnum O(n) expand, so O(n²) time, O(1) space.</p>
+<pre class="kit-code"><code>String longestPalindrome(String s) {
+    if (s.isEmpty()) return "";
+    int start = 0, best = 1;
+    for (int i = 0; i &lt; s.length(); i++) {
+        int len = Math.max(expand(s, i, i), expand(s, i, i + 1));
+        if (len &gt; best) { best = len; start = i - (len - 1) / 2; }
+    }
+    return s.substring(start, start + best);
+}
+
+int expand(String s, int left, int right) {
+    while (left &gt;= 0 &amp;&amp; right &lt; s.length() &amp;&amp; s.charAt(left) == s.charAt(right)) {
+        left--;
+        right++;
+    }
+    return right - left - 1;   // loop mudinjappo rendu pakkamum oru step extra poyirukkum
+}</code></pre>
+<p>Count Palindromic Substrings-ku same loop dhaan: expand aagura ovvoru successful step-um oru palindrome, <code>count++</code> pannunga. <code>"aaa"</code> = 6.</p>
+
+<h4>3. Sliding window: shortest / longest substring</h4>
+<p>Right pointer expand pannrom, condition satisfy aana left-a shrink panni best update pannrom. Minimum Window Substring-la <code>missing</code> = innum evvalavu useful chars venum. 0 aana window valid, shrink pannrom. Ovvoru char-um ore oru dhadava add, ore oru dhadava remove: O(n + m).</p>
+<pre class="kit-code"><code>String minWindow(String s, String t) {
+    if (t.isEmpty() || s.length() &lt; t.length()) return "";
+    int[] need = new int[128];
+    for (char c : t.toCharArray()) need[c]++;
+    int missing = t.length(), left = 0, bestLen = Integer.MAX_VALUE, bestStart = 0;
+    for (int right = 0; right &lt; s.length(); right++) {
+        if (need[s.charAt(right)]-- &gt; 0) missing--;          // useful char vandhuchu
+        while (missing == 0) {                                // valid window, shrink pannu
+            if (right - left + 1 &lt; bestLen) { bestLen = right - left + 1; bestStart = left; }
+            if (++need[s.charAt(left)] &gt; 0) missing++;        // useful char poyiduchu
+            left++;
+        }
+    }
+    return bestLen == Integer.MAX_VALUE ? "" : s.substring(bestStart, bestStart + bestLen);
+}</code></pre>
+
+<h4>4. KMP: LPS array vachu O(n + m) matching</h4>
+<p>Naive matching mismatch aana text-la pinnaadi poyi restart pannum, O(n·m). KMP-la <b>LPS</b> (longest proper prefix which is also suffix) array irukku. Mismatch aana <code>j = lps[j - 1]</code>: already match aana prefix-a reuse pannrom, text pointer <code>i</code> pinnaadi pogave pogaadhu. Example: <code>"aabaaab"</code>-ku LPS = <code>[0,1,0,1,2,2,3]</code>.</p>
+<pre class="kit-code"><code>int[] buildLps(String p) {
+    int[] lps = new int[p.length()];
+    int len = 0;   // ippo match aana prefix length
+    for (int i = 1; i &lt; p.length(); ) {
+        if (p.charAt(i) == p.charAt(len)) lps[i++] = ++len;
+        else if (len &gt; 0) len = lps[len - 1];   // chinna prefix try pannu, i move aagadhu
+        else lps[i++] = 0;
+    }
+    return lps;
+}
+
+int kmpSearch(String text, String pat) {
+    if (pat.isEmpty()) return 0;
+    int[] lps = buildLps(pat);
+    int j = 0;
+    for (int i = 0; i &lt; text.length(); i++) {
+        while (j &gt; 0 &amp;&amp; text.charAt(i) != pat.charAt(j)) j = lps[j - 1];
+        if (text.charAt(i) == pat.charAt(j)) j++;
+        if (j == pat.length()) return i - j + 1;
+    }
+    return -1;
+}</code></pre>
+<p><b>Shortest Palindrome trick:</b> <code>s + "#" + reverse(s)</code>-ku LPS build pannunga. Last LPS value = start-la irukkura longest palindrome prefix length. Meedhi part-a reverse panni munnaadi add pannunga.</p>
+<pre class="kit-code"><code>String shortestPalindrome(String s) {
+    String combo = s + "#" + new StringBuilder(s).reverse();
+    int keep = buildLps(combo)[combo.length() - 1];
+    return new StringBuilder(s.substring(keep)).reverse() + s;
+}</code></pre>
+
+<h4>5. Rabin-Karp: rolling hash</h4>
+<p>Window-oda hash-a O(1)-la update pannrom: left char-oda contribution-a remove, right char-a add. Hash match aana mattum actual characters compare (collision possible). Average O(n + m), worst O(n·m). Repeated DNA Sequences-la 4 letters, 2 bits each, 10 chars = 20-bit int, collision-e illa.</p>
+<pre class="kit-code"><code>int rabinKarp(String text, String pat) {
+    int n = text.length(), m = pat.length();
+    if (m == 0) return 0;
+    if (m &gt; n) return -1;
+    long MOD = 1_000_000_007L, BASE = 31, power = 1;
+    for (int i = 1; i &lt; m; i++) power = power * BASE % MOD;   // BASE^(m-1)
+    long hp = 0, ht = 0;
+    for (int i = 0; i &lt; m; i++) {
+        hp = (hp * BASE + pat.charAt(i)) % MOD;
+        ht = (ht * BASE + text.charAt(i)) % MOD;
+    }
+    for (int i = 0; ; i++) {
+        if (hp == ht &amp;&amp; text.regionMatches(i, pat, 0, m)) return i;   // collision verify
+        if (i + m &gt;= n) return -1;
+        ht = (ht - text.charAt(i) * power % MOD + MOD) % MOD;        // left char remove
+        ht = (ht * BASE + text.charAt(i + m)) % MOD;                 // right char add
+    }
+}
+
+List&lt;String&gt; repeatedDna(String s) {
+    Set&lt;Integer&gt; seen = new HashSet&lt;&gt;();
+    Set&lt;String&gt; ans = new HashSet&lt;&gt;();
+    int hash = 0, mask = (1 &lt;&lt; 20) - 1;
+    for (int i = 0; i &lt; s.length(); i++) {
+        hash = ((hash &lt;&lt; 2) | code(s.charAt(i))) &amp; mask;   // 10 chars x 2 bits
+        if (i &gt;= 9 &amp;&amp; !seen.add(hash)) ans.add(s.substring(i - 9, i + 1));
+    }
+    return new ArrayList&lt;&gt;(ans);
+}
+int code(char c) { return c == 'A' ? 0 : c == 'C' ? 1 : c == 'G' ? 2 : 3; }</code></pre>
+
+<h4>6. Z-algorithm (good to know)</h4>
+<p><code>z[i]</code> = index i-la start aagura substring, string-oda prefix kooda evvalavu length match aagudhu. <code>[l, r)</code> box already match aana area; box-kulla irundha pazhaya value reuse pannrom. Search-ku <code>pat + "$" + text</code>, <code>z[i] == m</code> aana match. O(n + m).</p>
+<pre class="kit-code"><code>int[] zArray(String s) {
+    int n = s.length();
+    int[] z = new int[n];
+    int l = 0, r = 0;
+    for (int i = 1; i &lt; n; i++) {
+        if (i &lt; r) z[i] = Math.min(r - i, z[i - l]);                 // box-kulla irundha reuse
+        while (i + z[i] &lt; n &amp;&amp; s.charAt(z[i]) == s.charAt(i + z[i])) z[i]++;
+        if (i + z[i] &gt; r) { l = i; r = i + z[i]; }
+    }
+    return z;
+}</code></pre>
+
+<h4>7. Stack: brackets, decode, adjacent duplicates</h4>
+<p>Latest open aanadhu first close aaganum (LIFO) na stack. Decode String-la <code>[</code> vandha current string + count-a push, <code>]</code> vandha pop panni repeat pannrom. Count multi-digit-aa irukkalaam (<code>"10[x]"</code>).</p>
+<pre class="kit-code"><code>String decodeString(String s) {
+    Deque&lt;Integer&gt; counts = new ArrayDeque&lt;&gt;();
+    Deque&lt;StringBuilder&gt; stack = new ArrayDeque&lt;&gt;();
+    StringBuilder cur = new StringBuilder();
+    int k = 0;
+    for (char c : s.toCharArray()) {
+        if (Character.isDigit(c)) k = k * 10 + (c - '0');
+        else if (c == '[') { counts.push(k); stack.push(cur); cur = new StringBuilder(); k = 0; }
+        else if (c == ']') {
+            StringBuilder prev = stack.pop();
+            int times = counts.pop();
+            for (int i = 0; i &lt; times; i++) prev.append(cur);
+            cur = prev;
+        } else cur.append(c);
+    }
+    return cur.toString();
+}
+
+String removeAdjacentDuplicates(String s) {
+    StringBuilder sb = new StringBuilder();   // StringBuilder-e stack maadhiri
+    for (char c : s.toCharArray()) {
+        int last = sb.length() - 1;
+        if (last &gt;= 0 &amp;&amp; sb.charAt(last) == c) sb.deleteCharAt(last);
+        else sb.append(c);
+    }
+    return sb.toString();
+}</code></pre>
+
+<h4>8. Parsing: atoi, reverse words</h4>
+<p>Order mukkiyam: spaces skip, apram sign, apram digits. <code>long</code>-la accumulate panni ovvoru digit-kum overflow check, thaandina clamp pannunga. Reverse Words-la <code>trim().split("\\s+")</code> multiple spaces-a handle pannum.</p>
+<pre class="kit-code"><code>int myAtoi(String s) {
+    int i = 0, n = s.length(), sign = 1;
+    long num = 0;
+    while (i &lt; n &amp;&amp; s.charAt(i) == ' ') i++;
+    if (i &lt; n &amp;&amp; (s.charAt(i) == '+' || s.charAt(i) == '-')) sign = s.charAt(i++) == '-' ? -1 : 1;
+    while (i &lt; n &amp;&amp; Character.isDigit(s.charAt(i))) {
+        num = num * 10 + (s.charAt(i++) - '0');
+        if (sign * num &gt; Integer.MAX_VALUE) return Integer.MAX_VALUE;   // overflow clamp
+        if (sign * num &lt; Integer.MIN_VALUE) return Integer.MIN_VALUE;
+    }
+    return (int) (sign * num);
+}
+
+String reverseWords(String s) {
+    String[] words = s.trim().split("\\s+");
+    StringBuilder sb = new StringBuilder();
+    for (int i = words.length - 1; i &gt;= 0; i--) {
+        sb.append(words[i]);
+        if (i &gt; 0) sb.append(' ');
+    }
+    return sb.toString();
+}</code></pre>
+
+<h3>⚠️ Common mistakes</h3>
+<div class="kit-box warn">
+<ul>
+  <li>Loop-kulla <code>s += c</code>: ovvoru murai-yum full copy, O(n²). <code>StringBuilder</code> use pannunga.</li>
+  <li><code>==</code> vechu String compare pannradhu: adhu reference compare. <code>s.equals(t)</code> use pannunga. (<code>char</code>-ku <code>==</code> OK.)</li>
+  <li>Uppercase, digits, spaces, Unicode vandha <code>int[26]</code> crash aagum (<code>'A' - 'a'</code> negative index). Character set-a first kelunga.</li>
+  <li>Empty string <code>""</code> and single char handle pannala: <code>s.charAt(0)</code> exception varum.</li>
+  <li><code>substring(start, end)</code>-la end exclusive nu marandhudradhu; off-by-one varum.</li>
+  <li>Palindrome expand-la even-length center <code>(i, i+1)</code> marandhudradhu: <code>"cbbd"</code> fail aagum.</li>
+  <li>atoi-la overflow check illama <code>int</code>-la accumulate pannradhu; <code>"+-12"</code> maadhiri invalid sign miss pannradhu.</li>
+  <li>Rabin-Karp-la hash match aana udane return: collision irukkalaam, characters-a verify pannanum. Subtract pannumbodhu <code>+ MOD</code> marandha negative hash varum.</li>
+  <li>Java <code>substring</code> O(k) time, free illa; loop-kulla over-use panna complexity yerum.</li>
+</ul>
+</div>
+
+<h3>🎤 Interview-la eppadi explain pannanum</h3>
+<div class="kit-box tip">"First, input lowercase letters mattum-aa, case sensitive-aa, empty string varumaa nu clarify pannren. Brute force-la ellaa substring-aiyum check pannaa O(n²) or O(n³) aagum. Optimal-aa, characters a-z mattum-na <code>int[26]</code> frequency array use pannren, adhu O(1) space. Substring condition irundha sliding window: right expand, condition break aana left shrink, so O(n). Palindrome-ku center-la irundhu expand pannren, odd and even rendum. Pattern search-ku KMP-oda LPS array vechu text pointer pinnaadi pogaama O(n + m)-la mudikkren. String immutable, adhanala result build panna StringBuilder use pannren. Empty, single char, all-same characters edge cases-a dry run pannren."</div>
+
+<h3>📝 Quick revision</h3>
+<ul>
+  <li>Java String immutable: loop-la <code>+=</code> O(n²), <code>StringBuilder</code> O(n).</li>
+  <li>Anagram / permutation = <code>int[26]</code> count (O(n)) &gt; sort (O(n log n)); Unicode-ku HashMap.</li>
+  <li>Palindrome check = two pointers; longest / count palindromes = expand around center, 2n−1 centers, O(n²).</li>
+  <li>Longest / shortest substring with condition = sliding window + freq, O(n).</li>
+  <li>Pattern match O(n + m): KMP (LPS, mismatch-la <code>j = lps[j-1]</code>), Rabin-Karp (rolling hash + verify), Z-array.</li>
+  <li>Brackets / decode / adjacent duplicates = stack (<code>ArrayDeque</code> or StringBuilder).</li>
+  <li>Parsing: spaces → sign → digits → overflow clamp.</li>
+  <li>Always ask: charset, case, empty input.</li>
+</ul>
+      </div>
+    </section>
+
+    <section id="visual" class="kit-section">
+      <h2><span class="num">2</span>Visual: 3 scenario-la step by step paarunga</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="complexity" class="kit-section">
+      <h2><span class="num">3</span>Time &amp; space complexity: live-aa flow paarunga</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="problems" class="kit-section">
+      <h2><span class="num">4</span>Important problems: question + Tanglish answer + Java</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="interview" class="kit-section">
+      <h2><span class="num">5</span>Interview questions &amp; answers</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="gfg" class="kit-section">
+      <h2><span class="num">6</span>GeeksforGeeks practice: question + answer</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="topics" class="kit-section">
+      <h2><span class="num">7</span>Other DSA topics</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <p class="kit-foot">Generated by the /dsaagent DSA pipeline · Java + Tanglish · <a href="https://github.com/dineshbabumurugesan2026-coder/STUDY/blob/main/dsa/02-strings/README.md">Topic plan (README)</a></p>
+  </main>
+
+  <script src="content/visual.js"></script>
+  <script src="content/complexity.js"></script>
+  <script src="content/problems.js"></script>
+  <script src="content/interview.js"></script>
+</body>
+</html>

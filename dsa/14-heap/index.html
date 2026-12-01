@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Heap / Priority Queue · DSA Tanglish</title>
+  <meta name="description" content="Top K, median, merge K lists: eppovume min or max-a O(log n)-la edukkalam" />
+  <link rel="stylesheet" href="../_kit/dsa-kit.css" />
+  <script src="../_kit/topics.js"></script>
+  <script src="../_kit/dsa-kit.js"></script>
+</head>
+<body data-topic="14-heap">
+  <main class="kit-wrap">
+    <section class="kit-hero">
+      <h1>⛰️ 14 · Heap / Priority Queue</h1>
+      <p>Top K, median, merge K lists: eppovume min or max-a O(log n)-la edukkalam</p>
+      <nav class="kit-toc" aria-label="On this page">
+        <a href="#script">📖 Script</a>
+        <a href="#visual">🎬 Visual</a>
+        <a href="#complexity">⏱ Complexity</a>
+        <a href="#problems">🧩 Problems</a>
+        <a href="#interview">🎤 Interview</a>
+        <a href="#gfg">🟢 GFG practice</a>
+        <a href="#topics">🗺 Other topics</a>
+      </nav>
+    </section>
+
+    <section id="script" class="kit-section">
+      <h2><span class="num">1</span>Tanglish script: concept-a purinjukalam</h2>
+      <div class="kit-body">
+<h3>🎯 Idhu enna?</h3>
+<p><b>Heap</b> na oru <b>complete binary tree</b>, adhula ovvoru parent-um thannoda children-a vida chinnadhu (<b>min-heap</b>) illa periyadhu (<b>max-heap</b>). Adhanala smallest (or largest) element eppovume <b>root</b>-la dhaan irukkum: peek O(1), insert / remove O(log n). Java-la idhuku ready-made class irukku: <code>PriorityQueue</code>. Default-a adhu min-heap.</p>
+<p>Tree-a pointer vechi store panna maatom. Oru simple <b>array</b>-la level by level vechiduvom: index <code>i</code>-oda parent <code>(i - 1) / 2</code>, left child <code>2i + 1</code>, right child <code>2i + 2</code>. Complete tree-nradhaala gap-e illa, array perfect-a fit aagum.</p>
+<div class="kit-box">🏥 Real life: Hospital emergency ward-a nenachukonga. Vandha order-la treat panna maatanga (adhu normal queue). Yaaru condition serious-o avangala first edupaanga. Pudhu patient vandha, avanga priority paathu correct place-la nikka vaipaanga. Idhu dhaan priority queue: "eppovume best one-a first edu".</div>
+
+<h3>🤔 Eppo use pannanum?</h3>
+<ul>
+  <li>Question-la <b>"K largest / K smallest / K-th largest / top K frequent / K closest"</b> vandha, first thought size-K heap.</li>
+  <li><b>"K sorted lists / arrays / matrix rows merge pannu"</b> na K-way merge with min-heap.</li>
+  <li><b>"Running median / stream-la median"</b> na two heaps (left half max-heap, right half min-heap).</li>
+  <li><b>"Eppovume best available-a pick pannu"</b>: scheduling, meeting rooms, IPO, task scheduler, last stone weight. Idhu greedy + heap.</li>
+  <li>Data <b>stream</b>-a varudhu, full array first-e kidaikkaadhu na sort panna mudiyaadhu, heap dhaan correct.</li>
+  <li>n = 10<sup>5</sup>, k chinnadhu na O(n log k) expect pannuvaanga, O(n log n) sort kooda accept aagum but heap better.</li>
+</ul>
+
+<h3>🧠 Core idea step by step</h3>
+<ol>
+  <li><b>Array as tree:</b> <code>heap[0]</code> root. Index <code>i</code>-ku parent <code>(i-1)/2</code>, children <code>2i+1</code>, <code>2i+2</code>.</li>
+  <li><b>Insert (heapify up / sift up):</b> pudhu value-a array end-la podrom. Adhu parent-a vida chinnadha irundha swap pannrom, parent index-ku poi again check. Root reach aagura varaikkum or parent chinnadha aagura varaikkum. Height log n, adhanala O(log n).</li>
+  <li><b>Remove min (heapify down / sift down):</b> root-a answer-a edukkurom. Last element-a root-la vechi, size-a 1 kuraikkrom. Apram adhu chinna child-a vida periyadha irundha, chinna child kooda swap pannrom, keela poitte irukkrom. O(log n).</li>
+  <li><b>Peek:</b> <code>heap[0]</code> mattum paakurom, O(1).</li>
+  <li><b>Build heap O(n):</b> n insert panna O(n log n). Aana last non-leaf <code>n/2 - 1</code> la irundhu index 0 varaikkum siftDown panna total O(n) dhaan. Yen na adhigamaana nodes leaf-kitta irukku, avanga konjam dhooram mattum dhaan keela poganum.</li>
+  <li><b>Min vs max:</b> Java <code>new PriorityQueue&lt;&gt;()</code> min-heap. Max-heap venum na <code>new PriorityQueue&lt;&gt;(Collections.reverseOrder())</code> or <code>(a, b) -&gt; b - a</code>. Custom object-ku comparator kudukkanum, e.g. <code>(a, b) -&gt; a[0] - b[0]</code>.</li>
+  <li><b>Top-K trick:</b> K largest venum na <b>min-heap of size K</b> vechikkonga. Size K-a thaandina udane smallest-a <code>poll()</code> pannrom. Mudivula heap-la irukkuradhu K periya values, root dhaan K-th largest. Time O(n log k), space O(k).</li>
+</ol>
+
+<h3>☕ Java template</h3>
+<p><b>Template 1: PriorityQueue use panni K-th largest (size-K min-heap).</b> Interview-la 90% idhu dhaan.</p>
+<pre class="kit-code"><code>int kthLargest(int[] arr, int k) {
+    PriorityQueue&lt;Integer&gt; minHeap = new PriorityQueue&lt;&gt;();
+    for (int x : arr) {
+        minHeap.offer(x);                          // add pannu, O(log k)
+        if (minHeap.size() &gt; k) minHeap.poll();    // size k thaandina smallest-a thookku
+    }
+    return minHeap.peek();                         // k periya values-la smallest = k-th largest
+}</code></pre>
+<p><b>Template 2: Array-la min-heap from scratch.</b> "PriorityQueue use pannaama heap implement pannunga" nu kekkalaam, adhuku idhu.</p>
+<pre class="kit-code"><code>static class MinHeap {
+    int[] heap; int size = 0;
+    MinHeap(int cap) { heap = new int[cap]; }
+
+    void push(int val) {
+        heap[size] = val;
+        int i = size++;
+        while (i &gt; 0 &amp;&amp; heap[(i - 1) / 2] &gt; heap[i]) {   // parent periyadha? mela po
+            swap(i, (i - 1) / 2);
+            i = (i - 1) / 2;
+        }
+    }
+
+    int pop() {
+        int top = heap[0];
+        heap[0] = heap[--size];                // last element-a root-ku kondu vaa
+        siftDown(0);
+        return top;
+    }
+
+    int peek() { return heap[0]; }
+
+    void siftDown(int i) {
+        while (true) {
+            int small = i, l = 2 * i + 1, r = 2 * i + 2;
+            if (l &lt; size &amp;&amp; heap[l] &lt; heap[small]) small = l;
+            if (r &lt; size &amp;&amp; heap[r] &lt; heap[small]) small = r;
+            if (small == i) return;            // rendu child-um periyadhu, settle aachu
+            swap(i, small);
+            i = small;
+        }
+    }
+
+    // build heap O(n): last non-leaf la irundhu reverse-a siftDown
+    static MinHeap build(int[] arr) {
+        MinHeap h = new MinHeap(Math.max(1, arr.length));
+        h.heap = arr.clone(); h.size = arr.length;
+        for (int i = arr.length / 2 - 1; i &gt;= 0; i--) h.siftDown(i);
+        return h;
+    }
+
+    void swap(int a, int b) { int t = heap[a]; heap[a] = heap[b]; heap[b] = t; }
+}</code></pre>
+
+<h3>🔀 Variations / patterns</h3>
+<p><b>1. Size-K heap (Top K frequent / K closest):</b> Frequency-a HashMap-la count pannrom, apram frequency-ku min-heap of size K. Smallest freq eppovume root-la, adhanala size K thaandina adha thookrom. Ranking "chinna dhaan best" na max-heap of size K vechi periya-va thookanum (K closest points maadhiri).</p>
+<pre class="kit-code"><code>int[] topKFrequent(int[] nums, int k) {
+    Map&lt;Integer, Integer&gt; freq = new HashMap&lt;&gt;();
+    for (int x : nums) freq.merge(x, 1, Integer::sum);
+    PriorityQueue&lt;int[]&gt; minHeap = new PriorityQueue&lt;&gt;((a, b) -&gt; a[1] - b[1]); // {num, freq}
+    for (Map.Entry&lt;Integer, Integer&gt; e : freq.entrySet()) {
+        minHeap.offer(new int[]{e.getKey(), e.getValue()});
+        if (minHeap.size() &gt; k) minHeap.poll();        // kammi freq-a veliya anuppu
+    }
+    int[] res = new int[minHeap.size()];
+    for (int i = res.length - 1; i &gt;= 0; i--) res[i] = minHeap.poll()[0];
+    return res;                                        // most frequent first
+}</code></pre>
+
+<p><b>2. K-way merge (K sorted arrays / lists / matrix rows):</b> Ovvoru list-oda first element-a min-heap-la podrom. Smallest-a poll panni answer-la serkkrom, adhe list-oda next element-a push pannrom. Heap size eppovume ≤ K, adhanala total N elements-ku O(N log K). Merge k sorted lists, kth smallest in sorted matrix ellam idhe.</p>
+<pre class="kit-code"><code>List&lt;Integer&gt; mergeKSorted(int[][] lists) {
+    PriorityQueue&lt;int[]&gt; pq = new PriorityQueue&lt;&gt;((a, b) -&gt; Integer.compare(a[0], b[0])); // {val, row, col}
+    for (int r = 0; r &lt; lists.length; r++)
+        if (lists[r].length &gt; 0) pq.offer(new int[]{lists[r][0], r, 0});
+    List&lt;Integer&gt; res = new ArrayList&lt;&gt;();
+    while (!pq.isEmpty()) {
+        int[] cur = pq.poll();
+        res.add(cur[0]);
+        int r = cur[1], c = cur[2] + 1;
+        if (c &lt; lists[r].length) pq.offer(new int[]{lists[r][c], r, c}); // adhe row-oda next
+    }
+    return res;
+}</code></pre>
+
+<p><b>3. Two heaps (running median):</b> Left half-a <b>max-heap</b> (<code>low</code>), right half-a <b>min-heap</b> (<code>high</code>). Rule: low size == high size or low size == high size + 1. Pudhu number-a low-la pottu, low-oda max-a high-ku anuppi, high periyadha aana thirumbi low-ku anuppurom. Median = low.peek() (odd) or rendu top-oda average (even). add O(log n), median O(1).</p>
+<pre class="kit-code"><code>static class MedianFinder {
+    PriorityQueue&lt;Integer&gt; low = new PriorityQueue&lt;&gt;(Collections.reverseOrder()); // max-heap
+    PriorityQueue&lt;Integer&gt; high = new PriorityQueue&lt;&gt;();                          // min-heap
+
+    void addNum(int num) {
+        low.offer(num);
+        high.offer(low.poll());                       // low-oda max high-ku po
+        if (high.size() &gt; low.size()) low.offer(high.poll()); // balance
+    }
+
+    double findMedian() {
+        if (low.size() &gt; high.size()) return low.peek();
+        return ((long) low.peek() + high.peek()) / 2.0;   // long: overflow avoid
+    }
+}</code></pre>
+
+<p><b>4. Greedy + heap (always pick the best available):</b> Ovvoru step-layum "ippo irukkuradhula best edhu?" nu kekkanum na max-heap. Last Stone Weight: rendu periya stones-a edu, smash pannu, meedhi irundha thirumba podu.</p>
+<pre class="kit-code"><code>int lastStoneWeight(int[] stones) {
+    PriorityQueue&lt;Integer&gt; maxHeap = new PriorityQueue&lt;&gt;(Collections.reverseOrder());
+    for (int s : stones) maxHeap.offer(s);
+    while (maxHeap.size() &gt; 1) {
+        int y = maxHeap.poll(), x = maxHeap.poll();   // y &gt;= x
+        if (y != x) maxHeap.offer(y - x);
+    }
+    return maxHeap.isEmpty() ? 0 : maxHeap.peek();
+}</code></pre>
+<p>IPO maadhiri problem-la rendu heap: capital-ku min-heap (ippo afford panna mudiyura projects-a unlock panna), profit-ku max-heap (unlock aanadhula best-a pick panna).</p>
+<pre class="kit-code"><code>int findMaximizedCapital(int k, int w, int[] profits, int[] capital) {
+    int n = profits.length;
+    Integer[] idx = new Integer[n];
+    for (int i = 0; i &lt; n; i++) idx[i] = i;
+    Arrays.sort(idx, (a, b) -&gt; capital[a] - capital[b]);     // capital order
+    PriorityQueue&lt;Integer&gt; best = new PriorityQueue&lt;&gt;(Collections.reverseOrder()); // profits
+    int i = 0;
+    while (k-- &gt; 0) {
+        while (i &lt; n &amp;&amp; capital[idx[i]] &lt;= w) best.offer(profits[idx[i++]]); // unlock
+        if (best.isEmpty()) break;                     // edhuvum afford panna mudiyala
+        w += best.poll();                              // best profit edu
+    }
+    return w;
+}</code></pre>
+
+<p><b>5. Lazy deletion:</b> <code>PriorityQueue.remove(obj)</code> O(n). Adhanala middle-la irundhu delete panna venum na, udane delete pannaama oru <code>Map</code>-la "idhu deleted" nu mark pannrom. Apram top-la adhu vandha podhu mattum thookrom. Sliding window median, stock price fluctuation maadhiri problems-la use aagum.</p>
+<pre class="kit-code"><code>static class LazyMinHeap {
+    PriorityQueue&lt;Integer&gt; pq = new PriorityQueue&lt;&gt;();
+    Map&lt;Integer, Integer&gt; toDelete = new HashMap&lt;&gt;();
+    int size = 0;                                       // real (alive) size
+
+    void add(int x) { pq.offer(x); size++; }
+    void remove(int x) { toDelete.merge(x, 1, Integer::sum); size--; } // mark mattum
+    int peek() { clean(); return pq.peek(); }
+    int poll() { clean(); size--; return pq.poll(); }
+
+    void clean() {                                      // top-la dead value irundha thookku
+        while (!pq.isEmpty() &amp;&amp; toDelete.getOrDefault(pq.peek(), 0) &gt; 0) {
+            toDelete.merge(pq.poll(), -1, Integer::sum);
+        }
+    }
+}</code></pre>
+
+<p><b>6. Heap vs sorting vs quickselect (trade-off):</b></p>
+<ul>
+  <li><b>Sort:</b> O(n log n), simple, full array kidaikkanum. One-time query-ku OK.</li>
+  <li><b>Size-K heap:</b> O(n log k), space O(k). Stream-ku best, k chinnadha irundha fast. Interview-la safe default.</li>
+  <li><b>Quickselect:</b> average O(n), worst O(n²), array-a modify pannum, stream-ku work aagadhu. Random pivot vechu worst case avoid pannanum.</li>
+</ul>
+<pre class="kit-code"><code>int quickSelectKthLargest(int[] arr, int k) {
+    int target = arr.length - k, lo = 0, hi = arr.length - 1;  // ascending-la idhu index
+    Random rnd = new Random(7);
+    while (lo &lt; hi) {
+        int p = lo + rnd.nextInt(hi - lo + 1);
+        int t = arr[p]; arr[p] = arr[hi]; arr[hi] = t;       // pivot-a end-ku
+        int store = lo;
+        for (int i = lo; i &lt; hi; i++)
+            if (arr[i] &lt; arr[hi]) { t = arr[i]; arr[i] = arr[store]; arr[store] = t; store++; }
+        t = arr[store]; arr[store] = arr[hi]; arr[hi] = t;   // pivot correct place
+        if (store == target) break;
+        if (store &lt; target) lo = store + 1; else hi = store - 1;
+    }
+    return arr[target];
+}</code></pre>
+
+<h3>⚠️ Common mistakes</h3>
+<div class="kit-box warn">
+<ul>
+  <li>Top-K-ku ellaa n elements-aiyum max-heap-la pottu K times poll panradhu: O(n log n). Correct way: <b>min-heap of size K</b>, O(n log k). Opposite heap use pannanum nu nyabagam vechukonga: K <b>largest</b> → <b>min</b>-heap.</li>
+  <li>Comparator-la <code>(a, b) -&gt; a - b</code> periya negative / positive values-la <b>int overflow</b> aagum. Safe-a <code>Integer.compare(a, b)</code> use pannunga.</li>
+  <li><code>PriorityQueue</code>-a for-each loop or <code>toString</code> panna <b>sorted order varaadhu</b>. Sorted venum na poll panni panni edukkanum.</li>
+  <li><code>pq.remove(x)</code> O(n), loop-kulla adikkadi pannaadheenga. Lazy deletion use pannunga.</li>
+  <li>Empty heap-la <code>peek()</code> <code>null</code> return pannum, <code>int</code>-ku unbox panna NullPointerException. <code>isEmpty()</code> check pannunga.</li>
+  <li>Two heaps-la balance rule miss panna median thappa varum. Median average-la <code>(a + b) / 2</code> int overflow, <code>long</code> or <code>/ 2.0</code> use pannunga.</li>
+  <li>Python <code>heapq</code> min-heap mattum, negate panni max-heap pannuvaanga. Java-la negate venaam, <code>Collections.reverseOrder()</code> podhum.</li>
+</ul>
+</div>
+
+<h3>🎤 Interview-la eppadi explain pannanum</h3>
+<div class="kit-box tip">"Brute force-a full array-a sort panni k-th element edukkalaam, adhu O(n log n). Aana enakku k periya values mattum dhaan venum, adhanala size k min-heap vechukkuren. Ovvoru element-aiyum push pannuren, size k-a thaandina smallest-a poll pannuren. Heap-la eppovume ippo varaikkum paatha k periya values irukkum, root dhaan k-th largest. Ovvoru operation O(log k), total O(n log k), space O(k). Stream-a data vandhaalum idhu work aagum. Edge cases: k == n, duplicates, negatives, ellam handle aagum. Average O(n) venum na quickselect sollalaam, aana worst case O(n²) and array modify aagum."</div>
+
+<h3>📝 Quick revision</h3>
+<ul>
+  <li>Heap = complete binary tree in array: parent <code>(i-1)/2</code>, children <code>2i+1</code>, <code>2i+2</code>.</li>
+  <li>push / poll O(log n), peek O(1), build heap O(n) (bottom-up siftDown).</li>
+  <li>Java <code>PriorityQueue</code> default min-heap; max-heap = <code>Collections.reverseOrder()</code>.</li>
+  <li>K largest → min-heap size K; K smallest / closest → max-heap size K. O(n log k).</li>
+  <li>K sorted lists → min-heap of K heads, O(N log K).</li>
+  <li>Median stream → max-heap (left) + min-heap (right), sizes differ by ≤ 1.</li>
+  <li>Greedy "best available" → heap (IPO, task scheduler, last stone).</li>
+  <li>Middle delete venum → lazy deletion with a HashMap.</li>
+</ul>
+      </div>
+    </section>
+
+    <section id="visual" class="kit-section">
+      <h2><span class="num">2</span>Visual: 3 scenario-la step by step paarunga</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="complexity" class="kit-section">
+      <h2><span class="num">3</span>Time &amp; space complexity: live-aa flow paarunga</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="problems" class="kit-section">
+      <h2><span class="num">4</span>Important problems: question + Tanglish answer + Java</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="interview" class="kit-section">
+      <h2><span class="num">5</span>Interview questions &amp; answers</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="gfg" class="kit-section">
+      <h2><span class="num">6</span>GeeksforGeeks practice: question + answer</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="topics" class="kit-section">
+      <h2><span class="num">7</span>Other DSA topics</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <p class="kit-foot">Generated by the /dsaagent DSA pipeline · Java + Tanglish · <a href="https://github.com/dineshbabumurugesan2026-coder/STUDY/blob/main/dsa/14-heap/README.md">Topic plan (README)</a></p>
+  </main>
+
+  <script src="content/visual.js"></script>
+  <script src="content/complexity.js"></script>
+  <script src="content/problems.js"></script>
+  <script src="content/interview.js"></script>
+</body>
+</html>

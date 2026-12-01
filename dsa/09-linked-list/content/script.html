@@ -1,0 +1,223 @@
+<h3>🎯 Idhu enna?</h3>
+<p><b>Linked list</b> na nodes-oda chain. Ovvoru node-layum rendu vishayam irukku: <code>val</code> (data) and <code>next</code> (adutha node-oda reference). Array maadhiri memory-la continuous-ah irukkadhu, adhanala <code>arr[i]</code> maadhiri direct index access illa. i-th node venumna head-la irundhu nadandhu dhaan poganum, adhu O(n). Aana oru node-oda reference kaila irundha, adhu pakkathula insert / delete panradhu O(1) dhaan, yenna shift panna vendiyadhu illa, rendu pointer maathina podhum.</p>
+<ul>
+  <li><b>Singly linked list:</b> ovvoru node-ku <code>next</code> mattum. Munnadi mattum poga mudiyum.</li>
+  <li><b>Doubly linked list:</b> <code>prev</code> and <code>next</code> rendum irukku. Rendu direction-um poga mudiyum, oru node-a O(1)-la remove pannalam (LRU cache idhu dhaan use pannum). Aana extra memory venum.</li>
+</ul>
+<div class="kit-box">🚂 Real life: Train compartments maadhiri. Ovvoru compartment-um adutha compartment kooda coupling-aala connect aagi irukku. Naduvula oru pudhu compartment serkanum na, rendu coupling maathina podhum, mattha compartments-a nagatha vendiyadhu illa. Aana 7th compartment-ku poganum na, engine-la irundhu ovvonna nadandhu dhaan poganum!</div>
+
+<h3>🤔 Eppo use pannanum?</h3>
+<ul>
+  <li>Input-ae <code>ListNode head</code> nu kudutha, idhu linked list question dhaan. Mostly "O(1) extra space-la pannunga" nu follow-up varum.</li>
+  <li>"Reverse", "reorder", "rotate", "swap in pairs", "k group" maadhiri words vandha, pointer re-linking pattern.</li>
+  <li>"Middle", "cycle", "nth from end", "palindrome" vandha, <b>fast &amp; slow pointer</b> yosichunga.</li>
+  <li>"Merge sorted lists", "sort list" vandha, <b>dummy node + merge</b> pattern.</li>
+  <li>Head-ae maaralaam (delete head, insert before head) nu therinja, <b>dummy (sentinel) node</b> podunga.</li>
+  <li>"Random pointer", "clone", "deep copy" vandha, HashMap or interleaving trick.</li>
+  <li>Frequent insert/delete in the middle, O(1) remove with reference (LRU cache) na doubly linked list design.</li>
+</ul>
+
+<h3>🧠 Core idea step by step</h3>
+<p>Ellaa linked list problem-um indha basic moves-oda combination dhaan. Reversal-a base-ah eduthu paapom:</p>
+<ol>
+  <li><code>prev = null</code>, <code>cur = head</code> nu start pannrom. <code>prev</code> dhaan reversed part-oda head.</li>
+  <li><code>cur != null</code> irukkura varaikkum loop.</li>
+  <li><b>First</b> <code>next = cur.next</code> save pannrom. Idhu pannama link maathina, meedhi list lost aagidum.</li>
+  <li><code>cur.next = prev</code>: arrow-a pinnadi thiruppurom. Eg. 1→2 ippo 1→null aagudhu.</li>
+  <li><code>prev = cur</code>, <code>cur = next</code>: rendu pointer-um oru step munnadi poguthu.</li>
+  <li>Loop mudinja <code>cur == null</code>, <code>prev</code> pazhaya last node-la irukkum. Adhu dhaan pudhu head, return pannrom.</li>
+  <li>Dry run <code>1→2→3</code>: (prev=null,cur=1) → (prev=1,cur=2) → (prev=2→1,cur=3) → (prev=3→2→1,cur=null). Answer <code>3→2→1</code>.</li>
+</ol>
+<p>Mattha patterns-ukkum same rule: <b>link maathura munnadi next-a save pannu</b>, head maaralaam na <b>dummy</b> podu, length / position theriyanum na <b>fast &amp; slow</b>.</p>
+
+<h3>☕ Java template</h3>
+<p>Basic operations (insert / delete / search) + iterative reverse. Dummy node use panradhaala head delete aanaalum special case venaam.</p>
+<pre class="kit-code"><code>ListNode insertAtHead(ListNode head, int val) {
+    ListNode node = new ListNode(val);
+    node.next = head;            // pudhu node old head-a point pannum
+    return node;                 // ippo idhu dhaan head
+}
+
+ListNode deleteValue(ListNode head, int val) {
+    ListNode dummy = new ListNode(0, head);   // head delete aanaalum safe
+    ListNode prev = dummy;
+    while (prev.next != null) {
+        if (prev.next.val == val) { prev.next = prev.next.next; break; }
+        prev = prev.next;
+    }
+    return dummy.next;
+}
+
+boolean search(ListNode head, int target) {
+    for (ListNode cur = head; cur != null; cur = cur.next)
+        if (cur.val == target) return true;
+    return false;
+}
+
+ListNode reverse(ListNode head) {
+    ListNode prev = null, cur = head;
+    while (cur != null) {
+        ListNode next = cur.next;   // 1. next-a save pannu
+        cur.next = prev;            // 2. link-a thiruppu
+        prev = cur;                 // 3. prev munnadi po
+        cur = next;                 // 4. cur munnadi po
+    }
+    return prev;                    // pudhu head
+}</code></pre>
+
+<h3>🔀 Variations / patterns</h3>
+
+<p><b>1. Doubly linked list insert / delete:</b> 4 pointers maathanum. Neighbour null-ah irukkalaam, adhanala null check mukkiyam.</p>
+<pre class="kit-code"><code>class DNode { int val; DNode prev, next; DNode(int v) { val = v; } }
+
+DNode insertAfter(DNode node, int val) {
+    DNode x = new DNode(val);
+    x.prev = node;
+    x.next = node.next;
+    if (node.next != null) node.next.prev = x;
+    node.next = x;
+    return x;
+}
+
+void remove(DNode node) {
+    if (node.prev != null) node.prev.next = node.next;
+    if (node.next != null) node.next.prev = node.prev;
+    node.prev = node.next = null;
+}</code></pre>
+
+<p><b>2. Recursive reversal:</b> "Meedhi list-a recursion reverse pannidum, naan en next node-a ennai point panna vechu, en next-a null aakren." Time O(n), aana stack space O(n), adhanala periya list-ku iterative better.</p>
+<pre class="kit-code"><code>ListNode reverseRecursive(ListNode head) {
+    if (head == null || head.next == null) return head;
+    ListNode newHead = reverseRecursive(head.next);
+    head.next.next = head;   // next node ennai point pannattum
+    head.next = null;        // pazhaya link-a cut pannu
+    return newHead;
+}</code></pre>
+
+<p><b>3. Fast &amp; slow pointers (middle, Floyd cycle, cycle start):</b> slow 1 step, fast 2 steps. Fast end-ku vandha, slow middle-la irukkum. Cycle irundha, rendum kandippa meet aagum (race track-la fast runner slow runner-a lap pannuvaar). Meet aana apram oru pointer-a head-ku anuppi, rendaiyum 1 step-ah nagathuna, meet aagura idam dhaan cycle start.</p>
+<pre class="kit-code"><code>ListNode middle(ListNode head) {
+    ListNode slow = head, fast = head;
+    while (fast != null &amp;&amp; fast.next != null) {
+        slow = slow.next;
+        fast = fast.next.next;
+    }
+    return slow;   // even length-na second middle
+}
+
+ListNode cycleStart(ListNode head) {
+    ListNode slow = head, fast = head;
+    while (fast != null &amp;&amp; fast.next != null) {
+        slow = slow.next;
+        fast = fast.next.next;
+        if (slow == fast) {                 // cycle confirm
+            ListNode p = head;
+            while (p != slow) { p = p.next; slow = slow.next; }
+            return p;                       // cycle start
+        }
+    }
+    return null;                            // cycle illa
+}</code></pre>
+<p>Same idea-la <b>Remove Nth From End</b>: fast-a n+1 step munnadi anuppi, apram rendaiyum serndhu nagathuna, slow sariyaa delete panna vendiya node-ku munnadi nikkum. <b>Palindrome</b>: middle kandupidi, second half-a reverse pannu, rendu half-aiyum compare pannu.</p>
+<pre class="kit-code"><code>ListNode removeNthFromEnd(ListNode head, int n) {
+    ListNode dummy = new ListNode(0, head);
+    ListNode fast = dummy, slow = dummy;
+    for (int i = 0; i &lt;= n; i++) fast = fast.next;   // n+1 gap
+    while (fast != null) { fast = fast.next; slow = slow.next; }
+    slow.next = slow.next.next;
+    return dummy.next;
+}</code></pre>
+
+<p><b>4. Merging sorted lists (dummy + tail):</b> rendu head-la chinna value-a tail-ku attach pannrom. Oru list mudinja, meedhi list-a apdiye ottidrom. Idhu dhaan <b>Sort List</b> (merge sort: middle-la split, rendu side sort, merge) and <b>Merge k Sorted Lists</b>-ku base.</p>
+<pre class="kit-code"><code>ListNode mergeTwo(ListNode a, ListNode b) {
+    ListNode dummy = new ListNode(0), tail = dummy;
+    while (a != null &amp;&amp; b != null) {
+        if (a.val &lt;= b.val) { tail.next = a; a = a.next; }
+        else { tail.next = b; b = b.next; }
+        tail = tail.next;
+    }
+    tail.next = (a != null) ? a : b;   // meedhi list-a ottu
+    return dummy.next;
+}
+
+ListNode mergeK(ListNode[] lists) {   // O(N log k)
+    PriorityQueue&lt;ListNode&gt; pq = new PriorityQueue&lt;&gt;((x, y) -&gt; Integer.compare(x.val, y.val));
+    for (ListNode l : lists) if (l != null) pq.offer(l);
+    ListNode dummy = new ListNode(0), tail = dummy;
+    while (!pq.isEmpty()) {
+        ListNode node = pq.poll();
+        tail.next = node; tail = node;
+        if (node.next != null) pq.offer(node.next);
+    }
+    return dummy.next;
+}</code></pre>
+
+<p><b>5. Reversing in groups of k:</b> first k nodes irukka nu check pannrom (illana apdiye vidrom). Irundha, andha group-a reverse pannrom, <code>prev</code>-a <code>groupNext</code>-la start panradhaala reversed group automatic-ah adutha part kooda connect aagidum. Apram <code>groupPrev</code>-a group-oda pudhu last node-ku move pannrom.</p>
+<pre class="kit-code"><code>ListNode reverseKGroup(ListNode head, int k) {
+    ListNode dummy = new ListNode(0, head);
+    ListNode groupPrev = dummy;
+    while (true) {
+        ListNode kth = groupPrev;
+        for (int i = 0; i &lt; k &amp;&amp; kth != null; i++) kth = kth.next;
+        if (kth == null) break;                 // k node illa, vidu
+        ListNode groupNext = kth.next;
+        ListNode prev = groupNext, cur = groupPrev.next;
+        while (cur != groupNext) {
+            ListNode next = cur.next;
+            cur.next = prev;
+            prev = cur;
+            cur = next;
+        }
+        ListNode oldFirst = groupPrev.next;     // ippo idhu group-oda last
+        groupPrev.next = kth;
+        groupPrev = oldFirst;
+    }
+    return dummy.next;
+}</code></pre>
+
+<p><b>6. Deep copy with random pointers:</b> Easy way: <code>HashMap&lt;Node, Node&gt;</code> old → new, O(n) space. Optimal O(1) extra: ovvoru node-ku pinnadi adhoda copy-a interleave pannu (A→A'→B→B'), apram <code>copy.random = old.random.next</code>, kadaisi-la rendu list-aiyum pirichu edu.</p>
+<pre class="kit-code"><code>Node copyRandomList(Node head) {
+    if (head == null) return null;
+    for (Node cur = head; cur != null; cur = cur.next.next) {   // 1. interleave
+        Node copy = new Node(cur.val);
+        copy.next = cur.next;
+        cur.next = copy;
+    }
+    for (Node cur = head; cur != null; cur = cur.next.next)     // 2. random set
+        cur.next.random = (cur.random == null) ? null : cur.random.next;
+    Node dummy = new Node(0), tail = dummy;
+    for (Node cur = head; cur != null; cur = cur.next) {        // 3. pirichu edu
+        Node copy = cur.next;
+        cur.next = copy.next;                                   // original restore
+        tail.next = copy; tail = copy;
+    }
+    return dummy.next;
+}</code></pre>
+<p>Mattha must-do problems-um idhula irundhu dhaan: <b>Reorder List</b> = middle + reverse second half + alternate merge. <b>Rotate List</b> = length kandupidi, tail-a head kooda join panni circle aakku, <code>n - k % n</code> step-la cut pannu. <b>Odd Even</b> = rendu dummy chains. <b>Add Two Numbers</b> = dummy + carry. <b>Intersection</b> = rendu pointer, end vandha mattha list head-ku switch.</p>
+
+<h3>⚠️ Common mistakes</h3>
+<div class="kit-box warn">
+<ul>
+  <li><b>Next-a save pannama re-link panradhu:</b> <code>cur.next = prev</code> first panna, meedhi list reference poyidum. Eppovum <code>next = cur.next</code> first.</li>
+  <li><b>Null pointer:</b> empty list (<code>head == null</code>) and single node-la <code>head.next.next</code> crash aagum. Fast pointer loop-la <code>fast != null &amp;&amp; fast.next != null</code> rendum check pannunga.</li>
+  <li><b>Head delete special case-a marakkradhu:</b> dummy node pottaa indha bug varaadhu. Return <code>dummy.next</code>, <code>head</code> illa.</li>
+  <li><b>Doubly list-la prev update marakkradhu:</b> next mattum maathi prev maathala na, backward traversal broken aagum.</li>
+  <li><b>Cycle create panradhu by mistake:</b> merge / reorder apram last node-oda <code>next = null</code> set pannala na infinite loop.</li>
+  <li><b>Value compare vs reference compare:</b> cycle / intersection-la <code>slow == fast</code> (same node), <code>slow.val == fast.val</code> illa. Duplicates irundha val compare thappu.</li>
+  <li>Rotate List-la <code>k</code> length-a vida periya-ah irukkalaam, <code>k % n</code> pannunga.</li>
+</ul>
+</div>
+
+<h3>🎤 Interview-la eppadi explain pannanum</h3>
+<div class="kit-box tip">"Idhu linked list, random access illa, adhanala pointers-a vechu O(1) extra space-la solve pannren. Head maaralaam nu dummy node podren, adhanala edge cases kammi. Reverse pannum podhu prev, cur, next nu moonu pointer: first next-a save panni, apram link-a thiruppi, rendu pointer-aiyum munnadi nagathuren. Middle or cycle-ku slow-fast pointer, slow oru step, fast rendu step. Ovvoru node-aiyum constant times dhaan touch pannren, so time O(n), space O(1). Empty list, single node, even/odd length, ellaathaiyum dry run panni check pannren."</div>
+
+<h3>📝 Quick revision</h3>
+<ul>
+  <li>Access O(n), insert/delete with reference O(1). Singly = next mattum, doubly = prev + next.</li>
+  <li>Head maaralaam na <b>dummy node</b>, return <code>dummy.next</code>.</li>
+  <li>Reverse: <code>next = cur.next; cur.next = prev; prev = cur; cur = next;</code> (recursive = O(n) stack).</li>
+  <li>Fast &amp; slow: middle, Floyd cycle, cycle start (head-la irundhu restart), nth from end (n+1 gap).</li>
+  <li>Merge two sorted: dummy + tail. Sort List = merge sort. k lists = min-heap O(N log k).</li>
+  <li>k-group: k nodes irukka check, reverse, groupPrev-a group last-ku move.</li>
+  <li>Random pointer copy: HashMap O(n) space, or interleave trick O(1) extra.</li>
+  <li>Eppovum test: empty, single node, two nodes, even/odd length, duplicates.</li>
+</ul>

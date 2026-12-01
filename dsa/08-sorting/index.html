@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sorting · DSA Tanglish</title>
+  <meta name="description" content="Merge, quick, counting sort eppadi work aagudhu, sort panna apram easy aagura problems" />
+  <link rel="stylesheet" href="../_kit/dsa-kit.css" />
+  <script src="../_kit/topics.js"></script>
+  <script src="../_kit/dsa-kit.js"></script>
+</head>
+<body data-topic="08-sorting">
+  <main class="kit-wrap">
+    <section class="kit-hero">
+      <h1>📊 08 · Sorting</h1>
+      <p>Merge, quick, counting sort eppadi work aagudhu, sort panna apram easy aagura problems</p>
+      <nav class="kit-toc" aria-label="On this page">
+        <a href="#script">📖 Script</a>
+        <a href="#visual">🎬 Visual</a>
+        <a href="#complexity">⏱ Complexity</a>
+        <a href="#problems">🧩 Problems</a>
+        <a href="#interview">🎤 Interview</a>
+        <a href="#gfg">🟢 GFG practice</a>
+        <a href="#topics">🗺 Other topics</a>
+      </nav>
+    </section>
+
+    <section id="script" class="kit-section">
+      <h2><span class="num">1</span>Tanglish script: concept-a purinjukalam</h2>
+      <div class="kit-body">
+<h3>🎯 Idhu enna?</h3>
+<p><b>Sorting</b> na array-la irukkura elements-a oru order-la (usually ascending) arrange pannradhu. Simple-a theriyum, aana interview-la rendu vishayam kekuvaanga: (1) <b>Merge sort</b>, <b>Quick sort</b> scratch-la ezhudha mudiyumaa, (2) sort panna apram problem easy aagudhu nu paakka mudiyumaa (two pointer, greedy, binary search ellaam sorted input-la dhaan work aagum).</p>
+<p>Moonu family irukku: <b>O(n²) simple sorts</b> (bubble, selection, insertion), <b>O(n log n) comparison sorts</b> (merge, quick, heap), and <b>O(n) non-comparison sorts</b> (counting, bucket, radix) values range chinna-va irundha mattum.</p>
+<div class="kit-box">🧠 Real life: Teacher 60 answer papers-a roll number order-la adukkanum. Rendu per-kitta paadhi paadhi kuduthu "neenga sort pannunga" nu solli, apram rendu sorted stack-ayum top-la irundhu compare panni ore stack aakuraanga. Idhu dhaan <b>merge sort</b>. Cards-a kaila vachu, pudhu card-a correct idathula sorugradhu <b>insertion sort</b>. "Indha paper-a vida chinna roll number left, periya right" nu pirikkradhu <b>quick sort</b>-oda partition.</div>
+
+<h3>🤔 Eppo use pannanum?</h3>
+<ul>
+  <li>"Sort an array without built-in" nu sonna, merge sort or quick sort implement pannanum. n = 5×10<sup>4</sup> irundha O(n²) TLE aagum.</li>
+  <li>"Count pairs i &lt; j with arr[i] &gt; arr[j]" (inversions, reverse pairs, count smaller after self): merge sort-oda merge step-la count pannrom.</li>
+  <li>"K-th largest / smallest", "top k" full sort venaam: <b>quickselect</b>, average O(n).</li>
+  <li>Values range chinnadhu (0..100, lowercase letters, ages) na <b>counting sort</b>, O(n + k).</li>
+  <li>"Sort by frequency", "frequency max n" na <b>bucket sort</b> (index = frequency).</li>
+  <li>"Arrange to form largest number", "sort by custom rule" na <b>custom comparator</b>.</li>
+  <li>Intervals, meetings, pairs, greedy problems: first step mostly <code>Arrays.sort</code> dhaan.</li>
+  <li>Almost sorted / chinna array (n &lt; ~16) na <b>insertion sort</b> best, adhanala Java-oda TimSort kooda chinna runs-ku adha use pannudhu.</li>
+</ul>
+
+<h3>🧠 Core idea step by step</h3>
+<p><b>Merge sort (divide, sort, merge):</b></p>
+<ol>
+  <li><code>lo &gt;= hi</code> na 0 or 1 element, already sorted, return.</li>
+  <li><code>mid = lo + (hi - lo) / 2</code> eduthu left half <code>[lo..mid]</code>, right half <code>[mid+1..hi]</code> nu pirikkrom.</li>
+  <li>Rendu half-ayum recursion-la sort pannrom.</li>
+  <li>Merge: <code>i</code> left start, <code>j</code> right start. Chinna value-a <code>tmp</code>-la podrom, andha pointer mattum move aagum. Tie vandha <code>arr[i] &lt;= arr[j]</code> la left-a first edukrom, adhanala <b>stable</b>.</li>
+  <li>Meedhi irukkura elements-a copy panni, <code>tmp</code>-la irundhu <code>arr</code>-ku thirumba copy pannrom.</li>
+  <li>log n levels, ovvoru level-layum total n work, so O(n log n) <b>always</b>. Extra space O(n) for <code>tmp</code>.</li>
+</ol>
+<p><b>Quick sort (partition, then recurse):</b></p>
+<ol>
+  <li>Random index-a pivot-a eduthu <code>hi</code>-ku swap pannrom (sorted input-la O(n²) avoid panna).</li>
+  <li>Lomuto: <code>i = lo</code>. <code>j</code> lo to hi-1 varaikkum odum. <code>arr[j] &lt; pivot</code> na <code>swap(i, j)</code>, <code>i++</code>. Appo <code>[lo..i-1]</code> ellaam pivot-a vida chinnadhu.</li>
+  <li>Last-la <code>swap(i, hi)</code>: pivot correct final position <code>i</code>-ku poyidum.</li>
+  <li>Left <code>[lo..i-1]</code>, right <code>[i+1..hi]</code> recursion. Average O(n log n), worst O(n²), extra space O(log n) stack, in-place, <b>not stable</b>.</li>
+</ol>
+
+<h3>☕ Java template</h3>
+<p><b>Merge sort</b> (Sort an Array, inversions, count smaller ellaathukkum base):</p>
+<pre class="kit-code"><code>int[] sortArray(int[] arr) {
+    int n = arr.length;
+    mergeSort(arr, 0, n - 1, new int[n]);
+    return arr;
+}
+
+void mergeSort(int[] arr, int lo, int hi, int[] tmp) {
+    if (lo &gt;= hi) return;                 // 0 or 1 element = already sorted
+    int mid = lo + (hi - lo) / 2;
+    mergeSort(arr, lo, mid, tmp);         // left half sort pannu
+    mergeSort(arr, mid + 1, hi, tmp);     // right half sort pannu
+    merge(arr, lo, mid, hi, tmp);         // rendaiyum merge pannu
+}
+
+void merge(int[] arr, int lo, int mid, int hi, int[] tmp) {
+    int i = lo, j = mid + 1, k = lo;
+    while (i &lt;= mid &amp;&amp; j &lt;= hi) {
+        if (arr[i] &lt;= arr[j]) tmp[k++] = arr[i++];   // &lt;= dhaan stability tharudhu
+        else tmp[k++] = arr[j++];
+    }
+    while (i &lt;= mid) tmp[k++] = arr[i++];
+    while (j &lt;= hi) tmp[k++] = arr[j++];
+    for (k = lo; k &lt;= hi; k++) arr[k] = tmp[k];
+}</code></pre>
+<p><b>Quick sort</b> (Lomuto partition + random pivot; quickselect-um idhe partition dhaan use pannum):</p>
+<pre class="kit-code"><code>Random rnd = new Random();
+
+void quickSort(int[] arr, int lo, int hi) {
+    if (lo &gt;= hi) return;
+    int p = partition(arr, lo, hi);
+    quickSort(arr, lo, p - 1);
+    quickSort(arr, p + 1, hi);
+}
+
+int partition(int[] arr, int lo, int hi) {
+    int r = lo + rnd.nextInt(hi - lo + 1);   // random pivot, sorted input-la O(n^2) avoid
+    swap(arr, r, hi);
+    int pivot = arr[hi], i = lo;             // i = next small element pogra idam
+    for (int j = lo; j &lt; hi; j++) {
+        if (arr[j] &lt; pivot) swap(arr, i++, j);
+    }
+    swap(arr, i, hi);                        // pivot-a correct idathula vai
+    return i;
+}
+
+void swap(int[] arr, int i, int j) { int t = arr[i]; arr[i] = arr[j]; arr[j] = t; }</code></pre>
+
+<h3>🔀 Variations / patterns</h3>
+<p><b>1. Bubble, Selection, Insertion sort (O(n²)):</b> Bubble: pakkathu pakkathu compare panni swap, ovvoru pass-la periya value last-ku "bubble" aagum; oru pass-la swap illana break, best O(n). Selection: ovvoru round-la min-a thedi front-ku swap, eppavum O(n²), not stable. Insertion: cards maadhiri, <code>key</code>-a eduthu periya values-a right-ku shift panni correct idathula vaikrom. Almost sorted input-la O(n), stable, in-place, adhanala chinna / nearly sorted arrays-ku idhu dhaan best.</p>
+<pre class="kit-code"><code>void insertionSort(int[] arr) {
+    int n = arr.length;
+    for (int i = 1; i &lt; n; i++) {
+        int key = arr[i], j = i - 1;
+        while (j &gt;= 0 &amp;&amp; arr[j] &gt; key) { arr[j + 1] = arr[j]; j--; }  // periya values-a right-ku shift
+        arr[j + 1] = key;
+    }
+}
+
+void bubbleSort(int[] arr) {
+    int n = arr.length;
+    for (int pass = 0; pass &lt; n - 1; pass++) {
+        boolean swapped = false;
+        for (int j = 0; j &lt; n - 1 - pass; j++) {
+            if (arr[j] &gt; arr[j + 1]) { swap(arr, j, j + 1); swapped = true; }
+        }
+        if (!swapped) break;   // already sorted na early exit, best O(n)
+    }
+}
+
+void selectionSort(int[] arr) {
+    int n = arr.length;
+    for (int i = 0; i &lt; n - 1; i++) {
+        int minIdx = i;
+        for (int j = i + 1; j &lt; n; j++) if (arr[j] &lt; arr[minIdx]) minIdx = j;
+        swap(arr, i, minIdx);
+    }
+}</code></pre>
+
+<p><b>2. Counting inversions (merge sort trick):</b> Merge pannum podhu <code>arr[j]</code> (right) chinnadha irundha, left-la meedhi irukkura <code>mid - i + 1</code> elements ellaam adha vida periya. Adhanala ore shot-la avlo inversions add pannrom. Count Smaller After Self, Reverse Pairs (<code>arr[i] &gt; 2L * arr[j]</code>, merge-ku munnadi separate two-pointer count) ellaam idhe pattern. Count <code>long</code>-la vainga, n²/2 int-a thaandum.</p>
+<pre class="kit-code"><code>long countInv(int[] arr, int lo, int hi, int[] tmp) {
+    if (lo &gt;= hi) return 0;
+    int mid = lo + (hi - lo) / 2;
+    long cnt = countInv(arr, lo, mid, tmp) + countInv(arr, mid + 1, hi, tmp);
+    int i = lo, j = mid + 1, k = lo;
+    while (i &lt;= mid &amp;&amp; j &lt;= hi) {
+        if (arr[i] &lt;= arr[j]) tmp[k++] = arr[i++];
+        else { cnt += mid - i + 1; tmp[k++] = arr[j++]; }  // left-la meedhi ellaam arr[j]-a vida periya
+    }
+    while (i &lt;= mid) tmp[k++] = arr[i++];
+    while (j &lt;= hi) tmp[k++] = arr[j++];
+    for (k = lo; k &lt;= hi; k++) arr[k] = tmp[k];
+    return cnt;
+}</code></pre>
+
+<p><b>3. Hoare partition:</b> Rendu pointer, <code>i</code> left-la irundhu pivot-a vida periya/equal thedum, <code>j</code> right-la irundhu chinna/equal thedum, swap. Lomuto-va vida ~3x kammi swaps, duplicates nalla handle pannum. Aana pivot final position-la irukkaadhu, adhanala recursion <code>[lo..j]</code>, <code>[j+1..hi]</code>.</p>
+<pre class="kit-code"><code>void quickSortHoare(int[] arr, int lo, int hi) {
+    if (lo &gt;= hi) return;
+    int pivot = arr[lo + (hi - lo) / 2];
+    int i = lo - 1, j = hi + 1;
+    while (true) {
+        do { i++; } while (arr[i] &lt; pivot);
+        do { j--; } while (arr[j] &gt; pivot);
+        if (i &gt;= j) break;
+        swap(arr, i, j);
+    }
+    quickSortHoare(arr, lo, j);
+    quickSortHoare(arr, j + 1, hi);
+}</code></pre>
+
+<p><b>4. Quickselect (K-th largest):</b> Partition pannina pivot correct index-la utkaarum. Target index <code>n - k</code>. Pivot index target-a vida chinna na right side mattum, periya na left side mattum poravom. Oru side mattum dhaan, adhanala average n + n/2 + n/4 ... = O(n), worst O(n²).</p>
+<pre class="kit-code"><code>int findKthLargest(int[] arr, int k) {
+    int n = arr.length, target = n - k;      // ascending-la index n-k
+    int lo = 0, hi = n - 1;
+    while (lo &lt; hi) {
+        int p = partition(arr, lo, hi);
+        if (p == target) return arr[p];
+        if (p &lt; target) lo = p + 1; else hi = p - 1;
+    }
+    return arr[lo];
+}</code></pre>
+
+<p><b>5. Heap sort:</b> Array-ve max-heap aakrom (bottom-up heapify, O(n)). Apram root (max)-a last-ku swap panni heap size-a 1 kuraichu heapify. Always O(n log n), O(1) extra space, aana not stable, cache-friendly illa.</p>
+<pre class="kit-code"><code>void heapSort(int[] arr) {
+    int n = arr.length;
+    for (int i = n / 2 - 1; i &gt;= 0; i--) heapify(arr, n, i);   // max-heap build, O(n)
+    for (int end = n - 1; end &gt; 0; end--) {
+        swap(arr, 0, end);          // max-a last-ku anuppu
+        heapify(arr, end, 0);       // meedhi heap-a fix pannu
+    }
+}
+
+void heapify(int[] arr, int size, int i) {
+    while (true) {
+        int largest = i, l = 2 * i + 1, r = 2 * i + 2;
+        if (l &lt; size &amp;&amp; arr[l] &gt; arr[largest]) largest = l;
+        if (r &lt; size &amp;&amp; arr[r] &gt; arr[largest]) largest = r;
+        if (largest == i) return;
+        swap(arr, i, largest);
+        i = largest;
+    }
+}</code></pre>
+
+<p><b>6. Counting sort (O(n + k)):</b> Compare-e pannaama, ovvoru value evlo thadava varudhu nu <code>cnt[]</code>-la count pannrom. Range k chinnadha irundha mattum (k ≈ n). Negatives irundha <code>x - min</code> offset podunga.</p>
+<pre class="kit-code"><code>int[] countingSort(int[] arr, int maxVal) {
+    int[] cnt = new int[maxVal + 1];
+    for (int x : arr) cnt[x]++;
+    int[] out = new int[arr.length];
+    int k = 0;
+    for (int v = 0; v &lt;= maxVal; v++) while (cnt[v]-- &gt; 0) out[k++] = v;
+    return out;
+}</code></pre>
+
+<p><b>7. Radix sort:</b> Last digit-la irundhu (LSD) ovvoru digit-kum <b>stable</b> counting sort. d digits na O(d · (n + 10)). Stable illana previous digit order kettupoidum, adhanala reverse loop-la place pannrom. <code>exp</code>-a <code>long</code>-a vainga, illana MAX_VALUE-la overflow.</p>
+<pre class="kit-code"><code>void radixSort(int[] arr) {
+    int n = arr.length;
+    if (n == 0) return;
+    int max = Arrays.stream(arr).max().getAsInt();
+    int[] out = new int[n];
+    for (long exp = 1; max / exp &gt; 0; exp *= 10) {
+        int[] cnt = new int[10];
+        for (int x : arr) cnt[(int) (x / exp % 10)]++;
+        for (int d = 1; d &lt; 10; d++) cnt[d] += cnt[d - 1];        // prefix sum = position
+        for (int i = n - 1; i &gt;= 0; i--) out[--cnt[(int) (arr[i] / exp % 10)]] = arr[i]; // reverse = stable
+        System.arraycopy(out, 0, arr, 0, n);
+    }
+}</code></pre>
+
+<p><b>8. Bucket sort (Sort Characters By Frequency, Top K Frequent):</b> Frequency max n dhaan, so <code>bucket[f]</code> = f thadava vandha chars. High-la irundhu low-ku walk panna sorted order, O(n), PriorityQueue venaam.</p>
+<pre class="kit-code"><code>String frequencySort(String s) {
+    Map&lt;Character, Integer&gt; freq = new HashMap&lt;&gt;();
+    for (char c : s.toCharArray()) freq.put(c, freq.getOrDefault(c, 0) + 1);
+    List&lt;Character&gt;[] bucket = new List[s.length() + 1];   // index = frequency
+    for (Map.Entry&lt;Character, Integer&gt; e : freq.entrySet()) {
+        int f = e.getValue();
+        if (bucket[f] == null) bucket[f] = new ArrayList&lt;&gt;();
+        bucket[f].add(e.getKey());
+    }
+    StringBuilder sb = new StringBuilder();
+    for (int f = s.length(); f &gt;= 1; f--) {
+        if (bucket[f] == null) continue;
+        for (char c : bucket[f]) sb.append(String.valueOf(c).repeat(f));
+    }
+    return sb.toString();
+}</code></pre>
+
+<p><b>9. Custom comparator + stability (Largest Number):</b> "3" vs "30": <code>"330" &gt; "303"</code>, so "3" munnadi. Comparator <code>(b + a).compareTo(a + b)</code>. All zeros na "0" return. <b>Stability</b>: equal keys original order-la irukkanum. Java-la <code>Arrays.sort(Object[])</code> / <code>Collections.sort</code> TimSort, <b>stable</b>; <code>Arrays.sort(int[])</code> dual-pivot quicksort, stable illa (primitives-ku adhu matter aagaadhu). Multi-key sort-ku (age then id) stable sort or <code>thenComparing</code> use pannunga.</p>
+<pre class="kit-code"><code>String largestNumber(int[] nums) {
+    String[] s = new String[nums.length];
+    for (int i = 0; i &lt; nums.length; i++) s[i] = String.valueOf(nums[i]);
+    Arrays.sort(s, (a, b) -&gt; (b + a).compareTo(a + b));   // "ba" &gt; "ab" na b munnadi
+    if (s.length == 0 || s[0].equals("0")) return "0";
+    return String.join("", s);
+}
+
+int[][] sortByAgeStable(int[][] people) {   // {age, id}
+    int[][] copy = people.clone();
+    Arrays.sort(copy, (a, b) -&gt; Integer.compare(a[0], b[0]));  // object sort = stable (TimSort)
+    return copy;
+}</code></pre>
+<p>Matha must-do: <b>H-Index</b> (descending sort, <code>citations[i] &gt;= i + 1</code> irukkura varaikkum h; or counting sort with bucket size n+1, O(n)). <b>Wiggle Sort II</b> (sort panni, rendu paadhi-yum reverse-la interleave: odd index-la periya half, even index-la chinna half; O(n) follow-up-ku quickselect median + virtual indexing).</p>
+
+<h3>⚠️ Common mistakes</h3>
+<div class="kit-box warn">
+<ul>
+  <li><b>Inconsistent comparator</b>: <code>(a, b) -&gt; a - b</code> overflow aagum (<code>-2³¹ - 1</code>), transitivity break aagi "Comparison method violates its general contract!" exception varum. Eppavum <code>Integer.compare(a, b)</code> use pannunga.</li>
+  <li><b>Fixed pivot</b> (first/last) sorted or reverse-sorted input-la O(n²) + StackOverflow. Random pivot podunga.</li>
+  <li>All-equal array-la Lomuto innum O(n²); 3-way partition (Dutch flag) or Hoare use pannunga.</li>
+  <li>Merge-la <code>&lt;</code> potta stability poidum; inversion count-la <code>&lt;=</code> correct, illana equal pairs-a inversion nu count pannum.</li>
+  <li>Inversion / reverse-pairs count <code>int</code>-la vacha overflow. <code>long</code> and <code>2L * arr[j]</code>.</li>
+  <li>Ovvoru merge call-layum <code>new int[]</code> allocate panna slow; oru <code>tmp</code> array-a pass pannunga.</li>
+  <li>Largest Number-la all zeros ("00") case marandhudradhu.</li>
+  <li>Counting sort-a periya range-la (values up to 10⁹) use panna memory blast aagum.</li>
+</ul>
+</div>
+
+<h3>🎤 Interview-la eppadi explain pannanum</h3>
+<div class="kit-box tip">"Naan merge sort use pannren. Array-a paadhi paadhi-a recursion-la pirichu, rendu sorted halves-a two pointers vachu merge pannren. log n levels, ovvoru level-um O(n) merge, so time O(n log n) best, average, worst ellaathukkum; extra space O(n) for tmp array. Tie-la left element-a first edukradhaala idhu stable. Memory tight-a irundha in-place quick sort pannalam, random pivot vachu average O(n log n), aana worst O(n²), not stable. K-th element mattum venum na full sort venaam, quickselect average O(n). Values range chinnadha irundha counting sort O(n + k)."</div>
+
+<h3>📝 Quick revision</h3>
+<ul>
+  <li>Bubble / Selection / Insertion: O(n²); insertion almost-sorted-la O(n), stable, chinna arrays-ku best.</li>
+  <li>Merge sort: O(n log n) always, O(n) space, stable. Inversions / count smaller / reverse pairs = merge step-la count.</li>
+  <li>Quick sort: avg O(n log n), worst O(n²), O(log n) stack, in-place, not stable. Random pivot must.</li>
+  <li>Lomuto = simple, pivot final idathula; Hoare = kammi swaps, duplicates better.</li>
+  <li>Quickselect: k-th element avg O(n), target index <code>n - k</code>.</li>
+  <li>Heap sort: O(n log n) always, O(1) space, not stable.</li>
+  <li>Counting O(n + k), Radix O(d·(n + b)), Bucket avg O(n): range / digits / frequency limited-a irundha mattum.</li>
+  <li>Comparator: <code>Integer.compare</code>, never <code>a - b</code>; Java object sort stable, <code>int[]</code> sort quicksort.</li>
+</ul>
+      </div>
+    </section>
+
+    <section id="visual" class="kit-section">
+      <h2><span class="num">2</span>Visual: 3 scenario-la step by step paarunga</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="complexity" class="kit-section">
+      <h2><span class="num">3</span>Time &amp; space complexity: live-aa flow paarunga</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="problems" class="kit-section">
+      <h2><span class="num">4</span>Important problems: question + Tanglish answer + Java</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="interview" class="kit-section">
+      <h2><span class="num">5</span>Interview questions &amp; answers</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="gfg" class="kit-section">
+      <h2><span class="num">6</span>GeeksforGeeks practice: question + answer</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="topics" class="kit-section">
+      <h2><span class="num">7</span>Other DSA topics</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <p class="kit-foot">Generated by the /dsaagent DSA pipeline · Java + Tanglish · <a href="https://github.com/dineshbabumurugesan2026-coder/STUDY/blob/main/dsa/08-sorting/README.md">Topic plan (README)</a></p>
+  </main>
+
+  <script src="content/visual.js"></script>
+  <script src="content/complexity.js"></script>
+  <script src="content/problems.js"></script>
+  <script src="content/interview.js"></script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Binary Search (example) · DSA Tanglish</title>
+  <meta name="description" content="Sorted array-la answer-a O(log n)-la kandupidikka, ovvoru step-layum search space-a paadhi aakrom" />
+  <link rel="stylesheet" href="../dsa-kit.css" />
+  <script src="../topics.js"></script>
+  <script src="../dsa-kit.js"></script>
+</head>
+<body data-topic="07-binary-search">
+  <main class="kit-wrap">
+    <section class="kit-hero">
+      <h1>🔍 07 · Binary Search (example)</h1>
+      <p>Sorted array-la answer-a O(log n)-la kandupidikka, ovvoru step-layum search space-a paadhi aakrom</p>
+      <nav class="kit-toc" aria-label="On this page">
+        <a href="#script">📖 Script</a>
+        <a href="#visual">🎬 Visual</a>
+        <a href="#complexity">⏱ Complexity</a>
+        <a href="#problems">🧩 Problems</a>
+        <a href="#interview">🎤 Interview</a>
+        <a href="#gfg">🟢 GFG practice</a>
+        <a href="#topics">🗺 Other topics</a>
+      </nav>
+    </section>
+
+    <section id="script" class="kit-section">
+      <h2><span class="num">1</span>Tanglish script: concept-a purinjukalam</h2>
+      <div class="kit-body">
+<h3>🎯 Idhu enna?</h3>
+<p><b>Binary search</b> na <b>sorted</b> array-la oru value-a thedum podhu, ovvoru step-layum search space-a <b>paadhi (half)</b> aakra technique. Linear search ellaa element-aiyum paakum, O(n). Binary search middle-a mattum paathu, paadhi array-a thooki podum, O(log n).</p>
+<div class="kit-box">🧠 Real life: Dictionary-la "mango" thedum podhu first page-la irundhu start panna maatom. Naduvula open pannuvom, "p" vandha left side poyiduvom, "k" vandha right side. Ovvoru murai-yum paadhi pages poyidum!</div>
+
+<h3>🤔 Eppo use pannanum?</h3>
+<ul>
+  <li>Array <b>sorted</b>-ah irukku nu question-la sonna, first thought binary search dhaan.</li>
+  <li>"Find first / last position", "smallest X such that…", "minimum capacity" maadhiri words vandha, answer-la binary search pannalam.</li>
+  <li>Constraints-la n = 10<sup>5</sup> to 10<sup>9</sup> irundha, O(log n) expected nu artham.</li>
+</ul>
+
+<h3>🧠 Core idea step by step</h3>
+<ol>
+  <li><code>lo = 0</code>, <code>hi = n - 1</code> nu search space set pannrom.</li>
+  <li><code>lo &lt;= hi</code> irukkura varaikkum loop odum.</li>
+  <li><code>mid = lo + (hi - lo) / 2</code> (overflow aagaama irukka idhu dhaan safe).</li>
+  <li><code>arr[mid] == target</code> na answer kidaichiduchu, return pannrom.</li>
+  <li><code>arr[mid] &lt; target</code> na answer right side-la irukku, <code>lo = mid + 1</code>.</li>
+  <li>Illana answer left side-la irukku, <code>hi = mid - 1</code>.</li>
+  <li>Loop mudinjiduchu na target illa, <code>-1</code> return pannrom.</li>
+</ol>
+
+<h3>☕ Java template</h3>
+<pre class="kit-code"><code>int binarySearch(int[] arr, int target) {
+    int lo = 0, hi = arr.length - 1;
+    while (lo &lt;= hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (arr[mid] == target) return mid;
+        if (arr[mid] &lt; target) lo = mid + 1;
+        else hi = mid - 1;
+    }
+    return -1;
+}</code></pre>
+
+<h3>🔀 Variations / patterns</h3>
+<p><b>1. First occurrence (lower bound):</b> match aana udane return pannama, answer-a save panni left side-la innum thedrom.</p>
+<pre class="kit-code"><code>int firstIndex(int[] arr, int target) {
+    int lo = 0, hi = arr.length - 1, ans = -1;
+    while (lo &lt;= hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (arr[mid] &gt;= target) { if (arr[mid] == target) ans = mid; hi = mid - 1; }
+        else lo = mid + 1;
+    }
+    return ans;
+}</code></pre>
+<p><b>2. Binary search on answer:</b> "minimum speed / capacity" maadhiri question-la answer range-la search pannrom, <code>possible(mid)</code> check panni.</p>
+<pre class="kit-code"><code>int lo = 1, hi = maxValue;
+while (lo &lt; hi) {
+    int mid = lo + (hi - lo) / 2;
+    if (possible(mid)) hi = mid;   // mid work aagudhu, innum chinna answer try pannu
+    else lo = mid + 1;
+}
+return lo;</code></pre>
+
+<h3>⚠️ Common mistakes</h3>
+<div class="kit-box warn">
+<ul>
+  <li><code>(lo + hi) / 2</code> use panna, periya values-la int overflow aagum. <code>lo + (hi - lo) / 2</code> use pannunga.</li>
+  <li><code>lo &lt; hi</code> vs <code>lo &lt;= hi</code> mix panna infinite loop varum. Template-a fix panni vachukonga.</li>
+  <li>Unsorted array-la binary search work aagadhu, first sort pannanum.</li>
+</ul>
+</div>
+
+<h3>🎤 Interview-la eppadi explain pannanum</h3>
+<div class="kit-box tip">"Array sorted-ah irukkradhaala binary search use pannren. Ovvoru step-layum middle element-a target kooda compare panni, paadhi search space-a eliminate pannren. Adhanala time O(log n), extra space O(1). Overflow avoid panna mid-a lo + (hi - lo) / 2 nu calculate pannren. Target illana -1 return pannren."</div>
+
+<h3>📝 Quick revision</h3>
+<ul>
+  <li>Sorted + search = binary search.</li>
+  <li>Time O(log n), space O(1) (iterative).</li>
+  <li><code>mid = lo + (hi - lo) / 2</code>.</li>
+  <li>First/last occurrence: match aanaalum continue pannunga.</li>
+  <li>"Minimum X possible" = binary search on answer.</li>
+</ul>
+      </div>
+    </section>
+
+    <section id="visual" class="kit-section">
+      <h2><span class="num">2</span>Visual: 3 scenario-la step by step paarunga</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="complexity" class="kit-section">
+      <h2><span class="num">3</span>Time &amp; space complexity: live-aa flow paarunga</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="problems" class="kit-section">
+      <h2><span class="num">4</span>Important problems: question + Tanglish answer + Java</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="interview" class="kit-section">
+      <h2><span class="num">5</span>Interview questions &amp; answers</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="gfg" class="kit-section">
+      <h2><span class="num">6</span>GeeksforGeeks practice: question + answer</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="topics" class="kit-section">
+      <h2><span class="num">7</span>Other DSA topics</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <p class="kit-foot">Generated by the /dsaagent DSA pipeline · Java + Tanglish · <a href="https://github.com/dineshbabumurugesan2026-coder/STUDY/blob/main/dsa/07-binary-search/README.md">Topic plan (README)</a></p>
+  </main>
+
+  <script src="content/visual.js"></script>
+  <script src="content/complexity.js"></script>
+  <script src="content/problems.js"></script>
+  <script src="content/interview.js"></script>
+</body>
+</html>

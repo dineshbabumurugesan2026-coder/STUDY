@@ -1,0 +1,159 @@
+<h3>🎯 Idhu enna?</h3>
+<p><b>Bit manipulation</b> na number-a decimal-a paakaama, adhoda <b>binary bits (0/1)</b>-a direct-a operators vachu maathuradhu. Computer ulla ellaa <code>int</code>-um 32 bits dhaan. Andha bits mela <code>&amp;</code> (AND), <code>|</code> (OR), <code>^</code> (XOR), <code>~</code> (NOT), <code>&lt;&lt;</code> (left shift), <code>&gt;&gt;</code> / <code>&gt;&gt;&gt;</code> (right shift) use panni, loop illaama O(1)-la neraya vela mudikkalam. Interview-la idhu short-aana but tricky question-ah varum, fundamentals strong-a irukka nu test panna.</p>
+<div class="kit-box">🧠 Real life: Veetla 8 light switch irukku nu nenachukonga. Ovvoru switch-um ON (1) illa OFF (0). "3rd light ON-a?" nu check pannradhu, "5th light-a ON pannu", "2nd light-a flip pannu", idhellaam dhaan bit operations. Oru number = oru switch board, ovvoru bit = oru switch!</div>
+
+<p><b>Operators quick table</b> (a = 5 = <code>0101</code>, b = 3 = <code>0011</code>):</p>
+<ul>
+  <li><code>a &amp; b = 0001 = 1</code>: rendu bit-um 1 irundha mattum 1.</li>
+  <li><code>a | b = 0111 = 7</code>: edhaavadhu onnu 1 irundha 1.</li>
+  <li><code>a ^ b = 0110 = 6</code>: bits different-a irundha mattum 1.</li>
+  <li><code>~a = -6</code>: ellaa bit-um flip. Java <b>two's complement</b> use pannradhaala <code>~x = -x - 1</code>, adhe maadhiri <code>-x = ~x + 1</code>.</li>
+  <li><code>a &lt;&lt; 1 = 10</code>: left shift = 2-aala multiply. <code>a &gt;&gt; 1 = 2</code>: right shift = 2-aala divide (floor).</li>
+  <li><code>&gt;&gt;</code> = arithmetic shift (sign bit copy aagum, <code>-8 &gt;&gt; 1 = -4</code>). <code>&gt;&gt;&gt;</code> = logical shift (left side 0 fill aagum, <code>-8 &gt;&gt;&gt; 28 = 15</code>).</li>
+</ul>
+
+<h3>🤔 Eppo use pannanum?</h3>
+<ul>
+  <li>"Every element appears twice except one" maadhiri words vandha, XOR dhaan first thought.</li>
+  <li>"Without extra space", "O(1) space", "without using + or -" nu sonna, bits-la yosinga.</li>
+  <li>"Count number of 1 bits", "power of two / four", "reverse bits" direct-a bit question.</li>
+  <li>n &lt;= 20 nu chinna constraint irundhu "all subsets / combinations" kettaa, bitmask (2<sup>n</sup> masks) use pannalam. Bitmask DP-kum idhu dhaan base.</li>
+  <li>Flags / set of small numbers (0..31) store pannanum na, oru <code>int</code>-ae set maadhiri use aagum.</li>
+</ul>
+
+<h3>🧠 Core idea step by step</h3>
+<ol>
+  <li><b>i-th bit mask:</b> <code>1 &lt;&lt; i</code> pannina i-th position-la mattum 1 irukkura number kidaikkum. Eg: <code>1 &lt;&lt; 2 = 100</code> = 4.</li>
+  <li><b>Check:</b> <code>((x &gt;&gt; i) &amp; 1) == 1</code>. x-a i times right shift panni, last bit-a paakrom. x = 5 (101), i = 2 na <code>5 &gt;&gt; 2 = 1</code>, <code>1 &amp; 1 = 1</code>, so set.</li>
+  <li><b>Set:</b> <code>x | (1 &lt;&lt; i)</code>. OR pannina andha bit 1 aagidum, matha bits maaradhu. 5 (101) with i=1 → 111 = 7.</li>
+  <li><b>Clear:</b> <code>x &amp; ~(1 &lt;&lt; i)</code>. Mask-a flip panni AND pannrom, andha bit mattum 0 aagum. 5 (101) with i=2 → 001 = 1.</li>
+  <li><b>Toggle:</b> <code>x ^ (1 &lt;&lt; i)</code>. XOR with 1 = flip. 5 (101) with i=0 → 100 = 4.</li>
+  <li><b>Lowest set bit tricks:</b> <code>x &amp; (x - 1)</code> lowest 1-a remove pannum (12 = 1100 → 1000 = 8). Yen? x - 1 pannumbodhu lowest 1 → 0 aagum, adhukku keela irukkura 0-s ellaam 1 aagum; AND pannina avanga cancel. <code>x &amp; -x</code> lowest 1-a mattum isolate pannum (12 → 0100 = 4), yen na <code>-x = ~x + 1</code>.</li>
+  <li><b>Power of two:</b> power of 2-ku exactly oru bit mattum 1. Adhanala <code>n &gt; 0 &amp;&amp; (n &amp; (n - 1)) == 0</code>. <code>n &gt; 0</code> check marakkaadheenga, 0 and negative false aaganum.</li>
+  <li><b>XOR properties:</b> <code>a ^ a = 0</code>, <code>a ^ 0 = a</code>, commutative + associative. So order edhuvaa irundhaalum pairs cancel aagi odd-a irukkuradhu mattum meedhi.</li>
+  <li><b>Brian Kernighan count:</b> <code>x = x &amp; (x - 1)</code>-a x zero aagura varaikkum repeat pannunga, ethana times loop odudho adhu dhaan set bits count. 11 (1011) → 1010 → 1000 → 0, so 3. Loop set bits count times mattum dhaan odum, 32 times illa.</li>
+</ol>
+
+<h3>☕ Java template</h3>
+<pre class="kit-code"><code>boolean isSet(int x, int i) { return ((x &gt;&gt; i) &amp; 1) == 1; } // i-th bit 1-a?
+int setBit(int x, int i)    { return x | (1 &lt;&lt; i); }        // i-th bit-a 1 aakku
+int clearBit(int x, int i)  { return x &amp; ~(1 &lt;&lt; i); }       // i-th bit-a 0 aakku
+int toggleBit(int x, int i) { return x ^ (1 &lt;&lt; i); }        // i-th bit-a flip pannu
+
+// Brian Kernighan: ovvoru loop-um lowest set bit-a remove pannum
+int countSetBits(int x) {
+    int count = 0;
+    while (x != 0) {
+        x = x &amp; (x - 1);
+        count++;
+    }
+    return count;
+}
+
+boolean isPowerOfTwo(int n) {
+    return n &gt; 0 &amp;&amp; (n &amp; (n - 1)) == 0;
+}
+
+int lowestSetBit(int x)      { return x &amp; -x; }       // 12 -&gt; 4
+int removeLowestSetBit(int x) { return x &amp; (x - 1); } // 12 -&gt; 8</code></pre>
+<p>Note: <code>countSetBits(-1)</code> = 32, loop correct-a mudiyum, yen na <code>x &amp; (x - 1)</code> negative-kum work aagum. Java-la shortcut <code>Integer.bitCount(x)</code> irukku, but interview-la logic ezhudha sollvaanga.</p>
+
+<h3>🔀 Variations / patterns</h3>
+<p><b>1. Single Number (XOR cancel):</b> ellaam rendu times, onnu mattum once. Ellaathayum XOR pannina pairs 0 aagidum, single mattum nikkum. [4,1,2,1,2] → xor 0→4→5→7→6→4. Time O(n), space O(1). HashMap brute force O(n) space edukkum.</p>
+<pre class="kit-code"><code>int singleNumber(int[] nums) {
+    int xor = 0;
+    for (int num : nums) xor ^= num;   // pair ellaam cancel aagum
+    return xor;
+}</code></pre>
+
+<p><b>2. Counting Bits (DP + shift):</b> 0..n ovvoru number-kum set bits. <code>i &gt;&gt; 1</code> already calculate aagirukku (chinna number), adhoda last bit <code>i &amp; 1</code>-a add pannina podhum. 5 (101) = bits(2 = 10) + 1 = 2. O(n), ovvoru number-kum Kernighan panna O(n log n).</p>
+<pre class="kit-code"><code>int[] countBits(int n) {
+    int[] ans = new int[n + 1];
+    for (int i = 1; i &lt;= n; i++) ans[i] = ans[i &gt;&gt; 1] + (i &amp; 1);
+    return ans;
+}</code></pre>
+
+<p><b>3. Reverse Bits (shift in, shift out):</b> n-oda last bit-a eduthu result-la left shift panni podrom, 32 times. Ingae <code>&gt;&gt;&gt;</code> mukkiyam: <code>&gt;&gt;</code> pottaa negative n-la sign bit 1 thirumba thirumba copy aagum.</p>
+<pre class="kit-code"><code>int reverseBits(int n) {
+    int result = 0;
+    for (int i = 0; i &lt; 32; i++) {
+        result = (result &lt;&lt; 1) | (n &amp; 1);
+        n &gt;&gt;&gt;= 1;                       // logical shift, sign bit copy aaga koodadhu
+    }
+    return result;
+}</code></pre>
+
+<p><b>4. Single Number II (bit count mod 3):</b> ellaam 3 times, onnu once. XOR inga work aagadhu (a^a^a = a). Badhila ovvoru bit position-layum ethana numbers-ku 1 irukku nu count pannrom; count % 3 != 0 na andha bit single number-oda bit. Negative-kum work aagum, yen na bit 31 (sign bit) kooda set aagum.</p>
+<pre class="kit-code"><code>int singleNumberII(int[] nums) {
+    int ans = 0;
+    for (int bit = 0; bit &lt; 32; bit++) {
+        int sum = 0;
+        for (int num : nums) sum += (num &gt;&gt; bit) &amp; 1;
+        if (sum % 3 != 0) ans |= (1 &lt;&lt; bit);   // indha bit single-oda bit
+    }
+    return ans;
+}</code></pre>
+
+<p><b>5. Single Number III (XOR + split by lowest set bit):</b> rendu numbers a, b once mattum. Full XOR = a ^ b. a != b na adhula kandippa oru 1 bit irukkum, adhu a, b differ aagura position. <code>xor &amp; -xor</code> vachu andha bit-a eduthu, array-a rendu group-a split pannrom; ovvoru group-um Single Number I maadhiri.</p>
+<pre class="kit-code"><code>int[] singleNumberIII(int[] nums) {
+    int xor = 0;
+    for (int num : nums) xor ^= num;    // xor = a ^ b
+    int diff = xor &amp; -xor;              // a, b differ aagura lowest bit
+    int a = 0, b = 0;
+    for (int num : nums) {
+        if ((num &amp; diff) == 0) a ^= num;
+        else b ^= num;
+    }
+    return new int[]{Math.min(a, b), Math.max(a, b)};
+}</code></pre>
+
+<p><b>6. Sum of Two Integers (no + / -):</b> XOR = carry illaadha sum, <code>(a &amp; b) &lt;&lt; 1</code> = carry. Carry 0 aagura varaikkum repeat. 1 + 2: a=01, b=10 → a=11, carry=0 → 3. Two's complement-naala negative-kum (-2 + 3 = 1) correct-a varum, max 32 iterations.</p>
+<pre class="kit-code"><code>int getSum(int a, int b) {
+    while (b != 0) {
+        int carry = (a &amp; b) &lt;&lt; 1;
+        a = a ^ b;                       // carry illaadha sum
+        b = carry;
+    }
+    return a;
+}</code></pre>
+
+<p><b>7. All subsets with bitmask:</b> n elements-ku 2<sup>n</sup> subsets. mask 0 to 2<sup>n</sup>-1 varaikkum ovvoru mask-um oru subset: i-th bit 1 na nums[i] include. [1,2,3]-ku mask 5 = 101 → [1, 3]. Time O(n · 2<sup>n</sup>). Idhu dhaan bitmask DP (TSP, assignment) oda base idea.</p>
+<pre class="kit-code"><code>List&lt;List&lt;Integer&gt;&gt; subsets(int[] nums) {
+    int n = nums.length;
+    List&lt;List&lt;Integer&gt;&gt; result = new ArrayList&lt;&gt;();
+    for (int mask = 0; mask &lt; (1 &lt;&lt; n); mask++) {
+        List&lt;Integer&gt; subset = new ArrayList&lt;&gt;();
+        for (int i = 0; i &lt; n; i++) {
+            if ((mask &amp; (1 &lt;&lt; i)) != 0) subset.add(nums[i]);  // i-th bit on na include
+        }
+        result.add(subset);
+    }
+    return result;
+}</code></pre>
+
+<h3>⚠️ Common mistakes</h3>
+<div class="kit-box warn">
+<ul>
+  <li><b>Operator precedence:</b> Java-la <code>==</code> ku <code>&amp;</code>-a vida priority adhigam. <code>x &amp; 1 == 0</code> compile error / wrong logic. Eppovum <code>(x &amp; 1) == 0</code> nu bracket podunga.</li>
+  <li><b><code>&gt;&gt;</code> vs <code>&gt;&gt;&gt;</code>:</b> negative number-a <code>&gt;&gt;</code> pannina sign bit 1 copy aagite irukkum, <code>while (n != 0) n &gt;&gt;= 1;</code> infinite loop aagum. Bit-by-bit process pannum podhu <code>&gt;&gt;&gt;</code> use pannunga, illa fixed 32 times loop pannunga.</li>
+  <li><b>Power of two-la <code>n &gt; 0</code> marakkuradhu:</b> 0 &amp; (-1) = 0, so 0 power of two nu thappa varum. <code>Integer.MIN_VALUE</code> kooda thappa true aagum.</li>
+  <li><b><code>1 &lt;&lt; 31</code> negative</b> (MIN_VALUE), <code>1 &lt;&lt; 32</code> = 1 (Java shift amount % 32). long venum na <code>1L &lt;&lt; i</code> use pannunga.</li>
+  <li><code>(num &amp; diff) == 1</code> nu check pannradhu thappu; result diff value-a irukkum, 1 illa. <code>!= 0</code> use pannunga.</li>
+  <li>Single Number II-la XOR try pannradhu: 3 times varum podhu XOR cancel aagadhu.</li>
+</ul>
+</div>
+
+<h3>🎤 Interview-la eppadi explain pannanum</h3>
+<div class="kit-box tip">"Idhu bit manipulation problem. Brute force-a HashMap vachu frequency count pannalam, adhu O(n) time, O(n) space. Aana XOR property use pannren: a ^ a = 0, a ^ 0 = a, order matter illa. So ellaa element-aiyum XOR pannina, pairs cancel aagi single number mattum meedhi irukkum. Time O(n), extra space O(1). Edge cases: single element array-na adhuve answer, negative numbers-kum XOR work aagum yen na two's complement bits-la dhaan operate pannrom. Bit check pannum podhu (x &amp; 1) == 0 nu bracket podren, negative shift-ku &gt;&gt;&gt; use pannren."</div>
+
+<h3>📝 Quick revision</h3>
+<ul>
+  <li>Check / set / clear / toggle: <code>(x&gt;&gt;i)&amp;1</code>, <code>x|(1&lt;&lt;i)</code>, <code>x&amp;~(1&lt;&lt;i)</code>, <code>x^(1&lt;&lt;i)</code>.</li>
+  <li><code>x &amp; (x-1)</code> lowest 1-a remove; <code>x &amp; -x</code> lowest 1-a isolate.</li>
+  <li>Power of two: <code>n &gt; 0 &amp;&amp; (n &amp; (n-1)) == 0</code>.</li>
+  <li>XOR: <code>a^a = 0</code>, <code>a^0 = a</code>, commutative: pairs cancel → Single Number.</li>
+  <li>Kernighan count = O(set bits); Counting Bits DP: <code>ans[i] = ans[i&gt;&gt;1] + (i&amp;1)</code>.</li>
+  <li>Two's complement: <code>-x = ~x + 1</code>; <code>&gt;&gt;</code> sign keep, <code>&gt;&gt;&gt;</code> zero fill.</li>
+  <li>Sum without +: <code>a^b</code> sum, <code>(a&amp;b)&lt;&lt;1</code> carry, carry 0 aagura varaikkum.</li>
+  <li>Subsets: mask 0..2<sup>n</sup>-1, O(n·2<sup>n</sup>); n ≤ 20 na bitmask yosinga.</li>
+</ul>

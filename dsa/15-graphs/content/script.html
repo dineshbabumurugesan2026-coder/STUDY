@@ -1,0 +1,418 @@
+<h3>🎯 Idhu enna?</h3>
+<p><b>Graph</b> na <b>nodes (vertices)</b> and avangalukku naduvula irukkura <b>edges</b> oda collection. Tree kooda oru special graph dhaan (cycle illa, connected). Graph-la cycle irukkalam, disconnected parts irukkalam, edge-ku direction (directed) or weight (weighted) irukkalam. Grid, dependencies, network, city map, friends list: ellaame graph problems dhaan, mask pottu varum.</p>
+<div class="kit-box">🧠 Real life: Chennai bus route map-a yosinga. Ovvoru bus stop oru <b>node</b>, rendu stop-a connect pannra route oru <b>edge</b>. One-way road na <b>directed</b>, travel time irundha <b>weighted</b>. "Tambaram-la irundhu Central-ku minimum stops?" = BFS. "Minimum time?" = Dijkstra. "Ellaa stops-um connect panna minimum road cost?" = MST.</div>
+<p><b>Representation 3 vidham:</b></p>
+<ul>
+  <li><b>Adjacency list</b> <code>List&lt;List&lt;Integer&gt;&gt; adj</code>: ovvoru node-kum neighbours list. Space O(V + E). Interview-la 95% idhu dhaan.</li>
+  <li><b>Adjacency matrix</b> <code>int[][] mat</code>: <code>mat[u][v] = 1</code> na edge irukku. Space O(V²), edge check O(1). Dense graph / Floyd-Warshall-ku use aagum.</li>
+  <li><b>Edge list</b> <code>int[][] edges</code> (<code>{u, v, w}</code>): Kruskal, Bellman-Ford-ku direct-a use pannalam.</li>
+</ul>
+
+<h3>🤔 Eppo use pannanum?</h3>
+<ul>
+  <li>"Islands", "regions", "connected", "flood fill" grid-la vandha: grid-a graph-a paarunga, ovvoru cell oru node, 4 (or 8) directions edges.</li>
+  <li>"Prerequisites", "order of tasks", "dependency", "build order" vandha: <b>topological sort</b> / directed cycle detection.</li>
+  <li>"Minimum steps / moves" + ovvoru move-um same cost na: <b>BFS</b>. Cost 0 or 1 mattum na <b>0-1 BFS</b>.</li>
+  <li>"Minimum cost / time" + different positive weights na: <b>Dijkstra</b>. Negative weights or "at most K stops" na: <b>Bellman-Ford</b>.</li>
+  <li>"All pairs shortest distance", n ≤ 400 maadhiri chinna n: <b>Floyd-Warshall</b>.</li>
+  <li>"Same group-a?", "redundant edge", "merge accounts", edges one by one varum: <b>Union-Find</b>.</li>
+  <li>"Connect all points with minimum cost": <b>MST</b> (Kruskal / Prim).</li>
+  <li>"Rot / spread / nearest X-la irundhu distance": <b>multi-source BFS</b>. "Two groups-a split pannu": <b>bipartite</b>.</li>
+  <li>"Word ladder", "open lock", "puzzle": state-a node-a vachu <b>BFS on states</b>.</li>
+</ul>
+
+<h3>🧠 Core idea step by step</h3>
+<ol>
+  <li><b>Graph build pannunga:</b> n size-ku empty lists create panni, ovvoru edge <code>{u, v}</code>-ku <code>adj[u].add(v)</code>. Undirected na <code>adj[v].add(u)</code> kooda.</li>
+  <li><b>visited array</b> vachukonga: <code>boolean[] visited = new boolean[n]</code>. Illana cycle irukkura graph-la infinite loop aagum.</li>
+  <li><b>BFS</b> (queue): source-a queue-la podunga, <i>push pannum podhe</i> visited = true. Poll panni, unvisited neighbours-a push pannunga. Level by level pogum, adhanala unweighted graph-la first time reach aagradhu dhaan shortest distance.</li>
+  <li><b>DFS</b> (recursion / stack): oru path-la deep-a ponga, dead end vandha back track. Components, cycle, topo sort, bridges ellaam DFS mela build aagudhu.</li>
+  <li><b>Disconnected graph:</b> ellaa nodes mela <code>for (i = 0..n-1) if (!visited[i])</code> loop pannunga. Ovvoru new start = oru new component.</li>
+  <li><b>Weighted shortest path:</b> <code>dist[]</code> INF-a fill panni, edge relax pannrom: <code>dist[u] + w &lt; dist[v]</code> na <code>dist[v]</code> update. Dijkstra min-heap-la idha greedy-a pannum.</li>
+  <li><b>Complexity:</b> BFS/DFS O(V + E) time, O(V) space. Dijkstra O((V + E) log V). Bellman-Ford O(V·E). Floyd-Warshall O(V³).</li>
+</ol>
+
+<h3>☕ Java template</h3>
+<p>Idhu base: adjacency list + BFS + DFS + components count. Mathadhu ellaam idha modify panni dhaan varum.</p>
+<pre class="kit-code"><code>List&lt;List&lt;Integer&gt;&gt; buildGraph(int n, int[][] edges, boolean directed) {
+    List&lt;List&lt;Integer&gt;&gt; adj = new ArrayList&lt;&gt;();
+    for (int i = 0; i &lt; n; i++) adj.add(new ArrayList&lt;&gt;());
+    for (int[] e : edges) {
+        adj.get(e[0]).add(e[1]);
+        if (!directed) adj.get(e[1]).add(e[0]); // undirected-na rendu pakkamum
+    }
+    return adj;
+}
+
+List&lt;Integer&gt; bfs(List&lt;List&lt;Integer&gt;&gt; adj, int src) {
+    boolean[] visited = new boolean[adj.size()];
+    List&lt;Integer&gt; order = new ArrayList&lt;&gt;();
+    Deque&lt;Integer&gt; q = new ArrayDeque&lt;&gt;();
+    q.offer(src);
+    visited[src] = true;                 // push pannum podhe visited mark pannu
+    while (!q.isEmpty()) {
+        int u = q.poll();
+        order.add(u);
+        for (int v : adj.get(u)) {
+            if (!visited[v]) { visited[v] = true; q.offer(v); }
+        }
+    }
+    return order;
+}
+
+void dfs(List&lt;List&lt;Integer&gt;&gt; adj, int u, boolean[] visited, List&lt;Integer&gt; order) {
+    visited[u] = true;
+    order.add(u);
+    for (int v : adj.get(u)) if (!visited[v]) dfs(adj, v, visited, order);
+}
+
+int countComponents(int n, int[][] edges) {
+    List&lt;List&lt;Integer&gt;&gt; adj = buildGraph(n, edges, false);
+    boolean[] visited = new boolean[n];
+    int count = 0;
+    for (int i = 0; i &lt; n; i++) {       // disconnected parts-a miss pannaadheenga
+        if (!visited[i]) { count++; dfs(adj, i, visited, new ArrayList&lt;&gt;()); }
+    }
+    return count;
+}</code></pre>
+<p><b>Iterative DFS:</b> recursion depth 10<sup>5</sup> thaandina StackOverflow varum. Appo explicit stack use pannunga.</p>
+<pre class="kit-code"><code>List&lt;Integer&gt; dfsIterative(List&lt;List&lt;Integer&gt;&gt; adj, int src) {
+    boolean[] visited = new boolean[adj.size()];
+    List&lt;Integer&gt; order = new ArrayList&lt;&gt;();
+    Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();
+    stack.push(src);
+    while (!stack.isEmpty()) {
+        int u = stack.pop();
+        if (visited[u]) continue;        // stack-la duplicate irukkalam, skip
+        visited[u] = true;
+        order.add(u);
+        List&lt;Integer&gt; nb = adj.get(u);
+        for (int i = nb.size() - 1; i &gt;= 0; i--) if (!visited[nb.get(i)]) stack.push(nb.get(i));
+    }
+    return order;
+}</code></pre>
+
+<h3>🔀 Variations / patterns</h3>
+
+<p><b>1. Grid flood fill (Number of Islands):</b> ovvoru '1' cell-la DFS start panni, connected land ellaam '0' aakrom (sink). Ethana thadava DFS start aachu = islands count. Grid-ae visited maadhiri use aagudhu, extra array venaam.</p>
+<pre class="kit-code"><code>static final int[][] DIRS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+
+int numIslands(char[][] grid) {
+    if (grid.length == 0) return 0;
+    int rows = grid.length, cols = grid[0].length, count = 0;
+    for (int r = 0; r &lt; rows; r++)
+        for (int c = 0; c &lt; cols; c++)
+            if (grid[r][c] == '1') { count++; sink(grid, r, c); }
+    return count;
+}
+
+void sink(char[][] grid, int r, int c) {
+    if (r &lt; 0 || c &lt; 0 || r &gt;= grid.length || c &gt;= grid[0].length || grid[r][c] != '1') return;
+    grid[r][c] = '0';                    // visited mark
+    for (int[] d : DIRS) sink(grid, r + d[0], c + d[1]);
+}</code></pre>
+
+<p><b>2. Multi-source BFS (Rotting Oranges, 01 Matrix):</b> ella source-um (rotten oranges) <i>first-ae</i> queue-la podrom. Appo ellaam orae neram spread aagum. Ovvoru level = 1 minute. Analogy: oru room-la pala mosquito coil orae neram light pannina maadhiri, pugai ellaa pakkamum orae speed-la pogum.</p>
+<pre class="kit-code"><code>int orangesRotting(int[][] grid) {
+    int rows = grid.length, cols = grid[0].length, fresh = 0, minutes = 0;
+    Deque&lt;int[]&gt; q = new ArrayDeque&lt;&gt;();
+    for (int r = 0; r &lt; rows; r++)
+        for (int c = 0; c &lt; cols; c++) {
+            if (grid[r][c] == 2) q.offer(new int[]{r, c});   // ellaa source-um first-ae
+            else if (grid[r][c] == 1) fresh++;
+        }
+    while (!q.isEmpty() &amp;&amp; fresh &gt; 0) {
+        int size = q.size();
+        for (int i = 0; i &lt; size; i++) {
+            int[] cell = q.poll();
+            for (int[] d : DIRS) {
+                int nr = cell[0] + d[0], nc = cell[1] + d[1];
+                if (nr &lt; 0 || nc &lt; 0 || nr &gt;= rows || nc &gt;= cols || grid[nr][nc] != 1) continue;
+                grid[nr][nc] = 2; fresh--;
+                q.offer(new int[]{nr, nc});
+            }
+        }
+        minutes++;                       // oru level mudinjadhu = 1 minute
+    }
+    return fresh == 0 ? minutes : -1;
+}</code></pre>
+
+<p><b>3. Cycle detection, undirected (DFS + parent):</b> neighbour already visited, aana adhu naan vandha parent illa na, cycle irukku. Union-Find-laum pannalam: <code>union</code> false return pannina rendum already same group, adhanala cycle.</p>
+<pre class="kit-code"><code>boolean dfsCycle(List&lt;List&lt;Integer&gt;&gt; adj, int u, int parent, boolean[] visited) {
+    visited[u] = true;
+    for (int v : adj.get(u)) {
+        if (!visited[v]) { if (dfsCycle(adj, v, u, visited)) return true; }
+        else if (v != parent) return true;   // visited + parent illa = cycle
+    }
+    return false;
+}</code></pre>
+
+<p><b>4. Cycle detection, directed (3 colors):</b> 0 = white (paakala), 1 = gray (ippo recursion stack-la irukku), 2 = black (mudinjiduchu). Gray node-a thirumba touch pannina back edge, cycle. Directed graph-la parent trick work aagadhu, yen na black node-ku poradhu cycle illa.</p>
+<pre class="kit-code"><code>boolean dfsColor(List&lt;List&lt;Integer&gt;&gt; adj, int u, int[] color) {
+    color[u] = 1;                        // gray: stack-la irukku
+    for (int v : adj.get(u)) {
+        if (color[v] == 1) return true;  // back edge = cycle
+        if (color[v] == 0 &amp;&amp; dfsColor(adj, v, color)) return true;
+    }
+    color[u] = 2;                        // black: done
+    return false;
+}</code></pre>
+
+<p><b>5. Topological sort, Kahn's algorithm (BFS):</b> indegree 0 nodes = yaarum depend pannaadha tasks, avanga first. Oru node-a eduthaa, adhoda neighbours indegree-a 1 kuraikkrom; 0 aana queue-la. Final order size &lt; n na cycle irukku (Course Schedule answer false). College semester analogy: prerequisite illadha subjects first semester-la.</p>
+<pre class="kit-code"><code>int[] topoKahn(int n, int[][] edges) {
+    List&lt;List&lt;Integer&gt;&gt; adj = buildGraph(n, edges, true);
+    int[] indeg = new int[n];
+    for (int[] e : edges) indeg[e[1]]++;
+    Deque&lt;Integer&gt; q = new ArrayDeque&lt;&gt;();
+    for (int i = 0; i &lt; n; i++) if (indeg[i] == 0) q.offer(i);
+    int[] order = new int[n];
+    int idx = 0;
+    while (!q.isEmpty()) {
+        int u = q.poll();
+        order[idx++] = u;
+        for (int v : adj.get(u)) if (--indeg[v] == 0) q.offer(v);
+    }
+    return idx == n ? order : new int[0];   // idx &lt; n na cycle irukku
+}</code></pre>
+
+<p><b>6. Topological sort, DFS:</b> node-oda ellaa children-um mudinja <i>apram</i> dhaan stack-la push. Stack top-la irundhu padicha valid order. (Cycle check-ku idhoda 3-color logic serthukonga.)</p>
+<pre class="kit-code"><code>List&lt;Integer&gt; topoDfs(int n, int[][] edges) {
+    List&lt;List&lt;Integer&gt;&gt; adj = buildGraph(n, edges, true);
+    boolean[] visited = new boolean[n];
+    Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();
+    for (int i = 0; i &lt; n; i++) if (!visited[i]) topoHelper(adj, i, visited, stack);
+    return new ArrayList&lt;&gt;(stack);       // top-la irundhu order
+}
+
+void topoHelper(List&lt;List&lt;Integer&gt;&gt; adj, int u, boolean[] visited, Deque&lt;Integer&gt; stack) {
+    visited[u] = true;
+    for (int v : adj.get(u)) if (!visited[v]) topoHelper(adj, v, visited, stack);
+    stack.push(u);                       // children mudinja apram dhaan push
+}</code></pre>
+
+<p><b>7. Bipartite check (2-coloring):</b> BFS-la ovvoru neighbour-kum opposite color (<code>1 - color[u]</code>). Neighbour-ku same color already irundha, two groups-a split panna mudiyaadhu. Odd length cycle irundha bipartite illa.</p>
+<pre class="kit-code"><code>boolean isBipartite(int[][] graph) {
+    int n = graph.length;
+    int[] color = new int[n];
+    Arrays.fill(color, -1);
+    for (int s = 0; s &lt; n; s++) {        // disconnected parts kooda check
+        if (color[s] != -1) continue;
+        Deque&lt;Integer&gt; q = new ArrayDeque&lt;&gt;();
+        q.offer(s); color[s] = 0;
+        while (!q.isEmpty()) {
+            int u = q.poll();
+            for (int v : graph[u]) {
+                if (color[v] == -1) { color[v] = 1 - color[u]; q.offer(v); }
+                else if (color[v] == color[u]) return false;
+            }
+        }
+    }
+    return true;
+}</code></pre>
+
+<p><b>8. Union-Find (Disjoint Set Union):</b> ovvoru group-kum oru leader (root). <code>find</code> leader-a kandupidikkum; <b>path compression</b> vazhila irukkura ellaarayum direct-a leader-ku point panna vaikkum. <b>Union by rank</b> chinna tree-a periya tree keela podum. Rendum serndha almost O(1) (inverse Ackermann α(n)). Analogy: college clubs, "nee yaaru club?" nu kettaa club president per sollunga.</p>
+<pre class="kit-code"><code>static class DSU {
+    int[] parent, rank;
+    int components;
+    DSU(int n) {
+        parent = new int[n]; rank = new int[n]; components = n;
+        for (int i = 0; i &lt; n; i++) parent[i] = i;
+    }
+    int find(int x) {
+        if (parent[x] != x) parent[x] = find(parent[x]);   // path compression
+        return parent[x];
+    }
+    boolean union(int a, int b) {
+        int ra = find(a), rb = find(b);
+        if (ra == rb) return false;      // already same group = cycle edge
+        if (rank[ra] &lt; rank[rb]) { int t = ra; ra = rb; rb = t; }
+        parent[rb] = ra;
+        if (rank[ra] == rank[rb]) rank[ra]++;
+        components--;
+        return true;
+    }
+}
+
+int[] redundantConnection(int[][] edges) {
+    DSU dsu = new DSU(edges.length + 1);
+    for (int[] e : edges) if (!dsu.union(e[0], e[1])) return e;
+    return new int[0];
+}</code></pre>
+
+<p><b>9. Dijkstra (non-negative weights):</b> min-heap-la ippo varaikkum smallest distance node-a eduthu, adhoda edges-a relax pannrom. Heap-la pazhaya (stale) entry vandha skip. Time O((V + E) log V). Negative edge irundha greedy assumption udanjidum, wrong answer.</p>
+<pre class="kit-code"><code>int[] dijkstra(int n, int[][] edges, int src) {   // edges: {u, v, w} directed
+    List&lt;List&lt;int[]&gt;&gt; adj = new ArrayList&lt;&gt;();
+    for (int i = 0; i &lt; n; i++) adj.add(new ArrayList&lt;&gt;());
+    for (int[] e : edges) adj.get(e[0]).add(new int[]{e[1], e[2]});
+    int[] dist = new int[n];
+    Arrays.fill(dist, Integer.MAX_VALUE);
+    dist[src] = 0;
+    PriorityQueue&lt;int[]&gt; pq = new PriorityQueue&lt;&gt;((x, y) -&gt; Integer.compare(x[1], y[1]));
+    pq.offer(new int[]{src, 0});
+    while (!pq.isEmpty()) {
+        int[] top = pq.poll();
+        int u = top[0], d = top[1];
+        if (d &gt; dist[u]) continue;       // pazhaya entry, skip
+        for (int[] nb : adj.get(u)) {
+            int v = nb[0], w = nb[1];
+            if (d + w &lt; dist[v]) { dist[v] = d + w; pq.offer(new int[]{v, dist[v]}); }
+        }
+    }
+    return dist;
+}</code></pre>
+
+<p><b>10. 0-1 BFS (deque):</b> weights 0 or 1 mattum na heap venaam. 0-weight edge na deque front-la, 1-weight na back-la. O(V + E).</p>
+<pre class="kit-code"><code>int[] zeroOneBfs(int n, int[][] edges, int src) {
+    List&lt;List&lt;int[]&gt;&gt; adj = new ArrayList&lt;&gt;();
+    for (int i = 0; i &lt; n; i++) adj.add(new ArrayList&lt;&gt;());
+    for (int[] e : edges) adj.get(e[0]).add(new int[]{e[1], e[2]});
+    int[] dist = new int[n];
+    Arrays.fill(dist, Integer.MAX_VALUE);
+    dist[src] = 0;
+    Deque&lt;Integer&gt; dq = new ArrayDeque&lt;&gt;();
+    dq.offerFirst(src);
+    while (!dq.isEmpty()) {
+        int u = dq.pollFirst();
+        for (int[] nb : adj.get(u)) {
+            int v = nb[0], w = nb[1];
+            if (dist[u] + w &lt; dist[v]) {
+                dist[v] = dist[u] + w;
+                if (w == 0) dq.offerFirst(v); else dq.offerLast(v);   // 0 weight front-ku
+            }
+        }
+    }
+    return dist;
+}</code></pre>
+
+<p><b>11. Bellman-Ford (negative weights + negative cycle):</b> ellaa edges-ayum V-1 thadava relax pannrom (shortest path-la max V-1 edges dhaan). V-th round-laum edhaavadhu kuraindha, negative cycle irukku. "At most K stops" (Cheapest Flights) na K+1 rounds mattum, previous round copy vachu.</p>
+<pre class="kit-code"><code>int[] bellmanFord(int n, int[][] edges, int src) {
+    int INF = Integer.MAX_VALUE;
+    int[] dist = new int[n];
+    Arrays.fill(dist, INF);
+    dist[src] = 0;
+    for (int i = 0; i &lt; n - 1; i++) {
+        for (int[] e : edges) {
+            if (dist[e[0]] != INF &amp;&amp; dist[e[0]] + e[2] &lt; dist[e[1]]) dist[e[1]] = dist[e[0]] + e[2];
+        }
+    }
+    for (int[] e : edges)                // n-th round-la innum kuraindha = negative cycle
+        if (dist[e[0]] != INF &amp;&amp; dist[e[0]] + e[2] &lt; dist[e[1]]) return null;
+    return dist;
+}</code></pre>
+
+<p><b>12. Floyd-Warshall (all pairs):</b> "k-va naduvula vachu i-la irundhu j poga shortcut irukka?" nu ellaa k-kum check. O(V³), adhanala n chinnadha irundha mattum. INF-a 1e9 vachaa addition overflow aagadhu.</p>
+<pre class="kit-code"><code>int[][] floydWarshall(int n, int[][] edges) {
+    int INF = 1_000_000_000;
+    int[][] d = new int[n][n];
+    for (int i = 0; i &lt; n; i++) { Arrays.fill(d[i], INF); d[i][i] = 0; }
+    for (int[] e : edges) d[e[0]][e[1]] = Math.min(d[e[0]][e[1]], e[2]);
+    for (int k = 0; k &lt; n; k++)          // k loop dhaan outer-la irukkanum
+        for (int i = 0; i &lt; n; i++)
+            for (int j = 0; j &lt; n; j++)
+                if (d[i][k] + d[k][j] &lt; d[i][j]) d[i][j] = d[i][k] + d[k][j];
+    return d;
+}</code></pre>
+
+<p><b>13. Minimum Spanning Tree, Kruskal + Prim:</b> ellaa nodes-ayum connect panna minimum total weight, V-1 edges. <b>Kruskal</b>: edges-a weight order-la sort panni, cycle create pannaadha edge-a DSU vachu edukkrom, O(E log E). <b>Prim</b>: oru node-la start panni, min-heap-la cheapest outgoing edge-a edukkrom, O(E log V). Dense graph (Min Cost to Connect All Points) na Prim better.</p>
+<pre class="kit-code"><code>int kruskal(int n, int[][] edges) {
+    int[][] sorted = edges.clone();
+    Arrays.sort(sorted, (x, y) -&gt; Integer.compare(x[2], y[2]));
+    DSU dsu = new DSU(n);
+    int cost = 0, used = 0;
+    for (int[] e : sorted) {
+        if (dsu.union(e[0], e[1])) { cost += e[2]; used++; }   // cycle illana mattum edu
+        if (used == n - 1) break;
+    }
+    return used == n - 1 ? cost : -1;    // -1 = graph disconnected
+}
+
+int prim(int n, int[][] edges) {
+    List&lt;List&lt;int[]&gt;&gt; adj = new ArrayList&lt;&gt;();
+    for (int i = 0; i &lt; n; i++) adj.add(new ArrayList&lt;&gt;());
+    for (int[] e : edges) { adj.get(e[0]).add(new int[]{e[1], e[2]}); adj.get(e[1]).add(new int[]{e[0], e[2]}); }
+    boolean[] inMst = new boolean[n];
+    PriorityQueue&lt;int[]&gt; pq = new PriorityQueue&lt;&gt;((x, y) -&gt; Integer.compare(x[1], y[1]));
+    pq.offer(new int[]{0, 0});
+    int cost = 0, taken = 0;
+    while (!pq.isEmpty() &amp;&amp; taken &lt; n) {
+        int[] top = pq.poll();
+        int u = top[0];
+        if (inMst[u]) continue;
+        inMst[u] = true; cost += top[1]; taken++;
+        for (int[] nb : adj.get(u)) if (!inMst[nb[0]]) pq.offer(new int[]{nb[0], nb[1]});
+    }
+    return taken == n ? cost : -1;
+}</code></pre>
+
+<p><b>14. BFS on states (Word Ladder):</b> ovvoru word oru node, oru letter maathina next word = edge. Graph-a munnaadiyae build panna venaam, BFS podhe neighbours generate pannrom. Set-la irundhu remove pannradhu dhaan visited mark.</p>
+<pre class="kit-code"><code>int ladderLength(String begin, String end, List&lt;String&gt; wordList) {
+    Set&lt;String&gt; dict = new HashSet&lt;&gt;(wordList);
+    if (!dict.contains(end)) return 0;
+    Deque&lt;String&gt; q = new ArrayDeque&lt;&gt;();
+    q.offer(begin);
+    dict.remove(begin);
+    int steps = 1;
+    while (!q.isEmpty()) {
+        int size = q.size();
+        for (int i = 0; i &lt; size; i++) {
+            String word = q.poll();
+            if (word.equals(end)) return steps;
+            char[] ch = word.toCharArray();
+            for (int p = 0; p &lt; ch.length; p++) {
+                char old = ch[p];
+                for (char c = 'a'; c &lt;= 'z'; c++) {
+                    ch[p] = c;
+                    String next = new String(ch);
+                    if (dict.remove(next)) q.offer(next);   // remove = visited mark
+                }
+                ch[p] = old;
+            }
+        }
+        steps++;
+    }
+    return 0;
+}</code></pre>
+
+<p><b>15. Good to know: SCC (Kosaraju) and Bridges (Tarjan):</b> Kosaraju = DFS finish order stack, apram reversed graph-la stack order-la DFS; ovvoru DFS = oru SCC. Bridges = <code>tin[]</code> (discovery time) and <code>low[]</code> (reach aaga mudiyura smallest tin). <code>low[v] &gt; tin[u]</code> na edge u-v remove pannina graph udanjidum (Critical Connections).</p>
+<pre class="kit-code"><code>int timer;
+void bridgeDfs(List&lt;List&lt;Integer&gt;&gt; adj, int u, int parent, int[] tin, int[] low, List&lt;List&lt;Integer&gt;&gt; res) {
+    tin[u] = low[u] = timer++;
+    for (int v : adj.get(u)) {
+        if (v == parent) continue;
+        if (tin[v] == -1) {                  // tin -1 = innum visit pannala
+            bridgeDfs(adj, v, u, tin, low, res);
+            low[u] = Math.min(low[u], low[v]);
+            if (low[v] &gt; tin[u]) res.add(Arrays.asList(u, v));   // v-ku back edge illa = bridge
+        } else low[u] = Math.min(low[u], tin[v]);
+    }
+}</code></pre>
+
+<h3>⚠️ Common mistakes</h3>
+<div class="kit-box warn">
+<ul>
+  <li>BFS-la <b>poll pannum podhu</b> visited mark panna, orae node pala thadava queue-la poidum, duplicates + TLE. <b>Push pannum podhe</b> mark pannunga.</li>
+  <li>Unweighted shortest path-ku DFS use panna wrong answer. DFS first kandupidikkradhu shortest illa; BFS dhaan.</li>
+  <li>Disconnected graph-a marandhuduvaanga: oru node-la mattum BFS/DFS start panna mathha components miss aagum. Ellaa nodes mela loop pannunga.</li>
+  <li>Dijkstra negative weights kooda use panna wrong. Bellman-Ford use pannunga.</li>
+  <li>Undirected graph build pannum podhu reverse edge add panna marakkaadheenga.</li>
+  <li>Directed cycle-ku undirected "parent" trick use panna wrong; 3-color (gray) venum.</li>
+  <li>Grid DFS-la bounds check-a recursion call-ku munnaadi / first line-la pannunga; illana ArrayIndexOutOfBounds.</li>
+  <li><code>Integer.MAX_VALUE + w</code> overflow aagi negative aagum. INF check pannunga or 1e9 use pannunga.</li>
+  <li>Union-Find-la path compression illama pannina worst case O(n) per find aagum.</li>
+</ul>
+</div>
+
+<h3>🎤 Interview-la eppadi explain pannanum</h3>
+<div class="kit-box tip">"Idha naan graph-a model pannren: ovvoru cell / course / city oru node, relation oru edge. Adjacency list build pannren, space O(V + E). Edges-ku weight illa, minimum steps kekkuraanga, adhanala BFS use pannren; source-a queue-la pottu, push pannum podhe visited mark pannren, so ovvoru node oru thadava dhaan process aagum, time O(V + E). Graph disconnected-a irukkalam, adhanala ellaa nodes mela loop pannren. Weights positive-a irundha Dijkstra with min-heap, O((V + E) log V); negative irundha Bellman-Ford. Dependency ordering na Kahn's topo sort, order size n-a vida kammi na cycle irukku nu return pannren."</div>
+
+<h3>📝 Quick revision</h3>
+<ul>
+  <li>Adjacency list default; BFS/DFS O(V + E), visited array kandippa.</li>
+  <li>Unweighted shortest = BFS; 0/1 weights = 0-1 BFS deque; positive weights = Dijkstra; negative = Bellman-Ford; all pairs = Floyd-Warshall O(V³).</li>
+  <li>Grid = graph, 4 directions array <code>DIRS</code>; multi-source BFS-la ellaa sources first-ae queue-la.</li>
+  <li>Undirected cycle = DFS + parent or DSU; directed cycle = 3 colors or Kahn order size &lt; n.</li>
+  <li>Topo sort: Kahn (indegree 0 queue) or DFS post-order stack.</li>
+  <li>Bipartite = 2-coloring BFS, odd cycle irundha false.</li>
+  <li>DSU = path compression + union by rank, almost O(1); redundant edge, groups, Kruskal.</li>
+  <li>MST: Kruskal (sort + DSU) sparse-ku, Prim (heap) dense-ku; V-1 edges.</li>
+</ul>

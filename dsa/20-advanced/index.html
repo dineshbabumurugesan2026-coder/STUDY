@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Advanced DS & Design · DSA Tanglish</title>
+  <meta name="description" content="Segment tree, Fenwick, LRU cache, design questions: senior level interview-ku" />
+  <link rel="stylesheet" href="../_kit/dsa-kit.css" />
+  <script src="../_kit/topics.js"></script>
+  <script src="../_kit/dsa-kit.js"></script>
+</head>
+<body data-topic="20-advanced">
+  <main class="kit-wrap">
+    <section class="kit-hero">
+      <h1>🚀 20 · Advanced DS & Design</h1>
+      <p>Segment tree, Fenwick, LRU cache, design questions: senior level interview-ku</p>
+      <nav class="kit-toc" aria-label="On this page">
+        <a href="#script">📖 Script</a>
+        <a href="#visual">🎬 Visual</a>
+        <a href="#complexity">⏱ Complexity</a>
+        <a href="#problems">🧩 Problems</a>
+        <a href="#interview">🎤 Interview</a>
+        <a href="#gfg">🟢 GFG practice</a>
+        <a href="#topics">🗺 Other topics</a>
+      </nav>
+    </section>
+
+    <section id="script" class="kit-section">
+      <h2><span class="num">1</span>Tanglish script: concept-a purinjukalam</h2>
+      <div class="kit-body">
+<h3>🎯 Idhu enna?</h3>
+<p><b>Advanced data structures</b> na normal array / HashMap pathaadha idathula use pannra special structures: <b>Segment tree</b>, <b>Fenwick tree (BIT)</b>, <b>Union-Find (DSU)</b>, <b>TreeMap (ordered set)</b>, <b>Sparse table</b>. Idhu kooda <b>design questions</b> varum: LRU / LFU cache, Hit counter, Rate limiter, Snapshot array, Iterator design. Ellaathukkum common idea onnu dhaan: <b>query-um update-um rendum fast-a (O(log n) or O(1)) nadakkanum</b>.</p>
+<p>Normal prefix sum array-la range sum O(1) dhaan, aana oru value update panna full prefix-a thirumba build pannanum, O(n). Segment tree / BIT rendaiyum O(log n)-la pannudhu. Adhu dhaan inga game.</p>
+<div class="kit-box">🧠 Real life: School-la ovvoru class-ku oru class leader, ovvoru block-ku oru block leader, school-ku oru principal. "Block A-la total students evlo?" nu kettaa ovvoru student-aiyum count panna maatom, block leader kitta kepom (segment tree node). Oru student join panna, avan class leader, block leader, principal mattum count update pannuvaanga, log n leaders mattum! LRU cache na un phone-la "recent apps" list maadhiri: romba naal use pannaadha app dhaan first close aagum.</div>
+
+<h3>🤔 Eppo use pannanum?</h3>
+<ul>
+  <li><b>"Range sum / min / max" + "update"</b> rendum mix-a varudhu, n and q 10<sup>5</sup> varaikkum: Segment tree or Fenwick tree.</li>
+  <li><b>"Add v to all elements in [l, r]"</b> maadhiri range update: Segment tree + <b>lazy propagation</b>.</li>
+  <li>Array <b>static</b> (update illa), range min/max query romba: <b>Sparse table</b>, O(1) per query.</li>
+  <li><b>"Are a and b connected?", "number of groups", "redundant edge"</b>: Union-Find.</li>
+  <li><b>"Next bigger / previous smaller key", "interval overlap", "booking"</b>: TreeMap <code>floorKey</code> / <code>ceilingKey</code>.</li>
+  <li><b>"Design a class with get/put in O(1)"</b>: HashMap + doubly linked list (LRU), freq buckets (LFU).</li>
+  <li><b>"Last 5 minutes hits", "allow N requests per second"</b>: circular buckets / queue (Hit counter, Rate limiter).</li>
+  <li><b>"Sliding window max/min"</b>: monotonic deque.</li>
+</ul>
+
+<h3>🧠 Core idea step by step</h3>
+<p>Template-a <b>Segment tree</b> (range sum + point update) eduthukalaam, matha ellaam idha base panni puriyum.</p>
+<ol>
+  <li>Array size n. Tree array size <code>4 * n</code> allocate pannrom (2n podhaadhu, n power of 2 illana overflow aagum).</li>
+  <li>Node 1 = root, full range <code>[0, n-1]</code>. Node i-oda left child <code>2*i</code>, right child <code>2*i+1</code>.</li>
+  <li><b>Build:</b> leaf (<code>lo == hi</code>) na <code>tree[node] = arr[lo]</code>. Illana rendu paadhi build panni <code>tree[node] = left + right</code>. Total O(n).</li>
+  <li><b>Query [l, r]:</b> moonu case. <i>No overlap</i> (<code>r &lt; lo || hi &lt; l</code>) na 0 return. <i>Full overlap</i> (<code>l &lt;= lo &amp;&amp; hi &lt;= r</code>) na <code>tree[node]</code> appadiye return. <i>Partial</i> na rendu child-kum poi add pannrom. O(log n).</li>
+  <li><b>Update idx:</b> leaf varaikkum keezha poi value maathrom, thirumba mela varum podhu ovvoru parent-um <code>left + right</code>-a recompute pannudhu. Path length log n, adhanala O(log n).</li>
+  <li>Example: <code>[1, 3, 5]</code>, root = 9. <code>update(1, 2)</code> pannaa leaf 3 → 2, parent [0,1] 4 → 3, root 9 → 8. Query(0,2) ippo 8.</li>
+</ol>
+
+<h3>☕ Java template</h3>
+<pre class="kit-code"><code>class SegmentTree {
+    int n;
+    int[] tree;
+
+    SegmentTree(int[] arr) {
+        n = arr.length;
+        tree = new int[4 * Math.max(1, n)];      // 4 * n size safe
+        if (n &gt; 0) build(arr, 1, 0, n - 1);
+    }
+
+    void build(int[] arr, int node, int lo, int hi) {
+        if (lo == hi) { tree[node] = arr[lo]; return; }
+        int mid = lo + (hi - lo) / 2;
+        build(arr, 2 * node, lo, mid);
+        build(arr, 2 * node + 1, mid + 1, hi);
+        tree[node] = tree[2 * node] + tree[2 * node + 1];
+    }
+
+    void update(int idx, int val) { update(1, 0, n - 1, idx, val); }
+
+    void update(int node, int lo, int hi, int idx, int val) {
+        if (lo == hi) { tree[node] = val; return; }
+        int mid = lo + (hi - lo) / 2;
+        if (idx &lt;= mid) update(2 * node, lo, mid, idx, val);
+        else update(2 * node + 1, mid + 1, hi, idx, val);
+        tree[node] = tree[2 * node] + tree[2 * node + 1];   // mela varum podhu recompute
+    }
+
+    int query(int l, int r) { return query(1, 0, n - 1, l, r); }
+
+    int query(int node, int lo, int hi, int l, int r) {
+        if (r &lt; lo || hi &lt; l) return 0;            // no overlap
+        if (l &lt;= lo &amp;&amp; hi &lt;= r) return tree[node]; // full overlap
+        int mid = lo + (hi - lo) / 2;              // partial overlap
+        return query(2 * node, lo, mid, l, r) + query(2 * node + 1, mid + 1, hi, l, r);
+    }
+}</code></pre>
+<p>Sum-ku badhila min venumna <code>+</code>-a <code>Math.min</code> aakkunga, no-overlap return-a <code>Integer.MAX_VALUE</code> aakkunga. Idhu dhaan <b>Range Sum Query - Mutable</b> (LeetCode 307) answer.</p>
+
+<h3>🔀 Variations / patterns</h3>
+
+<p><b>1. Lazy propagation (range update):</b> "[l, r] ellaathukkum +v" nu vandha ovvoru leaf-aiyum update panna O(n). Adhanala full overlap node-la mattum value update panni, "pending +v" nu <code>lazy[node]</code>-la note pannrom. Child-ku poga vendiya podhu mattum <code>push</code> panni kudukkrom. Range update-um query-um O(log n).</p>
+<pre class="kit-code"><code>long[] tree, lazy;   // size 4 * n
+
+void apply(int node, int lo, int hi, long v) {
+    tree[node] += v * (hi - lo + 1);   // range-la ellaa element-kum +v
+    lazy[node] += v;                   // children-ku apram kudukkanum
+}
+
+void push(int node, int lo, int hi) {
+    if (lazy[node] != 0) {
+        int mid = lo + (hi - lo) / 2;
+        apply(2 * node, lo, mid, lazy[node]);
+        apply(2 * node + 1, mid + 1, hi, lazy[node]);
+        lazy[node] = 0;
+    }
+}
+
+void rangeAdd(int node, int lo, int hi, int l, int r, long v) {
+    if (r &lt; lo || hi &lt; l) return;
+    if (l &lt;= lo &amp;&amp; hi &lt;= r) { apply(node, lo, hi, v); return; }
+    push(node, lo, hi);                // keezha pogum munnaadi pending-a kudu
+    int mid = lo + (hi - lo) / 2;
+    rangeAdd(2 * node, lo, mid, l, r, v);
+    rangeAdd(2 * node + 1, mid + 1, hi, l, r, v);
+    tree[node] = tree[2 * node] + tree[2 * node + 1];
+}
+// query-layum partial overlap-la push(node, lo, hi) call pannanum</code></pre>
+
+<p><b>2. Fenwick tree (Binary Indexed Tree):</b> Segment tree-oda chinna thambi. Prefix sum + point update mattum venumna idhu podhum, code 10 lines. <code>i &amp; (-i)</code> = i-oda lowest set bit. Add pannum podhu mela pogrom (<code>i += i &amp; -i</code>), prefix edukkum podhu keezha varom (<code>i -= i &amp; -i</code>). <b>1-indexed</b>, adhanala caller-oda 0-based index-a <code>i++</code> panni start pannrom.</p>
+<pre class="kit-code"><code>class Fenwick {
+    int[] bit;
+    Fenwick(int n) { bit = new int[n + 1]; }
+
+    void add(int i, int delta) {               // i 0-based
+        for (i++; i &lt; bit.length; i += i &amp; (-i)) bit[i] += delta;
+    }
+
+    int prefix(int i) {                        // sum of [0..i]
+        int s = 0;
+        for (i++; i &gt; 0; i -= i &amp; (-i)) s += bit[i];
+        return s;
+    }
+
+    int rangeSum(int l, int r) { return prefix(r) - (l == 0 ? 0 : prefix(l - 1)); }
+}</code></pre>
+<p>Range Sum Query Mutable-la <code>update(i, val)</code> vandha <code>add(i, val - arr[i])</code> pannanum (delta!), apram <code>arr[i] = val</code>. <b>Count of Range Sum</b> (LeetCode 327)-la prefix sums-a sort panni coordinate compress panni, BIT-la "ithuvarai paatha prefix-la evlo [p - upper, p - lower] range-la irukku" nu count pannrom, O(n log n).</p>
+
+<p><b>3. Union-Find with rank + path compression:</b> ovvoru node-kum oru parent. <code>find</code> root varaikkum poi, varum vazhiyila ellaa node-aiyum direct-a root-ku point panna vaikkrom (path compression). <code>union</code>-la chinna rank tree-a periya tree keezha podrom. Rendum serndhaa almost O(1) (inverse Ackermann).</p>
+<pre class="kit-code"><code>int[] parent, rank;
+
+int find(int x) {
+    if (parent[x] != x) parent[x] = find(parent[x]);  // path compression
+    return parent[x];
+}
+
+boolean union(int a, int b) {
+    int ra = find(a), rb = find(b);
+    if (ra == rb) return false;                       // already same group = cycle
+    if (rank[ra] &lt; rank[rb]) { int t = ra; ra = rb; rb = t; }
+    parent[rb] = ra;
+    if (rank[ra] == rank[rb]) rank[ra]++;
+    return true;
+}</code></pre>
+
+<p><b>4. TreeMap tricks (ordered set):</b> <code>floorKey(x)</code> = x-ku samam or chinna periya key, <code>ceilingKey(x)</code> = x-ku samam or periya chinna key, <code>lastKey()</code> = max. Ellaam O(log n). <b>My Calendar I</b>: munnadi irukkura booking ennoda start-ku mela mudiyudha, illa adutha booking ennoda end-ku munnadi start aagudha nu check pannrom.</p>
+<pre class="kit-code"><code>TreeMap&lt;Integer, Integer&gt; cal = new TreeMap&lt;&gt;();   // start -&gt; end
+
+boolean book(int start, int end) {
+    Integer prev = cal.floorKey(start);
+    Integer next = cal.ceilingKey(start);
+    if (prev != null &amp;&amp; cal.get(prev) &gt; start) return false;   // left overlap
+    if (next != null &amp;&amp; next &lt; end) return false;              // right overlap
+    cal.put(start, end);
+    return true;
+}</code></pre>
+<p><b>Snapshot Array</b>-la ovvoru index-kum <code>TreeMap&lt;snapId, value&gt;</code> vachu, <code>get(index, snap)</code>-ku <code>floorEntry(snap)</code> use pannrom. <b>Skyline</b>-la building start/end events-a sort panni, active heights-a <code>TreeMap&lt;height, count&gt;</code>-la vachu <code>lastKey()</code> maarum podhu key point add pannrom.</p>
+
+<p><b>5. LRU Cache:</b> <code>get</code> / <code>put</code> rendum O(1) venum. HashMap key → node direct-a kudukkum; doubly linked list order-a vachukkum (head pakkam = recent, tail pakkam = least recent). Use panna node-a remove panni front-la podrom. Full aana <code>tail.prev</code>-a evict pannrom. Dummy head/tail vachaa null checks thevaiyilla.</p>
+<pre class="kit-code"><code>int get(int key) {
+    DNode node = map.get(key);
+    if (node == null) return -1;
+    remove(node); addFront(node);       // recently used aachu
+    return node.val;
+}
+
+void put(int key, int value) {
+    if (capacity == 0) return;
+    DNode node = map.get(key);
+    if (node != null) { node.val = value; remove(node); addFront(node); return; }
+    if (map.size() == capacity) {       // full: tail.prev dhaan LRU
+        DNode lru = tail.prev;
+        remove(lru); map.remove(lru.key);
+    }
+    node = new DNode(key, value);
+    map.put(key, node); addFront(node);
+}</code></pre>
+
+<p><b>6. LFU Cache:</b> least <i>frequently</i> used-a evict pannanum, tie aana adhula least recent. Moonu map: <code>vals</code> (key → value), <code>freq</code> (key → count), <code>buckets</code> (count → <code>LinkedHashSet</code> of keys, insertion order = recency). Kooda <code>minFreq</code> track pannrom. Pudhu key vandha <code>minFreq = 1</code> aagum.</p>
+<pre class="kit-code"><code>void touch(int key) {                        // freq f -&gt; f + 1
+    int f = freq.get(key);
+    buckets.get(f).remove(key);
+    if (f == minFreq &amp;&amp; buckets.get(f).isEmpty()) minFreq++;
+    freq.put(key, f + 1);
+    buckets.computeIfAbsent(f + 1, x -&gt; new LinkedHashSet&lt;&gt;()).add(key);
+}
+// evict: int evict = buckets.get(minFreq).iterator().next();  // min freq-la oldest</code></pre>
+
+<p><b>7. Design Hit Counter / Rate limiter:</b> Hit counter-la last 300 seconds hits venum. 300 size circular buckets: <code>timestamp % 300</code> slot-la pazhaiya time irundha reset. Memory O(300) fixed, evlo hits vandhaalum. Rate limiter (sliding window log)-la request times-a <code>ArrayDeque</code>-la vachu, window-ku veliya irukkura old times-a front-la irundhu remove pannrom.</p>
+<pre class="kit-code"><code>int[] times = new int[300], hits = new int[300];
+
+void hit(int timestamp) {
+    int i = timestamp % 300;
+    if (times[i] != timestamp) { times[i] = timestamp; hits[i] = 1; }  // pazhaiya slot reset
+    else hits[i]++;
+}
+
+int getHits(int timestamp) {
+    int total = 0;
+    for (int i = 0; i &lt; 300; i++)
+        if (timestamp - times[i] &lt; 300) total += hits[i];
+    return total;
+}
+
+// Rate limiter: limit requests per windowMs
+boolean allow(int now) {
+    while (!log.isEmpty() &amp;&amp; now - log.peekFirst() &gt;= windowMs) log.pollFirst();
+    if (log.size() &lt; limit) { log.addLast(now); return true; }
+    return false;
+}</code></pre>
+
+<p><b>8. Iterator design (Peeking iterator):</b> "Design an iterator" questions-la trick: <b>oru element munnaadiye fetch panni vachukonga</b>. <code>peek()</code> adha return pannum, <code>next()</code> adha return panni adutha element-a pre-fetch pannum.</p>
+<pre class="kit-code"><code>class PeekingIterator implements Iterator&lt;Integer&gt; {
+    Iterator&lt;Integer&gt; it;
+    Integer nextVal;
+
+    PeekingIterator(Iterator&lt;Integer&gt; it) {
+        this.it = it;
+        nextVal = it.hasNext() ? it.next() : null;
+    }
+    Integer peek() { return nextVal; }
+    public boolean hasNext() { return nextVal != null; }
+    public Integer next() {
+        Integer ans = nextVal;
+        nextVal = it.hasNext() ? it.next() : null;
+        return ans;
+    }
+}</code></pre>
+
+<p><b>9. Sparse table (RMQ) and monotonic deque (briefly):</b> Sparse table-la <code>st[k][i]</code> = <code>[i, i + 2^k - 1]</code> range-oda min. Build O(n log n), query O(1) because rendu overlapping power-of-2 ranges min edutha podhum (min-ku overlap problem illa, sum-ku work aagadhu). Update support illa. Sliding window max-ku monotonic deque: deque-la indexes decreasing values order-la, window veliya pona front pop, chinna values back pop.</p>
+<pre class="kit-code"><code>int minQuery(int l, int r) {
+    int k = log[r - l + 1];
+    return Math.min(st[k][l], st[k][r - (1 &lt;&lt; k) + 1]);
+}
+
+int[] maxSlidingWindow(int[] arr, int k) {
+    int n = arr.length;
+    if (n == 0 || k == 0) return new int[0];
+    int[] ans = new int[n - k + 1];
+    Deque&lt;Integer&gt; dq = new ArrayDeque&lt;&gt;();     // index store, values decreasing
+    for (int right = 0; right &lt; n; right++) {
+        while (!dq.isEmpty() &amp;&amp; dq.peekFirst() &lt;= right - k) dq.pollFirst();
+        while (!dq.isEmpty() &amp;&amp; arr[dq.peekLast()] &lt;= arr[right]) dq.pollLast();
+        dq.addLast(right);
+        if (right &gt;= k - 1) ans[right - k + 1] = arr[dq.peekFirst()];
+    }
+    return ans;
+}</code></pre>
+
+<h3>⚠️ Common mistakes</h3>
+<div class="kit-box warn">
+<ul>
+  <li>Segment tree array <code>2 * n</code> mattum allocate panna <code>ArrayIndexOutOfBounds</code> varum. Eppavum <code>4 * n</code>.</li>
+  <li>Fenwick tree <b>1-indexed</b>. Index 0-la loop start panna <code>0 &amp; -0 = 0</code>, infinite loop! <code>i++</code> marakkaadheenga.</li>
+  <li>BIT point update-la pudhu value-a add pannadheenga, <b>delta</b> (<code>val - old</code>) dhaan add pannanum.</li>
+  <li>Lazy propagation-la query-layum <code>push</code> call pannanum, illana pending updates miss aagum.</li>
+  <li>Union-Find-la <code>parent[a] = b</code> nu direct-a podaadheenga, <code>find(a)</code> and <code>find(b)</code> roots-a dhaan link pannanum.</li>
+  <li>LRU-la existing key-ku <code>put</code> vandha value update + front-ku move pannanum, size check panni evict panna koodaadhu. Evict pannum podhu map-la irundhum remove pannunga.</li>
+  <li>LFU-la tie-break: same freq-la least recent dhaan poganum, adhanala <code>LinkedHashSet</code>. Capacity 0 edge case handle pannunga.</li>
+  <li>Range sums-la overflow: periya values-ku <code>long</code> use pannunga (Count of Range Sum-la prefix sums long).</li>
+</ul>
+</div>
+
+<h3>🎤 Interview-la eppadi explain pannanum</h3>
+<div class="kit-box tip">"Brute force-la range sum ovvoru query-kum O(n), illa prefix sum vechaa update O(n). Q queries-ku O(n·q), 10<sup>5</sup> x 10<sup>5</sup> TLE aagum. Adhanala segment tree use pannren: ovvoru node oru range-oda sum store pannudhu, tree array size 4n. Query-la no overlap na 0, full overlap na node value, partial na rendu child. Update-la leaf-la irundhu root varaikkum recompute. Rendum O(log n), build O(n), space O(n). Range update venumna lazy propagation add pannuven; prefix sum mattum podhum na simpler-a Fenwick tree. Design question-na, LRU-ku HashMap plus doubly linked list, get-um put-um O(1)."</div>
+
+<h3>📝 Quick revision</h3>
+<ul>
+  <li>Range query + point update → Segment tree (size 4n) or Fenwick (1-indexed), O(log n).</li>
+  <li>Range update → lazy propagation; push before going to children, query-layum.</li>
+  <li>Static array, range min/max → Sparse table: O(n log n) build, O(1) query.</li>
+  <li>Connectivity / groups → DSU with rank + path compression, almost O(1).</li>
+  <li>Floor / ceiling / intervals → TreeMap, O(log n) (My Calendar, Snapshot Array, Skyline).</li>
+  <li>LRU = HashMap + doubly linked list; LFU = vals + freq + freq buckets (LinkedHashSet) + minFreq.</li>
+  <li>Hit counter = 300 circular buckets; Rate limiter = deque of timestamps; Iterator = pre-fetch next.</li>
+  <li>Sliding window max = monotonic deque, O(n).</li>
+</ul>
+      </div>
+    </section>
+
+    <section id="visual" class="kit-section">
+      <h2><span class="num">2</span>Visual: 3 scenario-la step by step paarunga</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="complexity" class="kit-section">
+      <h2><span class="num">3</span>Time &amp; space complexity: live-aa flow paarunga</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="problems" class="kit-section">
+      <h2><span class="num">4</span>Important problems: question + Tanglish answer + Java</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="interview" class="kit-section">
+      <h2><span class="num">5</span>Interview questions &amp; answers</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="gfg" class="kit-section">
+      <h2><span class="num">6</span>GeeksforGeeks practice: question + answer</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="topics" class="kit-section">
+      <h2><span class="num">7</span>Other DSA topics</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <p class="kit-foot">Generated by the /dsaagent DSA pipeline · Java + Tanglish · <a href="https://github.com/dineshbabumurugesan2026-coder/STUDY/blob/main/dsa/20-advanced/README.md">Topic plan (README)</a></p>
+  </main>
+
+  <script src="content/visual.js"></script>
+  <script src="content/complexity.js"></script>
+  <script src="content/problems.js"></script>
+  <script src="content/interview.js"></script>
+</body>
+</html>

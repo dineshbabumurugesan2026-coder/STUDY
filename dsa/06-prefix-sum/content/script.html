@@ -1,0 +1,188 @@
+<h3>🎯 Idhu enna?</h3>
+<p><b>Prefix sum</b> na, array-la ovvoru index varaikkum irukkura <b>running total</b>-a munnadiye calculate panni oru extra array-la vachukradhu. <code>pre[i]</code> = first <code>i</code> elements-oda sum. Idha oru thadava O(n)-la build pannitta, apram endha range <code>l..r</code>-oda sum-um <b>O(1)</b>-la kidaikkum: <code>sum(l..r) = pre[r + 1] - pre[l]</code>.</p>
+<p>Brute force-la ovvoru query-kum l-la irundhu r varaikkum loop podanum, adhu O(n) per query. q queries irundha O(n·q). Prefix sum use panna build O(n) + ovvoru query O(1), total O(n + q). Idhu dhaan main gain.</p>
+<div class="kit-box">🧠 Real life: Bike odometer maadhiri yosinga. Odometer start-la irundhu total km kaatum. Monday kaalaila 1200 km, Friday saayankaalam 1450 km na, indha week oottinadhu 1450 - 1200 = 250 km. Ovvoru naal km-a thirumba koottanum nu avasiyam illa, rendu reading-a subtract pannaa podhum. Prefix array dhaan andha odometer!</div>
+
+<h3>🤔 Eppo use pannanum?</h3>
+<ul>
+  <li>"<b>Range sum</b> query", "sum of elements between index l and r", adhuvum <b>nerya queries</b> varum nu sonna, prefix sum dhaan.</li>
+  <li>"<b>Count subarrays</b> with sum = k", "divisible by k", "sum multiple of k" maadhiri question-la array-la <b>negative numbers</b> irundha, sliding window work aagadhu. Appo prefix sum + HashMap.</li>
+  <li>Matrix-la "sum of sub-rectangle" kettaa, <b>2D prefix sum</b>.</li>
+  <li>"Add value v to all elements from l to r", nerya updates, kadaisila final array kettaa, <b>difference array</b>.</li>
+  <li>"Left side-la max / right side-la max", "product except self", "left sum == right sum" maadhiri, <b>prefix &amp; suffix arrays</b>.</li>
+  <li>XOR of a range, "subarray XOR = k" vandha, <b>prefix XOR</b>.</li>
+  <li>Constraints: n, q rendum 10<sup>5</sup> varaikkum na O(n·q) TLE aagum, O(n + q) expected.</li>
+</ul>
+
+<h3>🧠 Core idea step by step</h3>
+<ol>
+  <li><code>long[] pre = new long[n + 1]</code> create pannrom. Size <b>n + 1</b> yen na, <code>pre[0] = 0</code> nu "empty prefix" vachukalaam, adhanala l = 0 case-kum special if venaam.</li>
+  <li><code>i = 0</code> to <code>n - 1</code> loop: <code>pre[i + 1] = pre[i] + arr[i]</code>. Example: arr = [3, 1, 4, 2] na pre = [0, 3, 4, 8, 10]. pre[2] 4-la irundhu pre[3] 4 + 4 = 8 aagudhu.</li>
+  <li>Query <code>(l, r)</code> vandha, <code>pre[r + 1] - pre[l]</code>. Yen? pre[r + 1] = index 0..r sum, pre[l] = index 0..l-1 sum. Subtract panna l..r mattum meedhi. Example: sum(1..2) = pre[3] - pre[1] = 8 - 3 = 5 (1 + 4).</li>
+  <li><b>Count-type</b> question-ku: running <code>sum</code> maintain pannrom. Subarray (j+1..i) sum k aaganum na <code>sum_i - sum_j = k</code>, adhaavadhu <code>sum_j = sum_i - k</code>. Andha old prefix evvalavu thadava vandhuchu nu HashMap-la count vachukrom.</li>
+  <li>HashMap-la start-laye <code>{0: 1}</code> podanum. Idhu empty prefix, index 0-la irundhe start aagura subarray-a count panna idhu venum.</li>
+  <li>Ellaa query-um O(1), build O(n), space O(n) (prefix array or HashMap).</li>
+</ol>
+
+<h3>☕ Java template</h3>
+<pre class="kit-code"><code>long[] buildPrefix(int[] arr) {
+    int n = arr.length;
+    long[] pre = new long[n + 1];          // pre[0] = 0, empty prefix
+    for (int i = 0; i &lt; n; i++) {
+        pre[i + 1] = pre[i] + arr[i];      // munnadi sum + current element
+    }
+    return pre;
+}
+
+long rangeSum(long[] pre, int l, int r) {
+    return pre[r + 1] - pre[l];            // l..r inclusive
+}</code></pre>
+<p><code>long</code> yen? Rendu <code>Integer.MAX_VALUE</code> add panna int overflow aagidum. Range sum periya-va varum nu therinja <code>long</code> safe.</p>
+
+<h3>🔀 Variations / patterns</h3>
+<p><b>1. 1D running total: Find Pivot Index.</b> Left sum == right sum aagura index venum. Total sum theriyum, left sum-a running-a vachukitta, right = total - left - arr[i]. Extra array kooda venaam, O(1) space.</p>
+<pre class="kit-code"><code>int pivotIndex(int[] arr) {
+    long total = 0;
+    for (int x : arr) total += x;
+    long left = 0;
+    for (int i = 0; i &lt; arr.length; i++) {
+        if (left == total - left - arr[i]) return i;   // left == right
+        left += arr[i];                                // apram dhaan current-a add pannu
+    }
+    return -1;
+}</code></pre>
+
+<p><b>2. 2D prefix sum (matrix region sum).</b> <code>pre[r+1][c+1]</code> = (0,0) to (r,c) rectangle sum. Build pannum podhu mel + idadhu add panni, rendu thadava count aana diagonal-a oru thadava minus pannrom (inclusion-exclusion). Query-la periya rectangle-la irundhu mel strip, idadhu strip remove panni, rendu thadava remove aana corner-a thirumba add pannrom.</p>
+<pre class="kit-code"><code>int[][] build2D(int[][] mat) {
+    int rows = mat.length, cols = rows == 0 ? 0 : mat[0].length;
+    int[][] pre = new int[rows + 1][cols + 1];
+    for (int r = 0; r &lt; rows; r++)
+        for (int c = 0; c &lt; cols; c++)
+            pre[r + 1][c + 1] = mat[r][c] + pre[r][c + 1] + pre[r + 1][c] - pre[r][c];
+    return pre;
+}
+
+int regionSum(int[][] pre, int r1, int c1, int r2, int c2) {
+    return pre[r2 + 1][c2 + 1] - pre[r1][c2 + 1] - pre[r2 + 1][c1] + pre[r1][c1];
+}</code></pre>
+
+<p><b>3. Prefix sum + HashMap: count subarrays with sum k.</b> Negative irundha window-a shrink panna sum kurayum nu guarantee illa, adhanala sliding window fail. Inga ovvoru index-layum "<code>sum - k</code> munnadi evvalavu thadava vandhuchu?" nu HashMap-la paakrom.</p>
+<pre class="kit-code"><code>int subarraySum(int[] arr, int k) {
+    Map&lt;Integer, Integer&gt; freq = new HashMap&lt;&gt;();
+    freq.put(0, 1);                        // empty prefix, idha marakkadheenga
+    int sum = 0, count = 0;
+    for (int x : arr) {
+        sum += x;
+        count += freq.getOrDefault(sum - k, 0);   // munnadi sum - k irundha ellaam answer
+        freq.put(sum, freq.getOrDefault(sum, 0) + 1);
+    }
+    return count;
+}</code></pre>
+<p>Dry run: [1, 1, 1], k = 2. sum 1 aagum podhu (1 - 2 = -1) illa, count 0. sum 2: (0) map-la 1 thadava, count 0 → 1. sum 3: (1) map-la 1 thadava, count 1 → 2. Answer 2.</p>
+
+<p><b>4. Divisible by k (remainder map).</b> Rendu prefix sums-oda <b>remainder same</b>-a irundha, naduvula irukkura subarray sum k-oda multiple. Java-la <code>-1 % 5 = -1</code>, adhanala <code>((sum % k) + k) % k</code> nu normalise pannanum.</p>
+<pre class="kit-code"><code>int subarraysDivByK(int[] arr, int k) {
+    Map&lt;Integer, Integer&gt; freq = new HashMap&lt;&gt;();
+    freq.put(0, 1);
+    int sum = 0, count = 0;
+    for (int x : arr) {
+        sum += x;
+        int rem = ((sum % k) + k) % k;     // negative remainder fix
+        count += freq.getOrDefault(rem, 0);
+        freq.put(rem, freq.getOrDefault(rem, 0) + 1);
+    }
+    return count;
+}</code></pre>
+<p><b>Continuous Subarray Sum</b> (length ≥ 2, sum multiple of k): count-ku badhila remainder-oda <b>first index</b>-a store pannrom, <code>{0: -1}</code> start. Same remainder thirumba vandhu <code>i - firstIdx ≥ 2</code> na true.</p>
+<pre class="kit-code"><code>boolean checkSubarraySum(int[] arr, int k) {
+    Map&lt;Integer, Integer&gt; firstIdx = new HashMap&lt;&gt;();
+    firstIdx.put(0, -1);
+    int sum = 0;
+    for (int i = 0; i &lt; arr.length; i++) {
+        sum += arr[i];
+        int rem = ((sum % k) + k) % k;
+        if (firstIdx.containsKey(rem)) {
+            if (i - firstIdx.get(rem) &gt;= 2) return true;
+        } else {
+            firstIdx.put(rem, i);          // first index mattum save, update pannaadheenga
+        }
+    }
+    return false;
+}</code></pre>
+
+<p><b>5. Prefix XOR.</b> XOR-um sum maadhiri dhaan, aana subtract-ku badhila thirumba XOR pannrom, yen na <code>a ^ a = 0</code>. <code>xor(l..r) = px[r + 1] ^ px[l]</code>.</p>
+<pre class="kit-code"><code>int[] buildXor(int[] arr) {
+    int[] px = new int[arr.length + 1];
+    for (int i = 0; i &lt; arr.length; i++) px[i + 1] = px[i] ^ arr[i];
+    return px;
+}
+int rangeXor(int[] px, int l, int r) { return px[r + 1] ^ px[l]; }</code></pre>
+
+<p><b>6. Difference array (range update O(1)).</b> Prefix sum-oda reverse. "l to r ellaathukum v add pannu" nu ovvoru update-kum loop podaama, <code>diff[l] += v</code>, <code>diff[r + 1] -= v</code> mattum. Kadaisila diff-oda prefix sum edutha final array varum. Bus-la ticket maadhiri: ovvoru stop-la yaar yerraanga, yaar irangraanga nu mattum ezhudhinaa, running count dhaan bus-la evvalavu peru nu sollum. Corporate Flight Bookings idhe dhaan (1-indexed, adhanala <code>first - 1</code>).</p>
+<pre class="kit-code"><code>int[] corpFlightBookings(int[][] bookings, int n) {
+    int[] diff = new int[n + 1];
+    for (int[] b : bookings) {
+        diff[b[0] - 1] += b[2];            // start-la add
+        diff[b[1]] -= b[2];                // end + 1-la cancel
+    }
+    int[] ans = new int[n];
+    int run = 0;
+    for (int i = 0; i &lt; n; i++) { run += diff[i]; ans[i] = run; }
+    return ans;
+}</code></pre>
+
+<p><b>7. Prefix &amp; suffix arrays (left max / right max).</b> Sum mattum illa, max / min / product kooda prefix-a vachukalaam. Trapping Rain Water-la ovvoru index-la thanni = <code>min(leftMax[i], rightMax[i]) - height[i]</code>. Product Except Self-um idhe idea: left product × right product.</p>
+<pre class="kit-code"><code>int trap(int[] height) {
+    int n = height.length;
+    if (n == 0) return 0;
+    int[] leftMax = new int[n], rightMax = new int[n];
+    leftMax[0] = height[0];
+    for (int i = 1; i &lt; n; i++) leftMax[i] = Math.max(leftMax[i - 1], height[i]);
+    rightMax[n - 1] = height[n - 1];
+    for (int i = n - 2; i &gt;= 0; i--) rightMax[i] = Math.max(rightMax[i + 1], height[i]);
+    int water = 0;
+    for (int i = 0; i &lt; n; i++) water += Math.min(leftMax[i], rightMax[i]) - height[i];
+    return water;
+}</code></pre>
+
+<p><b>8. Hard: Number of Submatrices That Sum to Target.</b> 2D-a 1D-a maathrom. Top row, bottom row fix panni, column-wise sum array (<code>colSum</code>) build pannrom. Adhu mela pattern 3 (subarray sum k) apply pannrom. Time O(rows² · cols).</p>
+<pre class="kit-code"><code>int numSubmatrixSumTarget(int[][] mat, int target) {
+    int rows = mat.length, cols = mat[0].length, count = 0;
+    for (int top = 0; top &lt; rows; top++) {
+        int[] colSum = new int[cols];
+        for (int bottom = top; bottom &lt; rows; bottom++) {
+            for (int c = 0; c &lt; cols; c++) colSum[c] += mat[bottom][c];
+            count += subarraySum(colSum, target);   // 1D problem-a reuse
+        }
+    }
+    return count;
+}</code></pre>
+
+<h3>⚠️ Common mistakes</h3>
+<div class="kit-box warn">
+<ul>
+  <li><b>Off-by-one:</b> prefix array size <code>n</code> vachaa l = 0 case-ku special check venum, bugs varum. Eppovume size <code>n + 1</code>, formula <code>pre[r + 1] - pre[l]</code>.</li>
+  <li><b>HashMap-la <code>{0: 1}</code> marandhudradhu:</b> index 0-la start aagura subarrays count aagaadhu. [3], k = 3 ku 0 varum, 1 varanum.</li>
+  <li><b>Order thappu:</b> subarraySum-la first <code>count += freq(sum - k)</code>, apram dhaan <code>freq.put(sum)</code>. Maathi panna k = 0 case-la empty subarray-a count pannidum.</li>
+  <li><b>Negative modulo:</b> Java-la <code>-7 % 5 = -2</code>. <code>((x % k) + k) % k</code> pannalanna same remainder vera vera key-a poyidum.</li>
+  <li><b>Overflow:</b> sum periya-va varum na <code>long</code> use pannunga.</li>
+  <li><b>Continuous Subarray Sum-la</b> remainder-oda index-a overwrite panna length ≥ 2 check thappaagum. First index mattum vachukonga.</li>
+  <li><b>Sliding window use pannradhu negative numbers irukkum podhu:</b> work aagaadhu, prefix sum + HashMap dhaan.</li>
+  <li><b>Difference array-la</b> <code>diff[r + 1]</code> access pannradhaala size <code>n + 1</code> venum, illana ArrayIndexOutOfBounds.</li>
+</ul>
+</div>
+
+<h3>🎤 Interview-la eppadi explain pannanum</h3>
+<div class="kit-box tip">"Brute force-la ovvoru subarray-kum sum calculate panna O(n²). Adhukku badhila naan running prefix sum vachukren. Index j+1 to i subarray sum = prefix[i] - prefix[j]. Adhu k aaganum na prefix[j] = prefix[i] - k. So ovvoru index-layum, prefix[i] - k munnadi evvalavu thadava vandhuchu nu HashMap-la O(1)-la paakren, adha count-la add pannren. Empty prefix-ku start-laye map-la 0 → 1 vachukren. Array-la negative numbers irukkradhaala sliding window use panna mudiyaadhu, adhanala dhaan indha approach. Time O(n), space O(n) HashMap-ku."</div>
+
+<h3>📝 Quick revision</h3>
+<ul>
+  <li>Prefix size <code>n + 1</code>, <code>pre[0] = 0</code>, <code>sum(l..r) = pre[r + 1] - pre[l]</code>. Build O(n), query O(1).</li>
+  <li>2D: build <code>mat + up + left - diag</code>, query <code>big - up - left + corner</code>.</li>
+  <li>Count subarrays sum k: HashMap <code>{0: 1}</code>, <code>count += freq(sum - k)</code>, apram put. Negatives OK.</li>
+  <li>Divisible by k: remainder map, <code>((sum % k) + k) % k</code>.</li>
+  <li>Prefix XOR: <code>px[r + 1] ^ px[l]</code>.</li>
+  <li>Difference array: <code>diff[l] += v; diff[r + 1] -= v;</code> kadaisila prefix sum. Range update O(1).</li>
+  <li>Prefix/suffix arrays: left max, right max, product except self, pivot index.</li>
+  <li>2D target count: rows pair fix panni 1D subarray-sum-k-a reuse, O(rows² · cols).</li>
+</ul>
