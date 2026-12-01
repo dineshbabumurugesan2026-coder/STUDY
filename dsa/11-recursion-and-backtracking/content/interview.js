@@ -130,21 +130,15 @@ DSAKit.interview({
   ],
   gfg: [
     {
-      no: 1, title: "Print 1 To N Without Loop", source: "GFG: Print 1 To N Without Loop", difficulty: "Easy", pattern: "head recursion", scenario: "Loop illama recursion vachu order control",
-      question: "<p>Oru number <code>n</code> kudukkuraanga. Loop use pannama 1 to n varai numbers-a order-la kudukkanum (inga list-a return pannrom).</p>",
-      example: "Input: n = 5\nOutput: [1, 2, 3, 4, 5]",
-      approach: "<ol><li>Base case: n == 0 aana onnum pannaadhe, return.</li><li>Head recursion: first <code>fill(n-1)</code> call pannrom, adhu 1..n-1 add pannidum.</li><li>Apram dhaan n-a add pannrom. Adhanala order 1, 2, ..., n.</li><li>Add-a call-ku munnaadi pottaa (tail) n, n-1, ..., 1 varum; idhu dhaan head vs tail difference.</li><li>Depth n, so stack O(n). n = 10<sup>5</sup> na overflow risk nu sollunga.</li></ol>",
-      code: `List<Integer> printTillN(int n) {
-    List<Integer> res = new ArrayList<>();
-    fill(n, res);
-    return res;
-}
-void fill(int n, List<Integer> res) {
-    if (n == 0) return;      // base case
-    fill(n - 1, res);        // mudhalla 1..n-1
-    res.add(n);              // apram n
+      no: 1, title: "Sum Of Digits", source: "GFG: Sum Of Digits", difficulty: "Easy", pattern: "shrink the number", scenario: "Number-a digit by digit chinnadha aakkura recursion",
+      question: "<p>Positive integer n kudukkuraanga. Loop illama recursion vachu adhoda digits sum return pannanum.</p>",
+      example: "Input: n = 687\nOutput: 21\nWhy: 6 + 8 + 7",
+      approach: "<ol><li>Base case: n &lt; 10 aana single digit, adhuve answer.</li><li>Recursive case: last digit <code>n % 10</code> + meedhi number <code>n / 10</code>-oda digit sum.</li><li>Dry run 687: 7 + sum(68) = 7 + 8 + sum(6) = 7 + 8 + 6 = 21.</li><li>Depth = digits count, so O(log<sub>10</sub> n) time and stack.</li></ol>",
+      code: `int sumOfDigits(int n) {
+    if (n < 10) return n;                 // base case: oru digit
+    return n % 10 + sumOfDigits(n / 10);  // last digit + meedhi
 }`,
-      time: "O(n)", space: "O(n) recursion stack",
+      time: "O(log n)", space: "O(log n) stack",
     },
     {
       no: 2, title: "Tower Of Hanoi", source: "GFG: Tower Of Hanoi", difficulty: "Easy", pattern: "divide into subproblems", scenario: "Recursion tree with 2 branches (2^n)",
@@ -163,77 +157,93 @@ void fill(int n, List<Integer> res) {
       time: "O(2^n)", space: "O(n) stack (+ output)",
       followUp: "Moves list venaam, count mattum na? Direct formula 2^n - 1, O(1).",
     },
-    {
-      no: 3, title: "Josephus problem", source: "GFG: Josephus problem", difficulty: "Easy", pattern: "recurrence relation", scenario: "Problem-a n → n-1 aakki answer-a shift pannradhu",
-      companies: "Amazon, Microsoft",
-      question: "<p>n per circle-la nikkuraanga (1..n). 1-la irundhu count panni ovvoru k-th person-a eliminate pannrom, circle thodarum. Kadaisila survive aagura position enna?</p>",
-      example: "Input: n = 5, k = 2\nOutput: 3\nWhy: 2, 4, 1, 5 eliminate aagum, 3 survive.",
-      approach: "<ol><li>Brute force: list vachu simulate, O(n·k) or O(n<sup>2</sup>).</li><li>Recursion: oruthar eliminate aana apram n-1 per problem, aana numbering k positions shift aagudhu.</li><li>0-based: J(1) = 0, J(n) = (J(n-1) + k) % n.</li><li>1-based form: <code>(josephus(n-1, k) + k - 1) % n + 1</code>.</li><li>Dry run n=5,k=2: J(1)=1, J(2)=1, J(3)=3, J(4)=1, J(5)=3.</li></ol>",
-      code: `int josephus(int n, int k) {
-    if (n == 1) return 1;                         // oruthar mattum = survivor
-    return (josephus(n - 1, k) + k - 1) % n + 1;  // shift back
-}`,
-      time: "O(n)", space: "O(n) stack",
-      followUp: "Stack-a avoid panna loop: int res = 0; for (int i = 2; i <= n; i++) res = (res + k) % i; return res + 1;",
     },
     {
-      no: 4, title: "Subset Sums", source: "GFG: Subset Sums", difficulty: "Easy", pattern: "pick / not pick", scenario: "Ovvoru element-ukkum include / exclude choice",
+      no: 3, title: "Power Of Numbers", source: "GFG: Power Of Numbers", difficulty: "Easy", pattern: "fast power (divide by 2)", scenario: "Exponent-a paadhi paadhi-a kuraikura recursion",
       companies: "Amazon",
-      question: "<p>n integers array kudukkuraanga. Ellaa 2<sup>n</sup> subsets-oda sum-ayum (empty subset 0 kooda) return pannanum, increasing order-la.</p>",
-      example: "Input: arr = [2, 3]\nOutput: [0, 2, 3, 5]",
-      approach: "<ol><li>Index i, running sum vachu recursion.</li><li>Pick: sum + arr[i] oda i+1-ku po. Not pick: sum maaraama i+1-ku po.</li><li>i == n aana sum-a list-la add.</li><li>Sum primitive, so undo venaam (ovvoru frame-ku own copy).</li><li>Kadaisila sort. [2,3]: (pick 2, pick 3)=5, (2, -)=2, (-, 3)=3, (-, -)=0 → sorted [0,2,3,5].</li></ol>",
-      code: `ArrayList<Integer> subsetSums(int[] arr) {
-    ArrayList<Integer> res = new ArrayList<>();
-    sums(arr, 0, 0, res);
-    Collections.sort(res);
+      question: "<p>Number n kudukkuraanga. n-oda reverse r kandupidichu, n<sup>r</sup> % (10<sup>9</sup>+7) return pannanum.</p>",
+      example: "Input: n = 2\nOutput: 4   (reverse 2, 2^2)\nInput: n = 12\nOutput: 864354781   (12^21 % 1e9+7)",
+      approach: "<ol><li>Reverse: recursion-la <code>acc * 10 + n % 10</code> accumulate pannrom.</li><li>Brute force: r thadava multiply → O(r), r 10<sup>9</sup> varai pogalam, slow.</li><li>Fast power: x<sup>e</sup> = (x<sup>e/2</sup>)<sup>2</sup>, e odd na innum oru x multiply. half-a oru thadava mattum compute pannanum (rendu thadava call pannaa thirumba O(e)).</li><li>Ovvoru multiply-kum apram % MOD, long use pannunga, overflow illa.</li></ol>",
+      code: `static final long MOD = 1_000_000_007L;
+long reverseExponentiation(int n) {
+    long rev = reverse(n, 0);
+    return power(n % MOD, rev);
+}
+long reverse(int n, long acc) {
+    if (n == 0) return acc;
+    return reverse(n / 10, acc * 10 + n % 10);
+}
+long power(long base, long exp) {
+    if (exp == 0) return 1;
+    long half = power(base, exp / 2);     // oru thadava mattum call
+    long res = half * half % MOD;
+    if (exp % 2 == 1) res = res * base % MOD;
+    return res;
+}`,
+      time: "O(log r)", space: "O(log r) stack",
+    },
+    {
+      no: 4, title: "Number of paths", source: "GFG: Number of paths", difficulty: "Easy", pattern: "recursion + memo", scenario: "Overlapping subproblems irundha recursion-ku memo",
+      companies: "Amazon, Microsoft",
+      question: "<p>m × n matrix-la top-left-la irundhu bottom-right-ku right or down mattum move panni ethana paths irukku?</p>",
+      example: "Input: m = 3, n = 3\nOutput: 6",
+      approach: "<ol><li>paths(m, n) = paths(m-1, n) (kadaisi move down) + paths(m, n-1) (kadaisi move right).</li><li>Base case: oru row or oru column na oru path mattum.</li><li>Plain recursion O(2<sup>m+n</sup>): same (m, n) pala thadava compute aagum.</li><li>memo[m][n]-la store pannaa ovvoru state oru thadava → O(m·n).</li><li>Math answer: C(m+n-2, m-1). Idhu recursion → DP bridge.</li></ol>",
+      code: `long numberOfPaths(int m, int n) {
+    return paths(m, n, new long[m + 1][n + 1]);
+}
+long paths(int m, int n, long[][] memo) {
+    if (m == 1 || n == 1) return 1;           // oru row / column
+    if (memo[m][n] != 0) return memo[m][n];   // already computed
+    return memo[m][n] = paths(m - 1, n, memo) + paths(m, n - 1, memo);
+}`,
+      time: "O(m · n)", space: "O(m · n)",
+    },
+    {
+      no: 5, title: "Permutation with Spaces", source: "GFG: Permutation with Spaces", difficulty: "Medium", pattern: "binary choice between chars", scenario: "Ovvoru gap-layum space podu / podaadhe",
+      companies: "Amazon",
+      question: "<p>String s kudukkuraanga. Characters-ku naduvula space podalam or podaama vidalam. Ellaa possible strings-um sorted order-la return pannanum. First char-ku munnaadi space illa.</p>",
+      example: "Input: s = \"ABC\"\nOutput: [A B C, A BC, AB C, ABC]",
+      approach: "<ol><li>First char-a direct-a add pannrom.</li><li>Index i-la (i ≥ 1) rendu choice: \" \" + s[i] add, or s[i] mattum add. Pick / not-pick maadhiri dhaan.</li><li>Space (ASCII 32) letters-a vida chinna, adhanala space branch first try panna sorted order varum.</li><li><code>setLength(len)</code> vachu undo.</li><li>n-1 gaps → 2<sup>n-1</sup> strings.</li></ol>",
+      code: `ArrayList<String> permutation(String s) {
+    ArrayList<String> res = new ArrayList<>();
+    if (s.isEmpty()) return res;
+    StringBuilder sb = new StringBuilder();
+    sb.append(s.charAt(0));
+    space(s, 1, sb, res);
     return res;
 }
-void sums(int[] arr, int i, int sum, ArrayList<Integer> res) {
-    if (i == arr.length) { res.add(sum); return; }
-    sums(arr, i + 1, sum + arr[i], res);   // pick
-    sums(arr, i + 1, sum, res);            // not pick
+void space(String s, int i, StringBuilder sb, ArrayList<String> res) {
+    if (i == s.length()) { res.add(sb.toString()); return; }
+    int len = sb.length();
+    sb.append(' ').append(s.charAt(i));   // space podu
+    space(s, i + 1, sb, res);
+    sb.setLength(len);                    // undo
+    sb.append(s.charAt(i));               // space illama
+    space(s, i + 1, sb, res);
+    sb.setLength(len);
 }`,
-      time: "O(2^n log 2^n) = O(n · 2^n) with sort", space: "O(n) stack (+ 2^n output)",
+      time: "O(n · 2^n)", space: "O(n) stack",
     },
     {
-      no: 5, title: "Sort a Stack", source: "GFG: Sort a Stack", difficulty: "Easy", pattern: "recursion as hidden stack", scenario: "Extra data structure illama recursion stack-a use pannradhu",
+      no: 6, title: "Recursively remove all adjacent duplicates", source: "GFG: Recursively remove all adjacent duplicates", difficulty: "Medium", pattern: "repeat until stable", scenario: "Oru pass-oda result-a thirumba recursion-ku kudukkuradhu",
       companies: "Amazon, Microsoft",
-      question: "<p>Oru stack kudukkuraanga. Vera array / stack use pannama, recursion mattum vachu sort pannanum: top-la periya element.</p>",
-      example: "Input (bottom → top): [3, 2, 1]\nOutput (bottom → top): [1, 2, 3]",
-      approach: "<ol><li><code>sortStack</code>: top-a pop pannu, meedhi stack-a recursive-a sort pannu, apram top-a correct place-la insert pannu.</li><li><code>insertSorted(x)</code>: stack empty or top ≤ x aana push. Illana top-a eduthu vechu, x-a keezha insert panni, top-a thirumba push.</li><li>Recursion call stack dhaan namma hidden temp storage.</li><li>Insertion sort maadhiri, adhanala O(n<sup>2</sup>).</li></ol>",
-      code: `void sortStack(Stack<Integer> st) {
-    if (st.isEmpty()) return;
-    int top = st.pop();
-    sortStack(st);            // meedhi sorted aagidum
-    insertSorted(st, top);
-}
-void insertSorted(Stack<Integer> st, int x) {
-    if (st.isEmpty() || st.peek() <= x) { st.push(x); return; }
-    int top = st.pop();       // periya value-a thooki vachu
-    insertSorted(st, x);
-    st.push(top);             // thirumba mela vai
+      question: "<p>String s-la adjacent-a same character group irundha (length ≥ 2) adha muzhusa remove pannanum. Remove panna apram pudhu duplicates vandha adhaiyum remove pannanum, stable aagura varai.</p>",
+      example: "Input: s = \"geeksforgeek\"\nOutput: \"gksforgk\"\nInput: s = \"abccbccba\"\nOutput: \"\"",
+      approach: "<ol><li>Oru pass: ovvoru same-char run-ayum paaru; run length 1 aana keep, illana muzhusa drop.</li><li>Pass result length maaralana (onnum remove aagala) adhuve answer: base case.</li><li>Illana pudhu string-ku thirumba recursion.</li><li>Dry run abccbccba → abbba → aa → \"\".</li><li>Worst case ovvoru pass-um konjam dhaan kuraikkum → O(n<sup>2</sup>).</li></ol>",
+      code: `String rremove(String s) {
+    int n = s.length(), i = 0;
+    StringBuilder sb = new StringBuilder();
+    while (i < n) {
+        int j = i;
+        while (j < n && s.charAt(j) == s.charAt(i)) j++;
+        if (j - i == 1) sb.append(s.charAt(i));   // single char mattum keep
+        i = j;
+    }
+    String next = sb.toString();
+    if (next.length() == n) return next;          // stable aachu
+    return rremove(next);                         // innum remove pannu
 }`,
-      time: "O(n^2)", space: "O(n) stack",
-    },
-    {
-      no: 6, title: "Reverse a Stack", source: "GFG: Reverse a Stack", difficulty: "Medium", pattern: "insert at bottom", scenario: "Recursion-la return aagum bodhu work pannradhu",
-      companies: "Amazon",
-      question: "<p>Stack-a recursion mattum vachu reverse pannanum (vera stack / queue use panna koodaadhu, push/pop/peek/isEmpty mattum).</p>",
-      example: "Input (bottom → top): [3, 2, 1, 7, 6]\nOutput (bottom → top): [6, 7, 1, 2, 3]",
-      approach: "<ol><li>Top-a pop pannu, meedhi stack-a reverse pannu.</li><li>Pop panna element-a <b>bottom</b>-la insert pannu.</li><li><code>insertAtBottom(x)</code>: empty aana push x. Illana top-a eduthu, x-a bottom-la insert, top-a thirumba push.</li><li>Ovvoru element-ukkum insertAtBottom O(n) → total O(n<sup>2</sup>).</li></ol>",
-      code: `void reverse(Stack<Integer> st) {
-    if (st.isEmpty()) return;
-    int top = st.pop();
-    reverse(st);
-    insertAtBottom(st, top);
-}
-void insertAtBottom(Stack<Integer> st, int x) {
-    if (st.isEmpty()) { st.push(x); return; }
-    int top = st.pop();
-    insertAtBottom(st, x);    // x keezha pogum
-    st.push(top);
-}`,
-      time: "O(n^2)", space: "O(n) stack",
+      time: "O(n^2)", space: "O(n)",
     },
     {
       no: 7, title: "Generate Binary Strings", source: "GFG: Generate all binary strings without consecutive 1s", difficulty: "Medium", pattern: "constrained choice", scenario: "Previous choice adutha choice-a restrict pannum podhu",

@@ -1,0 +1,371 @@
+/* Heap / Priority Queue problems: Easy -> Medium -> Hard, every pattern covered. */
+DSAKit.problems([
+  {
+    no: 1, title: "Kth Largest Element in a Stream", source: "LeetCode 703", difficulty: "Easy", pattern: "size-K min-heap", scenario: "Stream-la numbers varum, ovvoru add-kum kth largest venum", mustDo: true, companies: "Amazon, Facebook",
+    question: "<p>Oru class <code>KthLargest(int k, int[] nums)</code> design pannanum. <code>add(val)</code> call pannumbodhu, ippo varaikum vandha ellaa numbers-la <b>k-th largest</b> value-a return pannanum. Numbers stream maadhiri ondonna varum.</p>",
+    example: "Input: k = 3, nums = [4,5,8,2]; add(3), add(5), add(10), add(9), add(4)\nOutput: 4, 5, 5, 8, 8\nWhy: add(3) apram [2,3,4,5,8] -> 3rd largest = 4",
+    approach: "<ol><li><b>Brute force:</b> ovvoru add-kum full list-a sort panni k-th edukkalaam: O(n log n) per add. Stream-la idhu romba slow.</li><li><b>Idea:</b> top k elements mattum venum. Size k <b>min-heap</b> vechukko. Heap-oda top = andha k perla chinnadhu = k-th largest.</li><li>Pudhu value vandha heap-la podu; size k-a thaandina <code>poll()</code> panni chinnadha thookidu.</li><li><b>Dry run</b> (k=3): heap = {4,5,8}. add(3) -> {3,4,5,8} -> poll 3 -> top 4. add(5) -> {4,5,5,8} -> poll 4 -> top 5. add(10) -> poll 5 -> {5,8,10} top 5.</li><li>Analogy: cricket team-la top 3 batsmen mattum list-la; pudhusa oruthar nalla score panna, list-la kadaisi aala veliya anuppurom.</li></ol>",
+    code: `static class KthLargest {
+    private final PriorityQueue<Integer> minHeap = new PriorityQueue<>();
+    private final int k;
+    KthLargest(int k, int[] nums) {
+        this.k = k;
+        for (int x : nums) add(x);
+    }
+    int add(int val) {
+        minHeap.offer(val);
+        if (minHeap.size() > k) minHeap.poll(); // k-a thaandina chinnadha thookidu
+        return minHeap.peek();                   // top = k-th largest
+    }
+}`,
+    time: "O(log k) per add", space: "O(k)",
+    followUp: "k-th smallest stream-la venumna? Size k max-heap use pannunga, same logic reverse.",
+  },
+  {
+    no: 2, title: "Last Stone Weight", source: "LeetCode 1046", difficulty: "Easy", pattern: "max-heap simulation", scenario: "Ovvoru step-um rendu periya values edukkanum", mustDo: true, companies: "Amazon, Google",
+    question: "<p>Stones weights array kudupaanga. Ovvoru turn-um rendu <b>heaviest</b> stones <code>x &lt;= y</code> edukkanum. <code>x == y</code> na rendum azhinjidum; illana <code>y - x</code> weight-oda oru stone thirumba varum. Kadaisila irukura stone weight (illana 0) return pannanum.</p>",
+    example: "Input: stones = [2,7,4,1,8,1]\nOutput: 1\nWhy: 8,7 -> 1; 4,2 -> 2; 2,1 -> 1; 1,1 -> 0; meedhi 1",
+    approach: "<ol><li><b>Brute force:</b> ovvoru turn-um sort panni top 2 edukkalaam: O(n^2 log n).</li><li><b>Optimal:</b> ellaa stones-um <b>max-heap</b>-la podu. Rendu <code>poll()</code> = rendu periya stones O(log n)-la.</li><li>Difference non-zero na thirumba <code>offer</code>.</li><li><b>Dry run:</b> heap {8,7,4,2,1,1}: 8,7 -> 1 push -> {4,2,1,1,1}; 4,2 -> 2 push -> {2,1,1,1}; 2,1 -> 1 -> {1,1,1}; 1,1 -> 0 -> {1}. Answer 1.</li></ol>",
+    code: `int lastStoneWeight(int[] stones) {
+    PriorityQueue<Integer> maxHeap = new PriorityQueue<>(Collections.reverseOrder());
+    for (int s : stones) maxHeap.offer(s);
+    while (maxHeap.size() > 1) {
+        int y = maxHeap.poll(), x = maxHeap.poll(); // rendu periya stones
+        if (y != x) maxHeap.offer(y - x);
+    }
+    return maxHeap.isEmpty() ? 0 : maxHeap.peek();
+}`,
+    time: "O(n log n)", space: "O(n)",
+  },
+  {
+    no: 3, title: "Relative Ranks", source: "LeetCode 506", difficulty: "Easy", pattern: "max-heap of indices", scenario: "Value order-la process panni original index-ku answer podanum",
+    question: "<p>Athletes scores array (ellaam distinct). 1st place-ku \"Gold Medal\", 2nd \"Silver Medal\", 3rd \"Bronze Medal\", matha ellaarukum rank number string. Original order-la answer array return pannanum.</p>",
+    example: "Input: score = [10,3,8,9,4]\nOutput: [\"Gold Medal\",\"5\",\"Bronze Medal\",\"Silver Medal\",\"4\"]",
+    approach: "<ol><li>Index-a heap-la podu, comparator <code>score[b] - score[a]</code> score-oda periya index first varum.</li><li>Poll panna order = rank 1, 2, 3, ... Andha index position-la medal / rank string podu.</li><li>Key trick: value-a illa <b>index</b>-a store pannradhala original position marakkala.</li></ol>",
+    code: `String[] findRelativeRanks(int[] score) {
+    int n = score.length;
+    PriorityQueue<Integer> pq = new PriorityQueue<>((a, b) -> Integer.compare(score[b], score[a]));
+    for (int i = 0; i < n; i++) pq.offer(i);
+    String[] ans = new String[n];
+    int rank = 1;
+    while (!pq.isEmpty()) {
+        int i = pq.poll();
+        if (rank == 1) ans[i] = "Gold Medal";
+        else if (rank == 2) ans[i] = "Silver Medal";
+        else if (rank == 3) ans[i] = "Bronze Medal";
+        else ans[i] = String.valueOf(rank);
+        rank++;
+    }
+    return ans;
+}`,
+    time: "O(n log n)", space: "O(n)",
+  },
+  {
+    no: 4, title: "The K Weakest Rows in a Matrix", source: "LeetCode 1337", difficulty: "Easy", pattern: "size-K max-heap with tie-break", scenario: "Rendu key-la compare (count, index)", companies: "Amazon",
+    question: "<p>Binary matrix: ovvoru row-la 1s (soldiers) first, apram 0s. Row weak-na soldiers kammi; tie-na chinna index weak. k weakest row indices weakest-first order-la return pannanum.</p>",
+    example: "Input: mat = [[1,1,0,0,0],[1,1,1,1,0],[1,0,0,0,0],[1,1,0,0,0],[1,1,1,1,1]], k = 3\nOutput: [2,0,3]\nWhy: counts = [2,4,1,2,5]",
+    approach: "<ol><li>Ovvoru row-la soldiers count: row sorted (1s munnadi), adhanala binary search-la first 0 position = count.</li><li>Size k <b>max-heap</b> of <code>[count, row]</code>; comparator count desc, tie-la row desc. Heap-la strongest top-la irukkum, k thaandina adha thookidu.</li><li>Kadaisila heap-la k weakest; poll panna strongest first varum, adhanala answer array-a pinnaala irundhu fill pannu.</li></ol>",
+    code: `int[] kWeakestRows(int[][] mat, int k) {
+    PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> a[0] != b[0] ? b[0] - a[0] : b[1] - a[1]);
+    for (int r = 0; r < mat.length; r++) {
+        pq.offer(new int[]{countOnes(mat[r]), r});
+        if (pq.size() > k) pq.poll(); // strongest-a veliya anuppu
+    }
+    int[] ans = new int[k];
+    for (int i = k - 1; i >= 0; i--) ans[i] = pq.poll()[1];
+    return ans;
+}
+int countOnes(int[] row) {
+    int lo = 0, hi = row.length; // first 0 index kandupidi
+    while (lo < hi) {
+        int mid = (lo + hi) / 2;
+        if (row[mid] == 1) lo = mid + 1; else hi = mid;
+    }
+    return lo;
+}`,
+    time: "O(m log n + m log k)", space: "O(k)",
+  },
+  {
+    no: 5, title: "Connect n Ropes with Minimum Cost", source: "LeetCode 1167 / GFG: Minimum Cost of ropes", difficulty: "Easy", pattern: "greedy + min-heap", scenario: "Ovvoru step-um rendu chinna values-a merge pannanum", companies: "Amazon, Flipkart",
+    question: "<p>n ropes lengths kudupaanga. Rendu ropes connect panna cost = rendu length sum. Ellaa ropes-um oru rope-a aakka minimum total cost return pannanum.</p>",
+    example: "Input: ropes = [4,3,2,6]\nOutput: 29\nWhy: 2+3=5, 4+5=9, 6+9=15 -> 5+9+15 = 29",
+    approach: "<ol><li>Greedy: ovvoru merge-oda length apram varra merges-laym thirumba add aagum. Adhanala <b>chinna ropes-a first</b> merge pannanum (Huffman coding maadhiri).</li><li>Min-heap-la ellaam podu; rendu poll, sum-a cost-la add panni thirumba push.</li><li><b>Dry run:</b> {2,3,4,6}: 2+3=5 cost 5 -> {4,5,6}; 4+5=9 cost 14 -> {6,9}; 6+9=15 cost 29.</li><li>Edge: oru rope mattum na cost 0. Sum periya aagalaam, <code>long</code> use pannu.</li></ol>",
+    code: `long connectRopes(int[] ropes) {
+    PriorityQueue<Long> pq = new PriorityQueue<>();
+    for (int r : ropes) pq.offer((long) r);
+    long cost = 0;
+    while (pq.size() > 1) {
+        long a = pq.poll(), b = pq.poll(); // rendu chinna ropes
+        cost += a + b;
+        pq.offer(a + b);
+    }
+    return cost;
+}`,
+    time: "O(n log n)", space: "O(n)",
+  },
+  {
+    no: 6, title: "Implement a Min Heap (push, pop, build heap)", source: "Classic", difficulty: "Medium", pattern: "heap internals", scenario: "Library illama heap-a array-la build pannanum", mustDo: true, companies: "Microsoft, Zoho, Amazon",
+    question: "<p>PriorityQueue use pannama oru min-heap implement pannunga: <code>push(x)</code>, <code>pop()</code> (min remove panni return), <code>peek()</code>, and oru array-la irundhu <b>O(n)</b>-la build heap.</p>",
+    example: "Input: build [5,3,8,1,2]; pop, pop, push(0), pop\nOutput: 1, 2, 0",
+    approach: "<ol><li>Heap = complete binary tree, array-la store: index <code>i</code>-oda children <code>2i+1</code>, <code>2i+2</code>, parent <code>(i-1)/2</code>.</li><li><b>push:</b> kadaisila podu, parent-a vida chinnadha irukura varaikum mela swap (sift up). O(log n).</li><li><b>pop:</b> root edu, kadaisi element-a root-la vechu, chinna child kooda swap panni keela irakku (sift down). O(log n).</li><li><b>build heap:</b> last non-leaf <code>n/2 - 1</code>-la irundhu 0 varaikum sift down. Keela levels-la nodes adhigam aana move kammi, adhanala total O(n) (n log n illa).</li><li>Analogy: office hierarchy; pudhu aal promote aagi mela poraaru (sift up), boss retire aana kadaisi aala mela vechu keela irakkurom (sift down).</li></ol>",
+    code: `static class MinHeap {
+    private int[] heap;
+    private int size;
+    MinHeap(int capacity) { heap = new int[Math.max(1, capacity)]; }
+    MinHeap(int[] arr) { // O(n) build heap
+        heap = Arrays.copyOf(arr, Math.max(1, arr.length));
+        size = arr.length;
+        for (int i = size / 2 - 1; i >= 0; i--) siftDown(i);
+    }
+    void push(int x) {
+        if (size == heap.length) heap = Arrays.copyOf(heap, size * 2);
+        heap[size] = x;
+        siftUp(size++);
+    }
+    int peek() {
+        if (size == 0) throw new NoSuchElementException();
+        return heap[0];
+    }
+    int pop() {
+        int top = peek();
+        heap[0] = heap[--size]; // kadaisi element-a root-ku kondu vaa
+        siftDown(0);
+        return top;
+    }
+    int size() { return size; }
+    private void siftUp(int i) {
+        while (i > 0 && heap[(i - 1) / 2] > heap[i]) {
+            swap(i, (i - 1) / 2);
+            i = (i - 1) / 2;
+        }
+    }
+    private void siftDown(int i) {
+        while (true) {
+            int l = 2 * i + 1, r = 2 * i + 2, small = i;
+            if (l < size && heap[l] < heap[small]) small = l;
+            if (r < size && heap[r] < heap[small]) small = r;
+            if (small == i) return; // heap property ok
+            swap(i, small);
+            i = small;
+        }
+    }
+    private void swap(int a, int b) { int t = heap[a]; heap[a] = heap[b]; heap[b] = t; }
+}`,
+    time: "push/pop O(log n), build O(n)", space: "O(n)",
+    followUp: "Heap sort: build max-heap O(n), apram n times root-a end-ku swap panni sift down -> O(n log n), in-place, but stable illa.",
+  },
+  {
+    no: 7, title: "Kth Largest Element in an Array", source: "LeetCode 215", difficulty: "Medium", pattern: "size-K min-heap / quickselect", scenario: "Static array-la k-th largest", mustDo: true, companies: "Amazon, Facebook, Microsoft, Google",
+    question: "<p>Integer array <code>nums</code> and <code>k</code>. Sorted order-la k-th largest element return pannanum (distinct illa, duplicates count aagum). Sort pannama try pannunga.</p>",
+    example: "Input: nums = [3,2,1,5,6,4], k = 2\nOutput: 5",
+    approach: "<ol><li><b>Brute force:</b> sort panni <code>nums[n-k]</code>: O(n log n).</li><li><b>Heap:</b> size k min-heap; ellaa element-um push, size &gt; k na poll. Kadaisila top = answer. O(n log k), k chinnadha irundha sort-a vida fast, and streaming-kum work aagum.</li><li><b>Quickselect:</b> pivot vechu partition; pivot final index <code>n-k</code>-a irundha adhu dhaan answer, illana oru side mattum recurse. Average O(n), worst O(n^2) (random pivot use pannunga).</li><li><b>Dry run (heap, k=2):</b> 3 -> {3}; 2 -> {2,3}; 1 -> poll 1; 5 -> poll 2 -> {3,5}; 6 -> poll 3 -> {5,6}; 4 -> poll 4 -> {5,6}. Top 5.</li></ol>",
+    code: `int findKthLargest(int[] nums, int k) {
+    PriorityQueue<Integer> minHeap = new PriorityQueue<>();
+    for (int x : nums) {
+        minHeap.offer(x);
+        if (minHeap.size() > k) minHeap.poll(); // top k mattum vechukko
+    }
+    return minHeap.peek();
+}
+
+// Quickselect version: average O(n)
+int findKthLargestQuickSelect(int[] nums, int k) {
+    int target = nums.length - k, lo = 0, hi = nums.length - 1;
+    Random rnd = new Random();
+    while (true) {
+        int p = lo + rnd.nextInt(hi - lo + 1);
+        int t = nums[p]; nums[p] = nums[hi]; nums[hi] = t; // random pivot-a end-ku
+        int store = lo;
+        for (int i = lo; i < hi; i++) {
+            if (nums[i] < nums[hi]) { t = nums[i]; nums[i] = nums[store]; nums[store] = t; store++; }
+        }
+        t = nums[store]; nums[store] = nums[hi]; nums[hi] = t;
+        if (store == target) return nums[store];
+        if (store < target) lo = store + 1; else hi = store - 1;
+    }
+}`,
+    time: "Heap O(n log k); Quickselect avg O(n)", space: "Heap O(k); Quickselect O(1)",
+    followUp: "Heap vs sort vs quickselect: stream / k chinnadhu -> heap; one-shot fastest average -> quickselect; sorted output venum -> sort.",
+  },
+  {
+    no: 8, title: "Top K Frequent Elements", source: "LeetCode 347", difficulty: "Medium", pattern: "HashMap + size-K min-heap", scenario: "Frequency-la top K", mustDo: true, companies: "Amazon, Facebook, Google, Uber",
+    question: "<p>Integer array <code>nums</code> and <code>k</code>. Most frequent k elements return pannanum (any order). Answer unique-a irukkum. O(n log n)-a vida better venum.</p>",
+    example: "Input: nums = [1,1,1,2,2,3], k = 2\nOutput: [1,2]",
+    approach: "<ol><li>First HashMap-la frequency count: {1:3, 2:2, 3:1}.</li><li><b>Brute force:</b> entries-a freq-la sort: O(n log n).</li><li><b>Heap:</b> size k min-heap, compare by frequency. Ovvoru key push; size &gt; k na least frequent-a poll. O(n log k).</li><li><b>Dry run (k=2):</b> push 1(3) -> push 2(2) -> push 3(1) -> size 3 -> poll 3. Heap = {2,1}.</li><li><b>Bucket sort alternative:</b> bucket[freq] = list of numbers; freq max n, so high freq-la irundhu k collect pannu: O(n).</li></ol>",
+    code: `int[] topKFrequent(int[] nums, int k) {
+    Map<Integer, Integer> freq = new HashMap<>();
+    for (int x : nums) freq.merge(x, 1, Integer::sum);
+    PriorityQueue<Integer> minHeap = new PriorityQueue<>((a, b) -> Integer.compare(freq.get(a), freq.get(b)));
+    for (int key : freq.keySet()) {
+        minHeap.offer(key);
+        if (minHeap.size() > k) minHeap.poll(); // least frequent-a thookidu
+    }
+    int[] ans = new int[k];
+    for (int i = k - 1; i >= 0; i--) ans[i] = minHeap.poll();
+    return ans;
+}`,
+    time: "O(n log k)", space: "O(n)",
+    followUp: "O(n) venumna bucket sort (index = frequency). Stream-la varra data-na heap dhaan safe.",
+  },
+  {
+    no: 9, title: "K Closest Points to Origin", source: "LeetCode 973", difficulty: "Medium", pattern: "size-K max-heap", scenario: "Distance-la k closest", mustDo: true, companies: "Amazon, Facebook, Google",
+    question: "<p>2D points array and <code>k</code>. Origin (0,0)-ku closest k points return pannanum (any order). Distance = Euclidean.</p>",
+    example: "Input: points = [[1,3],[-2,2]], k = 1\nOutput: [[-2,2]]\nWhy: 1+9 = 10 > 4+4 = 8",
+    approach: "<ol><li>sqrt venaam: <code>x*x + y*y</code> compare pannaa podhum (order maaradhu).</li><li>k <b>closest</b> (smallest) venum, adhanala size k <b>max-heap</b>: top = andha k-la farthest. Pudhu point push panni size &gt; k na farthest-a poll.</li><li><b>Dry run:</b> k=1: push [1,3](10) -> push [-2,2](8) -> size 2 -> poll farthest [1,3]. Meedhi [-2,2].</li><li>Rule: k smallest -> max-heap; k largest -> min-heap. Idhu thaan interview-la most common confusion.</li></ol>",
+    code: `int[][] kClosest(int[][] points, int k) {
+    PriorityQueue<int[]> maxHeap = new PriorityQueue<>((a, b) -> Long.compare(dist(b), dist(a)));
+    for (int[] p : points) {
+        maxHeap.offer(p);
+        if (maxHeap.size() > k) maxHeap.poll(); // farthest-a thookidu
+    }
+    int[][] ans = new int[k][];
+    for (int i = 0; i < k; i++) ans[i] = maxHeap.poll();
+    return ans;
+}
+long dist(int[] p) { return (long) p[0] * p[0] + (long) p[1] * p[1]; }`,
+    time: "O(n log k)", space: "O(k)",
+    followUp: "Quickselect on distance-la average O(n) kooda pannalaam.",
+  },
+  {
+    no: 10, title: "Sort Characters By Frequency", source: "LeetCode 451", difficulty: "Medium", pattern: "max-heap by frequency", scenario: "Frequency order-la full output build pannanum", companies: "Amazon, Bloomberg",
+    question: "<p>String <code>s</code>. Characters-a frequency decreasing order-la arrange panni string return pannanum. Same char ellaam onna irukkanum.</p>",
+    example: "Input: s = \"tree\"\nOutput: \"eert\" (\"eetr\" um ok)",
+    approach: "<ol><li>Count array / HashMap-la frequency.</li><li>Max-heap of chars by count. Poll panni andha char-a count times append pannu.</li><li>Distinct chars max 62 (letters + digits), so heap romba chinnadhu.</li></ol>",
+    code: `String frequencySort(String s) {
+    Map<Character, Integer> freq = new HashMap<>();
+    for (char c : s.toCharArray()) freq.merge(c, 1, Integer::sum);
+    PriorityQueue<Character> maxHeap = new PriorityQueue<>((a, b) -> freq.get(b) - freq.get(a));
+    maxHeap.addAll(freq.keySet());
+    StringBuilder sb = new StringBuilder();
+    while (!maxHeap.isEmpty()) {
+        char c = maxHeap.poll();
+        sb.append(String.valueOf(c).repeat(freq.get(c))); // count times podu
+    }
+    return sb.toString();
+}`,
+    time: "O(n + d log d), d = distinct chars", space: "O(n)",
+  },
+  {
+    no: 11, title: "Top K Frequent Words", source: "LeetCode 692", difficulty: "Medium", pattern: "size-K heap with custom comparator", scenario: "Tie-break lexicographic order", companies: "Amazon, Uber, Bloomberg",
+    question: "<p>Words array and <code>k</code>. Most frequent k words return pannanum, frequency high-to-low; same frequency-na lexicographically chinnadhu first.</p>",
+    example: "Input: words = [\"i\",\"love\",\"leetcode\",\"i\",\"love\",\"coding\"], k = 2\nOutput: [\"i\",\"love\"]\nWhy: i, love rendum 2 times; \"i\" &lt; \"love\"",
+    approach: "<ol><li>Frequency map.</li><li>Size k <b>min-heap</b>, aana \"worst\" word top-la irukkanum: freq kammi worst, same freq-na lexicographically <b>periya</b> word worst. So comparator: freq asc, tie-la <code>b.compareTo(a)</code>.</li><li>Size &gt; k na poll. Kadaisila poll panna worst-first varum, adhanala reverse pannu.</li><li>Common mistake: tie-break direction thappa podradhu. Heap-la eppovum \"first thookka vendiyadhu\" top-la irukkanum nu yosinga.</li></ol>",
+    code: `List<String> topKFrequent(String[] words, int k) {
+    Map<String, Integer> freq = new HashMap<>();
+    for (String w : words) freq.merge(w, 1, Integer::sum);
+    PriorityQueue<String> pq = new PriorityQueue<>((a, b) ->
+        !freq.get(a).equals(freq.get(b)) ? freq.get(a) - freq.get(b) : b.compareTo(a));
+    for (String w : freq.keySet()) {
+        pq.offer(w);
+        if (pq.size() > k) pq.poll(); // worst word-a thookidu
+    }
+    List<String> ans = new ArrayList<>();
+    while (!pq.isEmpty()) ans.add(pq.poll());
+    Collections.reverse(ans); // best first
+    return ans;
+}`,
+    time: "O(n log k)", space: "O(n)",
+  },
+  {
+    no: 12, title: "Find K Closest Elements", source: "LeetCode 658", difficulty: "Medium", pattern: "size-K max-heap by distance", scenario: "Oru target value-ku closest k", companies: "Amazon, Google, Facebook",
+    question: "<p>Sorted array <code>arr</code>, <code>k</code>, <code>x</code>. x-ku closest k elements ascending order-la return pannanum. Tie-na chinna value prefer.</p>",
+    example: "Input: arr = [1,2,3,4,5], k = 4, x = 3\nOutput: [1,2,3,4]\nWhy: 1 and 5 rendum distance 2, chinna 1 win",
+    approach: "<ol><li>Max-heap, \"worst\" top-la: distance periyadhu worst; tie-na value periyadhu worst.</li><li>Ellaa element-um push, size &gt; k na poll. Meedhi k-a sort panni return.</li><li><b>Dry run:</b> x=3, k=4: 1(d2),2(d1),3(d0),4(d1) -> 5(d2) push -> worst = 5 (tie with 1, but 5 periyadhu) -> poll 5.</li><li>Array already sorted-nu use panna better: binary search on window start, O(log(n-k) + k). Follow-up-la sollunga.</li></ol>",
+    code: `List<Integer> findClosestElements(int[] arr, int k, int x) {
+    PriorityQueue<Integer> maxHeap = new PriorityQueue<>((a, b) -> {
+        int da = Math.abs(a - x), db = Math.abs(b - x);
+        return da != db ? db - da : b - a; // worst top-la
+    });
+    for (int v : arr) {
+        maxHeap.offer(v);
+        if (maxHeap.size() > k) maxHeap.poll();
+    }
+    List<Integer> ans = new ArrayList<>(maxHeap);
+    Collections.sort(ans);
+    return ans;
+}`,
+    time: "O(n log k)", space: "O(k)",
+    followUp: "Sorted array-nu use pannunga: lo=0, hi=n-k; <code>x - arr[mid] &gt; arr[mid+k] - x</code> na lo = mid+1 else hi = mid. O(log n + k).",
+  },
+  {
+    no: 13, title: "Sort a K-Sorted (Nearly Sorted) Array", source: "GFG: Nearly sorted", difficulty: "Medium", pattern: "sliding min-heap of size k+1", scenario: "Ovvoru element-um correct position-la irundhu k distance-kulla", companies: "Amazon, Microsoft, Flipkart",
+    question: "<p>Array-la ovvoru element-um adhoda sorted position-la irundhu at most <code>k</code> distance-la irukkum. Array-a efficient-a sort pannanum.</p>",
+    example: "Input: arr = [6,5,3,2,8,10,9], k = 3\nOutput: [2,3,5,6,8,9,10]",
+    approach: "<ol><li>Normal sort O(n log n). But index 0-la vara vendiya smallest element first k+1 elements-kulla dhaan irukkum.</li><li>Size k+1 min-heap: first k+1 elements podu. Poll = next sorted element. Apram next element push, poll... sliding window maadhiri.</li><li><b>Dry run:</b> heap {6,5,3,2} -> push 8? first poll 2 -> arr[0]=2, push 8 -> poll 3 -> push 10 -> poll 5 -> push 9 -> poll 6 -> meedhi 8,9,10.</li></ol>",
+    code: `int[] sortKSorted(int[] arr, int k) {
+    PriorityQueue<Integer> minHeap = new PriorityQueue<>();
+    int idx = 0;
+    for (int x : arr) {
+        minHeap.offer(x);
+        if (minHeap.size() > k) arr[idx++] = minHeap.poll(); // k+1 aana smallest confirm
+    }
+    while (!minHeap.isEmpty()) arr[idx++] = minHeap.poll();
+    return arr;
+}`,
+    time: "O(n log k)", space: "O(k)",
+  },
+  {
+    no: 14, title: "Kth Smallest Element in a Sorted Matrix", source: "LeetCode 378", difficulty: "Medium", pattern: "K-way merge", scenario: "Sorted rows-a merge panni k-th edukkanum", mustDo: true, companies: "Amazon, Google, Facebook",
+    question: "<p>n x n matrix, ovvoru row and column ascending sorted. Full sorted order-la k-th smallest element return pannanum. O(n^2)-a vida kammi memory venum.</p>",
+    example: "Input: matrix = [[1,5,9],[10,11,13],[12,13,15]], k = 8\nOutput: 13",
+    approach: "<ol><li><b>Brute force:</b> ellaam oru list-la pottu sort: O(n^2 log n).</li><li><b>K-way merge:</b> ovvoru row = oru sorted list. Ovvoru row-oda first element <code>[value, row, col]</code> min-heap-la podu.</li><li>k-1 times poll pannu; poll panna cell-oda same row next column-a push pannu. k-th poll / top = answer.</li><li><b>Dry run (k=8):</b> heap {1,10,12}. Poll 1 push 5; poll 5 push 9; poll 9; poll 10 push 11; poll 11 push 13; poll 12 push 13; poll 13 push 15 (7 polls). Top = 13.</li></ol>",
+    code: `int kthSmallest(int[][] matrix, int k) {
+    int n = matrix.length;
+    PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));
+    for (int r = 0; r < Math.min(n, k); r++) pq.offer(new int[]{matrix[r][0], r, 0});
+    for (int i = 0; i < k - 1; i++) {
+        int[] cur = pq.poll();
+        int r = cur[1], c = cur[2];
+        if (c + 1 < n) pq.offer(new int[]{matrix[r][c + 1], r, c + 1}); // same row next
+    }
+    return pq.peek()[0];
+}`,
+    time: "O(k log min(n, k))", space: "O(min(n, k))",
+    followUp: "Binary search on value range: count(&lt;= mid) staircase walk O(n); total O(n log(max-min)). Idhu memory O(1).",
+  },
+  {
+    no: 15, title: "Find K Pairs with Smallest Sums", source: "LeetCode 373", difficulty: "Medium", pattern: "K-way merge on pairs", scenario: "Rendu sorted arrays-la pairs generate pannanum", companies: "Google, Amazon, LinkedIn",
+    question: "<p>Rendu ascending arrays <code>nums1</code>, <code>nums2</code> and <code>k</code>. <code>(u, v)</code> pairs (u nums1-la, v nums2-la) la smallest sum k pairs return pannanum.</p>",
+    example: "Input: nums1 = [1,7,11], nums2 = [2,4,6], k = 3\nOutput: [[1,2],[1,4],[1,6]]",
+    approach: "<ol><li>Brute force: ellaa n1*n2 pairs, sort: romba slow (10^5 x 10^5).</li><li>Pair matrix imagine pannunga: row i = nums1[i] + nums2[j] for j. Ovvoru row sorted. So idhu K-way merge.</li><li>Ovvoru i-ku <code>(i, 0)</code> heap-la podu (min(k, n1) rows mattum). Poll <code>(i, j)</code>, answer-la add, <code>(i, j+1)</code> push.</li><li><b>Dry run:</b> heap {(0,0)=3,(1,0)=9,(2,0)=13}. Poll 3 push (0,1)=5; poll 5 push (0,2)=7; poll 7. Answer [1,2],[1,4],[1,6].</li></ol>",
+    code: `List<List<Integer>> kSmallestPairs(int[] nums1, int[] nums2, int k) {
+    List<List<Integer>> ans = new ArrayList<>();
+    if (nums1.length == 0 || nums2.length == 0) return ans;
+    PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(nums1[a[0]] + nums2[a[1]], nums1[b[0]] + nums2[b[1]]));
+    for (int i = 0; i < Math.min(k, nums1.length); i++) pq.offer(new int[]{i, 0});
+    while (k-- > 0 && !pq.isEmpty()) {
+        int[] cur = pq.poll();
+        ans.add(Arrays.asList(nums1[cur[0]], nums2[cur[1]]));
+        if (cur[1] + 1 < nums2.length) pq.offer(new int[]{cur[0], cur[1] + 1}); // same row next
+    }
+    return ans;
+}`,
+    time: "O(k log min(k, n1))", space: "O(min(k, n1))",
+  },
+  {
+    no: 16, title: "Task Scheduler", source: "LeetCode 621", difficulty: "Medium", pattern: "greedy + max-heap + cooldown queue", scenario: "Cooldown irukura scheduling", mustDo: true, companies: "Facebook, Amazon, Microsoft",
+    question: "<p>CPU tasks (A-Z letters) and cooldown <code>n</code>. Same task rendu thadava run panna naduvula at least n intervals gap venum (idle allowed). Ellaa tasks-um mudikka minimum intervals return pannanum.</p>",
+    example: "Input: tasks = [A,A,A,B,B,B], n = 2\nOutput: 8\nWhy: A B idle A B idle A B",
+    approach: "<ol><li>Greedy: eppovum <b>adhigam meedhi irukura</b> task-a first run pannu; illana adhu kadaisila idle-a create pannum.</li><li>Max-heap of remaining counts. Cooldown-la irukura tasks-a queue-la <code>[count, readyTime]</code>-a vechu, time readyTime aana heap-ku thirumba anuppu.</li><li>Ovvoru time unit: queue front ready-na heap-ku move; heap non-empty na poll, count-1, meedhi irundha queue-la <code>time + n</code>.</li><li><b>Dry run:</b> heap {3,3}. t1: A run (2 left, ready t4). t2: B run (ready t5). t3: idle. t4: A back -> run... total 8.</li><li><b>Formula (O(n)):</b> <code>max(len, (maxFreq-1)*(n+1) + countOfMaxFreq)</code> = (3-1)*3 + 2 = 8.</li></ol>",
+    code: `int leastInterval(char[] tasks, int n) {
+    int[] cnt = new int[26];
+    for (char t : tasks) cnt[t - 'A']++;
+    PriorityQueue<Integer> maxHeap = new PriorityQueue<>(Collections.reverseOrder());
+    for (int c : cnt) if (c > 0) maxHeap.offer(c);
+    Deque<int[]> cooldown = new ArrayDeque<>(); // [remaining, readyTime]
+    int time = 0;
+    while (!maxHeap.isEmpty() || !cooldown.isEmpty()) {
+        time++;
+        if (!cooldown.isEmpty() && cooldown.peekFirst()[1] == time) maxHeap.offer(cooldown.pollFirst()[0]);
+        if (!maxHeap.isEmpty()) {
+            int left = maxHeap.poll() - 1;          // most frequent task run
+            if (left > 0) cooldown.offerLast(new int[]{left, time + n + 1});
+        }
+        // heap empty na idle slot
+    }
+    return time;
+}`,
+    time: "O(T log 26) = O(T), T = answer", space: "O(26)",
+    followUp: "Formula version sollunga: (maxFreq - 1) * (n + 1) + maxCount, tasks.length kooda max.",
+  },
+]);

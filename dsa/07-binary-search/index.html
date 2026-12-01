@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Binary Search · DSA Tanglish</title>
+  <meta name="description" content="Sorted array-la mattum illa, answer range-laym paadhi paadhi-a cut panni O(log n)-la thedrom" />
+  <link rel="stylesheet" href="../_kit/dsa-kit.css" />
+  <script src="../_kit/topics.js"></script>
+  <script src="../_kit/dsa-kit.js"></script>
+</head>
+<body data-topic="07-binary-search">
+  <main class="kit-wrap">
+    <section class="kit-hero">
+      <h1>🔍 07 · Binary Search</h1>
+      <p>Sorted array-la mattum illa, answer range-laym paadhi paadhi-a cut panni O(log n)-la thedrom</p>
+      <nav class="kit-toc" aria-label="On this page">
+        <a href="#script">📖 Script</a>
+        <a href="#visual">🎬 Visual</a>
+        <a href="#complexity">⏱ Complexity</a>
+        <a href="#problems">🧩 Problems</a>
+        <a href="#interview">🎤 Interview</a>
+        <a href="#gfg">🟢 GFG practice</a>
+        <a href="#topics">🗺 Other topics</a>
+      </nav>
+    </section>
+
+    <section id="script" class="kit-section">
+      <h2><span class="num">1</span>Tanglish script: concept-a purinjukalam</h2>
+      <div class="kit-body">
+<h3>🎯 Idhu enna?</h3>
+<p><b>Binary search</b> na oru <b>sorted</b> (illa <b>monotonic</b>) search space-la answer-a thedum podhu, ovvoru step-layum search space-a <b>paadhi (half)</b> aakra technique. Linear search ellaa element-aiyum oru oru-a paakum, adhu O(n). Binary search middle element-a mattum paathu, answer irukka mudiyaadha paadhi-a thooki podum. Adhanala n = 10<sup>9</sup> irundhaalum around 30 steps dhaan, O(log n).</p>
+<p>Mukkiyamaana vishayam: binary search "sorted array-la element thedradhu" mattum illa. <b>"Yes/No answer oru point-la flip aagudhu"</b> (F F F T T T) maadhiri monotonic property irukkura enga venaalum use pannalam. Rotated array, peak, 2D matrix, "minimum capacity" maadhiri answer-space problems ellaam idhe idea dhaan.</p>
+<div class="kit-box">🧠 Real life: Dictionary-la "mango" thedum podhu first page-la irundhu start panna maatom. Naduvula open pannuvom, "p" vandha left side poyiduvom, "k" vandha right side. Ovvoru murai-yum paadhi pages poyidum! Innoru example: Thermometer-la "evlo degree-la paal pongum" nu kandupidikka, 50, apram 75, apram 62 nu paadhi paadhi-a try pannuvom. Adhu dhaan binary search on answer.</div>
+
+<h3>🤔 Eppo use pannanum?</h3>
+<ul>
+  <li>Array <b>sorted</b>-ah irukku nu question-la sonna, first thought binary search dhaan (<b>Classic</b> pattern).</li>
+  <li>"First / last position", "insert position", "count of x", "first element &gt;= x" vandha, <b>Boundary</b> pattern (lower bound / upper bound).</li>
+  <li>"Sorted array, but rotated at some pivot" nu sonna, <b>Rotated</b> pattern: ovvoru mid-layum oru side kandippa sorted-ah irukkum.</li>
+  <li>"Peak element", "bitonic array (first increase, apram decrease)", "mountain array" vandha, slope-a paathu move pannrom.</li>
+  <li>"Minimize the maximum", "maximize the minimum", "smallest capacity / speed / days" vandha, <b>Binary search on answer</b>. Idhu Google/Amazon favourite, question-la "sorted" word irukkave irukkaadhu!</li>
+  <li>Constraints-la n = 10<sup>5</sup> irundhu, values 10<sup>9</sup> varaikkum pogudhu na, O(n log(max)) expected nu artham.</li>
+  <li>"O(log n)-la pannunga" nu explicit-a sonna, 99% binary search.</li>
+</ul>
+
+<h3>🧠 Core idea step by step</h3>
+<ol>
+  <li><b>Search space decide pannunga:</b> array index-a (<code>lo = 0, hi = n - 1</code>) illa answer range-a (<code>lo = minPossible, hi = maxPossible</code>).</li>
+  <li><b>Invariant fix pannunga:</b> "answer eppavume [lo, hi]-kulla dhaan irukkum" nu oru rule vachukonga. Idhu dhaan correctness-oda base.</li>
+  <li><b>mid kandupidinga:</b> <code>mid = lo + (hi - lo) / 2</code>. <code>(lo + hi) / 2</code> use panna lo, hi rendum 2·10<sup>9</sup> pakkam irundha int overflow aagi negative varum.</li>
+  <li><b>mid-a check pannunga:</b> <code>arr[mid]</code>-a target kooda compare pannunga, illa <code>possible(mid)</code> call pannunga.</li>
+  <li><b>Paadhi-a thookunga:</b> answer right side-la na <code>lo = mid + 1</code> (lo value mid+1-a maarum), left side-la na <code>hi = mid - 1</code> illa <code>hi = mid</code>.</li>
+  <li><b>Loop condition match pannunga:</b> exact match thedreenga na <code>while (lo &lt;= hi)</code>; boundary / answer thedreenga na <code>while (lo &lt; hi)</code>, loop mudiyum podhu <code>lo == hi</code> dhaan answer.</li>
+  <li><b>Termination check:</b> ovvoru iteration-layum range kandippa shrink aaganum. <code>lo = mid</code> use pannreenga na <code>mid = lo + (hi - lo + 1) / 2</code> (upper mid) use pannunga, illana infinite loop.</li>
+</ol>
+<div class="kit-box tip"><b>lo &lt;= hi vs lo &lt; hi:</b> <code>lo &lt;= hi</code> = range [lo, hi] empty aagura varaikkum odum, match kidaicha udane return. <code>lo &lt; hi</code> = range oru element-a shrink aagura varaikkum odum, adhu dhaan answer (<code>hi = mid</code> safe, yen na mid answer-a irukkalaam). Oru template-a choose panni consistent-a use pannunga.</div>
+
+<h3>☕ Java template</h3>
+<p><b>Template 1, exact match (lo &lt;= hi):</b></p>
+<pre class="kit-code"><code>int binarySearch(int[] arr, int target) {
+    int lo = 0, hi = arr.length - 1;
+    while (lo &lt;= hi) {                     // range [lo, hi] empty aagura varaikkum
+        int mid = lo + (hi - lo) / 2;      // overflow safe mid
+        if (arr[mid] == target) return mid;
+        if (arr[mid] &lt; target) lo = mid + 1;  // answer right side-la
+        else hi = mid - 1;                     // answer left side-la
+    }
+    return -1;                             // target illa
+}</code></pre>
+<p><b>Template 2, first index where condition true (lo &lt; hi):</b> F F F T T T maadhiri irukkura edhukkum idhu dhaan master template. <code>hi = n</code> vachaa "yaarume true illa" case-um handle aagum.</p>
+<pre class="kit-code"><code>int lowerBound(int[] arr, int x) {         // first index with arr[i] &gt;= x
+    int lo = 0, hi = arr.length;           // hi = n: ellaam chinnadhu na answer n
+    while (lo &lt; hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (arr[mid] &gt;= x) hi = mid;       // mid answer-a irukkalaam, vachuko
+        else lo = mid + 1;                 // mid kandippa answer illa
+    }
+    return lo;                             // lo == hi == answer
+}</code></pre>
+
+<h3>🔀 Variations / patterns</h3>
+
+<h4>1. Boundary: upper bound, first &amp; last occurrence</h4>
+<p>Upper bound = first index with <code>arr[i] &gt; x</code>. Lower bound la <code>&gt;=</code>-a <code>&gt;</code>-a maathunaa podhum. First occurrence = lowerBound(x), adhu x-a irundha mattum. Last occurrence = upperBound(x) - 1. Count of x = upperBound - lowerBound. Search Insert Position = lowerBound dhaan!</p>
+<pre class="kit-code"><code>int upperBound(int[] arr, int x) {         // first index with arr[i] &gt; x
+    int lo = 0, hi = arr.length;
+    while (lo &lt; hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (arr[mid] &gt; x) hi = mid;
+        else lo = mid + 1;
+    }
+    return lo;
+}
+
+int[] firstAndLast(int[] arr, int x) {
+    int first = lowerBound(arr, x);
+    if (first == arr.length || arr[first] != x) return new int[]{-1, -1};  // x illa
+    return new int[]{first, upperBound(arr, x) - 1};
+}</code></pre>
+
+<h4>2. Rotated sorted array search</h4>
+<p>[4,5,6,7,0,1,2] maadhiri array-la, mid edutha, <b>left half illa right half, edhavadhu onnu kandippa sorted</b>. Sorted half-kulla target range-la irukka nu check pannrom; irundha anga po, illana matha side.</p>
+<pre class="kit-code"><code>int searchRotated(int[] arr, int target) {
+    int lo = 0, hi = arr.length - 1;
+    while (lo &lt;= hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (arr[mid] == target) return mid;
+        if (arr[lo] &lt;= arr[mid]) {                        // left half sorted
+            if (arr[lo] &lt;= target &amp;&amp; target &lt; arr[mid]) hi = mid - 1;
+            else lo = mid + 1;
+        } else {                                          // right half sorted
+            if (arr[mid] &lt; target &amp;&amp; target &lt;= arr[hi]) lo = mid + 1;
+            else hi = mid - 1;
+        }
+    }
+    return -1;
+}
+
+int findMinRotated(int[] arr) {            // rotation point = minimum
+    int lo = 0, hi = arr.length - 1;
+    while (lo &lt; hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (arr[mid] &gt; arr[hi]) lo = mid + 1;  // min right side-la
+        else hi = mid;                         // mid-e min-a irukkalaam
+    }
+    return arr[lo];
+}</code></pre>
+
+<h4>3. Peak finding / bitonic array</h4>
+<p><code>arr[mid] &lt; arr[mid + 1]</code> na naama ethhu (uphill) slope-la irukkom, peak right side-la kandippa irukkum. Illana downhill, peak mid illa left side. Array sorted illa, aanaa slope direction monotonic hint kudukkudhu. Bitonic array-la max element thedradhu-um idhe code.</p>
+<pre class="kit-code"><code>int findPeak(int[] arr) {
+    int lo = 0, hi = arr.length - 1;
+    while (lo &lt; hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (arr[mid] &lt; arr[mid + 1]) lo = mid + 1;  // uphill, peak right-la
+        else hi = mid;                              // downhill, mid peak-a irukkalaam
+    }
+    return lo;                                      // peak index
+}</code></pre>
+
+<h4>4. Binary search on a 2D matrix</h4>
+<p>Ovvoru row sorted, next row-oda first element previous row-oda last-a vida periyadhu na, matrix-a oru <b>flattened 1D array</b>-a nenachukonga. Index <code>k</code> → row <code>k / cols</code>, col <code>k % cols</code>. O(log(m·n)).</p>
+<pre class="kit-code"><code>boolean searchMatrix(int[][] mat, int target) {
+    if (mat.length == 0 || mat[0].length == 0) return false;
+    int rows = mat.length, cols = mat[0].length;
+    int lo = 0, hi = rows * cols - 1;
+    while (lo &lt;= hi) {
+        int mid = lo + (hi - lo) / 2;
+        int val = mat[mid / cols][mid % cols];   // 1D index -&gt; 2D cell
+        if (val == target) return true;
+        if (val &lt; target) lo = mid + 1;
+        else hi = mid - 1;
+    }
+    return false;
+}</code></pre>
+
+<h4>5. Binary search on the answer (monotonic predicate)</h4>
+<p>Koko Eating Bananas: "h hours-la ellaa banana-vum saapida minimum speed enna?" Speed k work aana, k+1-um kandippa work aagum. Adhanala <code>possible(k)</code> = F F F T T T. First T-a lowerBound template vachu thedrom. <b>Range correct-a vaikkanum:</b> lo = 1 (minimum possible speed), hi = max pile (adhukku mela speed waste).</p>
+<pre class="kit-code"><code>int minEatingSpeed(int[] piles, int h) {
+    int lo = 1, hi = 0;
+    for (int p : piles) hi = Math.max(hi, p);
+    while (lo &lt; hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (canFinish(piles, h, mid)) hi = mid;   // mid work aagudhu, innum chinna try pannu
+        else lo = mid + 1;                        // mid slow, speed yethanum
+    }
+    return lo;
+}
+
+boolean canFinish(int[] piles, int h, int speed) {
+    long hours = 0;                               // long: sum overflow aagama
+    for (int p : piles) hours += (p + speed - 1) / speed;   // ceil(p / speed)
+    return hours &lt;= h;
+}</code></pre>
+<p><b>Minimize the maximum</b> (Split Array Largest Sum / Book Allocation / Ship Capacity): lo = max element (oru item-a split panna mudiyaadhu), hi = total sum. <code>possible(cap)</code> = greedy-a cap-kulla fill panni, evlo parts aagudhu nu count, adhu &lt;= k-a?</p>
+<pre class="kit-code"><code>int splitArray(int[] arr, int k) {
+    long lo = 0, hi = 0;
+    for (int x : arr) { lo = Math.max(lo, x); hi += x; }
+    while (lo &lt; hi) {
+        long mid = lo + (hi - lo) / 2;
+        if (parts(arr, mid) &lt;= k) hi = mid;      // mid cap-la k parts-kulla mudiyudhu
+        else lo = mid + 1;
+    }
+    return (int) lo;
+}
+
+int parts(int[] arr, long cap) {
+    int count = 1; long cur = 0;
+    for (int x : arr) {
+        if (cur + x &gt; cap) { count++; cur = 0; }  // pudhu part start pannu
+        cur += x;
+    }
+    return count;
+}</code></pre>
+
+<h4>6. Last true (maximize the minimum) with upper mid</h4>
+<p>T T T F F F maadhiri predicate-la <b>last T</b> venum na (example: integer sqrt, aggressive cows), <code>lo = mid</code> use pannrom. Appo <b>upper mid</b> <code>lo + (hi - lo + 1) / 2</code> kandippa venum, illana lo = 3, hi = 4 la mid = 3 vandhu loop nikkaave nikkaadhu.</p>
+<pre class="kit-code"><code>int mySqrt(int x) {                    // largest r with r * r &lt;= x
+    long lo = 0, hi = x;
+    while (lo &lt; hi) {
+        long mid = lo + (hi - lo + 1) / 2;   // upper mid, infinite loop avoid
+        if (mid * mid &lt;= x) lo = mid;        // mid ok, innum periya try pannu
+        else hi = mid - 1;
+    }
+    return (int) lo;
+}</code></pre>
+
+<h3>⚠️ Common mistakes</h3>
+<div class="kit-box warn">
+<ul>
+  <li><code>(lo + hi) / 2</code> use panna, periya values-la int overflow aagi negative mid varum. Eppavume <code>lo + (hi - lo) / 2</code>.</li>
+  <li><code>lo &lt; hi</code> kooda <code>lo = mid</code> pottu lower mid use panna <b>infinite loop</b>. <code>lo = mid</code> na <code>mid = lo + (hi - lo + 1) / 2</code>.</li>
+  <li><code>lo &lt;= hi</code> kooda <code>hi = mid</code> pottaa, lo == hi aana podhu range shrink aagaadhu, again infinite loop. Template mix pannaadheenga.</li>
+  <li>Binary search on answer-la <b>range thappu</b>: Ship capacity-la lo = 1 vachaa, periya package-a ship panna mudiyaadha capacity-um "valid" nu vandhudum. lo = max weight, hi = sum.</li>
+  <li><code>possible()</code>-kulla sum / product int-la overflow (piles 10<sup>9</sup>, n 10<sup>5</sup>). <code>long</code> use pannunga.</li>
+  <li>lowerBound result <code>n</code>-a varalaam; <code>arr[first]</code> access pannra munnaadi <code>first &lt; n</code> check pannunga.</li>
+  <li>Rotated array-la <code>arr[lo] &lt;= arr[mid]</code>-la <code>=</code> marandhaa, 2 element case (lo == mid) fail aagum.</li>
+  <li>Peak finding-la <code>arr[mid + 1]</code> access: <code>lo &lt; hi</code> loop-la mid &lt; hi, adhanala safe. <code>lo &lt;= hi</code> pottaa index out of bounds.</li>
+  <li>Unsorted array-la (monotonic illaadha) binary search work aagadhu. Predicate monotonic-a nu first prove pannunga.</li>
+</ul>
+</div>
+
+<h3>🎤 Interview-la eppadi explain pannanum</h3>
+<div class="kit-box tip">"Brute force-a linear scan panna O(n). Aanaa input sorted-ah irukku, illa answer-oda predicate monotonic-ah irukku: oru value work aana adhukku mela ellaam work aagum. Adhanala binary search use pannren. Invariant: answer eppavume [lo, hi]-kulla irukkum. Ovvoru step-layum mid = lo + (hi - lo) / 2 edukkuren, overflow avoid panna. Mid-a check panni, answer irukka mudiyaadha paadhi-a eliminate pannren. Loop lo == hi aagum podhu nikkum, adhu dhaan first valid answer. Time O(log n), answer-space-la na O(n log(range)) yen na ovvoru check-um O(n). Space O(1). Edge cases: empty array, single element, duplicates, target illaama irukkradhu, overflow ellaam handle pannirukken."</div>
+
+<h3>📝 Quick revision</h3>
+<ul>
+  <li>Sorted illa monotonic (F F F T T T) = binary search. Time O(log n), space O(1).</li>
+  <li><code>mid = lo + (hi - lo) / 2</code>; <code>lo = mid</code> use pannreenga na <code>lo + (hi - lo + 1) / 2</code>.</li>
+  <li>Exact match: <code>lo &lt;= hi</code>, <code>lo = mid + 1 / hi = mid - 1</code>. Boundary: <code>lo &lt; hi</code>, <code>hi = mid / lo = mid + 1</code>, return lo.</li>
+  <li>lowerBound (&gt;= x) = first occurrence / insert position; upperBound (&gt; x) - 1 = last occurrence.</li>
+  <li>Rotated: oru half kandippa sorted, target adhukkulla irukka nu paaru. Min: <code>arr[mid] &gt; arr[hi]</code> na right po.</li>
+  <li>Peak: <code>arr[mid] &lt; arr[mid+1]</code> na uphill, right po.</li>
+  <li>2D matrix: index k → <code>[k / cols][k % cols]</code>.</li>
+  <li>On answer: "minimum max / smallest capacity / speed / days" → lo = true min, hi = true max, <code>possible(mid)</code> greedy check, <code>long</code> use pannu.</li>
+</ul>
+      </div>
+    </section>
+
+    <section id="visual" class="kit-section">
+      <h2><span class="num">2</span>Visual: 3 scenario-la step by step paarunga</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="complexity" class="kit-section">
+      <h2><span class="num">3</span>Time &amp; space complexity: live-aa flow paarunga</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="problems" class="kit-section">
+      <h2><span class="num">4</span>Important problems: question + Tanglish answer + Java</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="interview" class="kit-section">
+      <h2><span class="num">5</span>Interview questions &amp; answers</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="gfg" class="kit-section">
+      <h2><span class="num">6</span>GeeksforGeeks practice: question + answer</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="topics" class="kit-section">
+      <h2><span class="num">7</span>Other DSA topics</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <p class="kit-foot">Generated by the /dsaagent DSA pipeline · Java + Tanglish · <a href="https://github.com/dineshbabumurugesan2026-coder/STUDY/blob/main/dsa/07-binary-search/README.md">Topic plan (README)</a></p>
+  </main>
+
+  <script src="content/visual.js"></script>
+  <script src="content/complexity.js"></script>
+  <script src="content/problems.js"></script>
+  <script src="content/interview.js"></script>
+</body>
+</html>

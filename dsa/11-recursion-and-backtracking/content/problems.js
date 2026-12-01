@@ -390,5 +390,531 @@ void dfs(int start, int k, int remain, List<Integer> path, List<List<Integer>> r
 }`,
     time: "O(C(9,k) * k)", space: "O(k)",
   },
-//__PART2__
+  {
+    no: 21, title: "Permutations", source: "LeetCode 46", difficulty: "Medium", pattern: "used[] array (order matters)", scenario: "Ella arrangements: order mukkiyam", mustDo: true, companies: "Amazon, Microsoft, Google, LinkedIn",
+    question: "<p>Distinct integers <code>nums</code>. Ella possible permutations-um return pannanum.</p>",
+    example: "Input: nums = [1,2,3]\nOutput: [[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]]",
+    approach: "<ol><li>Subsets-la 'edukkanum ah venaama'; permutations-la 'indha position-la yaar ukkaaranum'. Ovvoru level-um <b>0 la irundhu</b> loop (start illa), aana already use aanadha skip.</li><li><code>used[i]</code> boolean array: choose -&gt; <code>used[i]=true</code>, path add; explore; un-choose -&gt; remove, <code>used[i]=false</code>.</li><li>Cinema seat maadhiri: first seat-ku 3 per, second-ku meedhi 2, third-ku 1 -&gt; 3! = 6.</li><li>Dry run: [1] -&gt; [1,2] -&gt; [1,2,3] save; undo 3, undo 2 -&gt; [1,3] -&gt; [1,3,2] save; ...</li></ol>",
+    code: `List<List<Integer>> permute(int[] nums) {
+    List<List<Integer>> res = new ArrayList<>();
+    dfs(nums, new boolean[nums.length], new ArrayList<>(), res);
+    return res;
+}
+void dfs(int[] nums, boolean[] used, List<Integer> path, List<List<Integer>> res) {
+    if (path.size() == nums.length) { res.add(new ArrayList<>(path)); return; }
+    for (int i = 0; i < nums.length; i++) {
+        if (used[i]) continue;
+        used[i] = true; path.add(nums[i]);        // choose
+        dfs(nums, used, path, res);               // explore
+        path.remove(path.size() - 1); used[i] = false;   // un-choose
+    }
+}`,
+    time: "O(n * n!)", space: "O(n)",
+    followUp: "Swap-based version (index i-la ovvoru j-ayum swap panni recurse, apram swap back) O(1) extra space. Next Permutation (LeetCode 31) kooda kekkalaam.",
+  },
+  {
+    no: 22, title: "Permutations II", source: "LeetCode 47", difficulty: "Medium", pattern: "sort + used + skip duplicate", scenario: "Duplicates irukkum podhu unique permutations", mustDo: true, companies: "Microsoft, LinkedIn, Amazon",
+    question: "<p><code>nums</code>-la duplicates irukkalaam. Ella <b>unique</b> permutations-um return pannanum.</p>",
+    example: "Input: nums = [1,1,2]\nOutput: [[1,1,2],[1,2,1],[2,1,1]]",
+    approach: "<ol><li>Sort pannu. Permutations template + idhu: <code>i &gt; 0 &amp;&amp; nums[i] == nums[i-1] &amp;&amp; !used[i-1]</code> na skip.</li><li>Meaning: same value-la irukkra copies-a eppovum left-to-right order-la dhaan use pannanum. Previous copy unused-a irundhu indha copy-a edutha, adhu already panna branch-oda duplicate.</li><li>Dry run [1a,1b,2]: level0: 1a pick -&gt; [1a,1b,2], [1a,2,1b]. 1b: 1a unused -&gt; skip. 2 -&gt; [2,1a,1b]. Total 3.</li><li>HashSet dedupe brute force-um work aagum, aana n! duplicates generate aagi waste.</li></ol>",
+    code: `List<List<Integer>> permuteUnique(int[] nums) {
+    Arrays.sort(nums);
+    List<List<Integer>> res = new ArrayList<>();
+    dfs(nums, new boolean[nums.length], new ArrayList<>(), res);
+    return res;
+}
+void dfs(int[] nums, boolean[] used, List<Integer> path, List<List<Integer>> res) {
+    if (path.size() == nums.length) { res.add(new ArrayList<>(path)); return; }
+    for (int i = 0; i < nums.length; i++) {
+        if (used[i]) continue;
+        if (i > 0 && nums[i] == nums[i - 1] && !used[i - 1]) continue;   // duplicate branch
+        used[i] = true; path.add(nums[i]);
+        dfs(nums, used, path, res);
+        path.remove(path.size() - 1); used[i] = false;
+    }
+}`,
+    time: "O(n * n!)", space: "O(n)",
+  },
+  {
+    no: 23, title: "Letter Case Permutation", source: "LeetCode 784", difficulty: "Medium", pattern: "branch only on letters", scenario: "Sila position-la mattum choice irukkum podhu", companies: "Facebook, Amazon",
+    question: "<p>String <code>s</code> (letters + digits). Ovvoru letter-ayum lowercase illa uppercase-a maathalaam. Ella possible strings-um return.</p>",
+    example: "Input: s = \"a1b2\"\nOutput: [\"a1b2\",\"a1B2\",\"A1b2\",\"A1B2\"]",
+    approach: "<ol><li>Index i-la digit na oru branch mattum (appadiye next). Letter na 2 branch: as-is, case flip.</li><li>Case flip trick: <code>ch ^ 32</code> ('a' = 97, 'A' = 65, difference 32 = one bit).</li><li>char array-la flip panni recurse, apram thirumba flip (undo).</li><li>Total = 2^(letters count) strings.</li></ol>",
+    code: `List<String> letterCasePermutation(String s) {
+    List<String> res = new ArrayList<>();
+    dfs(s.toCharArray(), 0, res);
+    return res;
+}
+void dfs(char[] ch, int i, List<String> res) {
+    if (i == ch.length) { res.add(new String(ch)); return; }
+    dfs(ch, i + 1, res);                       // as-is
+    if (Character.isLetter(ch[i])) {
+        ch[i] ^= 32;                           // case flip
+        dfs(ch, i + 1, res);
+        ch[i] ^= 32;                           // undo
+    }
+}`,
+    time: "O(n * 2^L)", space: "O(n)",
+  },
+  {
+    no: 24, title: "Letter Combinations of a Phone Number", source: "LeetCode 17", difficulty: "Medium", pattern: "k-ary choice per position", scenario: "Ovvoru position-kum veru set of choices", mustDo: true, companies: "Amazon, Google, Microsoft, Uber",
+    question: "<p>2-9 digits string <code>digits</code>. Phone keypad mapping (2 = abc, ..., 7 = pqrs, 9 = wxyz) vachu ella letter combinations-um return. Empty input na empty list.</p>",
+    example: "Input: digits = \"23\"\nOutput: [\"ad\",\"ae\",\"af\",\"bd\",\"be\",\"bf\",\"cd\",\"ce\",\"cf\"]",
+    approach: "<ol><li>Index i-la digit-oda letters ellaam try pannu: append, <code>dfs(i+1)</code>, delete last char.</li><li>Base: <code>i == digits.length()</code> na string save.</li><li>Edge: empty string -&gt; [] (illana [\"\"] return aagidum, wrong).</li><li>Complexity: 4^n (7, 9-ku 4 letters).</li><li>Dry run '23': a -&gt; ad, ae, af; b -&gt; bd, be, bf; c -&gt; cd, ce, cf.</li></ol>",
+    code: `static final String[] KEYS = {"", "", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"};
+List<String> letterCombinations(String digits) {
+    List<String> res = new ArrayList<>();
+    if (digits.isEmpty()) return res;          // edge case
+    dfs(digits, 0, new StringBuilder(), res);
+    return res;
+}
+void dfs(String digits, int i, StringBuilder sb, List<String> res) {
+    if (i == digits.length()) { res.add(sb.toString()); return; }
+    for (char ch : KEYS[digits.charAt(i) - '0'].toCharArray()) {
+        sb.append(ch);
+        dfs(digits, i + 1, sb, res);
+        sb.deleteCharAt(sb.length() - 1);      // undo
+    }
+}`,
+    time: "O(n * 4^n)", space: "O(n)",
+  },
+  {
+    no: 25, title: "Generate Parentheses", source: "LeetCode 22", difficulty: "Medium", pattern: "constraint-based generation", scenario: "Valid-aana branch mattum generate (pruning by rule)", mustDo: true, companies: "Amazon, Google, Microsoft, Facebook",
+    question: "<p><code>n</code> pairs of parentheses. Ella valid (well-formed) combinations-um return pannanum.</p>",
+    example: "Input: n = 3\nOutput: [\"((()))\",\"(()())\",\"(())()\",\"()(())\",\"()()()\"]",
+    approach: "<ol><li><b>Brute force:</b> ella 2^(2n) strings generate panni valid-a check. Romba waste.</li><li><b>Optimal:</b> invalid string-a build-e pannaadhe. Rendu rule: <code>open &lt; n</code> na '(' podalaam; <code>close &lt; open</code> na ')' podalaam.</li><li>Length 2n aana save.</li><li>Dry run n=2: '(' -&gt; '((' -&gt; '(()' -&gt; '(())' save; back to '(' -&gt; '()' -&gt; '()(' -&gt; '()()' save.</li><li>Count = Catalan number C(n) ~ 4^n / n^1.5.</li></ol>",
+    code: `List<String> generateParenthesis(int n) {
+    List<String> res = new ArrayList<>();
+    build(n, 0, 0, new StringBuilder(), res);
+    return res;
+}
+void build(int n, int open, int close, StringBuilder sb, List<String> res) {
+    if (sb.length() == 2 * n) { res.add(sb.toString()); return; }
+    if (open < n) {                       // innum '(' podalaam
+        sb.append('(');
+        build(n, open + 1, close, sb, res);
+        sb.deleteCharAt(sb.length() - 1);
+    }
+    if (close < open) {                   // match aagaadha '(' irundha mattum ')'
+        sb.append(')');
+        build(n, open, close + 1, sb, res);
+        sb.deleteCharAt(sb.length() - 1);
+    }
+}`,
+    time: "O(4^n / sqrt(n))", space: "O(n)",
+  },
+  {
+    no: 26, title: "Palindrome Partitioning", source: "LeetCode 131", difficulty: "Medium", pattern: "partition / cut positions", scenario: "String-a pieces-a cut pannradhu", mustDo: true, companies: "Amazon, Google, Bloomberg",
+    question: "<p>String <code>s</code>. Ovvoru piece-um palindrome-a irukkra maadhiri ella possible partitions-um return pannanum.</p>",
+    example: "Input: s = \"aab\"\nOutput: [[\"a\",\"a\",\"b\"],[\"aa\",\"b\"]]",
+    approach: "<ol><li><code>start</code> position-la irundhu ovvoru <code>end</code>-um try: <code>s[start..end]</code> palindrome na adha path-la podu, <code>dfs(end+1)</code>, undo.</li><li>Palindrome illana andha branch-e start aagaadhu: idhu dhaan pruning.</li><li><code>start == n</code> aana full string cut aagiduchu, path copy save.</li><li>Dry run 'aab': 'a' -&gt; 'a' -&gt; 'b' save [a,a,b]; 'ab' not pal; back: 'aa' -&gt; 'b' save [aa,b]; 'aab' not pal.</li><li>Optimization: <code>isPal[i][j]</code> DP table precompute panna check O(1).</li></ol>",
+    code: `List<List<String>> partition(String s) {
+    List<List<String>> res = new ArrayList<>();
+    dfs(s, 0, new ArrayList<>(), res);
+    return res;
+}
+void dfs(String s, int start, List<String> path, List<List<String>> res) {
+    if (start == s.length()) { res.add(new ArrayList<>(path)); return; }
+    for (int end = start; end < s.length(); end++) {
+        if (!isPal(s, start, end)) continue;        // prune
+        path.add(s.substring(start, end + 1));
+        dfs(s, end + 1, path, res);
+        path.remove(path.size() - 1);
+    }
+}
+boolean isPal(String s, int l, int r) {
+    while (l < r) if (s.charAt(l++) != s.charAt(r--)) return false;
+    return true;
+}`,
+    time: "O(n * 2^n)", space: "O(n)",
+    followUp: "Min cuts mattum kettaa (Palindrome Partitioning II, LeetCode 132) DP.",
+  },
+  {
+    no: 27, title: "Word Search", source: "LeetCode 79", difficulty: "Medium", pattern: "grid DFS backtracking", scenario: "Grid-la visited mark panni undo pannradhu", mustDo: true, companies: "Amazon, Microsoft, Facebook, Bloomberg",
+    question: "<p><code>m x n</code> char grid <code>board</code>, string <code>word</code>. Adjacent (up/down/left/right) cells vachu word form panna mudiyumaa? Same cell rendu thadava use panna koodadhu.</p>",
+    example: "Input: board = [[A,B,C,E],[S,F,C,S],[A,D,E,E]], word = \"ABCCED\"\nOutput: true",
+    approach: "<ol><li>Ovvoru cell-um starting point-a try.</li><li><code>dfs(r, c, i)</code>: out of bounds illa <code>board[r][c] != word[i]</code> na false. <code>i == word.length()</code> na true.</li><li><b>Choose:</b> cell-a '#' aakku (visited, extra boolean array venaam). <b>Explore:</b> 4 directions <code>i+1</code>. <b>Un-choose:</b> original char thirumba vai. Undo marandha matha starting point-la cell block aagidum.</li><li>Dry run ABCCED: (0,0)A -&gt; (0,1)B -&gt; (0,2)C -&gt; (1,2)C -&gt; (2,2)E -&gt; (2,1)D -&gt; i=6 true.</li></ol>",
+    code: `boolean exist(char[][] board, String word) {
+    for (int r = 0; r < board.length; r++)
+        for (int c = 0; c < board[0].length; c++)
+            if (dfs(board, word, r, c, 0)) return true;
+    return false;
+}
+boolean dfs(char[][] board, String word, int r, int c, int i) {
+    if (i == word.length()) return true;
+    if (r < 0 || c < 0 || r >= board.length || c >= board[0].length
+        || board[r][c] != word.charAt(i)) return false;
+    char saved = board[r][c];
+    board[r][c] = '#';                           // visited
+    boolean found = dfs(board, word, r + 1, c, i + 1) || dfs(board, word, r - 1, c, i + 1)
+                 || dfs(board, word, r, c + 1, i + 1) || dfs(board, word, r, c - 1, i + 1);
+    board[r][c] = saved;                         // undo
+    return found;
+}`,
+    time: "O(m * n * 3^L)", space: "O(L)",
+    followUp: "Pruning: word-la irukkra char count board-la illana direct false. Word-oda rare end-la irundhu search start pannalaam.",
+  },
+  {
+    no: 28, title: "Restore IP Addresses", source: "LeetCode 93", difficulty: "Medium", pattern: "segment partition with validity", scenario: "Fixed number of parts + range pruning", mustDo: true, companies: "Amazon, Microsoft, Cisco",
+    question: "<p>Digits mattum irukkra string <code>s</code>. Dots 3 pottu valid IPv4 address ellaam return. Ovvoru part 0-255, leading zero koodadhu ('0' ok, '01' illa).</p>",
+    example: "Input: s = \"25525511135\"\nOutput: [\"255.255.11.135\",\"255.255.111.35\"]",
+    approach: "<ol><li>Ovvoru level-um oru segment: length 1, 2, 3 try.</li><li>Valid check: leading zero (length &gt; 1 and starts '0') na break; value &gt; 255 na break.</li><li><b>Pruning:</b> meedhi chars <code>left</code>, meedhi parts <code>need</code>. <code>left &lt; need</code> illa <code>left &gt; 3*need</code> na impossible, return.</li><li>4 parts aagi string mudinjirundha mattum save.</li><li>Max 3^4 = 81 branches, so practically O(1).</li></ol>",
+    code: `List<String> restoreIpAddresses(String s) {
+    List<String> res = new ArrayList<>();
+    dfs(s, 0, new ArrayList<>(), res);
+    return res;
+}
+void dfs(String s, int start, List<String> parts, List<String> res) {
+    if (parts.size() == 4) {
+        if (start == s.length()) res.add(String.join(".", parts));
+        return;
+    }
+    int left = s.length() - start, need = 4 - parts.size();
+    if (left < need || left > need * 3) return;          // prune
+    for (int len = 1; len <= 3 && start + len <= s.length(); len++) {
+        String seg = s.substring(start, start + len);
+        if (seg.length() > 1 && seg.charAt(0) == '0') break;   // leading zero
+        if (Integer.parseInt(seg) > 255) break;
+        parts.add(seg);
+        dfs(s, start + len, parts, res);
+        parts.remove(parts.size() - 1);
+    }
+}`,
+    time: "O(3^4) = O(1)", space: "O(1)",
+  },
+  {
+    no: 29, title: "Rat in a Maze", source: "GFG: Rat in a Maze Problem - I", difficulty: "Medium", pattern: "grid path enumeration", scenario: "Ella paths-um list pannradhu (direction string)", companies: "Amazon, Microsoft, Flipkart, Zoho",
+    question: "<p><code>n x n</code> matrix, 1 = open, 0 = blocked. (0,0) la irundhu (n-1,n-1) ku pogra ella paths-um 'D','L','R','U' string-a lexicographic order-la return. Same cell thirumba visit koodadhu.</p>",
+    example: "Input: mat = [[1,0,0,0],[1,1,0,1],[1,1,0,0],[0,1,1,1]]\nOutput: [\"DDRDRR\",\"DRDDRR\"]",
+    approach: "<ol><li>Directions-a D, L, R, U order-la try pannaa result automatic-a sorted-a varum.</li><li>Visited array: cell-ku varumbodhu true, ella direction-um mudinja apram false (undo), yen na vera path adhe cell-a use pannalaam.</li><li>Start illa end blocked na empty list.</li><li>Dry run: (0,0) D (1,0) D (2,0) R (2,1) D (3,1) R R -&gt; 'DDRDRR'. Back track panni (1,0) R (1,1) D D R R -&gt; 'DRDDRR'.</li></ol>",
+    code: `int[] dr = {1, 0, 0, -1};
+int[] dc = {0, -1, 1, 0};
+char[] dir = {'D', 'L', 'R', 'U'};
+List<String> findPath(int[][] mat) {
+    int n = mat.length;
+    List<String> res = new ArrayList<>();
+    if (n == 0 || mat[0][0] == 0 || mat[n - 1][n - 1] == 0) return res;
+    solve(mat, 0, 0, new boolean[n][n], new StringBuilder(), res);
+    return res;
+}
+void solve(int[][] mat, int r, int c, boolean[][] vis, StringBuilder path, List<String> res) {
+    int n = mat.length;
+    if (r == n - 1 && c == n - 1) { res.add(path.toString()); return; }
+    vis[r][c] = true;
+    for (int d = 0; d < 4; d++) {
+        int nr = r + dr[d], nc = c + dc[d];
+        if (nr >= 0 && nc >= 0 && nr < n && nc < n && !vis[nr][nc] && mat[nr][nc] == 1) {
+            path.append(dir[d]);
+            solve(mat, nr, nc, vis, path, res);
+            path.deleteCharAt(path.length() - 1);
+        }
+    }
+    vis[r][c] = false;                       // undo
+}`,
+    time: "O(4^(n*n)) worst", space: "O(n*n)",
+  },
+  {
+    no: 30, title: "M-Coloring Problem", source: "GFG: M-Coloring Problem", difficulty: "Medium", pattern: "assign values with constraint check", scenario: "Decision problem: oru valid answer kidaichaa podhum (return true early)", companies: "Amazon, Microsoft, Samsung",
+    question: "<p>Undirected graph (adjacency list) and <code>m</code> colors. Adjacent vertices same color aagaama ella vertex-kum color podalaamaa? true / false.</p>",
+    example: "Input: 4 vertices, edges = [0-1,1-2,2-3,3-0,0-2], m = 3\nOutput: true",
+    approach: "<ol><li>Vertex 0 la irundhu order-la: ovvoru color 1..m try. Neighbours yaarum adhe color illana assign, next vertex-ku recurse.</li><li>Recursion true return pannaa udane true propagate (ella solutions venaam, oru solution podhum).</li><li>Fail aana <code>color[v] = 0</code> undo, next color.</li><li>Ella vertex-um assign aana (<code>v == n</code>) true.</li><li>Worst O(m^n): exam-la exponential nu sollunga, pruning practical-a fast aakkum.</li></ol>",
+    code: `boolean graphColoring(List<List<Integer>> adj, int m) {
+    int[] color = new int[adj.size()];
+    return paint(0, adj, m, color);
+}
+boolean paint(int v, List<List<Integer>> adj, int m, int[] color) {
+    if (v == adj.size()) return true;                // ellaarukkum color aachu
+    for (int c = 1; c <= m; c++) {
+        if (!safe(v, c, adj, color)) continue;
+        color[v] = c;
+        if (paint(v + 1, adj, m, color)) return true;  // early exit
+        color[v] = 0;                                  // undo
+    }
+    return false;
+}
+boolean safe(int v, int c, List<List<Integer>> adj, int[] color) {
+    for (int u : adj.get(v)) if (color[u] == c) return false;
+    return true;
+}`,
+    time: "O(m^V * deg)", space: "O(V)",
+  },
+  {
+    no: 31, title: "Partition to K Equal Sum Subsets", source: "LeetCode 698", difficulty: "Medium", pattern: "bucket filling + heavy pruning", scenario: "Pruning illama TLE aagura problem", companies: "Google, LinkedIn, Amazon",
+    question: "<p>Array <code>nums</code> and <code>k</code>. Array-a k non-empty subsets-a split panni ovvoru subset sum-um equal-a irukka mudiyumaa?</p>",
+    example: "Input: nums = [4,3,2,3,5,2,1], k = 4\nOutput: true\nWhy: (5), (1,4), (2,3), (2,3)",
+    approach: "<ol><li>total % k != 0 na false. target = total / k. Periya element &gt; target na false.</li><li>k buckets. Ovvoru number-ayum ovvoru bucket-la try: bucket + num &lt;= target na podu, recurse, undo.</li><li><b>Pruning 1:</b> descending order-la process: periya numbers first fail aagi seekiram cut aagum.</li><li><b>Pruning 2:</b> <code>bucket[b] == bucket[b-1]</code> na skip: same sum bucket-la podradhu symmetric, same result dhaan.</li><li>Ella number-um podiyaachu na ella bucket-um exactly target (total = k*target, ovvonnum &lt;= target).</li></ol>",
+    code: `boolean canPartitionKSubsets(int[] nums, int k) {
+    int total = 0;
+    for (int x : nums) total += x;
+    if (total % k != 0) return false;
+    int target = total / k;
+    Arrays.sort(nums);
+    if (nums[nums.length - 1] > target) return false;
+    for (int i = 0, j = nums.length - 1; i < j; i++, j--) {   // descending
+        int t = nums[i]; nums[i] = nums[j]; nums[j] = t;
+    }
+    return place(nums, 0, new int[k], target);
+}
+boolean place(int[] nums, int i, int[] bucket, int target) {
+    if (i == nums.length) return true;
+    for (int b = 0; b < bucket.length; b++) {
+        if (bucket[b] + nums[i] > target) continue;
+        if (b > 0 && bucket[b] == bucket[b - 1]) continue;    // symmetric, skip
+        bucket[b] += nums[i];
+        if (place(nums, i + 1, bucket, target)) return true;
+        bucket[b] -= nums[i];                                  // undo
+    }
+    return false;
+}`,
+    time: "O(k^n) worst, pruning-la romba kammi", space: "O(n + k)",
+    followUp: "Matchsticks to Square (LeetCode 473) = k = 4 case. Bitmask DP O(n * 2^n) version-um sollunga.",
+  },
+  {
+    no: 32, title: "N-Queens", source: "LeetCode 51", difficulty: "Hard", pattern: "row-by-row placement + O(1) safety check", scenario: "Constraint satisfaction: board backtracking", mustDo: true, companies: "Amazon, Google, Microsoft, Zoho",
+    question: "<p><code>n x n</code> chessboard-la <code>n</code> queens vaikkanum, endha rendu queen-um attack pannakoodadhu (same row / column / diagonal). Ella distinct boards-um return ('Q' and '.').</p>",
+    example: "Input: n = 4\nOutput: [[\".Q..\",\"...Q\",\"Q...\",\"..Q.\"],[\"..Q.\",\"Q...\",\"...Q\",\".Q..\"]]",
+    approach: "<ol><li>Ovvoru row-la exactly oru queen. So row by row: row r-la ovvoru column c try.</li><li>Safe check O(1): <code>col[c]</code>, main diagonal <code>r + c</code> (anti-diag constant), other diagonal <code>r - c + n - 1</code> (offset panni non-negative). Board scan panna O(n) aagum.</li><li><b>Choose:</b> 'Q' vai + 3 flags true. <b>Explore:</b> row r+1. <b>Un-choose:</b> '.' + flags false.</li><li>r == n na board snapshot (String list) save.</li><li>Dry run n=4: (0,0) -&gt; (1,2) -&gt; row2 ellaam attacked, backtrack -&gt; (1,3) -&gt; (2,1) -&gt; row3 fail -&gt; ... (0,1),(1,3),(2,0),(3,2) solution.</li></ol>",
+    code: `List<List<String>> solveNQueens(int n) {
+    List<List<String>> res = new ArrayList<>();
+    char[][] board = new char[n][n];
+    for (char[] row : board) Arrays.fill(row, '.');
+    place(0, n, board, new boolean[n], new boolean[2 * n - 1], new boolean[2 * n - 1], res);
+    return res;
+}
+void place(int r, int n, char[][] board, boolean[] col, boolean[] d1, boolean[] d2, List<List<String>> res) {
+    if (r == n) {
+        List<String> snap = new ArrayList<>();
+        for (char[] row : board) snap.add(new String(row));
+        res.add(snap);
+        return;
+    }
+    for (int c = 0; c < n; c++) {
+        if (col[c] || d1[r + c] || d2[r - c + n - 1]) continue;   // attacked
+        board[r][c] = 'Q';
+        col[c] = d1[r + c] = d2[r - c + n - 1] = true;
+        place(r + 1, n, board, col, d1, d2, res);
+        board[r][c] = '.';
+        col[c] = d1[r + c] = d2[r - c + n - 1] = false;         // undo
+    }
+}`,
+    time: "O(n!)", space: "O(n^2) board",
+  },
+  {
+    no: 33, title: "N-Queens II", source: "LeetCode 52", difficulty: "Hard", pattern: "bitmask backtracking", scenario: "Count mattum: bits vachu fast state", companies: "Amazon, Google",
+    question: "<p>N-Queens maadhiri dhaan, aana boards venaam, count mattum return pannanum.</p>",
+    example: "Input: n = 4\nOutput: 2",
+    approach: "<ol><li>Board venaam, 3 int masks podhum: <code>cols</code>, <code>d1</code>, <code>d2</code>.</li><li>Current row-la free positions = <code>~(cols | d1 | d2) &amp; ((1 &lt;&lt; n) - 1)</code>.</li><li>Lowest free bit: <code>bit = free &amp; -free</code>. Adha remove panni recurse: next row-ku d1 left shift, d2 right shift (diagonal oru column nagarum).</li><li>Masks pass by value, adhanala explicit undo venaam: backtracking automatic.</li></ol>",
+    code: `int totalNQueens(int n) {
+    return count(n, 0, 0, 0, 0);
+}
+int count(int n, int row, int cols, int d1, int d2) {
+    if (row == n) return 1;
+    int total = 0;
+    int free = ~(cols | d1 | d2) & ((1 << n) - 1);
+    while (free != 0) {
+        int bit = free & -free;          // lowest free column
+        free -= bit;
+        total += count(n, row + 1, cols | bit, (d1 | bit) << 1, (d2 | bit) >> 1);
+    }
+    return total;
+}`,
+    time: "O(n!)", space: "O(n)",
+  },
+  {
+    no: 34, title: "Sudoku Solver", source: "LeetCode 37", difficulty: "Hard", pattern: "fill empty cell + validate", scenario: "Oru valid solution kidaichaa stop (boolean return)", mustDo: true, companies: "Amazon, Microsoft, Uber, Zoho",
+    question: "<p>9x9 board, empty cells '.'. Row, column, 3x3 box ovvonnulayum 1-9 oru thadava mattum varra maadhiri fill pannanum. Exactly oru solution irukkum, board-a in-place maathanum.</p>",
+    example: "Input: partially filled board\nOutput: same board fully filled (valid sudoku)",
+    approach: "<ol><li>First empty cell kandupidi. 1-9 ovvonnum try: valid na vai, recurse.</li><li>Recurse true na appadiye true return (solution kidaichiduchu, undo pannakoodadhu). False na '.' thirumba vai (undo), next digit.</li><li>9 digits-um fail na false: previous cell thappu, backtrack.</li><li>Empty cell illa na true (solved).</li><li>Valid check: oru loop-la row <code>b[r][i]</code>, column <code>b[i][c]</code>, box <code>b[3*(r/3)+i/3][3*(c/3)+i%3]</code>.</li><li>Speed-up: rows/cols/boxes boolean arrays (O(1) check), illa least-options cell first (MRV).</li></ol>",
+    code: `void solveSudoku(char[][] board) {
+    solve(board);
+}
+boolean solve(char[][] board) {
+    for (int r = 0; r < 9; r++)
+        for (int c = 0; c < 9; c++) {
+            if (board[r][c] != '.') continue;
+            for (char d = '1'; d <= '9'; d++) {
+                if (!valid(board, r, c, d)) continue;
+                board[r][c] = d;
+                if (solve(board)) return true;   // solved, stop
+                board[r][c] = '.';               // undo
+            }
+            return false;                        // idhula edhuvum fit aagala
+        }
+    return true;                                 // empty cell illa
+}
+boolean valid(char[][] b, int r, int c, char d) {
+    for (int i = 0; i < 9; i++) {
+        if (b[r][i] == d || b[i][c] == d) return false;
+        if (b[3 * (r / 3) + i / 3][3 * (c / 3) + i % 3] == d) return false;
+    }
+    return true;
+}`,
+    time: "O(9^E), E = empty cells", space: "O(E) stack",
+    followUp: "Valid Sudoku (LeetCode 36): fill pannaama check mattum, HashSet / boolean arrays.",
+  },
+  {
+    no: 35, title: "Word Search II", source: "LeetCode 212", difficulty: "Hard", pattern: "backtracking + Trie", scenario: "Pala words-a ore DFS-la search", mustDo: true, companies: "Amazon, Microsoft, Google, Airbnb",
+    question: "<p>Char grid <code>board</code> and <code>words</code> list. Grid-la adjacent cells vachu form panna mudiyra ella words-um return.</p>",
+    example: "Input: board = [[o,a,a,n],[e,t,a,e],[i,h,k,r],[i,f,l,v]], words = [oath,pea,eat,rain]\nOutput: [oath, eat]",
+    approach: "<ol><li><b>Brute force:</b> ovvoru word-kum Word Search run. W words * m*n * 4^L: TLE.</li><li><b>Optimal:</b> ella words-ayum Trie-la podu. Grid-la ovvoru cell-la irundhu DFS, Trie-la kooda nagaru. Current prefix Trie-la illana udane stop: idhu dhaan periya pruning.</li><li>Trie node-la <code>word</code> irundha result-la add panni <code>word = null</code>: duplicate add aagaadhu.</li><li>Visited-ku cell-a '#' aakku, return-la thirumba vai.</li><li>Dry run 'oath': (0,0)o -&gt; (0,1)a -&gt; (1,1)t -&gt; (2,1)h: node.word = 'oath' found.</li></ol>",
+    code: `static class TrieNode {
+    TrieNode[] next = new TrieNode[26];
+    String word;
+}
+List<String> findWords(char[][] board, String[] words) {
+    TrieNode root = new TrieNode();
+    for (String w : words) {
+        TrieNode cur = root;
+        for (char ch : w.toCharArray()) {
+            int i = ch - 'a';
+            if (cur.next[i] == null) cur.next[i] = new TrieNode();
+            cur = cur.next[i];
+        }
+        cur.word = w;
+    }
+    List<String> res = new ArrayList<>();
+    for (int r = 0; r < board.length; r++)
+        for (int c = 0; c < board[0].length; c++)
+            dfs(board, r, c, root, res);
+    return res;
+}
+void dfs(char[][] board, int r, int c, TrieNode node, List<String> res) {
+    if (r < 0 || c < 0 || r >= board.length || c >= board[0].length) return;
+    char ch = board[r][c];
+    if (ch == '#' || node.next[ch - 'a'] == null) return;   // prefix illa, prune
+    node = node.next[ch - 'a'];
+    if (node.word != null) { res.add(node.word); node.word = null; }
+    board[r][c] = '#';
+    dfs(board, r + 1, c, node, res);
+    dfs(board, r - 1, c, node, res);
+    dfs(board, r, c + 1, node, res);
+    dfs(board, r, c - 1, node, res);
+    board[r][c] = ch;                                        // undo
+}`,
+    time: "O(m * n * 4 * 3^(L-1))", space: "O(total chars in words)",
+    followUp: "Optimization: word kandupidicha leaf Trie node-a remove pannunga (prune Trie), repeated search kammi aagum.",
+  },
+  {
+    no: 36, title: "Permutation Sequence", source: "LeetCode 60", difficulty: "Hard", pattern: "skip whole subtrees by counting", scenario: "Ella permutations generate pannaama k-th mattum", companies: "Amazon, Microsoft, Twitter",
+    question: "<p>1..n numbers-oda permutations sorted order-la. <code>k</code>-th permutation string return pannanum. n 9 varaikkum.</p>",
+    example: "Input: n = 3, k = 3\nOutput: \"213\"\nWhy: 123, 132, 213",
+    approach: "<ol><li><b>Brute force:</b> backtracking-la permutations order-la generate panni k-th-la stop. O(n! ) worst.</li><li><b>Optimal:</b> first digit fix pannaa meedhi (n-1)! permutations. So first digit index = <code>k / (n-1)!</code> (k 0-based). Recursion tree-la full subtrees-a count vachu skip pannrom.</li><li>Andha digit-a list-la irundhu remove, <code>k %= (n-1)!</code>, next position.</li><li>Dry run n=3, k=3 -&gt; k=2: fact(2)=2, idx 1 -&gt; '2', k=0, list [1,3]; fact(1)=1, idx 0 -&gt; '1'; last '3'. '213'.</li></ol>",
+    code: `String getPermutation(int n, int k) {
+    List<Integer> nums = new ArrayList<>();
+    int[] fact = new int[n + 1];
+    fact[0] = 1;
+    for (int i = 1; i <= n; i++) { fact[i] = fact[i - 1] * i; nums.add(i); }
+    k--;                                         // 0-based
+    StringBuilder sb = new StringBuilder();
+    for (int i = n; i >= 1; i--) {
+        int idx = k / fact[i - 1];               // evlo subtree skip
+        sb.append(nums.remove(idx));
+        k %= fact[i - 1];
+    }
+    return sb.toString();
+}`,
+    time: "O(n^2)", space: "O(n)",
+  },
+  {
+    no: 37, title: "Expression Add Operators", source: "LeetCode 282", difficulty: "Hard", pattern: "backtracking with running value + last operand", scenario: "Operator precedence handle pannradhu", companies: "Facebook, Google, Amazon",
+    question: "<p>Digits string <code>num</code> and <code>target</code>. Digits naduvula '+', '-', '*' pottu (illa podaama number-a join panni) target value varra ella expressions-um return. Leading zero numbers ('05') koodadhu.</p>",
+    example: "Input: num = \"123\", target = 6\nOutput: [\"1*2*3\", \"1+2+3\"]",
+    approach: "<ol><li>Ovvoru position-la next number = <code>num[i..j]</code>. Ovvonnukkum 3 operator branches.</li><li>'*' precedence problem: <code>value</code> (ippo varaikkum total) and <code>last</code> (last operand) rendu track pannrom. '*' na <code>value - last + last * cur</code>, new last = <code>last * cur</code>.</li><li>Example '1+2*3': value 3, last 2; '*3' -&gt; 3 - 2 + 6 = 7. Correct.</li><li>'0' la start aagura multi-digit number break. Overflow avoid panna long.</li><li>StringBuilder <code>setLength(len)</code> vachu undo.</li></ol>",
+    code: `List<String> addOperators(String num, int target) {
+    List<String> res = new ArrayList<>();
+    dfs(num, target, 0, 0, 0, new StringBuilder(), res);
+    return res;
+}
+void dfs(String num, int target, int i, long value, long last, StringBuilder path, List<String> res) {
+    if (i == num.length()) {
+        if (value == target) res.add(path.toString());
+        return;
+    }
+    int len = path.length();
+    for (int j = i; j < num.length(); j++) {
+        if (j > i && num.charAt(i) == '0') break;          // leading zero
+        long cur = Long.parseLong(num.substring(i, j + 1));
+        if (i == 0) {
+            path.append(cur);
+            dfs(num, target, j + 1, cur, cur, path, res);
+            path.setLength(len);
+        } else {
+            path.append('+').append(cur);
+            dfs(num, target, j + 1, value + cur, cur, path, res);
+            path.setLength(len);
+            path.append('-').append(cur);
+            dfs(num, target, j + 1, value - cur, -cur, path, res);
+            path.setLength(len);
+            path.append('*').append(cur);
+            dfs(num, target, j + 1, value - last + last * cur, last * cur, path, res);
+            path.setLength(len);
+        }
+    }
+}`,
+    time: "O(n * 4^n)", space: "O(n)",
+  },
+  {
+    no: 38, title: "Word Break II", source: "LeetCode 140", difficulty: "Hard", pattern: "backtracking + memo on suffix", scenario: "Ella sentences return + repeated suffix-a memo", companies: "Amazon, Google, Facebook, Uber",
+    question: "<p>String <code>s</code> and dictionary <code>wordDict</code>. Spaces pottu ovvoru word-um dictionary-la irukkra maadhiri ella sentences-um return pannanum.</p>",
+    example: "Input: s = \"catsanddog\", wordDict = [cat,cats,and,sand,dog]\nOutput: [\"cats and dog\", \"cat sand dog\"]",
+    approach: "<ol><li><code>go(start)</code> = s[start..]-a split panna mudiyra ella sentences.</li><li>Ovvoru <code>end</code>-kum prefix <code>s[start..end)</code> dictionary-la irundha, <code>go(end)</code>-oda ovvoru sentence-kum munnaadi word sethu add.</li><li>Same suffix pala path-la varum ('aaaa...' type input), adhanala <code>memo[start]</code>.</li><li>Base: <code>start == n</code> -&gt; [\"\"] (empty sentence, so join-la space varaadhu).</li><li>Dry run: go(0): 'cat' -&gt; go(3)='sand dog'; 'cats' -&gt; go(4)='and dog'.</li></ol>",
+    code: `List<String> wordBreak(String s, List<String> wordDict) {
+    Set<String> dict = new HashSet<>(wordDict);
+    return go(s, 0, dict, new HashMap<>());
+}
+List<String> go(String s, int start, Set<String> dict, Map<Integer, List<String>> memo) {
+    if (memo.containsKey(start)) return memo.get(start);
+    List<String> res = new ArrayList<>();
+    if (start == s.length()) { res.add(""); return res; }
+    for (int end = start + 1; end <= s.length(); end++) {
+        String word = s.substring(start, end);
+        if (!dict.contains(word)) continue;
+        for (String rest : go(s, end, dict, memo))
+            res.add(rest.isEmpty() ? word : word + " " + rest);
+    }
+    memo.put(start, res);
+    return res;
+}`,
+    time: "O(n * 2^n) worst (output size)", space: "O(n * 2^n)",
+    followUp: "Possible-aa nu mattum (Word Break, LeetCode 139) kettaa boolean DP O(n^2).",
+  },
+  {
+    no: 39, title: "Remove Invalid Parentheses", source: "LeetCode 301", difficulty: "Hard", pattern: "count removals first, then backtrack", scenario: "Minimum removals + ella unique answers", companies: "Facebook, Amazon, Google",
+    question: "<p>String <code>s</code>-la '(' ')' and letters. <b>Minimum</b> parentheses remove panni valid aagura ella unique strings-um return.</p>",
+    example: "Input: s = \"()())()\"\nOutput: [\"(())()\", \"()()()\"]",
+    approach: "<ol><li>Mudhalla evlo remove pannanum nu count: scan, '(' na open++, ')' na open &gt; 0 na open-- illana closeRem++. Last-la openRem = open.</li><li>Backtrack: ovvoru paren-kum rendu choice: remove (rem count kuraiyum) illa keep (balance maarum). Letter eppovum keep.</li><li>Prune: balance &lt; 0 (')' adhigam) illa rem &lt; 0 na return.</li><li>End-la rem rendum 0, balance 0 na valid; Set-la podu (same string vera path-la varalaam).</li><li>Dry run '()())()': openRem 0, closeRem 1. Oru ')' remove panra branches -&gt; '(())()' and '()()()'.</li><li>Alternative: BFS level by level, first valid level dhaan minimum.</li></ol>",
+    code: `List<String> removeInvalidParentheses(String s) {
+    int openRem = 0, closeRem = 0;
+    for (char ch : s.toCharArray()) {
+        if (ch == '(') openRem++;
+        else if (ch == ')') { if (openRem > 0) openRem--; else closeRem++; }
+    }
+    Set<String> res = new HashSet<>();
+    dfs(s, 0, openRem, closeRem, 0, new StringBuilder(), res);
+    return new ArrayList<>(res);
+}
+void dfs(String s, int i, int openRem, int closeRem, int balance, StringBuilder path, Set<String> res) {
+    if (balance < 0 || openRem < 0 || closeRem < 0) return;    // prune
+    if (i == s.length()) {
+        if (openRem == 0 && closeRem == 0 && balance == 0) res.add(path.toString());
+        return;
+    }
+    char ch = s.charAt(i);
+    int len = path.length();
+    if (ch == '(') {
+        dfs(s, i + 1, openRem - 1, closeRem, balance, path, res);        // remove
+        path.append(ch);
+        dfs(s, i + 1, openRem, closeRem, balance + 1, path, res);        // keep
+    } else if (ch == ')') {
+        dfs(s, i + 1, openRem, closeRem - 1, balance, path, res);
+        path.append(ch);
+        dfs(s, i + 1, openRem, closeRem, balance - 1, path, res);
+    } else {
+        path.append(ch);
+        dfs(s, i + 1, openRem, closeRem, balance, path, res);
+    }
+    path.setLength(len);                                          // undo
+}`,
+    time: "O(2^n * n)", space: "O(n)",
+  },
 ]);

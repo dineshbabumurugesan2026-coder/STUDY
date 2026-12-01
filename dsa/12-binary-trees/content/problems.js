@@ -382,3 +382,473 @@ void dfs(TreeNode node, int depth, List<Integer> res) {
 }`,
     time: "O(n)", space: "O(w)",
   },
+  {
+    no: 20, title: "Top View and Bottom View of Binary Tree", source: "Classic (GFG: Top View / Bottom View of Binary Tree)", difficulty: "Medium", pattern: "BFS + horizontal distance (TreeMap)", scenario: "Views: top and bottom", companies: "Amazon, Flipkart, Paytm",
+    question: "<p>Tree-a mela irundhu paatha theriyura nodes (top view) and kezha irundhu paatha theriyura nodes (bottom view), left-most column-la irundhu right-most column varaikkum return pannanum.</p>",
+    example: "Input: root = [1,2,3,4,5,6,7]\nTop view: [4,2,1,3,7]\nBottom view: [4,2,6,3,7]\nWhy: column 0-la 1, 5, 6 moonum varum; 5 and 6 same level-la, BFS-la later vara 6 overwrite pannum.",
+    approach: "<ol><li>Ovvoru node-kum <b>horizontal distance (hd)</b>: root 0, left child hd-1, right child hd+1. Same hd = same vertical column.</li><li>BFS pannrom (level order), adhanala mela irukra node first varum.</li><li><b>Top view:</b> column-ku first vara node mattum (<code>putIfAbsent</code>).</li><li><b>Bottom view:</b> column-ku last vara node (<code>put</code> overwrite).</li><li><code>TreeMap</code> columns-a sorted-a vechukkum (left to right).</li><li>Trap: DFS use pannina mela irukra node first varum nu guarantee illa; BFS dhaan safe (illana depth-um store pannanum).</li><li>Dry run [1,2,3,4,5,6,7]: hd map: 1→0, 2→-1, 3→1, 4→-2, 5→0, 6→0, 7→2. Top: {-2:4,-1:2,0:1,1:3,2:7}. Bottom: column 0-la last 6.</li></ol>",
+    code: `List<Integer> topView(TreeNode root) {
+    return view(root, true);
+}
+List<Integer> bottomView(TreeNode root) {
+    return view(root, false);
+}
+List<Integer> view(TreeNode root, boolean top) {
+    List<Integer> res = new ArrayList<>();
+    if (root == null) return res;
+    TreeMap<Integer, Integer> col = new TreeMap<>();
+    Queue<TreeNode> q = new ArrayDeque<>();
+    Queue<Integer> hd = new ArrayDeque<>();
+    q.add(root);
+    hd.add(0);
+    while (!q.isEmpty()) {
+        TreeNode node = q.poll();
+        int h = hd.poll();
+        if (top) col.putIfAbsent(h, node.val);   // first one mattum
+        else col.put(h, node.val);               // last one overwrite
+        if (node.left != null) { q.add(node.left); hd.add(h - 1); }
+        if (node.right != null) { q.add(node.right); hd.add(h + 1); }
+    }
+    res.addAll(col.values());
+    return res;
+}`,
+    time: "O(n log n) (TreeMap)", space: "O(n)",
+    followUp: "TreeMap illama O(n): min hd, max hd track panni HashMap use pannunga.",
+  },
+  {
+    no: 21, title: "Boundary Traversal of Binary Tree", source: "LeetCode 545 / GFG: Boundary Traversal of binary tree", difficulty: "Medium", pattern: "three-part traversal (left edge, leaves, right edge)", scenario: "Tree-oda outline (anti-clockwise)", companies: "Amazon, Microsoft, Samsung",
+    question: "<p>Tree-oda boundary-a anti-clockwise order-la return pannanum: root, left boundary (leaves thavira), ellaa leaves (left to right), right boundary (leaves thavira, kezha irundhu mela).</p>",
+    example: "Input: root = [1,2,3,4,5,6,7,null,null,8,9]\nOutput: [1,2,4,8,9,6,7,3]",
+    approach: "<ol><li>Moonu part-a pirichu yosinga, idhu dhaan interview-la clean-a explain panna best.</li><li><b>Left boundary:</b> root.left-la irundhu, left irundha left-ku, illana right-ku pogu; leaf vandha stop (leaf add panna koodadhu, duplicate aagum).</li><li><b>Leaves:</b> simple DFS, left to right.</li><li><b>Right boundary:</b> root.right-la irundhu same logic, aana list-a reverse panni add.</li><li>Root leaf-a irundha (single node) root mattum.</li><li>Dry run: root 1 → left edge [2] (4 leaf, stop) → leaves [4,8,9,6,7] → right edge [3] reverse [3]. Result [1,2,4,8,9,6,7,3].</li></ol>",
+    code: `List<Integer> boundary(TreeNode root) {
+    List<Integer> res = new ArrayList<>();
+    if (root == null) return res;
+    if (!isLeaf(root)) res.add(root.val);
+    for (TreeNode t = root.left; t != null; t = (t.left != null ? t.left : t.right))
+        if (!isLeaf(t)) res.add(t.val);          // left edge
+    addLeaves(root, res);                        // leaves
+    List<Integer> right = new ArrayList<>();
+    for (TreeNode t = root.right; t != null; t = (t.right != null ? t.right : t.left))
+        if (!isLeaf(t)) right.add(t.val);        // right edge
+    Collections.reverse(right);                  // kezha irundhu mela
+    res.addAll(right);
+    return res;
+}
+boolean isLeaf(TreeNode t) {
+    return t.left == null && t.right == null;
+}
+void addLeaves(TreeNode node, List<Integer> res) {
+    if (node == null) return;
+    if (isLeaf(node)) { res.add(node.val); return; }
+    addLeaves(node.left, res);
+    addLeaves(node.right, res);
+}`,
+    time: "O(n)", space: "O(h)",
+  },
+  {
+    no: 22, title: "Lowest Common Ancestor of a Binary Tree", source: "LeetCode 236", difficulty: "Medium", pattern: "post-order DFS (found signal from children)", scenario: "LCA: rendu nodes-oda common ancestor", mustDo: true, companies: "Facebook, Amazon, Microsoft, Google",
+    question: "<p>Tree and adhula irukra rendu nodes <code>p</code>, <code>q</code> kudupaanga. Rendukkum common-a irukra <b>deepest</b> ancestor-a return pannanum (oru node thanakke ancestor aagalaam).</p>",
+    example: "Input: root = [3,5,1,6,2,0,8,null,null,7,4], p = 5, q = 4\nOutput: 5\nWhy: 4 is inside 5's subtree, so 5 itself is the LCA.",
+    approach: "<ol><li><b>Brute force:</b> root-la irundhu p-ku path, q-ku path rendu list edunga, last common node. O(n) time, aana extra O(n) space + rendu pass.</li><li><b>Optimal:</b> ore DFS. Node null-aa illa p-aa illa q-aa irundha adhaye return.</li><li>Left and right rendu side-layum non-null vandha → p oru pakkam, q innoru pakkam → <b>indha node dhaan LCA</b>.</li><li>Oru side mattum non-null-na adhaye mela pass pannrom.</li><li>Dry run (p=5, q=4): root 3 → left(5) = 5-ae return (p match). right(1) subtree-la 4 illa → null. So 3 returns 5. Answer 5.</li><li>Family tree maadhiri: rendu cousins-oda closest common thaatha.</li></ol>",
+    code: `TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+    if (root == null || root == p || root == q) return root;
+    TreeNode left = lowestCommonAncestor(root.left, p, q);
+    TreeNode right = lowestCommonAncestor(root.right, p, q);
+    if (left != null && right != null) return root;   // split point
+    return left != null ? left : right;
+}`,
+    time: "O(n)", space: "O(h)",
+    followUp: "BST-na values compare panni O(h) (LeetCode 235). Parent pointer irundha linked list intersection maadhiri (LeetCode 1650). p/q tree-la illama irukkalaam na (LeetCode 1644) rendaiyum found nu count pannunga.",
+  },
+  {
+    no: 23, title: "Construct Binary Tree from Preorder and Inorder Traversal", source: "LeetCode 105", difficulty: "Medium", pattern: "divide and conquer + index HashMap", scenario: "Traversals-la irundhu tree build", mustDo: true, companies: "Amazon, Microsoft, Bloomberg",
+    question: "<p>Unique values ulla tree-oda <code>preorder</code> and <code>inorder</code> arrays kudupaanga. Original tree-a build panni root return pannanum.</p>",
+    example: "Input: preorder = [3,9,20,15,7], inorder = [9,3,15,20,7]\nOutput: [3,9,20,null,null,15,7]",
+    approach: "<ol><li>Preorder-oda first element eppovume root.</li><li>Inorder-la andha root-a kandupidi: adhukku left-la irukradhu left subtree, right-la irukradhu right subtree.</li><li>Brute force: ovvoru thadava inorder-la linear search → O(n²). Fix: inorder value → index <code>HashMap</code>, O(1) lookup.</li><li>Preorder-la oru global pointer <code>preIdx</code>; left subtree full-a build pannitu dhaan right (preorder order adhu dhaan).</li><li>Dry run: root 3 (inorder idx 1) → left range [0,0] = 9 → right range [2,4]: next pre 20 (idx 3) → left 15, right 7.</li></ol>",
+    code: `int preIdx = 0;
+Map<Integer, Integer> pos = new HashMap<>();
+TreeNode buildTree(int[] preorder, int[] inorder) {
+    preIdx = 0;
+    pos.clear();
+    for (int i = 0; i < inorder.length; i++) pos.put(inorder[i], i);
+    return build(preorder, 0, inorder.length - 1);
+}
+TreeNode build(int[] preorder, int lo, int hi) {
+    if (lo > hi) return null;                     // empty range
+    TreeNode root = new TreeNode(preorder[preIdx++]);
+    int mid = pos.get(root.val);                  // inorder-la root position
+    root.left = build(preorder, lo, mid - 1);
+    root.right = build(preorder, mid + 1, hi);
+    return root;
+}`,
+    time: "O(n)", space: "O(n)",
+    followUp: "Duplicates irundha unique-a build panna mudiyaadhu. Preorder + postorder mattum-na full binary tree-ku dhaan unique (LeetCode 889).",
+  },
+  {
+    no: 24, title: "Construct Binary Tree from Inorder and Postorder Traversal", source: "LeetCode 106", difficulty: "Medium", pattern: "divide and conquer (reverse postorder)", scenario: "Traversals-la irundhu tree build (postorder variant)",
+    question: "<p><code>inorder</code> and <code>postorder</code> arrays-la irundhu tree build pannanum.</p>",
+    example: "Input: inorder = [9,3,15,20,7], postorder = [9,15,7,20,3]\nOutput: [3,9,20,null,null,15,7]",
+    approach: "<ol><li>Postorder-oda <b>last</b> element root.</li><li>Pointer-a end-la irundhu back-a nagarthurom. Reverse postorder = Root, Right, Left. Adhanala <b>right subtree first</b> build pannanum.</li><li>Dry run: root 3 → right range [2,4]: root 20 → right 7, left 15 → left range [0,0]: 9.</li><li>Common mistake: left first build pannina tree thappa varum.</li></ol>",
+    code: `int postIdx;
+Map<Integer, Integer> inPos = new HashMap<>();
+TreeNode buildTree(int[] inorder, int[] postorder) {
+    postIdx = postorder.length - 1;
+    inPos.clear();
+    for (int i = 0; i < inorder.length; i++) inPos.put(inorder[i], i);
+    return build(postorder, 0, inorder.length - 1);
+}
+TreeNode build(int[] postorder, int lo, int hi) {
+    if (lo > hi) return null;
+    TreeNode root = new TreeNode(postorder[postIdx--]);
+    int mid = inPos.get(root.val);
+    root.right = build(postorder, mid + 1, hi);   // right first!
+    root.left = build(postorder, lo, mid - 1);
+    return root;
+}`,
+    time: "O(n)", space: "O(n)",
+  },
+  {
+    no: 25, title: "Path Sum II", source: "LeetCode 113", difficulty: "Medium", pattern: "DFS + backtracking (path list)", scenario: "Ellaa root-to-leaf paths with target sum", mustDo: true, companies: "Amazon, Facebook",
+    question: "<p>Root-to-leaf paths-la sum <code>targetSum</code>-ku equal-a irukra <b>ellaa</b> paths-um list of lists-a return pannanum.</p>",
+    example: "Input: root = [5,4,8,11,null,13,4,7,2,null,null,5,1], targetSum = 22\nOutput: [[5,4,11,2],[5,8,4,5]]",
+    approach: "<ol><li>Path Sum (card 12) maadhiri remaining sum kuraichitte pogrom, aana current path-a oru <code>List</code>-la vechukkurom.</li><li>Leaf-la remaining match aana <b>copy</b> (<code>new ArrayList&lt;&gt;(path)</code>) add pannanum; copy illana later changes result-a kedukkum.</li><li>Return aagum podhu last element-a remove (backtrack).</li><li>Dry run: [5] → [5,4] → [5,4,11] → [5,4,11,7] sum 27 no, remove → [5,4,11,2] sum 22 add → ... → [5,8,4,5] add.</li></ol>",
+    code: `List<List<Integer>> pathSum(TreeNode root, int targetSum) {
+    List<List<Integer>> res = new ArrayList<>();
+    dfs(root, targetSum, new ArrayList<>(), res);
+    return res;
+}
+void dfs(TreeNode node, int rem, List<Integer> path, List<List<Integer>> res) {
+    if (node == null) return;
+    path.add(node.val);
+    rem -= node.val;
+    if (node.left == null && node.right == null && rem == 0)
+        res.add(new ArrayList<>(path));          // copy add pannu
+    else {
+        dfs(node.left, rem, path, res);
+        dfs(node.right, rem, path, res);
+    }
+    path.remove(path.size() - 1);                 // backtrack
+}`,
+    time: "O(n·h) (path copy)", space: "O(h)",
+  },
+  {
+    no: 26, title: "Path Sum III", source: "LeetCode 437", difficulty: "Medium", pattern: "prefix sum + HashMap on tree", scenario: "Path engayum start / end aagalaam (downward only)", mustDo: true, companies: "Amazon, Facebook, Google",
+    question: "<p>Sum <code>targetSum</code>-ku equal-a irukra paths count return pannanum. Path root-la start aaga vendam, leaf-la end aaga vendam, aana <b>kezha nokki</b> (parent → child) mattum pogum.</p>",
+    example: "Input: root = [10,5,-3,3,2,null,11,3,-2,null,1], targetSum = 8\nOutput: 3\nWhy: 5→3, 5→2→1, -3→11.",
+    approach: "<ol><li><b>Brute force:</b> ovvoru node-la irundhum DFS start panni sum count → O(n²) skewed-la.</li><li><b>Optimal:</b> 'Subarray Sum Equals K' idea-ve tree-la. Root-la irundhu current node varaikkum prefix sum <code>cur</code>. <code>cur - target</code> munnaadi path-la evlo thadava vandhuchu nu count.</li><li>Map-la <code>{0:1}</code> start-la podanum (root-la irundhe start aagra path-kaga).</li><li>Child-ku poi thirumba varum podhu andha prefix count-a <b>decrement</b> pannanum (backtrack), illana sibling branch-la thappa count aagum.</li><li>Overflow: values 10<sup>9</sup> varaikkum, so <code>long</code> prefix.</li><li>Dry run path 10 → 5 → 3: prefix 10, 15, 18. 18 - 8 = 10 map-la irukku → count 1 (path 5→3).</li></ol>",
+    code: `int pathSum(TreeNode root, int targetSum) {
+    Map<Long, Integer> freq = new HashMap<>();
+    freq.put(0L, 1);                               // empty prefix
+    return dfs(root, 0L, targetSum, freq);
+}
+int dfs(TreeNode node, long cur, int target, Map<Long, Integer> freq) {
+    if (node == null) return 0;
+    cur += node.val;
+    int count = freq.getOrDefault(cur - target, 0);
+    freq.merge(cur, 1, Integer::sum);
+    count += dfs(node.left, cur, target, freq);
+    count += dfs(node.right, cur, target, freq);
+    freq.merge(cur, -1, Integer::sum);            // backtrack
+    return count;
+}`,
+    time: "O(n)", space: "O(h) map + stack (worst O(n))",
+  },
+  {
+    no: 27, title: "Count Good Nodes in Binary Tree", source: "LeetCode 1448", difficulty: "Medium", pattern: "pre-order DFS (pass max down)", scenario: "Top-down state: path max", companies: "Microsoft, Amazon",
+    question: "<p>Oru node 'good' na: root-la irundhu andha node varaikkum ulla path-la adha vida periya value edhuvum illa. Good nodes count return pannanum.</p>",
+    example: "Input: root = [3,1,4,3,null,1,5]\nOutput: 4\nWhy: 3 (root), 4, 5, and left side 3 good.",
+    approach: "<ol><li>Top-down: kezha pogum podhu 'ivlo dhooram paatha max' -a parameter-a pass pannrom.</li><li><code>node.val &gt;= maxSoFar</code> na good, count++ and max update.</li><li>Dry run: 3 (max 3, good) → 1 (max 3, no) → 3 (max 3, good, equal ok) → 4 (good, max 4) → 1 (no) → 5 (good). Total 4.</li><li>Mountain trek maadhiri: ippo nikkra spot ivlo dhooram vandha highest point-a vida uyaram-na adhu 'good view'.</li></ol>",
+    code: `int goodNodes(TreeNode root) {
+    return dfs(root, Integer.MIN_VALUE);
+}
+int dfs(TreeNode node, int maxSoFar) {
+    if (node == null) return 0;
+    int good = node.val >= maxSoFar ? 1 : 0;
+    int newMax = Math.max(maxSoFar, node.val);
+    return good + dfs(node.left, newMax) + dfs(node.right, newMax);
+}`,
+    time: "O(n)", space: "O(h)",
+  },
+  {
+    no: 28, title: "Sum Root to Leaf Numbers", source: "LeetCode 129", difficulty: "Medium", pattern: "pre-order DFS (number building)", scenario: "Path-a number-a build pannradhu", companies: "Amazon, Facebook",
+    question: "<p>Ovvoru node-um 0-9 digit. Root-to-leaf path oru number (e.g. 1→2→3 = 123). Ellaa paths numbers-oda sum return pannanum.</p>",
+    example: "Input: root = [4,9,0,5,1]\nOutput: 1026\nWhy: 495 + 491 + 40.",
+    approach: "<ol><li>Kezha pogum podhu <code>num = num * 10 + node.val</code>.</li><li>Leaf-la andha num-a return; illana left + right sum.</li><li>Dry run: 4 → 49 → 495 (leaf), 491 (leaf) → 40 (leaf). 495 + 491 + 40 = 1026.</li></ol>",
+    code: `int sumNumbers(TreeNode root) {
+    return dfs(root, 0);
+}
+int dfs(TreeNode node, int num) {
+    if (node == null) return 0;
+    num = num * 10 + node.val;
+    if (node.left == null && node.right == null) return num;   // leaf
+    return dfs(node.left, num) + dfs(node.right, num);
+}`,
+    time: "O(n)", space: "O(h)",
+  },
+  {
+    no: 29, title: "All Nodes Distance K in Binary Tree", source: "LeetCode 863", difficulty: "Medium", pattern: "parent map + BFS", scenario: "Tree-a undirected graph-a treat pannradhu", mustDo: true, companies: "Amazon, Google, Facebook",
+    question: "<p>Tree, oru <code>target</code> node, integer <code>k</code> kudupaanga. Target-la irundhu exact-a <code>k</code> edges distance-la irukra ellaa node values-um return pannanum (mela parent pakkamum pogalaam).</p>",
+    example: "Input: root = [3,5,1,6,2,0,8,null,null,7,4], target = 5, k = 2\nOutput: [7,4,1]",
+    approach: "<ol><li>Problem: tree-la child-ku mattum dhaan pointer irukku, parent-ku pogave mudiyaadhu.</li><li>Step 1: DFS panni ovvoru node-kum <b>parent map</b> build pannrom. Ippo tree oru undirected graph (left, right, parent = 3 neighbours).</li><li>Step 2: target-la irundhu BFS, <code>visited</code> set vechu (illana parent ↔ child loop). k levels pona apram queue-la irukradhu dhaan answer.</li><li>Dry run: level 0 [5] → level 1 [6,2,3] → level 2 [7,4,1] (6-ku children illa, 2 → 7,4, 3 → 1). k = 2 → [7,4,1].</li><li>Kalyanam-la 'k generation dhooram' relatives maadhiri: mela (parents) and kezha (children) rendu pakkamum pogalaam.</li></ol>",
+    code: `List<Integer> distanceK(TreeNode root, TreeNode target, int k) {
+    Map<TreeNode, TreeNode> parent = new HashMap<>();
+    fillParent(root, null, parent);
+    Queue<TreeNode> q = new ArrayDeque<>();
+    Set<TreeNode> seen = new HashSet<>();
+    q.add(target);
+    seen.add(target);
+    int dist = 0;
+    while (!q.isEmpty() && dist < k) {
+        int size = q.size();
+        for (int i = 0; i < size; i++) {
+            TreeNode node = q.poll();
+            for (TreeNode nb : new TreeNode[]{node.left, node.right, parent.get(node)}) {
+                if (nb != null && seen.add(nb)) q.add(nb);
+            }
+        }
+        dist++;
+    }
+    List<Integer> res = new ArrayList<>();
+    for (TreeNode node : q) res.add(node.val);
+    return res;
+}
+void fillParent(TreeNode node, TreeNode par, Map<TreeNode, TreeNode> parent) {
+    if (node == null) return;
+    parent.put(node, par);
+    fillParent(node.left, node, parent);
+    fillParent(node.right, node, parent);
+}`,
+    time: "O(n)", space: "O(n)",
+  },
+  {
+    no: 30, title: "Amount of Time for Binary Tree to Be Infected (Burning Tree)", source: "LeetCode 2385 / GFG: Burning Tree", difficulty: "Medium", pattern: "parent map + multi-direction BFS", scenario: "Oru node-la irundhu spread aagura time", companies: "Amazon, Microsoft, Flipkart",
+    question: "<p>Minute 0-la <code>start</code> value ulla node-la infection (fire) start aagudhu. Ovvoru minute-um infected node-oda neighbours (left, right, parent) infect aagum. Full tree infect aaga evlo minutes nu return pannanum.</p>",
+    example: "Input: root = [1,5,3,null,4,10,6,9,2], start = 3\nOutput: 4\nWhy: 3 → (1,10,6) → (5) → (4) → (9,2): 4 minutes.",
+    approach: "<ol><li>Distance K (card 29) maadhiri dhaan: parent map build panni tree-a graph-a maathurom.</li><li>DFS pannum podhe <code>start</code> value ulla node-a kandupidikkurom.</li><li>Start-la irundhu BFS; ovvoru level = 1 minute. Total levels - 1 dhaan answer (first level minute 0).</li><li>Dry run: level 0 [3] → level 1 [1,10,6] → level 2 [5] → level 3 [4] → level 4 [9,2]. 5 levels → 4 minutes.</li><li>Forest fire maadhiri: ovvoru minute-um pakkathu marangalukku mattum parakkum.</li><li>Alternative O(n) single DFS: start-oda depth-um, subtree heights-um vechu max distance kandupidikalaam (follow-up).</li></ol>",
+    code: `int amountOfTime(TreeNode root, int start) {
+    Map<TreeNode, TreeNode> parent = new HashMap<>();
+    TreeNode[] src = new TreeNode[1];
+    Deque<TreeNode> stack = new ArrayDeque<>();
+    stack.push(root);
+    parent.put(root, null);
+    while (!stack.isEmpty()) {                       // iterative DFS: parent map
+        TreeNode node = stack.pop();
+        if (node.val == start) src[0] = node;
+        if (node.left != null) { parent.put(node.left, node); stack.push(node.left); }
+        if (node.right != null) { parent.put(node.right, node); stack.push(node.right); }
+    }
+    Queue<TreeNode> q = new ArrayDeque<>();
+    Set<TreeNode> seen = new HashSet<>();
+    q.add(src[0]);
+    seen.add(src[0]);
+    int minutes = -1;
+    while (!q.isEmpty()) {
+        int size = q.size();
+        for (int i = 0; i < size; i++) {
+            TreeNode node = q.poll();
+            for (TreeNode nb : new TreeNode[]{node.left, node.right, parent.get(node)}) {
+                if (nb != null && seen.add(nb)) q.add(nb);
+            }
+        }
+        minutes++;                                   // oru level = 1 minute
+    }
+    return minutes;
+}`,
+    time: "O(n)", space: "O(n)",
+  },
+  {
+    no: 31, title: "Flatten Binary Tree to Linked List", source: "LeetCode 114", difficulty: "Medium", pattern: "Morris-style rewiring (O(1) space)", scenario: "Tree-a in-place restructure", mustDo: true, companies: "Microsoft, Facebook, Amazon",
+    question: "<p>Tree-a in-place-a oru 'linked list'-a maathanum: <code>right</code> pointer next node-ku, <code>left</code> eppovume null. Order preorder-a irukkanum.</p>",
+    example: "Input: root = [1,2,5,3,4,null,6]\nOutput: [1,null,2,null,3,null,4,null,5,null,6]",
+    approach: "<ol><li>Easy way: preorder list-a store panni relink → O(n) extra space.</li><li>Recursive way: reverse preorder (right, left, root) with a <code>prev</code> pointer: <code>node.right = prev; node.left = null; prev = node;</code> → O(h) stack.</li><li><b>O(1) way (code ithu):</b> <code>cur</code>-ku left child irundha, left subtree-oda <b>right-most</b> node-a kandupidi. Adhoda right-ku <code>cur.right</code>-a ottu. Apram left subtree-a right-ku move, left = null. <code>cur = cur.right</code>.</li><li>Dry run: cur 1: left 2-oda right-most 4 → 4.right = 5; 1.right = 2, 1.left = null. cur 2: left 3 right-most 3 → 3.right = 4; 2.right = 3. cur 3, 4, 5: 5 left illa → 6. Final 1→2→3→4→5→6.</li></ol>",
+    code: `void flatten(TreeNode root) {
+    TreeNode cur = root;
+    while (cur != null) {
+        if (cur.left != null) {
+            TreeNode pre = cur.left;
+            while (pre.right != null) pre = pre.right; // left subtree right-most
+            pre.right = cur.right;                       // right part-a ottu
+            cur.right = cur.left;                        // left-a right-ku move
+            cur.left = null;
+        }
+        cur = cur.right;
+    }
+}`,
+    time: "O(n) (ovvoru edge max 2 thadava)", space: "O(1)",
+  },
+  {
+    no: 32, title: "Morris Inorder Traversal", source: "Classic (LeetCode 94 follow-up)", difficulty: "Medium", pattern: "threaded binary tree (O(1) space traversal)", scenario: "Stack illama, recursion illama traversal", companies: "Google, Microsoft",
+    question: "<p>Inorder traversal-a <b>O(1) extra space</b>-la pannanum: stack-um vendam, recursion-um vendam. Tree-a temporarily modify pannalaam, aana last-la original-a restore pannanum.</p>",
+    example: "Input: root = [4,2,6,1,3,5,7]\nOutput: [1,2,3,4,5,6,7]",
+    approach: "<ol><li>Stack yen venum? Left subtree mudinja apram parent-ku thirumbi vara. Morris idea: left subtree-oda right-most node (inorder predecessor)-oda <code>right</code>-la temporary <b>thread</b> (back link) potta, stack illama thirumbi varalaam.</li><li><code>cur.left == null</code> → cur visit, <code>cur = cur.right</code>.</li><li>Illana predecessor <code>pre</code> kandupidi. <code>pre.right == null</code> → thread podu (<code>pre.right = cur</code>), left-ku po.</li><li><code>pre.right == cur</code> → left already mudinjadhu: thread remove, cur visit, right-ku po.</li><li>Dry run: cur 4 → pre 3, thread 3→4, go 2 → pre 1, thread 1→2, go 1 → visit 1, go (thread) 2 → thread found, remove, visit 2 → 3 visit → thread to 4, remove, visit 4 → right side same.</li><li>Kaatula pogum podhu thirumbi vara thread kattra maadhiri, thirumbi vandha apram thread-a avuthudrom.</li></ol>",
+    code: `List<Integer> morrisInorder(TreeNode root) {
+    List<Integer> res = new ArrayList<>();
+    TreeNode cur = root;
+    while (cur != null) {
+        if (cur.left == null) {
+            res.add(cur.val);
+            cur = cur.right;
+        } else {
+            TreeNode pre = cur.left;
+            while (pre.right != null && pre.right != cur) pre = pre.right;
+            if (pre.right == null) {
+                pre.right = cur;              // thread podu
+                cur = cur.left;
+            } else {
+                pre.right = null;             // thread remove, restore
+                res.add(cur.val);
+                cur = cur.right;
+            }
+        }
+    }
+    return res;
+}`,
+    time: "O(n) (ovvoru edge max 3 thadava)", space: "O(1)",
+    followUp: "Morris preorder: thread podum podhe (pre.right == null case-la) visit pannunga.",
+  },
+  {
+    no: 33, title: "Check Completeness of a Binary Tree", source: "LeetCode 958", difficulty: "Medium", pattern: "BFS with null marker", scenario: "Complete tree property check", companies: "Facebook, Amazon",
+    question: "<p>Tree <b>complete</b> binary tree-aa nu check pannanum: last level thavira ellaa level-um full, last level nodes left side-la irundhu continuous-a irukkanum.</p>",
+    example: "Input: root = [1,2,3,4,5,null,7]\nOutput: false\nWhy: 3-oda left null, aana adhukku apram 7 varudhu.",
+    approach: "<ol><li>BFS-la null children-ayum queue-la podrom.</li><li>Oru null paatha apram innoru non-null node vandha gap irukku → not complete.</li><li>Dry run: 1 → 2, 3 → 4, 5 → null (3-oda left) seenNull = true → 7 non-null → false.</li><li>Cinema hall seat fill maadhiri: left-la irundhu continuous-a fill aaganum, naduvula empty seat vida koodadhu.</li></ol>",
+    code: `boolean isCompleteTree(TreeNode root) {
+    Queue<TreeNode> q = new LinkedList<>();       // LinkedList null allow pannum
+    q.add(root);
+    boolean seenNull = false;
+    while (!q.isEmpty()) {
+        TreeNode node = q.poll();
+        if (node == null) {
+            seenNull = true;
+        } else {
+            if (seenNull) return false;            // gap apram node
+            q.add(node.left);
+            q.add(node.right);
+        }
+    }
+    return true;
+}`,
+    time: "O(n)", space: "O(w)",
+    followUp: "ArrayDeque null allow pannaadhu, adhanala LinkedList use pannrom: interviewer idha note pannuvaanga.",
+  },
+  {
+    no: 34, title: "House Robber III", source: "LeetCode 337", difficulty: "Medium", pattern: "tree DP (post-order returns a pair)", scenario: "Children-la irundhu multiple values return (rob / skip)", companies: "Google, Amazon, Uber",
+    question: "<p>Ovvoru node-um oru veedu, value = money. Direct-a connect aana rendu veedugalai (parent-child) same night-la rob panna koodadhu. Maximum money return pannanum.</p>",
+    example: "Input: root = [3,4,5,1,3,null,1]\nOutput: 9\nWhy: 4 + 5 = 9 (root skip panni children rob).",
+    approach: "<ol><li>Greedy (alternate levels) wrong: levels mix pannalaam.</li><li>Brute force recursion: node rob pannina grandchildren, illana children → same subproblem thirumba thirumba → exponential.</li><li><b>Optimal:</b> ovvoru node-um <code>int[]{rob, skip}</code> return pannudhu. <code>rob = node.val + L.skip + R.skip</code>, <code>skip = max(L) + max(R)</code>.</li><li>Dry run: leaf 1 → {1,0}, 3 → {3,0}, 1 → {1,0}. Node 4 → {4, 1+3=4}. Node 5 → {5, 1}. Root 3 → rob = 3 + 4 + 1 = 8, skip = 4 + 5 = 9. Answer 9.</li></ol>",
+    code: `int rob(TreeNode root) {
+    int[] r = dfs(root);
+    return Math.max(r[0], r[1]);
+}
+int[] dfs(TreeNode node) {
+    if (node == null) return new int[]{0, 0};
+    int[] l = dfs(node.left), r = dfs(node.right);
+    int robThis = node.val + l[1] + r[1];          // children skip
+    int skipThis = Math.max(l[0], l[1]) + Math.max(r[0], r[1]);
+    return new int[]{robThis, skipThis};
+}`,
+    time: "O(n)", space: "O(h)",
+  },
+  {
+    no: 35, title: "Binary Tree Maximum Path Sum", source: "LeetCode 124", difficulty: "Hard", pattern: "post-order DFS + global answer (ignore negatives)", scenario: "Any node to any node path, negative values", mustDo: true, companies: "Facebook, Google, Amazon, Microsoft",
+    question: "<p>Tree-la evvaadhu path-oda (oru node-la irundhu innoru node, ovvoru node max oru thadava, root vazhiya pogaanum nu avasiyam illa) maximum sum return pannanum. Values negative-a irukkalaam. Path-la kammiyaa oru node irukkanum.</p>",
+    example: "Input: root = [-10,9,20,null,null,15,7]\nOutput: 42\nWhy: 15 → 20 → 7.",
+    approach: "<ol><li>Diameter (card 9) pattern-e dhaan, height-ku badhila <b>gain</b> (sum).</li><li>Ovvoru node-um parent-ku 'enna vazhiya one-side pona max gain' return pannudhu: <code>node.val + max(leftGain, rightGain)</code>.</li><li>Negative gain-a edukka vendam: <code>max(0, gain)</code>. Kadan vaanguradha vida vaangaama irukradhu better.</li><li>Global answer: <code>node.val + leftGain + rightGain</code> (indha node-la bend aagura path).</li><li><code>best</code> start <code>Integer.MIN_VALUE</code>; 0 vecha all-negative tree-la thappu (e.g. [-3] answer -3).</li><li>Dry run: 9 → gain 9. 15 → 15, 7 → 7, 20: best = 20+15+7 = 42, return 35. -10: best = max(42, -10+9+35 = 34) = 42.</li></ol>",
+    code: `int best;
+int maxPathSum(TreeNode root) {
+    best = Integer.MIN_VALUE;                     // all negative case
+    gain(root);
+    return best;
+}
+int gain(TreeNode node) {
+    if (node == null) return 0;
+    int l = Math.max(0, gain(node.left));         // negative-a vendam
+    int r = Math.max(0, gain(node.right));
+    best = Math.max(best, node.val + l + r);      // inga bend aagura path
+    return node.val + Math.max(l, r);             // parent-ku one side
+}`,
+    time: "O(n)", space: "O(h)",
+    followUp: "Path-a print pannunga nu kettaa: best update aagura node-a store panni, gain choose panna side-a track pannunga.",
+  },
+  {
+    no: 36, title: "Serialize and Deserialize Binary Tree", source: "LeetCode 297", difficulty: "Hard", pattern: "preorder with null markers", scenario: "Tree-a string-a maathi thirumba build", mustDo: true, companies: "Google, Amazon, Microsoft, Uber",
+    question: "<p>Tree-a oru string-a convert (serialize) pannanum, andha string-la irundhu same tree-a thirumba build (deserialize) pannanum. Format unga choice.</p>",
+    example: "Input: root = [1,2,3,null,null,4,5]\nserialize → \"1,2,#,#,3,4,#,#,5,#,#\"\ndeserialize → [1,2,3,null,null,4,5]",
+    approach: "<ol><li>Preorder mattum podhaadhu (structure theriyaadhu). Aana <b>null-ayum marker (#)</b>-a ezhudhina preorder alone unique-a tree-a describe pannum.</li><li>Serialize: preorder DFS, null-ku <code>#</code>, comma separator.</li><li>Deserialize: tokens-a queue-la podu. Poll pannu: <code>#</code> na null; illana node create, left = recurse, right = recurse. Same preorder order-la consume aagudhu.</li><li>Dry run deserialize: 1 → left: 2 → left # , right # → right: 3 → left 4 (#,#), right 5 (#,#).</li><li>IKEA furniture maadhiri: pack pannum podhu order-a note pannina, adhe order-la thirumba assemble pannalaam.</li><li>BFS (level order) format-um valid, LeetCode adhu dhaan use pannudhu.</li></ol>",
+    code: `String serialize(TreeNode root) {
+    StringBuilder sb = new StringBuilder();
+    ser(root, sb);
+    return sb.toString();
+}
+void ser(TreeNode node, StringBuilder sb) {
+    if (sb.length() > 0) sb.append(',');
+    if (node == null) { sb.append('#'); return; }   // null marker
+    sb.append(node.val);
+    ser(node.left, sb);
+    ser(node.right, sb);
+}
+TreeNode deserialize(String data) {
+    Queue<String> tokens = new ArrayDeque<>(Arrays.asList(data.split(",")));
+    return des(tokens);
+}
+TreeNode des(Queue<String> tokens) {
+    String t = tokens.poll();
+    if (t.equals("#")) return null;
+    TreeNode node = new TreeNode(Integer.parseInt(t));
+    node.left = des(tokens);                         // preorder order-la
+    node.right = des(tokens);
+    return node;
+}`,
+    time: "O(n)", space: "O(n)",
+    followUp: "BST-na null markers illama preorder mattum podhum (LeetCode 449): bounds vechu build pannalaam.",
+  },
+  {
+    no: 37, title: "Vertical Order Traversal of a Binary Tree", source: "LeetCode 987", difficulty: "Hard", pattern: "coordinates (col, row) + sort", scenario: "Views: vertical columns with tie-break", mustDo: true, companies: "Facebook, Amazon, Microsoft",
+    question: "<p>Root <code>(row 0, col 0)</code>. Left child <code>(row+1, col-1)</code>, right child <code>(row+1, col+1)</code>. Left-most column-la irundhu right varaikkum, ovvoru column-um top to bottom list. Same row and same col-la multiple nodes irundha <b>value-padi sort</b> pannanum.</p>",
+    example: "Input: root = [1,2,3,4,5,6,7]\nOutput: [[4],[2],[1,5,6],[3],[7]]\nWhy: 5 and 6 rendum (2, 0); value sort → 5, 6.",
+    approach: "<ol><li>Top view card (20) maadhiri column (hd) concept, aana ippo full column venum + tie rule.</li><li>DFS panni ovvoru node-kum <code>{col, row, val}</code> triplet collect pannrom.</li><li>Sort: col asc, apram row asc, apram val asc.</li><li>Sorted list-a walk panni col maarum podhu pudhu group start pannrom.</li><li>Dry run: triplets (0,0,1) (-1,1,2) (1,1,3) (-2,2,4) (0,2,5) (0,2,6) (2,2,7). Sort → col -2:[4], -1:[2], 0:[1,5,6], 1:[3], 2:[7].</li><li>Trap: LeetCode 314 (premium) tie-la BFS order; 987 tie-la value sort. Interviewer kitta clarify pannunga.</li></ol>",
+    code: `List<List<Integer>> verticalTraversal(TreeNode root) {
+    List<int[]> nodes = new ArrayList<>();           // {col, row, val}
+    collect(root, 0, 0, nodes);
+    nodes.sort((a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0])
+                       : a[1] != b[1] ? Integer.compare(a[1], b[1])
+                       : Integer.compare(a[2], b[2]));
+    List<List<Integer>> res = new ArrayList<>();
+    int prevCol = Integer.MIN_VALUE;
+    for (int[] t : nodes) {
+        if (t[0] != prevCol) {                        // pudhu column
+            res.add(new ArrayList<>());
+            prevCol = t[0];
+        }
+        res.get(res.size() - 1).add(t[2]);
+    }
+    return res;
+}
+void collect(TreeNode node, int col, int row, List<int[]> nodes) {
+    if (node == null) return;
+    nodes.add(new int[]{col, row, node.val});
+    collect(node.left, col - 1, row + 1, nodes);
+    collect(node.right, col + 1, row + 1, nodes);
+}`,
+    time: "O(n log n)", space: "O(n)",
+  },
+  {
+    no: 38, title: "Binary Tree Cameras", source: "LeetCode 968", difficulty: "Hard", pattern: "greedy post-order with states", scenario: "Bottom-up greedy: leaves-oda parent-la decide", companies: "Google, Amazon",
+    question: "<p>Node-la camera vecha adhu thannaiyum, parent-aiyum, immediate children-aiyum monitor pannum. Ellaa nodes-um monitor aaga minimum evlo cameras venum nu return pannanum.</p>",
+    example: "Input: root = [0,0,null,0,0]\nOutput: 1\nWhy: middle node-la oru camera, root and rendu leaves cover.",
+    approach: "<ol><li>Leaf-la camera vekkradhu waste (adhu 2 nodes mattum cover). Leaf-oda <b>parent</b>-la vecha 3+ nodes cover. So bottom-up greedy.</li><li>Ovvoru node-um 3 states-la onnu return pannudhu: <code>0</code> = not covered, <code>1</code> = has camera, <code>2</code> = covered (camera illama).</li><li>null → 2 (covered nu solluvom, illana leaves-la camera vekkanum nu thonum).</li><li>Child yaaravadhu 0 → indha node-la camera venum, count++ return 1. Child yaaravadhu 1 → naan covered, return 2. Illana → 0 (parent paathukkum).</li><li>Last-la root 0-a irundha root-la oru camera extra.</li><li>Dry run [0,0,null,0,0]: leaves → 0 (children null = 2). Middle: child 0 → camera, cams = 1, return 1. Root: child 1 → return 2. Answer 1.</li></ol>",
+    code: `int cams;
+int minCameraCover(TreeNode root) {
+    cams = 0;
+    if (dfs(root) == 0) cams++;                    // root uncovered
+    return cams;
+}
+int dfs(TreeNode node) {                           // 0 not covered, 1 camera, 2 covered
+    if (node == null) return 2;
+    int l = dfs(node.left), r = dfs(node.right);
+    if (l == 0 || r == 0) { cams++; return 1; }    // child-a cover pannanum
+    if (l == 1 || r == 1) return 2;                // child camera cover pannudhu
+    return 0;                                      // parent paathukkattum
+}`,
+    time: "O(n)", space: "O(h)",
+  },
+]);

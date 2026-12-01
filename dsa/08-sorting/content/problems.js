@@ -174,7 +174,29 @@ DSAKit.problems([
     time: "O(n log n)", space: "O(log n) sort stack (output thavira)",
   },
   {
-    no: 10, title: "Missing Number", source: "LeetCode 268", difficulty: "Easy", pattern: "cyclic sort", scenario: "Values 0..n range-la: ovvoru value-um adhoda index-ku",
+    no: 10, title: "Sort Array by Increasing Frequency", source: "LeetCode 1636", difficulty: "Easy", pattern: "multi-key custom comparator", scenario: "Tie-break rule irukkra comparator (freq asc, value desc)",
+    companies: "Amazon, eBay",
+    question: "<p><code>nums</code>-a frequency <b>increasing</b> order-la sort pannanum. Same frequency-na value <b>decreasing</b> order-la. Values -100..100.</p>",
+    example: "Input: nums = [2,3,1,3,2]\nOutput: [1,3,3,2,2]\nWhy: 1 freq 1; 2, 3 rendum freq 2, so periya 3 first.",
+    approach: "<ol><li>HashMap-la frequency count.</li><li><code>int[]</code>-ku lambda comparator podaa mudiyaadhu (primitive). Adhanala <code>Integer[]</code>-a box pannrom.</li><li>Comparator: first key freq ascending; equal na second key value descending: <code>fa != fb ? fa - fb : b - a</code>.</li><li>Comparator rules: consistent-a irukkanum (a&lt;b and b&lt;c na a&lt;c). Random / inconsistent return panna Java TimSort 'Comparison method violates its general contract' exception podum.</li><li>Dry run: freq {2:2, 3:2, 1:1} → 1 (freq1), then 3, 3 (freq 2, bigger), then 2, 2.</li></ol>",
+    code: `int[] frequencySort(int[] nums) {
+    Map<Integer, Integer> freq = new HashMap<>();
+    for (int x : nums) freq.merge(x, 1, Integer::sum);
+    Integer[] boxed = new Integer[nums.length];
+    for (int i = 0; i < nums.length; i++) boxed[i] = nums[i];
+    Arrays.sort(boxed, (a, b) -> {
+        int fa = freq.get(a), fb = freq.get(b);
+        if (fa != fb) return Integer.compare(fa, fb);   // freq ascending
+        return Integer.compare(b, a);                   // tie: value descending
+    });
+    for (int i = 0; i < nums.length; i++) nums[i] = boxed[i];
+    return nums;
+}`,
+    time: "O(n log n)", space: "O(n)",
+    followUp: "Java-la <code>Arrays.sort(Integer[])</code> TimSort (stable); <code>Arrays.sort(int[])</code> dual-pivot quicksort (stable illa, aana primitives-ku stability matter aagaadhu).",
+  },
+  {
+    no: 11, title: "Missing Number", source: "LeetCode 268", difficulty: "Easy", pattern: "cyclic sort", scenario: "Values 0..n range-la: ovvoru value-um adhoda index-ku",
     companies: "Amazon, Microsoft, Apple",
     question: "<p><code>nums</code>-la n distinct numbers, range [0, n]. Missing aana ore oru number-a return pannanum. O(n) time, O(1) space.</p>",
     example: "Input: nums = [3,0,1]\nOutput: 2",
@@ -194,7 +216,7 @@ DSAKit.problems([
     followUp: "Input modify panna koodaadhu na? XOR of 0..n and all nums.",
   },
   {
-    no: 11, title: "Sort Colors (Dutch National Flag)", source: "LeetCode 75", difficulty: "Medium", pattern: "3-way partition", scenario: "Only 3 distinct values, one pass in-place",
+    no: 12, title: "Sort Colors (Dutch National Flag)", source: "LeetCode 75", difficulty: "Medium", pattern: "3-way partition", scenario: "Only 3 distinct values, one pass in-place",
     companies: "Microsoft, Amazon, Adobe, Flipkart", mustDo: true,
     question: "<p><code>nums</code>-la 0 (red), 1 (white), 2 (blue) mattum. Library sort use pannama, in-place, one pass-la 0s, 1s, 2s order-la arrange pannanum.</p>",
     example: "Input: nums = [2,0,2,1,1,0]\nOutput: [0,0,1,1,2,2]",
@@ -217,7 +239,7 @@ DSAKit.problems([
     followUp: "k colors irundha (Sort Colors II)? Counting sort O(n + k), illana color range-a divide & conquer O(n log k).",
   },
   {
-    no: 12, title: "Sort an Array: Merge Sort", source: "LeetCode 912", difficulty: "Medium", pattern: "divide & conquer (merge sort)", scenario: "Guaranteed O(n log n) + stable sort from scratch",
+    no: 13, title: "Sort an Array: Merge Sort", source: "LeetCode 912", difficulty: "Medium", pattern: "divide & conquer (merge sort)", scenario: "Guaranteed O(n log n) + stable sort from scratch",
     companies: "Amazon, Microsoft, Google, Zoho", mustDo: true,
     question: "<p><code>nums</code>-a ascending order-la sort pannanum, <b>built-in sort use pannakoodaadhu</b>. O(n log n) time venum. Interviewer merge sort-um quick sort-um rendaiyum ezhudha solluvaanga.</p>",
     example: "Input: nums = [5,2,3,1]\nOutput: [1,2,3,5]",
@@ -243,7 +265,7 @@ void mergeSort(int[] a, int lo, int hi, int[] tmp) {
     followUp: "Linked list sort pannanum na merge sort dhaan best (random access venaam, O(1) extra). External sorting (RAM-la fit aagadha huge file) kooda merge sort dhaan.",
   },
   {
-    no: 13, title: "Sort an Array: Quick Sort (random pivot, Lomuto + Hoare)", source: "LeetCode 912", difficulty: "Medium", pattern: "partition (quick sort)", scenario: "In-place average O(n log n), worst case avoid panna random pivot",
+    no: 14, title: "Sort an Array: Quick Sort (random pivot, Lomuto + Hoare)", source: "LeetCode 912", difficulty: "Medium", pattern: "partition (quick sort)", scenario: "In-place average O(n log n), worst case avoid panna random pivot",
     companies: "Amazon, Microsoft, Google, Adobe", mustDo: true,
     question: "<p>Adhe LeetCode 912: built-in illama sort pannanum, aana ippo <b>quick sort</b>. Lomuto and Hoare partition rendaiyum theriyanum, worst case O(n²) eppo varum nu sollanum.</p>",
     example: "Input: nums = [5,1,1,2,0,0]\nOutput: [0,0,1,1,2,5]",
@@ -289,7 +311,7 @@ void swap(int[] a, int i, int j) { int t = a[i]; a[i] = a[j]; a[j] = t; }`,
     followUp: "Recursion depth O(log n) guarantee panna: chinna part-ku recurse, periya part-ku loop. Java Arrays.sort(int[]) = dual-pivot quicksort; Object[] = TimSort (stable).",
   },
   {
-    no: 14, title: "Heap Sort", source: "Classic (LeetCode 912 variant)", difficulty: "Medium", pattern: "binary heap", scenario: "O(n log n) worst case + O(1) extra space",
+    no: 15, title: "Heap Sort", source: "Classic (LeetCode 912 variant)", difficulty: "Medium", pattern: "binary heap", scenario: "O(n log n) worst case + O(1) extra space",
     companies: "Microsoft, Amazon, Samsung",
     question: "<p>Array-a <b>heap sort</b> use panni in-place ascending sort pannanum. Build-heap yen O(n) nu explain pannanum.</p>",
     example: "Input: arr = [4,10,3,5,1]\nOutput: [1,3,4,5,10]",
@@ -316,7 +338,7 @@ void siftDown(int[] a, int i, int size) {
     followUp: "Introsort (C++ std::sort): quicksort start pannum, recursion depth adhigam aana heap sort-ku switch, chinna parts-ku insertion sort.",
   },
   {
-    no: 15, title: "Counting Sort (negatives kooda, stable)", source: "Classic", difficulty: "Medium", pattern: "counting sort + prefix sums", scenario: "Value range k chinnadha irukkum podhu O(n + k)",
+    no: 16, title: "Counting Sort (negatives kooda, stable)", source: "Classic", difficulty: "Medium", pattern: "counting sort + prefix sums", scenario: "Value range k chinnadha irukkum podhu O(n + k)",
     companies: "Amazon, Zoho",
     question: "<p>Integers array (negatives irukkalaam) kudupaanga, range <code>max - min</code> chinnadhu. Comparison illama <b>stable counting sort</b> ezhudhanum.</p>",
     example: "Input: arr = [-5,-10,0,-3,8,5,-1,10]\nOutput: [-10,-5,-3,-1,0,5,8,10]",
@@ -337,7 +359,7 @@ void siftDown(int[] a, int i, int size) {
     time: "O(n + k), k = max - min + 1", space: "O(n + k)",
   },
   {
-    no: 16, title: "Radix Sort (LSD, base 10)", source: "Classic", difficulty: "Medium", pattern: "digit-wise stable counting sort", scenario: "Periya range aana fixed digits: O(d·(n + b))",
+    no: 17, title: "Radix Sort (LSD, base 10)", source: "Classic", difficulty: "Medium", pattern: "digit-wise stable counting sort", scenario: "Periya range aana fixed digits: O(d·(n + b))",
     companies: "Google, Microsoft",
     question: "<p>Non-negative integers array-a <b>radix sort</b> panni sort pannanum. Yen ovvoru digit pass-um stable-a irukkanum nu sollanum.</p>",
     example: "Input: arr = [170,45,75,90,802,24,2,66]\nOutput: [2,24,45,66,75,90,170,802]",
@@ -360,7 +382,7 @@ void siftDown(int[] a, int i, int size) {
     followUp: "Negatives irundha? Negatives-a separate-a abs value-la sort panni reverse panni munnaadi podu, illana ellaathukum -min add pannu.",
   },
   {
-    no: 17, title: "Insertion Sort List", source: "LeetCode 147", difficulty: "Medium", pattern: "insertion sort on linked list", scenario: "Linked list-la O(n²) sort, dummy node trick",
+    no: 18, title: "Insertion Sort List", source: "LeetCode 147", difficulty: "Medium", pattern: "insertion sort on linked list", scenario: "Linked list-la O(n²) sort, dummy node trick",
     companies: "Microsoft, Amazon",
     question: "<p>Singly linked list <code>head</code> kudupaanga. Insertion sort use panni sort panni pudhu head return pannanum.</p>",
     example: "Input: head = 4 -> 2 -> 1 -> 3\nOutput: 1 -> 2 -> 3 -> 4",
@@ -381,7 +403,7 @@ void siftDown(int[] a, int i, int size) {
     time: "O(n²) worst, O(n) already sorted", space: "O(1)",
   },
   {
-    no: 18, title: "Sort List", source: "LeetCode 148", difficulty: "Medium", pattern: "merge sort on linked list", scenario: "Linked list O(n log n): merge sort dhaan correct choice",
+    no: 19, title: "Sort List", source: "LeetCode 148", difficulty: "Medium", pattern: "merge sort on linked list", scenario: "Linked list O(n log n): merge sort dhaan correct choice",
     companies: "Amazon, Microsoft, Meta, Apple", mustDo: true,
     question: "<p>Linked list <code>head</code>-a ascending order-la O(n log n) time-la sort pannanum. Follow-up: O(1) extra space.</p>",
     example: "Input: head = -1 -> 5 -> 3 -> 4 -> 0\nOutput: -1 -> 0 -> 3 -> 4 -> 5",
@@ -411,7 +433,7 @@ ListNode mergeLists(ListNode a, ListNode b) {
     followUp: "True O(1) space: bottom-up merge sort: size 1, 2, 4... blocks-a iterative-a merge pannu.",
   },
   {
-    no: 19, title: "Count Inversions in an Array", source: "Classic (merge sort counting)", difficulty: "Medium", pattern: "merge sort + count during merge", scenario: "i &lt; j and a[i] &gt; a[j] pairs count pannanum",
+    no: 20, title: "Count Inversions in an Array", source: "Classic (merge sort counting)", difficulty: "Medium", pattern: "merge sort + count during merge", scenario: "i &lt; j and a[i] &gt; a[j] pairs count pannanum",
     companies: "Amazon, Microsoft, Flipkart, Adobe", mustDo: true,
     question: "<p>Array <code>arr</code>-la evlo <b>inversions</b> irukku nu count pannanum: <code>i &lt; j</code> and <code>arr[i] &gt; arr[j]</code>. Idhu array evlo 'unsorted' nu sollum. n up to 10⁵, answer <code>long</code>.</p>",
     example: "Input: arr = [2,4,1,3,5]\nOutput: 3\nWhy: (2,1), (4,1), (4,3)",
@@ -441,7 +463,7 @@ long sortCount(int[] a, int lo, int hi, int[] tmp) {
     followUp: "Fenwick tree (BIT) with coordinate compression kooda O(n log n). Bubble sort swaps count = inversions count.",
   },
   {
-    no: 20, title: "Kth Largest Element in an Array", source: "LeetCode 215", difficulty: "Medium", pattern: "quickselect (3-way partition)", scenario: "Full sort venaam, ore oru rank mattum: average O(n)",
+    no: 21, title: "Kth Largest Element in an Array", source: "LeetCode 215", difficulty: "Medium", pattern: "quickselect (3-way partition)", scenario: "Full sort venaam, ore oru rank mattum: average O(n)",
     companies: "Amazon, Meta, Google, Microsoft, LinkedIn", mustDo: true,
     question: "<p><code>nums</code> and <code>k</code>. Sorted order-la k-th largest element return pannanum (distinct illa, duplicates count aagum). Sort pannama solve panna mudiyumaa?</p>",
     example: "Input: nums = [3,2,1,5,6,4], k = 2\nOutput: 5",
@@ -467,7 +489,7 @@ long sortCount(int[] a, int lo, int hi, int[] tmp) {
     followUp: "Worst case O(n) guarantee venum na Median of Medians. Data stream-a vandha min-heap size k.",
   },
   {
-    no: 21, title: "K Closest Points to Origin", source: "LeetCode 973", difficulty: "Medium", pattern: "max-heap of size k / quickselect", scenario: "Custom key (distance) vechu top-k",
+    no: 22, title: "K Closest Points to Origin", source: "LeetCode 973", difficulty: "Medium", pattern: "max-heap of size k / quickselect", scenario: "Custom key (distance) vechu top-k",
     companies: "Amazon, Meta, Google, Uber",
     question: "<p>2D points <code>points[i] = [x, y]</code> and <code>k</code>. Origin (0,0)-ku closest k points return pannanum (any order).</p>",
     example: "Input: points = [[3,3],[5,-1],[-2,4]], k = 2\nOutput: [[3,3],[-2,4]]\nWhy: dist² = 18, 26, 20",
@@ -487,7 +509,7 @@ int dist(int[] p) { return p[0] * p[0] + p[1] * p[1]; }`,
     time: "O(n log k)", space: "O(k)",
   },
   {
-    no: 22, title: "Top K Frequent Elements", source: "LeetCode 347", difficulty: "Medium", pattern: "bucket sort by frequency", scenario: "Frequency max n: bucket index = frequency → O(n)",
+    no: 23, title: "Top K Frequent Elements", source: "LeetCode 347", difficulty: "Medium", pattern: "bucket sort by frequency", scenario: "Frequency max n: bucket index = frequency → O(n)",
     companies: "Amazon, Meta, Google, Microsoft", mustDo: true,
     question: "<p><code>nums</code> and <code>k</code>. Most frequent k elements return pannanum (any order). O(n log n)-a vida better venum.</p>",
     example: "Input: nums = [1,1,1,2,2,3], k = 2\nOutput: [1,2]",
@@ -512,7 +534,7 @@ int dist(int[] p) { return p[0] * p[0] + p[1] * p[1]; }`,
     time: "O(n)", space: "O(n)",
   },
   {
-    no: 23, title: "Sort Characters By Frequency", source: "LeetCode 451", difficulty: "Medium", pattern: "bucket sort", scenario: "Frequency-wise descending order string build",
+    no: 24, title: "Sort Characters By Frequency", source: "LeetCode 451", difficulty: "Medium", pattern: "bucket sort", scenario: "Frequency-wise descending order string build",
     companies: "Amazon, Google, Bloomberg", mustDo: true,
     question: "<p>String <code>s</code>-a characters-oda frequency decreasing order-la arrange panni return pannanum. Same frequency-na any order. Same char ellaam together irukkanum.</p>",
     example: "Input: s = \"tree\"\nOutput: \"eert\" (\"eetr\" um correct)\nWhy: 'e' 2 thadava, 'r', 't' 1 thadava.",
@@ -538,7 +560,7 @@ int dist(int[] p) { return p[0] * p[0] + p[1] * p[1]; }`,
     time: "O(n)", space: "O(n)",
   },
   {
-    no: 24, title: "Largest Number", source: "LeetCode 179", difficulty: "Medium", pattern: "custom comparator", scenario: "Normal numeric order illa, concatenation order",
+    no: 25, title: "Largest Number", source: "LeetCode 179", difficulty: "Medium", pattern: "custom comparator", scenario: "Normal numeric order illa, concatenation order",
     companies: "Amazon, Microsoft, Goldman Sachs, Zoho", mustDo: true,
     question: "<p>Non-negative integers <code>nums</code>. Avangala ethaavadhu order-la concatenate panni <b>largest number</b> form pannanum, String-a return. (Answer periyadhu, int-la fit aagadhu.)</p>",
     example: "Input: nums = [3,30,34,5,9]\nOutput: \"9534330\"",
@@ -556,7 +578,7 @@ int dist(int[] p) { return p[0] * p[0] + p[1] * p[1]; }`,
     followUp: "Smallest number venum na comparator reverse: <code>(a + b).compareTo(b + a)</code>, leading zeros strip pannanum.",
   },
   {
-    no: 25, title: "Custom Sort String", source: "LeetCode 791", difficulty: "Medium", pattern: "counting sort with custom order", scenario: "Order string kudutha custom rank",
+    no: 26, title: "Custom Sort String", source: "LeetCode 791", difficulty: "Medium", pattern: "counting sort with custom order", scenario: "Order string kudutha custom rank",
     companies: "Meta, Amazon",
     question: "<p><code>order</code> (distinct chars) and <code>s</code>. <code>s</code>-a permute pannanum: order-la x, y-ku munnaadi irundha result-la kooda x, y-ku munnaadi. Order-la illadha chars enga venaalum.</p>",
     example: "Input: order = \"cba\", s = \"abcd\"\nOutput: \"cbad\"",
@@ -576,7 +598,7 @@ int dist(int[] p) { return p[0] * p[0] + p[1] * p[1]; }`,
     time: "O(n + 26)", space: "O(26)",
   },
   {
-    no: 26, title: "H-Index", source: "LeetCode 274", difficulty: "Medium", pattern: "sort / counting sort (cap at n)", scenario: "Answer range 0..n: counting sort-ku perfect",
+    no: 27, title: "H-Index", source: "LeetCode 274", difficulty: "Medium", pattern: "sort / counting sort (cap at n)", scenario: "Answer range 0..n: counting sort-ku perfect",
     companies: "Google, Amazon, Bloomberg", mustDo: true,
     question: "<p><code>citations[i]</code> = i-th paper-oda citations. H-index = maximum <code>h</code> such that kammiyaa <code>h</code> papers-ku ovvonnukum ≥ h citations irukku. h return pannanum.</p>",
     example: "Input: citations = [3,0,6,1,5]\nOutput: 3\nWhy: 3, 6, 5 → 3 papers with ≥ 3 citations.",
@@ -596,7 +618,7 @@ int dist(int[] p) { return p[0] * p[0] + p[1] * p[1]; }`,
     followUp: "Citations already ascending sorted (H-Index II, LeetCode 275)? Binary search: <code>citations[mid] &gt;= n - mid</code> → O(log n).",
   },
   {
-    no: 27, title: "Group Anagrams", source: "LeetCode 49", difficulty: "Medium", pattern: "sort as canonical key", scenario: "Sorted form-a HashMap key-a use pannradhu",
+    no: 28, title: "Group Anagrams", source: "LeetCode 49", difficulty: "Medium", pattern: "sort as canonical key", scenario: "Sorted form-a HashMap key-a use pannradhu",
     companies: "Amazon, Meta, Microsoft, Uber",
     question: "<p>Strings array <code>strs</code>. Anagrams-a group panni list of groups return pannanum (any order).</p>",
     example: "Input: strs = [\"eat\",\"tea\",\"tan\",\"ate\",\"nat\",\"bat\"]\nOutput: [[\"eat\",\"tea\",\"ate\"],[\"tan\",\"nat\"],[\"bat\"]]",
@@ -614,7 +636,7 @@ int dist(int[] p) { return p[0] * p[0] + p[1] * p[1]; }`,
     time: "O(n · L log L)", space: "O(n · L)",
   },
   {
-    no: 28, title: "Merge Intervals", source: "LeetCode 56", difficulty: "Medium", pattern: "sort by start, then sweep", scenario: "Sorting as pre-processing for greedy",
+    no: 29, title: "Merge Intervals", source: "LeetCode 56", difficulty: "Medium", pattern: "sort by start, then sweep", scenario: "Sorting as pre-processing for greedy",
     companies: "Google, Meta, Amazon, Microsoft, Flipkart", mustDo: true,
     question: "<p><code>intervals[i] = [start, end]</code>. Overlap aagra ellaa intervals-um merge panni non-overlapping list return pannanum.</p>",
     example: "Input: intervals = [[1,3],[2,6],[8,10],[15,18]]\nOutput: [[1,6],[8,10],[15,18]]",
@@ -636,7 +658,7 @@ int dist(int[] p) { return p[0] * p[0] + p[1] * p[1]; }`,
     followUp: "Comparator-la <code>a[0] - b[0]</code> use pannadha: values -2³¹ maadhiri irundha overflow. <code>Integer.compare</code> safe.",
   },
   {
-    no: 29, title: "Meeting Rooms II", source: "LeetCode 253", difficulty: "Medium", pattern: "sort starts & ends separately (sweep)", scenario: "Maximum overlap count",
+    no: 30, title: "Meeting Rooms II", source: "LeetCode 253", difficulty: "Medium", pattern: "sort starts & ends separately (sweep)", scenario: "Maximum overlap count",
     companies: "Google, Meta, Amazon, Microsoft, Uber",
     question: "<p>Meeting intervals <code>[start, end)</code>. Ellaa meetings-um nadakka minimum evlo conference rooms venum?</p>",
     example: "Input: intervals = [[0,30],[5,10],[15,20]]\nOutput: 2",
@@ -657,7 +679,7 @@ int dist(int[] p) { return p[0] * p[0] + p[1] * p[1]; }`,
     time: "O(n log n)", space: "O(n)",
   },
   {
-    no: 30, title: "Find All Duplicates in an Array", source: "LeetCode 442", difficulty: "Medium", pattern: "cyclic sort", scenario: "Values 1..n: index-a hash-a use pannradhu, O(1) space",
+    no: 31, title: "Find All Duplicates in an Array", source: "LeetCode 442", difficulty: "Medium", pattern: "cyclic sort", scenario: "Values 1..n: index-a hash-a use pannradhu, O(1) space",
     companies: "Amazon, Microsoft",
     question: "<p>Size n array, values [1, n], ovvoru value-um once or twice varum. Twice vandha ellaa values-um return pannanum. O(n) time, O(1) extra space.</p>",
     example: "Input: nums = [4,3,2,7,8,2,3,1]\nOutput: [2,3] (any order)",
@@ -676,7 +698,7 @@ int dist(int[] p) { return p[0] * p[0] + p[1] * p[1]; }`,
     time: "O(n)", space: "O(1) extra",
   },
   {
-    no: 31, title: "Pancake Sorting", source: "LeetCode 969", difficulty: "Medium", pattern: "selection-sort idea with prefix reversal", scenario: "Allowed operation restrict aagirukkum podhu",
+    no: 32, title: "Pancake Sorting", source: "LeetCode 969", difficulty: "Medium", pattern: "selection-sort idea with prefix reversal", scenario: "Allowed operation restrict aagirukkum podhu",
     companies: "Microsoft, Uber",
     question: "<p>Permutation <code>arr</code> (1..n). Oru operation = <code>flip(k)</code>: first k elements reverse. Array-a sort panna flip k values sequence return pannanum (max 10·n flips).</p>",
     example: "Input: arr = [3,2,4,1]\nOutput: [3,4,2,3,2] (oru valid answer)\nWhy: ovvoru flip-um array-a sort-a kitta kondu varudhu.",
@@ -698,7 +720,7 @@ void flip(int[] arr, int k) {
     time: "O(n²)", space: "O(1) extra (output thavira)",
   },
   {
-    no: 32, title: "Wiggle Sort II", source: "LeetCode 324", difficulty: "Medium", pattern: "sort + interleave halves (reverse)", scenario: "nums[0] &lt; nums[1] &gt; nums[2] &lt; ... strict, duplicates kooda",
+    no: 33, title: "Wiggle Sort II", source: "LeetCode 324", difficulty: "Medium", pattern: "sort + interleave halves (reverse)", scenario: "nums[0] &lt; nums[1] &gt; nums[2] &lt; ... strict, duplicates kooda",
     companies: "Google, Microsoft", mustDo: true,
     question: "<p><code>nums</code>-a reorder pannanum: <code>nums[0] &lt; nums[1] &gt; nums[2] &lt; nums[3]...</code> (strict). Valid answer eppovume irukkum nu guarantee.</p>",
     example: "Input: nums = [1,5,1,1,6,4]\nOutput: [1,6,1,5,1,4] (oru valid answer)",
@@ -717,7 +739,7 @@ void flip(int[] arr, int k) {
     followUp: "O(n) time, O(1) space: quickselect median, apram virtual index <code>(1 + 2*i) % (n | 1)</code> vechu 3-way partition.",
   },
   {
-    no: 33, title: "Maximum Gap", source: "LeetCode 164", difficulty: "Hard", pattern: "bucket sort (pigeonhole)", scenario: "Linear time sorted-gap, comparison sort allowed illa",
+    no: 34, title: "Maximum Gap", source: "LeetCode 164", difficulty: "Hard", pattern: "bucket sort (pigeonhole)", scenario: "Linear time sorted-gap, comparison sort allowed illa",
     companies: "Amazon, Google",
     question: "<p>Unsorted <code>nums</code>. Sorted form-la successive elements-oda maximum difference return pannanum, linear time + linear space-la. n &lt; 2 na 0.</p>",
     example: "Input: nums = [3,6,9,1]\nOutput: 3\nWhy: sorted [1,3,6,9], gaps 2,3,3.",
@@ -751,7 +773,7 @@ void flip(int[] arr, int k) {
     time: "O(n)", space: "O(n)",
   },
   {
-    no: 34, title: "First Missing Positive", source: "LeetCode 41", difficulty: "Hard", pattern: "cyclic sort", scenario: "Range 1..n-ku veliya irukkradha ignore panni index-la place pannu",
+    no: 35, title: "First Missing Positive", source: "LeetCode 41", difficulty: "Hard", pattern: "cyclic sort", scenario: "Range 1..n-ku veliya irukkradha ignore panni index-la place pannu",
     companies: "Amazon, Microsoft, Google, Meta", mustDo: true,
     question: "<p>Unsorted <code>nums</code> (negatives, zero, duplicates irukkalaam). Missing aana <b>smallest positive integer</b> return pannanum. O(n) time, O(1) extra space.</p>",
     example: "Input: nums = [3,4,-1,1]\nOutput: 2",
@@ -769,3 +791,100 @@ void flip(int[] arr, int k) {
 }`,
     time: "O(n) (ovvoru swap oru value-a final seat-la vekkum)", space: "O(1)",
   },
+  {
+    no: 36, title: "Count of Smaller Numbers After Self", source: "LeetCode 315", difficulty: "Hard", pattern: "merge sort on indices", scenario: "Per-element inversion count (ovvoru index-kum thani answer)",
+    companies: "Google, Amazon, Microsoft", mustDo: true,
+    question: "<p><code>nums</code> kudupaanga. <code>counts[i]</code> = <code>nums[i]</code>-oda right side-la evlo elements adha vida <b>strictly chinnadhu</b>. counts list return pannanum. n up to 10⁵.</p>",
+    example: "Input: nums = [5,2,6,1]\nOutput: [2,1,1,0]\nWhy: 5-ku right-la 2,1; 2-ku 1; 6-ku 1; 1-ku yaarum illa.",
+    approach: "<ol><li>Brute: ovvoru i-kum right scan → O(n²), TLE.</li><li>Count inversions maadhiri, aana total illa, <b>ovvoru element-kum</b> count venum. Values move aagum, adhanala values-a sort pannama <b>indices</b> array-a sort pannrom (original index track aagum).</li><li>Merge time: left element <code>idx[i]</code>-a output-ku edukkum podhu, right half-la already eduthu vechadhu ellaame adha vida chinnadhu, avanga ellaarum original-la right side-la irundhaanga. Andha count = <code>j - (mid+1)</code>. <code>counts[idx[i]] += j - (mid+1)</code>.</li><li>Equal values: <code>&lt;=</code> vandha left-a first edukkrom, so equal right element 'chinnadhu' nu count aagaadhu (strict).</li><li>Dry run [5,2,6,1]: [5,2] merge: 2 taken (right), then 5 → j-(mid+1)=1 → counts[0]=1. [6,1]: 1 taken, 6 → counts[2]=1. Merge [2,5] with [1,6]: 1 taken (j=1); 2 → +1 → counts[1]=1; 5 → +1 → counts[0]=2; 6 rest. → [2,1,1,0].</li></ol>",
+    code: `int[] cnt;
+List<Integer> countSmaller(int[] nums) {
+    int n = nums.length;
+    cnt = new int[n];
+    int[] idx = new int[n], tmp = new int[n];
+    for (int i = 0; i < n; i++) idx[i] = i;
+    sortIdx(nums, idx, tmp, 0, n - 1);
+    List<Integer> res = new ArrayList<>();
+    for (int c : cnt) res.add(c);
+    return res;
+}
+void sortIdx(int[] nums, int[] idx, int[] tmp, int lo, int hi) {
+    if (lo >= hi) return;
+    int mid = lo + (hi - lo) / 2;
+    sortIdx(nums, idx, tmp, lo, mid);
+    sortIdx(nums, idx, tmp, mid + 1, hi);
+    int i = lo, j = mid + 1, k = lo;
+    while (i <= mid && j <= hi) {
+        if (nums[idx[i]] <= nums[idx[j]]) {
+            cnt[idx[i]] += j - (mid + 1);        // right-la already ponavanga = chinnavanga
+            tmp[k++] = idx[i++];
+        } else {
+            tmp[k++] = idx[j++];
+        }
+    }
+    while (i <= mid) { cnt[idx[i]] += j - (mid + 1); tmp[k++] = idx[i++]; }
+    while (j <= hi) tmp[k++] = idx[j++];
+    for (k = lo; k <= hi; k++) idx[k] = tmp[k];
+}`,
+    time: "O(n log n)", space: "O(n)",
+    followUp: "Alternative: right-la irundhu scan panni Fenwick tree (BIT) with coordinate compression, O(n log n).",
+  },
+  {
+    no: 37, title: "Reverse Pairs", source: "LeetCode 493", difficulty: "Hard", pattern: "merge sort: count first, merge next", scenario: "Inversion variant with condition a[i] &gt; 2·a[j]",
+    companies: "Google, Amazon, Microsoft", mustDo: true,
+    question: "<p>Pairs <code>(i, j)</code> count pannanum: <code>i &lt; j</code> and <code>nums[i] &gt; 2 * nums[j]</code>. Values ±2³¹ varaikkum, so overflow kavanam.</p>",
+    example: "Input: nums = [1,3,2,3,1]\nOutput: 2\nWhy: (3,1) at (1,4) and (3,1) at (3,4).",
+    approach: "<ol><li>Brute O(n²) TLE.</li><li>Count inversions maadhiri, aana condition merge condition-um count condition-um <b>different</b> (<code>&gt; 2x</code> vs <code>&gt; x</code>). Adhanala merge-kulla count panna mudiyaadhu: <b>separate count loop</b> first, apram normal merge.</li><li>Count loop: left half, right half rendum sorted. Ovvoru left <code>i</code>-kum, <code>j</code> pointer-a <code>nums[i] &gt; 2L*nums[j]</code> irukkra varaikkum munnaadi nagarthu. Left sorted, so next i-ku j pinnaadi varaadhu → two pointers O(n) per level.</li><li><code>count += j - (mid+1)</code>.</li><li><code>2L * nums[j]</code>: long cast illana 2·2³¹ overflow aagi tappaana answer.</li><li>Dry run [1,3,2,3,1] final merge [1,2,3] with [1,3]: i=1: 1 &gt; 2? no. i=2: 2 &gt; 2? no. i=3: 3 &gt; 2 yes j→1; 3 &gt; 6 no → +1. Before that, [3,2]|... sub-merges gave 1 ([3] vs [1] in right half [3,1]). Total 2.</li></ol>",
+    code: `int reversePairs(int[] nums) {
+    return sortCount(nums, 0, nums.length - 1, new int[nums.length]);
+}
+int sortCount(int[] a, int lo, int hi, int[] tmp) {
+    if (lo >= hi) return 0;
+    int mid = lo + (hi - lo) / 2;
+    int count = sortCount(a, lo, mid, tmp) + sortCount(a, mid + 1, hi, tmp);
+    int j = mid + 1;
+    for (int i = lo; i <= mid; i++) {                       // step 1: count only
+        while (j <= hi && a[i] > 2L * a[j]) j++;            // 2L: overflow thadukka
+        count += j - (mid + 1);
+    }
+    int i = lo, k = lo; j = mid + 1;                        // step 2: normal merge
+    while (i <= mid && j <= hi) tmp[k++] = (a[i] <= a[j]) ? a[i++] : a[j++];
+    while (i <= mid) tmp[k++] = a[i++];
+    while (j <= hi) tmp[k++] = a[j++];
+    for (k = lo; k <= hi; k++) a[k] = tmp[k];
+    return count;
+}`,
+    time: "O(n log n)", space: "O(n)",
+  },
+  {
+    no: 38, title: "Count of Range Sum", source: "LeetCode 327", difficulty: "Hard", pattern: "merge sort on prefix sums", scenario: "Prefix sums-la pair difference range-kulla count",
+    companies: "Google, Amazon",
+    question: "<p><code>nums</code>, <code>lower</code>, <code>upper</code>. Sum <code>[lower, upper]</code> range-kulla irukkra subarrays count pannanum.</p>",
+    example: "Input: nums = [-2,5,-1], lower = -2, upper = 2\nOutput: 3\nWhy: [0,0] sum -2, [2,2] sum -1, [0,2] sum 2.",
+    approach: "<ol><li>Prefix sums <code>P[0]=0, P[i+1]=P[i]+nums[i]</code> (long, overflow). Subarray (i..j-1) sum = <code>P[j] - P[i]</code>.</li><li>So count pairs <code>i &lt; j</code> with <code>lower ≤ P[j] - P[i] ≤ upper</code>. Brute O(n²).</li><li>Merge sort on P: left half (i side) and right half (j side) rendum sorted. Ovvoru left <code>P[i]</code>-kum, right-la <code>P[i]+lower ≤ P[j] ≤ P[i]+upper</code> irukkra window <code>[lo2, hi2)</code>. Left increasing, so rendu pointers-um forward mattum → O(n) per level.</li><li><code>count += hi2 - lo2</code>, apram normal merge.</li><li>Dry run P = [0,-2,3,2]: valid pairs (0,-2)→-2, (3,2)→-1, (0,2)→2 → 3.</li></ol>",
+    code: `int countRangeSum(int[] nums, int lower, int upper) {
+    int n = nums.length;
+    long[] pre = new long[n + 1];
+    for (int i = 0; i < n; i++) pre[i + 1] = pre[i] + nums[i];   // long: overflow safe
+    return sortCount(pre, 0, n, new long[n + 1], lower, upper);
+}
+int sortCount(long[] p, int lo, int hi, long[] tmp, int lower, int upper) {
+    if (lo >= hi) return 0;
+    int mid = lo + (hi - lo) / 2;
+    int count = sortCount(p, lo, mid, tmp, lower, upper) + sortCount(p, mid + 1, hi, tmp, lower, upper);
+    int a = mid + 1, b = mid + 1;
+    for (int i = lo; i <= mid; i++) {
+        while (a <= hi && p[a] - p[i] < lower) a++;       // window start
+        while (b <= hi && p[b] - p[i] <= upper) b++;      // window end (exclusive)
+        count += b - a;
+    }
+    int i = lo, j = mid + 1, k = lo;
+    while (i <= mid && j <= hi) tmp[k++] = (p[i] <= p[j]) ? p[i++] : p[j++];
+    while (i <= mid) tmp[k++] = p[i++];
+    while (j <= hi) tmp[k++] = p[j++];
+    for (k = lo; k <= hi; k++) p[k] = tmp[k];
+    return count;
+}`,
+    time: "O(n log n)", space: "O(n)",
+  },
+]);
