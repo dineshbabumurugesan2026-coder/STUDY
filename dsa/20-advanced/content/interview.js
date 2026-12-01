@@ -239,3 +239,190 @@ boolean union(int a, int b) {
       level: "Easy",
     },
   ],
+  gfg: [
+    {
+      no: 1, title: "Special Stack", source: "GFG: Special Stack", difficulty: "Easy", pattern: "design: getMin O(1)", scenario: "Stack-la min-a O(1)-la track panradhu",
+      companies: "Amazon, Microsoft, Flipkart", mustDo: true,
+      question: `<p>Oru stack design pannanum: <code>push</code>, <code>pop</code>, <code>getMin</code> moonum O(1). Extra space O(1) try pannunga (min-kku second stack illama). Empty stack-la pop / getMin na -1.</p>`,
+      example: "push(5), push(3), getMin() -> 3\npop() -> 3, getMin() -> 5",
+      approach: `<ol><li>Brute force: getMin-ku stack full-a scan, O(n). Slow.</li>
+<li>Two stacks (min stack) O(1) time, aana O(n) extra.</li>
+<li>Optimal: <code>min</code> variable mattum. Push x &lt; min na stack-la <code>2x - min</code> (encoded value, idhu new min-a vida chinnadhu) push panni <code>min = x</code>.</li>
+<li>Pop-la <code>top &lt; min</code> na adhu encoded: real popped value = min, old min = <code>2*min - top</code>.</li>
+<li>Dry run: push 5 → [5], min 5. push 3 → 2*3-5 = 1 push, min 3. pop → top 1 &lt; 3, return 3, min = 6 - 1 = 5.</li>
+<li><code>long</code> use pannunga, 2x overflow aagalam.</li></ol>`,
+      code: `static class SpecialStack {
+    Deque<Long> st = new ArrayDeque<>();
+    long min;
+
+    void push(int x) {
+        if (st.isEmpty()) { st.push((long) x); min = x; }
+        else if (x < min) { st.push(2L * x - min); min = x; } // encoded value
+        else st.push((long) x);
+    }
+
+    int pop() {
+        if (st.isEmpty()) return -1;
+        long top = st.pop();
+        if (top < min) {              // encoded: popped value dhaan current min
+            int res = (int) min;
+            min = 2 * min - top;      // old min restore
+            return res;
+        }
+        return (int) top;
+    }
+
+    int getMin() {
+        return st.isEmpty() ? -1 : (int) min;
+    }
+}`,
+      time: "O(1) per operation", space: "O(1) extra (stack thavira)",
+      followUp: "getMax kooda O(1)-la venum na? Same encoding trick max-kku, illana pair stack.",
+    },
+    {
+      no: 2, title: "Get min at pop", source: "GFG: Get min at pop", difficulty: "Easy", pattern: "prefix min stack", scenario: "Ovvoru pop-layum min sollanum",
+      question: `<p>Array elements-a order-la stack-la push pannunga. Apram stack empty aagura varaikkum pop pannumbodhu, ovvoru pop-kku munnaadi stack-la irukura minimum-a return pannanum.</p>`,
+      example: "Input: arr = [1, 6, 43, 1, 2, 0, 5]\nOutput: [0, 0, 1, 1, 1, 1, 1]",
+      approach: `<ol><li>Brute force: ovvoru pop-kum remaining stack scan, O(n²).</li>
+<li>Optimal: push pannumbodhe element-a illa, <b>ippo varaikkum min</b>-a push pannunga: <code>min(x, top)</code>.</li>
+<li>Pop pannumbodhu top dhaan adhu varaikkum irukura elements-oda min. Dry run [1, 6, 0]: push 1, 1, 0. Pop: 0, 1, 1.</li></ol>`,
+      code: `int[] getMinAtPop(int[] arr) {
+    Deque<Integer> st = new ArrayDeque<>();
+    for (int x : arr) {
+        int m = st.isEmpty() ? x : Math.min(x, st.peek()); // prefix min
+        st.push(m);
+    }
+    int[] res = new int[arr.length];
+    int i = 0;
+    while (!st.isEmpty()) res[i++] = st.pop();
+    return res;
+}`,
+      time: "O(n)", space: "O(n)",
+    },
+    {
+      no: 3, title: "Implement two stacks in an array", source: "GFG: Implement two stacks in an array", difficulty: "Easy", pattern: "design: space efficient", scenario: "Oru array-la rendu stack, space waste illama",
+      companies: "Amazon, Microsoft",
+      question: `<p>Size <code>n</code> oru array-la rendu stacks implement pannanum: <code>push1, push2, pop1, pop2</code>. Array-la edhavadhu free space irukura varaikkum push fail aagakoodadhu. Empty pop na -1.</p>`,
+      example: "push1(2), push1(3), push2(4), pop1() -> 3, pop2() -> 4, pop2() -> -1",
+      approach: `<ol><li>Naive: array-a paadhi paadhi-a split. Stack1 full aana, stack2 empty-a irundhaalum push fail: space waste.</li>
+<li>Optimal: stack1 left-la irundhu valarum (<code>top1 = -1</code>), stack2 right-la irundhu (<code>top2 = n</code>). Rendum meet aagura varaikkum space use pannalam.</li>
+<li>Full condition: <code>top1 + 1 == top2</code>. Bus-la rendu pakkam door irundhu passengers middle nokki varra maadhiri.</li></ol>`,
+      code: `static class TwoStacks {
+    int[] arr;
+    int top1, top2;
+
+    TwoStacks(int n) { arr = new int[n]; top1 = -1; top2 = n; }
+
+    void push1(int x) { if (top1 + 1 < top2) arr[++top1] = x; }   // gap irundha mattum
+    void push2(int x) { if (top1 + 1 < top2) arr[--top2] = x; }
+    int pop1() { return top1 >= 0 ? arr[top1--] : -1; }
+    int pop2() { return top2 < arr.length ? arr[top2++] : -1; }
+}`,
+      time: "O(1) per operation", space: "O(n) total, waste illa",
+      followUp: "k stacks in one array? Free list + next[] + top[] arrays vachu (GFG: k Stacks in a single array).",
+    },
+    {
+      no: 4, title: "Disjoint set (Union-Find)", source: "GFG: Disjoint set (Union-Find)", difficulty: "Easy", pattern: "DSU basics", scenario: "Find + union, path compression",
+      mustDo: true,
+      question: `<p><code>par[]</code> array kudupaanga (1-indexed, aarambathula <code>par[i] = i</code>). Rendu function: <code>find(par, x)</code> = x-oda root (set representative); <code>unionSet(par, x, z)</code> = x and z-oda sets-a merge pannu.</p>`,
+      example: "N = 5, UNION(1, 3), FIND(3) -> 3, UNION(1, 5), FIND(3) -> 5",
+      approach: `<ol><li>find: parent chain follow panni root (par[r] == r) varaikkum pogu.</li>
+<li>Path compression: root kandupidicha apram, path-la irukura ellaa node-um direct-a root-ku point pannunga. Next time O(1).</li>
+<li>unionSet: rendu roots edu, same illana <code>par[rootX] = rootZ</code>.</li>
+<li>Iterative find vechaa deep chain-la StackOverflow varaadhu.</li></ol>`,
+      code: `int find(int[] par, int x) {
+    int root = x;
+    while (par[root] != root) root = par[root];
+    while (par[x] != root) {          // path compression
+        int next = par[x];
+        par[x] = root;
+        x = next;
+    }
+    return root;
+}
+
+void unionSet(int[] par, int x, int z) {
+    int a = find(par, x), b = find(par, z);
+    if (a != b) par[a] = b;           // x-oda root z-oda root-ku keezha
+}`,
+      time: "Amortized O(log n), rank kooda serthaa O(α(n))", space: "O(1) extra",
+    },
+    {
+      no: 5, title: "Sum of Query II", source: "GFG: Sum of Query II", difficulty: "Easy", pattern: "Fenwick tree (BIT)", scenario: "Range sum queries",
+      question: `<p>Array <code>arr</code> (size n) and q queries. Ovvoru query <code>(l, r)</code> 1-based; <code>arr[l..r]</code> sum return pannanum. Queries flat array-a varum: <code>[l1, r1, l2, r2, ...]</code>.</p>`,
+      example: "Input: arr = [1, 2, 3, 4], queries = [1, 4, 2, 3]\nOutput: [10, 5]",
+      approach: `<ol><li>Brute force: ovvoru query-kum loop, O(n · q).</li>
+<li>Updates illadhadhaala prefix sum podhum (O(1) query). Inga BIT practice pannrom, yena "apram point update varum" nu interviewer follow-up kekkalaam.</li>
+<li>Build: ovvoru <code>arr[i]</code>-a <code>add(i + 1, arr[i])</code> (BIT 1-indexed).</li>
+<li>Query = <code>sum(r) - sum(l - 1)</code>. l, r already 1-based, so direct-a use.</li></ol>`,
+      code: `List<Long> querySum(int n, int[] arr, int q, int[] queries) {
+    long[] bit = new long[n + 1];
+    for (int i = 0; i < n; i++)
+        for (int j = i + 1; j <= n; j += j & -j) bit[j] += arr[i]; // add(i+1, arr[i])
+    List<Long> res = new ArrayList<>();
+    for (int k = 0; k < q; k++) {
+        int l = queries[2 * k], r = queries[2 * k + 1];
+        res.add(prefix(bit, r) - prefix(bit, l - 1));
+    }
+    return res;
+}
+
+long prefix(long[] bit, int i) {
+    long s = 0;
+    for (; i > 0; i -= i & -i) s += bit[i];   // lowest set bit remove
+    return s;
+}`,
+      time: "O((n + q) log n)", space: "O(n)",
+      followUp: "Point update (arr[i] = v) varum na: add(i + 1, v - arr[i]) panni arr[i] = v update.",
+    },
+    {
+      no: 6, title: "Detect Cycle using DSU", source: "GFG: Detect Cycle using DSU", difficulty: "Medium", pattern: "DSU cycle detection", scenario: "Undirected graph cycle",
+      companies: "Amazon, Samsung", mustDo: true,
+      question: `<p>Undirected graph, V vertices, adjacency list <code>adj</code>. Cycle irundha 1, illana 0 return pannanum. DSU use pannanum.</p>`,
+      example: "Input: V = 5, edges = 0-1, 1-2, 2-0, 3-4\nOutput: 1   (0-1-2 cycle)",
+      approach: `<ol><li>Ovvoru undirected edge-um adj-la rendu murai varum (u→v, v→u). <code>u &lt; v</code> na mattum process, illana ore edge-a rendu murai paathu thappa cycle sollum.</li>
+<li>Self loop (u == v) na direct-a cycle.</li>
+<li>Edge (u, v): <code>find(u) == find(v)</code> na already connected, idhu extra path = cycle. Illana union.</li>
+<li>Dry run: 0-1 union, 1-2 union, 2-0: find(0) == find(2), cycle!</li></ol>`,
+      code: `int detectCycle(int V, List<List<Integer>> adj) {
+    int[] parent = new int[V];
+    for (int i = 0; i < V; i++) parent[i] = i;
+    for (int u = 0; u < V; u++) {
+        for (int v : adj.get(u)) {
+            if (u > v) continue;                 // ore edge rendu murai count aaga koodadhu
+            if (u == v) return 1;                // self loop
+            int a = root(parent, u), b = root(parent, v);
+            if (a == b) return 1;                // already same set = cycle
+            parent[a] = b;
+        }
+    }
+    return 0;
+}
+
+int root(int[] p, int x) {
+    while (p[x] != x) { p[x] = p[p[x]]; x = p[x]; } // path halving
+    return x;
+}`,
+      time: "O(E · α(V))", space: "O(V)",
+      followUp: "Directed graph-ku DSU work aagadhu; DFS with recursion stack venum.",
+    },
+    {
+      no: 7, title: "Smallest greater elements in whole array", source: "GFG: Smallest greater elements in whole array", difficulty: "Medium", pattern: "TreeSet higher()", scenario: "Ordered set floor / ceiling trick",
+      question: `<p>Ovvoru element-kum, <b>whole array</b>-la adha vida strictly periya elements-la smallest-a replace pannanum. Appadi illana <code>-10000000</code>.</p>`,
+      example: "Input: arr = [13, 6, 7, 12]\nOutput: [-10000000, 7, 12, 13]",
+      approach: `<ol><li>Brute force: ovvoru element-kum full scan, O(n²).</li>
+<li>Optimal: ellaa elements-um <code>TreeSet</code>-la podunga. <code>set.higher(x)</code> = strictly greater-la smallest, O(log n).</li>
+<li>Duplicates: TreeSet unique mattum vechukkum, aana higher() strictly greater dhaan kekudhu, so problem illa.</li>
+<li>Alternative: sort panni upper bound binary search, same O(n log n).</li></ol>`,
+      code: `int[] greaterElement(int[] arr) {
+    TreeSet<Integer> set = new TreeSet<>();
+    for (int x : arr) set.add(x);
+    int[] res = new int[arr.length];
+    for (int i = 0; i < arr.length; i++) {
+        Integer h = set.higher(arr[i]);          // strictly greater-la chinnadhu
+        res[i] = (h == null) ? -10000000 : h;    // null-a unbox panna NPE, check pannu
+    }
+    return res;
+}`,
+      time: "O(n log n)", space: "O(n)",
+    },

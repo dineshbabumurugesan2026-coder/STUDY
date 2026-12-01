@@ -180,3 +180,144 @@ DSAKit.interview({
 }`,
       time: "O(log n)", space: "O(1)",
     },
+    {
+      no: 12, title: "Count total set bits", source: "GFG: Count total set bits", difficulty: "Medium", pattern: "per-bit cycle counting", scenario: "1 to n varaikkum ellaa numbers-oda set bits total", mustDo: true, companies: "Amazon, Adobe",
+      question: "<p><code>n</code> kudupaanga. 1, 2, ..., n ellaa numbers-layum irukkura set bits-oda total count sollanum. n 10<sup>8</sup> varaikkum.</p>",
+      example: "Input: n = 4\nOutput: 5\nWhy: 1(1) + 10(1) + 11(2) + 100(1) = 5",
+      approach: "<ol><li>Brute: ovvoru number-kum Kernighan, O(n log n), 10<sup>8</sup>-ku slow.</li><li>Observation: bit i 0..n-la oru pattern-la varum: 2<sup>i</sup> zeros, 2<sup>i</sup> ones, repeat. Cycle length = 2<sup>i+1</sup>.</li><li>Total numbers 0..n = n + 1. Full cycles = (n+1) / cycle, ovvonnum 2<sup>i</sup> ones kudukkum.</li><li>Remaining = (n+1) % cycle; adhula 2<sup>i</sup>-ku mela irukkuradhu mattum ones: <code>max(0, rem - 2^i)</code>.</li><li>n = 4, bit 0: cycle 2, 5/2 = 2 full → 2, rem 1 - 1 = 0 → 2. bit 1: cycle 4, 1 full → 2, rem 1 - 2 → 0 → 2. bit 2: cycle 8, 0 full, rem 5 - 4 = 1. Total 5.</li></ol>",
+      code: `long countSetBits(int n) {
+    long total = 0, m = (long) n + 1;     // 0..n la m numbers
+    for (int i = 0; (1L << i) <= n; i++) {
+        long half = 1L << i, cycle = half << 1;
+        total += (m / cycle) * half;          // full cycles
+        total += Math.max(0, m % cycle - half); // meedhi irukkura ones
+    }
+    return total;
+}`,
+      time: "O(log n)", space: "O(1)",
+      followUp: "Range [a, b]-ku: count(b) - count(a - 1).",
+    },
+    {
+      no: 13, title: "Two numbers with odd occurrences", source: "GFG: Two numbers with odd occurrences", difficulty: "Medium", pattern: "XOR + split by set bit", scenario: "Rendu odd-count numbers, matha ellaam even count", mustDo: true, companies: "Amazon, Microsoft",
+      question: "<p>Array-la ellaa numbers-um even times varum, rendu numbers mattum odd times. Andha rendaiyum <b>decreasing order</b>-la return pannanum, O(1) extra space.</p>",
+      example: "Input: arr = [4, 2, 4, 5, 2, 3, 3, 1]\nOutput: [5, 1]",
+      approach: "<ol><li>HashMap count O(n) space; aana O(1) space venum.</li><li>Ellaathaiyum XOR: even times vandhavanga cancel, <code>xor = a ^ b</code> (5 ^ 1 = 100).</li><li>a ≠ b, so xor-la oru set bit irukkum; <code>xor &amp; -xor</code> = lowest one (100).</li><li>Andha bit set aana group, set aagadha group nu pirichu XOR. a oru group, b innoru group; matha pairs same group-la cancel.</li><li>Group 1 (bit 2 set): 4,4,5 → 5. Group 2: 2,2,3,3,1 → 1. Bigger first: [5, 1].</li></ol>",
+      code: `int[] twoOddNum(int[] arr) {
+    int xor = 0;
+    for (int x : arr) xor ^= x;      // a ^ b
+    int bit = xor & -xor;            // differ aagura oru bit
+    int a = 0, b = 0;
+    for (int x : arr) {
+        if ((x & bit) != 0) a ^= x;  // group 1
+        else b ^= x;                 // group 2
+    }
+    return a > b ? new int[]{a, b} : new int[]{b, a};
+}`,
+      time: "O(n)", space: "O(1)",
+    },
+    {
+      no: 14, title: "Power Set", source: "GFG: Power Set", difficulty: "Medium", pattern: "bitmask subsets", scenario: "String-oda ellaa non-empty subsequences, sorted", mustDo: true, companies: "Amazon, Snapdeal",
+      question: "<p>String <code>s</code> kudupaanga. Adhoda ellaa non-empty subsequences-ayum lexicographically sorted order-la return pannanum.</p>",
+      example: "Input: s = \"abc\"\nOutput: [a, ab, abc, ac, b, bc, c]",
+      approach: "<ol><li>n characters-ku 2<sup>n</sup> - 1 non-empty subsets. Mask 1 to 2<sup>n</sup>-1.</li><li>Mask-oda bit i = 1 na s.charAt(i) eduthukko (order maintain aagum, adhanala subsequence).</li><li>Ellaam list-la potu sort.</li><li>Mask 5 = 101 → 'a' + 'c' = \"ac\".</li></ol>",
+      code: `List<String> AllPossibleStrings(String s) {
+    int n = s.length();
+    List<String> res = new ArrayList<>();
+    for (int mask = 1; mask < (1 << n); mask++) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < n; i++)
+            if ((mask & (1 << i)) != 0) sb.append(s.charAt(i)); // bit 1 na eduthuko
+        res.add(sb.toString());
+    }
+    Collections.sort(res);
+    return res;
+}`,
+      time: "O(n · 2^n · log(2^n))", space: "O(n · 2^n)",
+    },
+    {
+      no: 15, title: "Copy Set Bits in Range", source: "GFG: Copy Set Bits in Range", difficulty: "Medium", pattern: "range mask + OR", scenario: "Oru number-oda range bits-a innoru number-ku copy",
+      question: "<p><code>x</code>, <code>y</code>, <code>l</code>, <code>r</code> kudupaanga. y-la l to r (1-based) range-la set-a irukkura bits-a x-la kooda set pannanum. Updated x return.</p>",
+      example: "Input: x = 44, y = 3, l = 1, r = 5\nOutput: 47\nWhy: 101100 | (00011 range-la) = 101111",
+      approach: "<ol><li>Range mask: <code>((1 &lt;&lt; (r-l+1)) - 1) &lt;&lt; (l-1)</code>.</li><li><code>y &amp; mask</code> → y-oda range bits mattum.</li><li><code>x | adhu</code> → set bits copy aagum (clear pannadhu illa, set mattum).</li></ol>",
+      code: `int setSetBit(int x, int y, int l, int r) {
+    long ones = (1L << (r - l + 1)) - 1;
+    int mask = (int) (ones << (l - 1));  // l..r range
+    return x | (y & mask);               // y-oda range bits x-la set
+}`,
+      time: "O(1)", space: "O(1)",
+    },
+    {
+      no: 16, title: "Maximum AND Value", source: "GFG: Maximum AND Value", difficulty: "Medium", pattern: "greedy bit by bit from MSB", scenario: "Pair-oda maximum AND", companies: "Amazon",
+      question: "<p>Array-la rendu different index pair edutthu <code>arr[i] &amp; arr[j]</code> maximum value sollanum.</p>",
+      example: "Input: arr = [4, 8, 12, 16]\nOutput: 8\nWhy: 8 & 12 = 1000 & 1100 = 1000",
+      approach: "<ol><li>Brute: ellaa pairs, O(n<sup>2</sup>).</li><li>Greedy: periya bit-la irundhu (bit 30) keela varom. <code>res</code> = ippo varaikkum fix aana bits.</li><li>Candidate = res | (1 &lt;&lt; b). <code>(x &amp; candidate) == candidate</code> nu at least 2 elements irundha andha bit-a fix pannalam (answer-la higher bit eppovum lower bits ellaathaiyum vida mukkiyam).</li><li>[4,8,12,16]: bit 4 (16) → 1 element mattum, skip. bit 3 (8) → 8, 12 → fix, res = 8. bit 2: candidate 12 → 12 mattum, skip. Answer 8.</li></ol>",
+      code: `int maxAND(int[] arr) {
+    int res = 0;
+    for (int b = 30; b >= 0; b--) {
+        int cand = res | (1 << b);
+        int cnt = 0;
+        for (int x : arr)
+            if ((x & cand) == cand) cnt++;  // indha pattern ulla numbers
+        if (cnt >= 2) res = cand;           // rendu irundha bit fix
+    }
+    return res;
+}`,
+      time: "O(31 · n)", space: "O(1)",
+    },
+    {
+      no: 17, title: "Sum of XOR of all pairs", source: "GFG: Sum of XOR of all pairs", difficulty: "Medium", pattern: "per-bit contribution", scenario: "Ellaa pairs-oda XOR sum O(n)-la",
+      question: "<p>Array kudupaanga. Ellaa unordered pairs (i &lt; j)-oda <code>arr[i] ^ arr[j]</code> sum sollanum.</p>",
+      example: "Input: arr = [7, 3, 5]\nOutput: 12\nWhy: 7^3 = 4, 7^5 = 2, 3^5 = 6 → 12",
+      approach: "<ol><li>Brute: ellaa pairs, O(n<sup>2</sup>).</li><li>Bit b-la XOR 1 aaganum na oru number-la 1, innonnu-la 0 irukkanum. ones = c, zeros = n - c → c·(n-c) pairs.</li><li>Ovvoru pair-um 2<sup>b</sup> contribute pannum. Sum = Σ c·(n-c)·2<sup>b</sup>.</li><li>[7,3,5]: bit 0: c=3 → 0. bit 1: 7,3 → c=2, 2·1·2 = 4. bit 2: 7,5 → c=2, 2·1·4 = 8. Total 12.</li><li>Overflow-ku long.</li></ol>",
+      code: `long sumXOR(int[] arr) {
+    int n = arr.length;
+    long sum = 0;
+    for (int b = 0; b < 31; b++) {
+        long c = 0;
+        for (int x : arr) c += (x >> b) & 1;  // bit b set aana count
+        sum += c * (n - c) * (1L << b);       // 1-0 pairs ovvonnum 2^b
+    }
+    return sum;
+}`,
+      time: "O(31 · n)", space: "O(1)",
+    },
+    {
+      no: 18, title: "Minimum X (xor A)", source: "GFG: Minimum X (xor A)", difficulty: "Medium", pattern: "greedy on bits", scenario: "Set bit count fix, XOR minimize",
+      question: "<p><code>a</code>, <code>b</code> kudupaanga. <code>x</code> kandupidikkanum: x-oda set bits count = b-oda set bits count, and <code>x ^ a</code> minimum aaganum.</p>",
+      example: "Input: a = 3, b = 5\nOutput: 3\nWhy: b = 101 (2 set bits); x = 3 = 011, 3 ^ 3 = 0",
+      approach: "<ol><li>need = bitCount(b). XOR chinnadha irukkanum na a-oda high bits-a x-la match pannanum (periya bits mudhalla, adhu dhaan XOR-a periya level-la kurakkum).</li><li>Step 1: a-oda set bits-a high-la irundhu low-ku, need irukkura varaikkum x-la set.</li><li>Step 2: innum need meedhi irundha, x-la 0-a irukkura lowest bits-a set (low bits cheap cost).</li><li>a = 3 (011), need 2 → bit 1, bit 0 set → x = 3.</li></ol>",
+      code: `int minVal(int a, int b) {
+    int need = Integer.bitCount(b);
+    int x = 0;
+    for (int i = 30; i >= 0 && need > 0; i--)
+        if (((a >> i) & 1) == 1) { x |= 1 << i; need--; }  // a-oda high bits match
+    for (int i = 0; i < 31 && need > 0; i++)
+        if (((x >> i) & 1) == 0) { x |= 1 << i; need--; }  // meedhi low bits-la
+    return x;
+}`,
+      time: "O(31)", space: "O(1)",
+    },
+    {
+      no: 19, title: "Maximum subset XOR", source: "GFG: Maximum subset XOR", difficulty: "Hard", pattern: "XOR basis (Gaussian elimination)", scenario: "Edhavadhu subset-oda XOR maximum", companies: "Google",
+      question: "<p>Positive integers array kudupaanga. Edhavadhu subset eduthu adhoda XOR maximum aaganum. Andha max value sollanum.</p>",
+      example: "Input: arr = [2, 4, 5]\nOutput: 7\nWhy: 2 ^ 5 = 010 ^ 101 = 111",
+      approach: "<ol><li>Brute: 2<sup>n</sup> subsets, n = 10<sup>5</sup>-ku impossible.</li><li>XOR basis: ovvoru bit position-kum oru number 'owner' (basis[b], adhoda highest bit b). Pudhu number varum bodhu adhoda highest bit-ku owner irundha avanoda XOR panni bit-a cancel, keela poga. Owner illana idhu dhaan owner.</li><li>Basis-la max 31 numbers; avanga span = ellaa subset XORs.</li><li>Max: res = 0, high bit-la irundhu <code>res ^ basis[b] &gt; res</code> na XOR pannu (greedy, high bit mukkiyam).</li><li>[2,4,5]: 2 → basis[1]=2. 4 → basis[2]=4. 5 → bit 2 owner 4, 5^4 = 1 → basis[0]=1. res: 4 → 4^2=6 → 6^1=7.</li></ol>",
+      code: `int maxSubsetXOR(int[] arr) {
+    int[] basis = new int[31];
+    for (int x : arr) {
+        for (int b = 30; b >= 0 && x != 0; b--) {
+            if (((x >> b) & 1) == 0) continue;
+            if (basis[b] == 0) { basis[b] = x; break; } // pudhu owner
+            x ^= basis[b];                               // bit b cancel
+        }
+    }
+    int res = 0;
+    for (int b = 30; b >= 0; b--)
+        if ((res ^ basis[b]) > res) res ^= basis[b];    // greedy high bit
+    return res;
+}`,
+      time: "O(31 · n)", space: "O(31)",
+      followUp: "Query-la 'given value k-oda max XOR with subset' kettaa res = k-la start pannunga.",
+    },
+  ],
+});

@@ -228,3 +228,6 @@ table.vz-table th { background: var(--panel-2); color: var(--muted); font-size: 
 .pb-example { background: var(--panel-2); border-radius: 8px; padding: 8px 12px; margin: 10px 0; }
 .pb-example pre { margin: 4px 0 0; white-space: pre-wrap; font: 13px/1.5 ui-monospace, Consolas, monospace; }
 .pb-cx { font-size: 14px; margin-top: 6px; }
+.iq summary { flex-wrap: wrap; }
+.iq summary > span { min-width: 0; overflow-wrap: anywhere; }
+.iq summary > span:nth-child(2) { flex: 1 1 200px; }

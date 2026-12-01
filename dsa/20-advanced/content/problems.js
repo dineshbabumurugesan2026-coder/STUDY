@@ -320,3 +320,218 @@ void union(int a, int b) {
     time: "Build O(n log n), query O(1)", space: "O(n log n)",
     followUp: "Update vandha sparse table full rebuild venum, adhanala segment tree. LCA-um Euler tour + sparse table-la O(1) pannalaam.",
   },
+  {
+    no: 14, title: "LRU Cache", source: "LeetCode 146", difficulty: "Medium", pattern: "HashMap + doubly linked list", scenario: "Cache eviction: least recently used", mustDo: true, companies: "Amazon, Google, Microsoft, Facebook, Flipkart, Zoho",
+    question: "<p>Capacity kudupaanga. <code>get(key)</code> (illana -1) and <code>put(key, value)</code> rendum O(1)-la venum. Capacity full aana, romba naal use aagaadha (least recently used) key-a evict pannanum. get-um use-a count aagum.</p>",
+    example: "Input: capacity 2; put(1,1), put(2,2), get(1), put(3,3), get(2), put(4,4), get(1), get(3), get(4)\nOutput: 1, -1, -1, 3, 4\nWhy: put(3) pannum podhu 2 dhaan LRU (1 recent-a get aachu), adhanala 2 evict.",
+    approach: "<ol><li><b>Brute force:</b> list-la order maintain panni ovvoru access-kum element-a thedi move pannradhu O(n).</li><li><b>HashMap</b> key -&gt; node: O(1) lookup. <b>Doubly linked list</b>: head pakkam = most recent, tail pakkam = LRU. Node-a O(1)-la remove panni head-ku move pannalaam (prev pointer irukkradhaala).</li><li>Dummy head and tail nodes vachaa null checks illa.</li><li>get: node irundhaa remove + addFront, value return. put: irundhaa update + move; illana new node addFront; size &gt; cap na tail.prev-a remove, map-la irundhum remove.</li><li>Phone-la recent apps list analogy: open panna app munnadi varum, kadaisila irukkradhu close aagum.</li><li><b>Dry run:</b> list after put(1),put(2): [2,1]. get(1) -> [1,2]. put(3): [3,1,2] size 3 &gt; 2, tail 2 evict -> [3,1].</li></ol>",
+    code: `static class LRUCache {
+    static class DNode { int key, val; DNode prev, next; DNode(int k, int v) { key = k; val = v; } }
+    Map<Integer, DNode> map = new HashMap<>();
+    DNode head = new DNode(0, 0), tail = new DNode(0, 0); // dummies
+    int cap;
+    LRUCache(int capacity) { cap = capacity; head.next = tail; tail.prev = head; }
+    void remove(DNode d) { d.prev.next = d.next; d.next.prev = d.prev; }
+    void addFront(DNode d) { d.next = head.next; d.prev = head; head.next.prev = d; head.next = d; }
+    int get(int key) {
+        DNode d = map.get(key);
+        if (d == null) return -1;
+        remove(d); addFront(d); // recent-a use aachu, front-ku move
+        return d.val;
+    }
+    void put(int key, int value) {
+        DNode d = map.get(key);
+        if (d != null) { d.val = value; remove(d); addFront(d); return; }
+        d = new DNode(key, value);
+        map.put(key, d); addFront(d);
+        if (map.size() > cap) {           // full, LRU = tail.prev evict
+            DNode lru = tail.prev;
+            remove(lru); map.remove(lru.key);
+        }
+    }
+}`,
+    time: "O(1) get / put", space: "O(capacity)",
+    followUp: "Java-la LinkedHashMap(cap, 0.75f, true) + removeEldestEntry override panni 5 lines-la pannalaam, aana interview-la own list-a expect pannuvaanga. Thread-safe? lock or segment-wise locking. TTL support-um kekalaam.",
+  },
+  {
+    no: 15, title: "Insert Delete GetRandom O(1)", source: "LeetCode 380", difficulty: "Medium", pattern: "HashMap + ArrayList (swap with last)", scenario: "Random access + O(1) delete", mustDo: true, companies: "Amazon, Google, Facebook, LinkedIn",
+    question: "<p><code>RandomizedSet</code>: <code>insert(val)</code> (already irundhaa false), <code>remove(val)</code> (illana false), <code>getRandom()</code> (ovvoru element-um equal probability). Ellam average O(1).</p>",
+    example: "Input: insert(1), remove(2), insert(2), getRandom(), remove(1), insert(2), getRandom()\nOutput: true, false, true, 1 or 2, true, false, 2",
+    approach: "<ol><li>HashSet mattum: insert/remove O(1), aana random index-la edukka mudiyaadhu.</li><li>ArrayList mattum: random O(1), aana remove O(n).</li><li><b>Combine:</b> list values store pannum, map <code>val -&gt; index</code>.</li><li><b>Remove trick:</b> remove panna vendiya element-oda place-la last element-a podu, map-la adhoda index update, apram last-a remove (O(1)).</li><li><b>Dry run:</b> list [1,2,3], map {1:0,2:1,3:2}. remove(1): last=3 -> list[0]=3, map{3:0}, remove last -> [3,2], map {3:0,2:1}.</li></ol>",
+    code: `static class RandomizedSet {
+    Map<Integer, Integer> pos = new HashMap<>();
+    List<Integer> list = new ArrayList<>();
+    Random rnd = new Random();
+    boolean insert(int val) {
+        if (pos.containsKey(val)) return false;
+        pos.put(val, list.size());
+        list.add(val);
+        return true;
+    }
+    boolean remove(int val) {
+        Integer i = pos.get(val);
+        if (i == null) return false;
+        int last = list.get(list.size() - 1);
+        list.set(i, last);          // last element-a hole-la podu
+        pos.put(last, i);
+        list.remove(list.size() - 1); // end-la remove O(1)
+        pos.remove(val);
+        return true;
+    }
+    int getRandom() { return list.get(rnd.nextInt(list.size())); }
+}`,
+    time: "O(1) average all ops", space: "O(n)",
+    followUp: "Duplicates allowed (LC 381): map val -&gt; Set of indices. pos.put(last, i)-ku munnadi pos.remove(val) pannaa val == last case-la bug varum, order kavanam.",
+  },
+  {
+    no: 16, title: "Time Based Key-Value Store", source: "LeetCode 981", difficulty: "Medium", pattern: "HashMap + TreeMap floor (or binary search)", scenario: "Versioned values: timestamp-ku munnadi latest", mustDo: true, companies: "Google, Amazon, Netflix, Uber",
+    question: "<p><code>set(key, value, timestamp)</code> and <code>get(key, timestamp)</code>. get-ku <code>timestamp_prev &lt;= timestamp</code> aana largest timestamp_prev-oda value return; illana \"\". set timestamps strictly increasing.</p>",
+    example: "Input: set(\"foo\",\"bar\",1), get(\"foo\",1), get(\"foo\",3), set(\"foo\",\"bar2\",4), get(\"foo\",4), get(\"foo\",5)\nOutput: \"bar\", \"bar\", \"bar2\", \"bar2\"",
+    approach: "<ol><li><b>Brute force:</b> key-oda list-a linear scan, O(n) per get.</li><li><b>Idea:</b> key -&gt; TreeMap&lt;timestamp, value&gt;. get = <code>floorEntry(timestamp)</code>: timestamp-ku samam or keezha irukkura biggest. O(log n).</li><li>Timestamps increasing-a varudhu, adhanala ArrayList + manual binary search kooda podhum (insert O(1)). Interviewer adha expect pannalaam.</li><li>Git commit history analogy: 'indha time-la code eppadi irundhuchu' = andha time-ku munnadi last commit.</li><li><b>Dry run:</b> foo: {1:bar, 4:bar2}. get(3) -> floor 1 -> bar. get(5) -> floor 4 -> bar2.</li></ol>",
+    code: `static class TimeMap {
+    Map<String, TreeMap<Integer, String>> store = new HashMap<>();
+    void set(String key, String value, int timestamp) {
+        store.computeIfAbsent(key, k -> new TreeMap<>()).put(timestamp, value);
+    }
+    String get(String key, int timestamp) {
+        TreeMap<Integer, String> t = store.get(key);
+        if (t == null) return "";
+        Map.Entry<Integer, String> e = t.floorEntry(timestamp); // <= timestamp-la latest
+        return e == null ? "" : e.getValue();
+    }
+}`,
+    time: "set O(log n), get O(log n)", space: "O(total sets)",
+  },
+  {
+    no: 17, title: "Design Hit Counter", source: "LeetCode 362", difficulty: "Medium", pattern: "circular buckets (fixed time window)", scenario: "Last 5 minutes hits count, high traffic", mustDo: true, companies: "Dropbox, Google, Amazon, Microsoft",
+    question: "<p><code>hit(timestamp)</code> and <code>getHits(timestamp)</code>; timestamp seconds-la, non-decreasing. getHits last 300 seconds-la (<code>(timestamp-300, timestamp]</code>) hits count return pannanum. Same second-la neraya hits varalaam.</p>",
+    example: "Input: hit(1), hit(2), hit(3), getHits(4), hit(300), getHits(300), getHits(301)\nOutput: 3, 4, 3",
+    approach: "<ol><li><b>Simple:</b> queue of timestamps (problem 3 maadhiri). Aana ovvoru hit-um oru entry, million hits/sec-ku memory explode aagum.</li><li><b>Scalable:</b> 300 buckets circular array. <code>i = timestamp % 300</code>. <code>times[i] != timestamp</code> na adhu pazhaya cycle, reset: <code>times[i] = timestamp, hits[i] = 1</code>; illana <code>hits[i]++</code>.</li><li>getHits: 300 buckets-um paaru, <code>timestamp - times[i] &lt; 300</code> aanadha mattum add.</li><li>Clock analogy: 300 slots irukkura round clock, oru round mudinja pazhaya slot overwrite.</li><li><b>Dry run:</b> getHits(301): bucket1 time 1, 301-1 = 300 not &lt; 300 -&gt; skip. Others 2,3,300 -&gt; 3.</li></ol>",
+    code: `static class HitCounter {
+    int[] times = new int[300], hits = new int[300];
+    void hit(int timestamp) {
+        int i = timestamp % 300;
+        if (times[i] != timestamp) { times[i] = timestamp; hits[i] = 1; } // pazhaya round, reset
+        else hits[i]++;
+    }
+    int getHits(int timestamp) {
+        int total = 0;
+        for (int i = 0; i < 300; i++)
+            if (timestamp - times[i] < 300) total += hits[i]; // window-kulla irundha mattum
+        return total;
+    }
+}`,
+    time: "hit O(1), getHits O(300) = O(1)", space: "O(300) fixed",
+    followUp: "Concurrent hits-ku AtomicInteger arrays or per-bucket lock. Distributed-na ovvoru server local counter, aggregator sum pannum. Window 1 hour, granularity seconds-na buckets 3600.",
+  },
+  {
+    no: 18, title: "Rate Limiter (Token Bucket)", source: "Classic (system design coding round)", difficulty: "Medium", pattern: "lazy refill on access", scenario: "N requests per second allow pannanum, burst kooda handle", companies: "Uber, Stripe, Amazon, Atlassian, Flipkart",
+    question: "<p>Rate limiter design pannanum: bucket <code>capacity</code> tokens vachirukkum, <code>refillPerSecond</code> rate-la tokens fill aagum (capacity-ku mela illa). <code>allow(nowMs)</code>: oru token irundhaa eduthuttu true, illana false.</p>",
+    example: "Input: capacity 2, refill 1/sec; allow(0), allow(0), allow(0), allow(1000)\nOutput: true, true, false, true\nWhy: 2 tokens burst-la poachu, 1 sec apram 1 token refill.",
+    approach: "<ol><li><b>Naive:</b> background thread ovvoru second-um tokens add pannum. Thread cost, many users-ku waste.</li><li><b>Lazy refill:</b> last refill time store pannu. Request vandhaa <code>tokens = min(cap, tokens + elapsed * rate)</code> calculate, apram check. Thread venaam, O(1).</li><li>Alternatives sollunga: fixed window counter (boundary-la 2x burst problem), sliding window log (accurate, memory athigam), sliding window counter (approx), leaky bucket (constant output rate).</li><li>Water tank analogy: tap constant-a thanni fill pannum, ovvoru request oru cup edukkum, tank full-na overflow.</li><li><b>Dry run:</b> t=0 tokens 2 -> 1 -> 0, third false. t=1000: +1 -> 1 -> allow, tokens 0.</li></ol>",
+    code: `static class TokenBucket {
+    final double capacity, refillPerMs;
+    double tokens;
+    long last;
+    TokenBucket(int capacity, double refillPerSecond, long nowMs) {
+        this.capacity = capacity;
+        this.refillPerMs = refillPerSecond / 1000.0;
+        this.tokens = capacity;
+        this.last = nowMs;
+    }
+    synchronized boolean allow(long nowMs) {
+        tokens = Math.min(capacity, tokens + (nowMs - last) * refillPerMs); // lazy refill
+        last = nowMs;
+        if (tokens >= 1) { tokens -= 1; return true; }
+        return false;
+    }
+}`,
+    time: "O(1) per request", space: "O(1) per user (Map<userId, TokenBucket> for many users)",
+    followUp: "Distributed rate limiter: Redis-la tokens + timestamp, Lua script vachu atomic update. Per-user / per-API limits, 429 response, Retry-After header.",
+  },
+  {
+    no: 19, title: "Design Twitter", source: "LeetCode 355", difficulty: "Medium", pattern: "HashMap + heap (merge k sorted lists)", scenario: "News feed: k users-oda latest posts merge", companies: "Amazon, Twitter, Microsoft",
+    question: "<p><code>postTweet(userId, tweetId)</code>, <code>getNewsFeed(userId)</code> (user + avanga follow pannuravanga tweets-la most recent 10, new to old), <code>follow</code>, <code>unfollow</code>.</p>",
+    example: "Input: post(1,5), feed(1), follow(1,2), post(2,6), feed(1), unfollow(1,2), feed(1)\nOutput: [5], [6,5], [5]",
+    approach: "<ol><li>Global <code>time</code> counter ovvoru tweet-kum (order theriya).</li><li>user -&gt; list of {time, tweetId} (append, adhanala already time order). user -&gt; Set followees.</li><li><b>Brute force:</b> ella relevant tweets-um collect panni sort, O(T log T).</li><li><b>Optimal:</b> idhu merge k sorted lists. Ovvoru user list-oda last tweet-a max-heap-la podu. Pop panni answer-la add, andha user-oda previous tweet-a push. 10 aana stop. O(F + 10 log F).</li><li><b>Dry run:</b> feed(1) after follow: heap {(t1,6,u2),(t0,5,u1)} -&gt; pop 6, pop 5 -&gt; [6,5].</li></ol>",
+    code: `static class Twitter {
+    int time = 0;
+    Map<Integer, List<int[]>> tweets = new HashMap<>();    // user -> {time, tweetId}
+    Map<Integer, Set<Integer>> follows = new HashMap<>();
+    void postTweet(int userId, int tweetId) {
+        tweets.computeIfAbsent(userId, k -> new ArrayList<>()).add(new int[]{time++, tweetId});
+    }
+    List<Integer> getNewsFeed(int userId) {
+        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> b[0] - a[0]); // {time, tweetId, user, index}
+        Set<Integer> users = new HashSet<>(follows.getOrDefault(userId, Collections.emptySet()));
+        users.add(userId);
+        for (int u : users) {
+            List<int[]> t = tweets.get(u);
+            if (t != null && !t.isEmpty()) {
+                int i = t.size() - 1;
+                pq.offer(new int[]{t.get(i)[0], t.get(i)[1], u, i}); // ovvoru user-oda latest
+            }
+        }
+        List<Integer> res = new ArrayList<>();
+        while (!pq.isEmpty() && res.size() < 10) {
+            int[] top = pq.poll();
+            res.add(top[1]);
+            int i = top[3] - 1;
+            if (i >= 0) {
+                int[] nx = tweets.get(top[2]).get(i);
+                pq.offer(new int[]{nx[0], nx[1], top[2], i}); // adhe user-oda adutha old tweet
+            }
+        }
+        return res;
+    }
+    void follow(int followerId, int followeeId) {
+        if (followerId != followeeId) follows.computeIfAbsent(followerId, k -> new HashSet<>()).add(followeeId);
+    }
+    void unfollow(int followerId, int followeeId) {
+        Set<Integer> s = follows.get(followerId);
+        if (s != null) s.remove(followeeId);
+    }
+}`,
+    time: "post O(1), feed O(F + 10 log F), follow O(1)", space: "O(users + tweets + edges)",
+    followUp: "Real system: fan-out on write (followers feed-la push) vs fan-out on read (idhu). Celebrity users-ku hybrid.",
+  },
+  {
+    no: 20, title: "My Calendar I", source: "LeetCode 729", difficulty: "Medium", pattern: "TreeMap floor / ceiling", scenario: "Interval overlap check online-a", mustDo: true, companies: "Google, Uber, Amazon",
+    question: "<p><code>book(start, end)</code> half-open interval <code>[start, end)</code>. Already booked edhoda kooda overlap aana false (book pannaadha), illana book panni true.</p>",
+    example: "Input: book(10,20), book(15,25), book(20,30)\nOutput: true, false, true\nWhy: [15,25) overlaps [10,20); [20,30) just touches, ok.",
+    approach: "<ol><li><b>Brute force:</b> ella bookings-um list-la vachu ovvondraiyum check: <code>s &lt; e2 &amp;&amp; s2 &lt; e</code> na overlap. O(n) per book, O(n^2) total.</li><li><b>TreeMap start -&gt; end:</b> namma start-ku just munnadi irukkura booking (<code>floorKey(start)</code>) end &gt; start na overlap. Just pinnadi irukkura booking (<code>ceilingKey(start)</code>) start &lt; end na overlap.</li><li>Rendum illana put. O(log n).</li><li>Meeting room booking analogy: munnadi meeting mudinjaacha, adutha meeting namma mudiyradhukku munnadi start aagudha nu mattum paarunga.</li><li><b>Dry run:</b> {10:20}. book(15,25): floor(15)=10, end 20 &gt; 15 -&gt; false. book(20,30): floor 10, 20 &gt; 20? illa; ceiling(20) null -&gt; true.</li></ol>",
+    code: `static class MyCalendar {
+    TreeMap<Integer, Integer> cal = new TreeMap<>(); // start -> end
+    boolean book(int start, int end) {
+        Integer prev = cal.floorKey(start);
+        if (prev != null && cal.get(prev) > start) return false; // munnadi booking innum mudiyala
+        Integer next = cal.ceilingKey(start);
+        if (next != null && next < end) return false;            // adutha booking namma kulla start
+        cal.put(start, end);
+        return true;
+    }
+}`,
+    time: "O(log n) per book", space: "O(n)",
+    followUp: "My Calendar II (double booking ok, triple illa) and III (max overlap k): TreeMap-la start +1, end -1 sweep line, or segment tree with lazy propagation.",
+  },
+  {
+    no: 21, title: "Snapshot Array", source: "LeetCode 1146", difficulty: "Medium", pattern: "per-index version history + floor search", scenario: "Copy pannama snapshots (persistent idea)", mustDo: true, companies: "Google, Amazon",
+    question: "<p>Length n array (initial 0). <code>set(index, val)</code>, <code>snap()</code> (snap_id return, 0 la irundhu), <code>get(index, snap_id)</code>: andha snapshot edutha podhu index-la irundha value.</p>",
+    example: "Input: SnapshotArray(3), set(0,5), snap(), set(0,6), get(0,0)\nOutput: snap() = 0, get = 5",
+    approach: "<ol><li><b>Brute force:</b> ovvoru snap()-kum full array copy. O(n) per snap, 5*10^4 snaps-ku memory blast.</li><li><b>Idea:</b> maaruna index-ku mattum history store pannu. Ovvoru index-kum TreeMap <code>snapId -&gt; value</code>. set = current snapId-ku put (same snap-la overwrite).</li><li>get(index, s) = <code>floorEntry(s)</code>: s-ku samam or munnadi last change. Illana 0.</li><li>Git maadhiri: full copy illa, changes (diffs) mattum.</li><li><b>Dry run:</b> set(0,5) -&gt; idx0 {0:5}. snap -&gt; 0, snapId 1. set(0,6) -&gt; {0:5, 1:6}. get(0,0) -&gt; floor(0) = 5.</li></ol>",
+    code: `static class SnapshotArray {
+    List<TreeMap<Integer, Integer>> hist = new ArrayList<>();
+    int snapId = 0;
+    SnapshotArray(int length) {
+        for (int i = 0; i < length; i++) hist.add(new TreeMap<>());
+    }
+    void set(int index, int val) { hist.get(index).put(snapId, val); } // current version-la write
+    int snap() { return snapId++; }
+    int get(int index, int snap_id) {
+        Map.Entry<Integer, Integer> e = hist.get(index).floorEntry(snap_id);
+        return e == null ? 0 : e.getValue();
+    }
+}`,
+    time: "set O(log s), snap O(1), get O(log s)", space: "O(n + total sets)",
+    followUp: "TreeMap badhila ArrayList&lt;int[]&gt; + binary search use pannaa constant kammi (snapIds increasing order-la dhaan varum).",
+  },
