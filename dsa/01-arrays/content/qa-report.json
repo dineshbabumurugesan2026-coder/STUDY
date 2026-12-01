@@ -1,6 +1,6 @@
 {
   "slug": "01-arrays",
-  "checkedAt": "2026-11-30T18:36:50.120Z",
+  "checkedAt": "2026-12-01T10:01:47.776Z",
   "passed": true,
   "total": 91,
   "failed": 0,
@@ -484,7 +484,7 @@
       "owner": "dsa-page-builder",
       "name": "section #topics rendered",
       "ok": true,
-      "detail": "877 chars"
+      "detail": "957 chars"
     },
     {
       "owner": "dsa-visualizer",

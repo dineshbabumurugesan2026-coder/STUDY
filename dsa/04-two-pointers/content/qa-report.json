@@ -1,6 +1,6 @@
 {
   "slug": "04-two-pointers",
-  "checkedAt": "2026-11-30T18:38:37.151Z",
+  "checkedAt": "2026-12-01T10:02:13.915Z",
   "passed": true,
   "total": 91,
   "failed": 0,
@@ -484,7 +484,7 @@
       "owner": "dsa-page-builder",
       "name": "section #topics rendered",
       "ok": true,
-      "detail": "872 chars"
+      "detail": "952 chars"
     },
     {
       "owner": "dsa-visualizer",

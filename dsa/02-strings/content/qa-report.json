@@ -1,6 +1,6 @@
 {
   "slug": "02-strings",
-  "checkedAt": "2026-11-30T18:36:57.933Z",
+  "checkedAt": "2026-12-01T10:01:56.893Z",
   "passed": true,
   "total": 91,
   "failed": 0,
@@ -484,7 +484,7 @@
       "owner": "dsa-page-builder",
       "name": "section #topics rendered",
       "ok": true,
-      "detail": "864 chars"
+      "detail": "944 chars"
     },
     {
       "owner": "dsa-visualizer",

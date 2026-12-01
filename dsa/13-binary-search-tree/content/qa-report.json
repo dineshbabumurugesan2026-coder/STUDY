@@ -1,6 +1,6 @@
 {
   "slug": "13-binary-search-tree",
-  "checkedAt": "2026-12-01T09:49:59.315Z",
+  "checkedAt": "2026-12-01T10:03:36.480Z",
   "passed": true,
   "total": 91,
   "failed": 0,
@@ -484,7 +484,7 @@
       "owner": "dsa-page-builder",
       "name": "section #topics rendered",
       "ok": true,
-      "detail": "884 chars"
+      "detail": "964 chars"
     },
     {
       "owner": "dsa-visualizer",

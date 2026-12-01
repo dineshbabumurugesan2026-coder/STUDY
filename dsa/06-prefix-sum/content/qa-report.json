@@ -1,6 +1,6 @@
 {
   "slug": "06-prefix-sum",
-  "checkedAt": "2026-11-30T18:38:58.892Z",
+  "checkedAt": "2026-12-01T10:02:31.088Z",
   "passed": true,
   "total": 91,
   "failed": 0,
@@ -484,7 +484,7 @@
       "owner": "dsa-page-builder",
       "name": "section #topics rendered",
       "ok": true,
-      "detail": "878 chars"
+      "detail": "958 chars"
     },
     {
       "owner": "dsa-visualizer",

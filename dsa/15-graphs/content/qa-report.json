@@ -1,6 +1,6 @@
 {
   "slug": "15-graphs",
-  "checkedAt": "2026-12-01T09:55:29.076Z",
+  "checkedAt": "2026-12-01T10:03:55.174Z",
   "passed": true,
   "total": 91,
   "failed": 0,
@@ -484,7 +484,7 @@
       "owner": "dsa-page-builder",
       "name": "section #topics rendered",
       "ok": true,
-      "detail": "890 chars"
+      "detail": "970 chars"
     },
     {
       "owner": "dsa-visualizer",

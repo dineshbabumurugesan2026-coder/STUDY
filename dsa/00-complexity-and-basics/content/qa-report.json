@@ -1,6 +1,6 @@
 {
   "slug": "00-complexity-and-basics",
-  "checkedAt": "2026-11-30T18:37:27.701Z",
+  "checkedAt": "2026-12-01T10:01:39.230Z",
   "passed": true,
   "total": 91,
   "failed": 0,
@@ -484,7 +484,7 @@
       "owner": "dsa-page-builder",
       "name": "section #topics rendered",
       "ok": true,
-      "detail": "854 chars"
+      "detail": "934 chars"
     },
     {
       "owner": "dsa-visualizer",

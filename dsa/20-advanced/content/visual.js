@@ -38,12 +38,16 @@ int query(int node, int lo, int hi, int l, int r) {
     },
   ],
   generate(input) {
-    const S = DSAKit.rec();
+    const S0 = DSAKit.rec();
+    let curLoop = { label: "setup", iter: 0, cond: "arr.length > 0", result: true };
+    const S = (line, msg, o = {}) => S0(line, msg, { loop: curLoop, ...o });
+    S.frames = S0.frames;
     const arr = Array.isArray(input && input.arr) ? input.arr.map((x) => Number(x) || 0) : [];
     const n = arr.length;
     let ops = 0;
     if (n === 0) {
       S(1, "Array empty, adhanala segment tree build panna onnum illa. Sum = <b>0</b>.", { views: [{ type: "text", html: "<b>arr = []</b>: empty input, answer 0." }], vars: { n: 0, answer: 0 }, ops, space: 0 });
+      curLoop = { label: "setup", iter: 1, cond: "arr.length > 0", result: false };
       S(15, "Empty array-ku range sum <b>0</b> dhaan. Edge case-a interview-la mention pannunga.", { views: [{ type: "text", html: "Answer: <b>0</b>" }], vars: { answer: 0 }, ops, space: 0 });
       return S.frames;
     }
@@ -100,6 +104,7 @@ int query(int node, int lo, int hi, int l, int r) {
     S(1, `Start: <code>arr</code>-la ${n} elements. Segment tree-ku <code>tree = new int[4 * n]</code> = ${sz} slots allocate pannrom (node 1 = root, node i-oda children = 2i, 2i+1).${note}`,
       { views: views(null), vars: { n, l, r, "tree.length": sz }, ops, space: 0, cx: "Build O(n) one-time cost. Ippo chart query ops mattum count pannudhu." });
     for (let d = maxDepth; d >= 0; d--) {
+      curLoop = { label: "build level (bottom-up)", iter: maxDepth - d + 1, cond: `level ${d} >= 0`, result: true };
       const level = nodes.filter((k) => depthOf[k] === d).sort((a, b) => a - b);
       level.forEach((k) => shown.add(k));
       const leaves = level.filter((k) => range[k][0] === range[k][1]);
@@ -119,6 +124,9 @@ int query(int node, int lo, int hi, int l, int r) {
       if (parent) ehl[`${parent - 1}-${node - 1}`] = true;
       callStack.push(`query(${node}, [${lo}..${hi}])`);
       const depth = callStack.length;
+      const ov = !(r < lo || hi < l);
+      curLoop = [{ label: `query(${node}, [${lo}..${hi}])`, iter: visited, cond: `[${lo}..${hi}] overlap with [${l}..${r}]?`, result: ov },
+        { label: "recursion depth", iter: depth, cond: lo === hi ? "leaf (lo == hi)" : "lo < hi", result: lo !== hi }];
       const sp = () => callStack.length * 3;
       S(9, `<code>query(node=${node}, lo=${lo}, hi=${hi})</code> call aachu. Indha node <code>arr[${lo}..${hi}]</code>-oda sum <b>${tree[node]}</b> vechirukku. Stack depth = ${depth}.`,
         { views: views(node, lo, hi), vars: { node, lo, hi, l, r, "tree[node]": tree[node] }, ops, space: sp() });
@@ -144,10 +152,13 @@ int query(int node, int lo, int hi, int l, int r) {
       const mid = Math.floor((lo + hi) / 2); ops++;
       S(12, `Outside illa, full cover-um illa → <b>partial overlap</b>. Split pannanum: <code>mid = (${lo} + ${hi}) / 2 = ${mid}</code>. Left [${lo}..${mid}], right [${mid + 1}..${hi}].`,
         { views: views(node, lo, hi), vars: { node, lo, hi, mid, l, r }, ops, space: sp() });
+      const myLoop = curLoop;
       const leftSum = query(2 * node, lo, mid, node); ops++;
+      curLoop = myLoop;
       S(13, `Left child (node ${2 * node}) return pannudhu: <code>leftSum</code>: ? → <b>${leftSum}</b>. Ippo right child-ku poren.`,
         { views: views(node, lo, hi), vars: { node, lo, hi, mid, leftSum }, ops, space: sp() });
       const rightSum = query(2 * node + 1, mid + 1, hi, node); ops++;
+      curLoop = myLoop;
       S(14, `Right child (node ${2 * node + 1}) return pannudhu: <code>rightSum</code>: ? → <b>${rightSum}</b>.`,
         { views: views(node, lo, hi), vars: { node, lo, hi, mid, leftSum, rightSum }, ops, space: sp() });
       const ret = leftSum + rightSum; ops++;
@@ -157,6 +168,7 @@ int query(int node, int lo, int hi, int l, int r) {
       return ret;
     };
     const ans = query(1, 0, n - 1, 0);
+    curLoop = { label: "query recursion", iter: visited, cond: "call stack empty?", result: false };
     const okNodes = Object.entries(status).filter(([, c]) => c === "ok").map(([k]) => `tree[${k}]=${tree[k]}`);
     S(15, `Final answer: <code>sum(arr[${l}..${r}])</code> = <b>${ans}</b>. Green nodes ${okNodes.join(" + ")} add aachu. ${visited} nodes mattum visit pannom (total ${nodes.length} nodes) — O(log n) per query.`,
       { views: [treeView(null), arrView(null, null, true), stackView()], vars: { l, r, answer: ans, visited }, ops, space: 0,

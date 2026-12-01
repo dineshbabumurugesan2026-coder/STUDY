@@ -1,6 +1,6 @@
 {
   "slug": "12-binary-trees",
-  "checkedAt": "2026-12-01T09:50:36.328Z",
+  "checkedAt": "2026-12-01T10:03:27.653Z",
   "passed": true,
   "total": 91,
   "failed": 0,
@@ -484,7 +484,7 @@
       "owner": "dsa-page-builder",
       "name": "section #topics rendered",
       "ok": true,
-      "detail": "893 chars"
+      "detail": "973 chars"
     },
     {
       "owner": "dsa-visualizer",

@@ -1,6 +1,6 @@
 {
   "slug": "08-sorting",
-  "checkedAt": "2026-12-01T09:50:29.221Z",
+  "checkedAt": "2026-12-01T10:02:48.850Z",
   "passed": true,
   "total": 91,
   "failed": 0,
@@ -484,7 +484,7 @@
       "owner": "dsa-page-builder",
       "name": "section #topics rendered",
       "ok": true,
-      "detail": "875 chars"
+      "detail": "955 chars"
     },
     {
       "owner": "dsa-visualizer",

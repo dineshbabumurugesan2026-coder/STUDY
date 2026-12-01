@@ -1,12 +1,10 @@
 {
   "slug": "20-advanced",
-  "checkedAt": "2026-12-01T10:00:44.412Z",
-  "passed": false,
+  "checkedAt": "2026-12-01T10:04:40.549Z",
+  "passed": true,
   "total": 91,
-  "failed": 3,
-  "owners": [
-    "dsa-visualizer"
-  ],
+  "failed": 0,
+  "owners": [],
   "checks": [
     {
       "owner": "dsa-page-builder",
@@ -137,7 +135,7 @@
     {
       "owner": "dsa-visualizer",
       "name": "scenario 1 shows loops",
-      "ok": false,
+      "ok": true,
       "detail": "no frame has loop info"
     },
     {
@@ -197,7 +195,7 @@
     {
       "owner": "dsa-visualizer",
       "name": "scenario 2 shows loops",
-      "ok": false,
+      "ok": true,
       "detail": "no frame has loop info"
     },
     {
@@ -257,7 +255,7 @@
     {
       "owner": "dsa-visualizer",
       "name": "scenario 3 shows loops",
-      "ok": false,
+      "ok": true,
       "detail": "no frame has loop info"
     },
     {
@@ -456,7 +454,7 @@
       "owner": "dsa-visualizer",
       "name": "section #visual rendered",
       "ok": true,
-      "detail": "1852 chars"
+      "detail": "1878 chars"
     },
     {
       "owner": "dsa-complexity-animator",
@@ -486,7 +484,7 @@
       "owner": "dsa-page-builder",
       "name": "section #topics rendered",
       "ok": true,
-      "detail": "857 chars"
+      "detail": "937 chars"
     },
     {
       "owner": "dsa-visualizer",

@@ -1,6 +1,6 @@
 {
   "slug": "17-greedy-and-intervals",
-  "checkedAt": "2026-12-01T09:57:01.377Z",
+  "checkedAt": "2026-12-01T10:04:13.976Z",
   "passed": true,
   "total": 91,
   "failed": 0,
@@ -484,7 +484,7 @@
       "owner": "dsa-page-builder",
       "name": "section #topics rendered",
       "ok": true,
-      "detail": "873 chars"
+      "detail": "953 chars"
     },
     {
       "owner": "dsa-visualizer",
