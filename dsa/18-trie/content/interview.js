@@ -240,5 +240,261 @@ String mostFrequentWord(String[] arr, int n) {
 }`,
       time: "O(total chars)", space: "O(total chars·26)",
     },
+    {
+      no: 8, title: "Longest Valid Word with All Prefixes", source: "GFG: Longest Valid Word with All Prefixes", difficulty: "Medium", pattern: "DFS through end nodes", scenario: "Ovvoru prefix-um word-a irukkanum",
+      question: "<p>Words array kudupaanga. Oru word-oda <b>ellaa prefixes-um</b> array-la irukkanum. Appadi irukura longest word return pannanum; tie-na lexicographically smallest; illana \"\".</p>",
+      example: "Input: [\"p\",\"pr\",\"pro\",\"probl\",\"problem\",\"pros\",\"process\",\"processor\"]\nOutput: \"pros\"\nWhy: p, pr, pro, pros ellaam irukku; \"problem\"-ku \"prob\" illa",
+      approach: "<ol><li>Ellaa words-um insert, end node-la <code>word</code> store pannrom.</li><li>Root-la irundhu DFS, aana <b>word end aana child-ku mattum</b> pogrom: appo path-la ovvoru prefix-um valid word.</li><li>Children-a 'a'..'z' order-la visit pannradhaala, strictly periya length vandha mattum update pannina tie-la smallest automatic-a stay aagum.</li></ol>",
+      code: `static class VNode { VNode[] ch = new VNode[26]; String word; }
+String best;
+String longestValidWord(String[] words) {
+    VNode root = new VNode();
+    for (String w : words) {
+        VNode cur = root;
+        for (char c : w.toCharArray()) {
+            int i = c - 'a';
+            if (cur.ch[i] == null) cur.ch[i] = new VNode();
+            cur = cur.ch[i];
+        }
+        cur.word = w;
+    }
+    best = "";
+    dfs(root);
+    return best;
+}
+void dfs(VNode node) {
+    for (int i = 0; i < 26; i++) {
+        VNode nx = node.ch[i];
+        if (nx != null && nx.word != null) {    // valid word node-ku mattum
+            if (nx.word.length() > best.length()) best = nx.word;
+            dfs(nx);
+        }
+    }
+}`,
+      time: "O(total chars)", space: "O(total chars·26)",
+    },
+    {
+      no: 9, title: "Word Break (Trie)", source: "GFG: Word Break (Trie)", difficulty: "Medium", pattern: "trie + DP", scenario: "Dictionary words-a join panni string build",
+      question: "<p>String <code>A</code> and dictionary <code>B</code> kudupaanga. A-va dictionary words-a (repeat allowed) vechu split panna mudiyuma? 1 / 0 return.</p>",
+      example: "Input: A = \"ilike\", B = [\"i\",\"like\",\"sam\",\"sung\",\"samsung\"]\nOutput: 1   (\"i\" + \"like\")",
+      approach: "<ol><li>Normal DP: <code>dp[i]</code> = A[i..] split aagumaa. Ovvoru j-kum substring(i, j) HashSet-la check, substring build O(n) -&gt; O(n³).</li><li>Trie trick: i-la irundhu trie-la char by char walk; null aana udane break (indha prefix-la word-e illa).</li><li>Walk-la end node vandhu <code>dp[j + 1]</code> true-na <code>dp[i] = true</code>.</li><li>Right-la irundhu left fill pannrom, answer <code>dp[0]</code>.</li></ol>",
+      code: `static class WNode { WNode[] ch = new WNode[26]; boolean end; }
+int wordBreak(String A, String[] B) {
+    WNode root = new WNode();
+    for (String w : B) {
+        WNode cur = root;
+        for (char c : w.toCharArray()) {
+            int i = c - 'a';
+            if (cur.ch[i] == null) cur.ch[i] = new WNode();
+            cur = cur.ch[i];
+        }
+        cur.end = true;
+    }
+    int n = A.length();
+    boolean[] dp = new boolean[n + 1];
+    dp[n] = true;                               // empty suffix always ok
+    for (int i = n - 1; i >= 0; i--) {
+        WNode cur = root;
+        for (int j = i; j < n; j++) {
+            cur = cur.ch[A.charAt(j) - 'a'];
+            if (cur == null) break;             // prefix-e illa, stop
+            if (cur.end && dp[j + 1]) { dp[i] = true; break; }
+        }
+    }
+    return dp[0] ? 1 : 0;
+}`,
+      time: "O(n² + total dict chars)", space: "O(n + dict chars·26)",
+      followUp: "Ellaa possible sentences-um venum-na (Word Break II) same trie walk + backtracking.",
+    },
+    {
+      no: 10, title: "Auto-complete feature using Trie", source: "GFG: Auto-complete feature using Trie", difficulty: "Medium", pattern: "prefix node + DFS collect", scenario: "Prefix kuduthaa ellaa suggestions-um",
+      question: "<p>Dictionary words and oru prefix kudupaanga. Andha prefix-la start aagura ellaa words-um lexicographic order-la return pannanum.</p>",
+      example: "Input: dict = [\"hello\",\"dog\",\"hell\",\"cat\",\"a\",\"hel\",\"help\",\"helps\",\"helping\"], prefix = \"hel\"\nOutput: [\"hel\",\"hell\",\"hello\",\"help\",\"helping\",\"helps\"]",
+      approach: "<ol><li>Insert ellaam. Prefix-oda last node-ku O(L)-la pogrom; null-na empty list.</li><li>Andha node-la irundhu DFS: node.end-na current string add, apram child 0..25 order-la pogrom, adhanala output sorted-a varum.</li><li>StringBuilder-la append panni, return aagum podhu <code>deleteCharAt</code> (backtrack).</li></ol>",
+      code: `static class ANode { ANode[] ch = new ANode[26]; boolean end; }
+List<String> autoComplete(String[] dict, String prefix) {
+    ANode root = new ANode();
+    for (String w : dict) {
+        ANode cur = root;
+        for (char c : w.toCharArray()) {
+            int i = c - 'a';
+            if (cur.ch[i] == null) cur.ch[i] = new ANode();
+            cur = cur.ch[i];
+        }
+        cur.end = true;
+    }
+    List<String> res = new ArrayList<>();
+    ANode cur = root;
+    for (char c : prefix.toCharArray()) {
+        cur = cur.ch[c - 'a'];
+        if (cur == null) return res;            // prefix-la edhuvum illa
+    }
+    collect(cur, new StringBuilder(prefix), res);
+    return res;
+}
+void collect(ANode node, StringBuilder sb, List<String> res) {
+    if (node.end) res.add(sb.toString());
+    for (int i = 0; i < 26; i++) {
+        if (node.ch[i] == null) continue;
+        sb.append((char) ('a' + i));
+        collect(node.ch[i], sb, res);
+        sb.deleteCharAt(sb.length() - 1);       // backtrack
+    }
+}`,
+      time: "O(L + size of subtree)", space: "O(total chars·26)",
+      followUp: "Top 3 mattum venum-na res.size() == 3 aana DFS stop, illa node-la top-3 precompute.",
+    },
+    {
+      no: 11, title: "CamelCase Pattern Matching", source: "GFG: CamelCase Pattern Matching", difficulty: "Medium", pattern: "trie on uppercase letters", scenario: "Word-oda oru part mattum key-a",
+      question: "<p>CamelCase words dictionary and uppercase pattern kudupaanga. Word-oda uppercase letters sequence pattern-la start aagudhaa? Match aagura ellaa words-um sorted order-la return.</p>",
+      example: "Input: dict = [\"WelcomeToGeeksForGeeks\",\"WelcomeToTheGeeks\",\"WelcomeToTheGeeksForGeeks\",\"WelcomeToGeeks\"], pattern = \"WTG\"\nOutput: [\"WelcomeToGeeks\",\"WelcomeToGeeksForGeeks\"]",
+      approach: "<ol><li>Ovvoru word-um uppercase letters mattum vechu trie-la insert (lowercase skip). End node-la word list-la add.</li><li>Pattern-oda node-ku walk; null-na match illa.</li><li>Andha node-oda subtree-la irukura ellaa words-um match (pattern prefix-a irundha podhum).</li><li>Collect panni sort pannrom.</li></ol>",
+      code: `static class CNode { CNode[] ch = new CNode[26]; List<String> words = new ArrayList<>(); }
+List<String> camelMatch(String[] dict, String pattern) {
+    CNode root = new CNode();
+    for (String w : dict) {
+        CNode cur = root;
+        for (char c : w.toCharArray()) {
+            if (!Character.isUpperCase(c)) continue;   // capital mattum key
+            int i = c - 'A';
+            if (cur.ch[i] == null) cur.ch[i] = new CNode();
+            cur = cur.ch[i];
+        }
+        cur.words.add(w);
+    }
+    List<String> res = new ArrayList<>();
+    CNode cur = root;
+    for (char c : pattern.toCharArray()) {
+        cur = cur.ch[c - 'A'];
+        if (cur == null) return res;
+    }
+    gather(cur, res);
+    Collections.sort(res);
+    return res;
+}
+void gather(CNode node, List<String> res) {
+    res.addAll(node.words);
+    for (CNode nx : node.ch) if (nx != null) gather(nx, res);
+}`,
+      time: "O(total chars + k log k)", space: "O(total chars)",
+    },
+    {
+      no: 12, title: "Minimum XOR value pair", source: "GFG: Minimum XOR value pair", difficulty: "Medium", pattern: "bitwise trie (same bit greedy)", scenario: "XOR minimum: same bits-a match pannu",
+      question: "<p>Non-negative integers array. Ellaa pairs-layum minimum <code>arr[i] ^ arr[j]</code> (i != j) return pannanum.</p>",
+      example: "Input: arr = [9,5,3]\nOutput: 6\nWhy: 5 ^ 3 = 6, 9 ^ 5 = 12, 9 ^ 3 = 10",
+      approach: "<ol><li>Brute force O(n²).</li><li>Sort pannina adjacent pair-la dhaan min XOR varum, O(n log n): idhu oru valid answer.</li><li>Trie way: max XOR-ku opposite, ovvoru bit-layum <b>same bit</b> child irundha adhukku pogrom (XOR bit 0). Illana opposite, res-la andha bit 1.</li><li>Ovvoru number-um insert panradhukku munnadi existing numbers kooda query. Time O(n·31).</li></ol>",
+      code: `static class XNode { XNode[] ch = new XNode[2]; }
+int minxorpair(int[] arr) {
+    int n = arr.length;
+    XNode root = new XNode();
+    insert(root, arr[0]);
+    int ans = Integer.MAX_VALUE;
+    for (int i = 1; i < n; i++) {
+        ans = Math.min(ans, query(root, arr[i]));  // munnadi vandhavanga kooda
+        insert(root, arr[i]);
+    }
+    return ans;
+}
+void insert(XNode root, int x) {
+    XNode cur = root;
+    for (int b = 30; b >= 0; b--) {
+        int bit = (x >> b) & 1;
+        if (cur.ch[bit] == null) cur.ch[bit] = new XNode();
+        cur = cur.ch[bit];
+    }
+}
+int query(XNode root, int x) {
+    XNode cur = root;
+    int res = 0;
+    for (int b = 30; b >= 0; b--) {
+        int bit = (x >> b) & 1;
+        if (cur.ch[bit] != null) cur = cur.ch[bit];      // same bit, XOR 0
+        else { res |= 1 << b; cur = cur.ch[1 - bit]; }
+    }
+    return res;
+}`,
+      time: "O(n·31)", space: "O(n·31)",
+    },
+    {
+      no: 13, title: "Maximum XOR subarray", source: "GFG: Maximum XOR subarray", difficulty: "Hard", pattern: "prefix XOR + bitwise trie", scenario: "Subarray XOR = rendu prefix XOR-oda XOR",
+      question: "<p>Non-negative integers array. Edhaavadhu oru contiguous subarray-oda XOR maximum evlo?</p>",
+      example: "Input: arr = [1,2,3,4]\nOutput: 7\nWhy: [3,4] -> 3 ^ 4 = 7",
+      approach: "<ol><li>Brute force: ellaa subarrays O(n²).</li><li><code>xor(l..r) = pre[r] ^ pre[l-1]</code>. Adhanala question = \"rendu prefix XOR values-oda max XOR\".</li><li>Trie-la mudhalla 0 insert (full prefix subarray-ku). Ovvoru step-layum pre update, trie-la max XOR query (opposite bit greedy), apram pre insert.</li><li>[1,2,3,4]: pre = 1,3,0,4. pre=4 vandhapo trie-la 3 irukku, 4 ^ 3 = 7.</li></ol>",
+      code: `static class MNode { MNode[] ch = new MNode[2]; }
+int maxSubarrayXOR(int[] arr) {
+    MNode root = new MNode();
+    insert(root, 0);                            // empty prefix
+    int pre = 0, ans = 0;
+    for (int x : arr) {
+        pre ^= x;
+        ans = Math.max(ans, query(root, pre));
+        insert(root, pre);
+    }
+    return ans;
+}
+void insert(MNode root, int x) {
+    MNode cur = root;
+    for (int b = 30; b >= 0; b--) {
+        int bit = (x >> b) & 1;
+        if (cur.ch[bit] == null) cur.ch[bit] = new MNode();
+        cur = cur.ch[bit];
+    }
+}
+int query(MNode root, int x) {
+    MNode cur = root;
+    int res = 0;
+    for (int b = 30; b >= 0; b--) {
+        int bit = (x >> b) & 1;
+        if (cur.ch[1 - bit] != null) { res |= 1 << b; cur = cur.ch[1 - bit]; } // opposite bit best
+        else cur = cur.ch[bit];
+    }
+    return res;
+}`,
+      time: "O(n·31)", space: "O(n·31)",
+      followUp: "Subarray length &lt;= k constraint vandha trie node-la count vechu sliding window-la remove pannanum.",
+    },
+    {
+      no: 14, title: "Phone directory", source: "GFG: Phone directory", difficulty: "Hard", pattern: "prefix walk + DFS per prefix", scenario: "Type pannum podhe ovvoru prefix-kum contacts",
+      question: "<p>n contacts and query string <code>s</code>. <code>s</code>-oda ovvoru prefix-kum (s[0..i]) andha prefix-la start aagura <b>distinct</b> contacts sorted order-la return pannanum; edhuvum illana [\"0\"].</p>",
+      example: "Input: contact = [\"geeikistest\",\"geeksforgeeks\",\"geeksfortest\"], s = \"geeips\"\nOutput:\ng   -> [geeikistest, geeksforgeeks, geeksfortest]\nge  -> same 3\ngee -> same 3\ngeei -> [geeikistest]\ngeeip -> [0]\ngeeips -> [0]",
+      approach: "<ol><li>Brute force: ovvoru prefix-kum ellaa contacts scan + sort, O(|s|·n·L·log n).</li><li>Ellaa contacts trie-la insert; duplicate contacts same end node-ku varum, adhanala distinct automatic.</li><li>s-a char by char walk; <code>cur</code> prefix node-a hold pannum, adhanala adutha prefix-ku root-la irundhu thirumba walk venaam.</li><li><code>cur</code> null aana adhukku apram ella prefix-kum [\"0\"].</li><li>Illana subtree DFS (a..z order) = sorted distinct contacts.</li></ol>",
+      code: `static class PhNode { PhNode[] ch = new PhNode[26]; boolean end; }
+List<List<String>> displayContacts(int n, String[] contact, String s) {
+    PhNode root = new PhNode();
+    for (String w : contact) {
+        PhNode cur = root;
+        for (char c : w.toCharArray()) {
+            int i = c - 'a';
+            if (cur.ch[i] == null) cur.ch[i] = new PhNode();
+            cur = cur.ch[i];
+        }
+        cur.end = true;                         // duplicate contact same node
+    }
+    List<List<String>> res = new ArrayList<>();
+    PhNode cur = root;
+    StringBuilder pre = new StringBuilder();
+    for (int i = 0; i < s.length(); i++) {
+        char c = s.charAt(i);
+        pre.append(c);
+        if (cur != null) cur = cur.ch[c - 'a']; // previous prefix node-la irundhu oru step
+        List<String> list = new ArrayList<>();
+        if (cur == null) list.add("0");
+        else dfs(cur, new StringBuilder(pre), list);
+        res.add(list);
+    }
+    return res;
+}
+void dfs(PhNode node, StringBuilder sb, List<String> list) {
+    if (node.end) list.add(sb.toString());
+    for (int i = 0; i < 26; i++) {
+        if (node.ch[i] == null) continue;
+        sb.append((char) ('a' + i));
+        dfs(node.ch[i], sb, list);
+        sb.deleteCharAt(sb.length() - 1);
+    }
+}`,
+      time: "O(total chars + |s|·output size)", space: "O(total chars·26)",
+      followUp: "Output periya-na node-la sorted word list precompute pannalam (memory adhigam, query fast).",
+    },
   ],
 });

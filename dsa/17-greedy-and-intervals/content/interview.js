@@ -263,3 +263,223 @@ Arrays.sort(points, Comparator.comparingInt(a -&gt; a[1]));</code></pre>` },
       time: "O(n log n)", space: "O(n)",
       followUp: "0/1 version-na greedy fail, DP O(n·W).",
     },
+    {
+      no: 10, title: "Minimum Platforms", source: "GFG: Minimum Platforms", difficulty: "Medium", pattern: "sweep line (two sorted arrays)", scenario: "Ore time-la evlo overlap", mustDo: true, companies: "Amazon, Microsoft, Goldman Sachs, Walmart",
+      question: "<p>Railway station-la trains-oda <code>arr[]</code> and <code>dep[]</code> times. Endha train-um wait pannama irukka minimum evlo platforms venum? Oru train arrival time == innoru train departure time aana rendukkum thaniya platform venum.</p>",
+      example: "Input: arr = [900,940,950,1100,1500,1800], dep = [910,1200,1120,1130,1900,2000]\nOutput: 3",
+      approach: "<ol><li>Brute force: ovvoru train-kum evlo trains overlap nu count, O(n^2).</li><li>Arrival and departure thaniya sort. Endha train edhu nu mukkiyam illa, count mattum podhum.</li><li>Two pointers: <code>arr[i] &lt;= dep[j]</code> aana pudhu train vandhuchu, platforms++, i++. Illana oru train poiduchu, platforms--, j++.</li><li>Max platforms track. <code>&lt;=</code> yena same time-la arrival first count aaganum.</li></ol>",
+      code: `int findPlatform(int[] arr, int[] dep) {
+    int[] a = arr.clone(), d = dep.clone();
+    Arrays.sort(a);
+    Arrays.sort(d);
+    int n = a.length, i = 0, j = 0, cur = 0, best = 0;
+    while (i < n) {
+        if (a[i] <= d[j]) { cur++; i++; } // pudhu train, platform venum
+        else { cur--; j++; }             // oru train kilambiduchu
+        best = Math.max(best, cur);
+    }
+    return best;
+}`,
+      time: "O(n log n)", space: "O(n) (clone; in-place sort panna O(1))",
+      followUp: "Times 0..2359 range-la mattum na difference array, O(n + 2400).",
+    },
+    {
+      no: 11, title: "Job Sequencing Problem", source: "GFG: Job Sequencing Problem", difficulty: "Medium", pattern: "profit sort + latest free slot (DSU)", scenario: "Deadline-kulla profit maximize", mustDo: true, companies: "Amazon, Microsoft, Flipkart",
+      question: "<p>Ovvoru job-kum <code>deadline[i]</code> and <code>profit[i]</code>. Ovvoru job-um 1 unit time; ore time-la oru job dhaan. Deadline-kulla mudicha mattum profit. Maximum jobs count and maximum profit <code>[count, profit]</code> return pannunga.</p>",
+      example: "Input: deadline = [4,1,1,1], profit = [20,10,40,30]\nOutput: [2, 60]\nWhy: profit 40 job slot 1-la, profit 20 job slot 4-la",
+      approach: "<ol><li>Profit descending sort: periya profit job-ku first chance.</li><li>Andha job-a adhoda deadline-ku munnaadi irukkura <b>latest free slot</b>-la podunga, so early slots matra jobs-ku meedhi irukkum.</li><li>Free slot fast-a kandupidikka DSU: <code>parent[t]</code> = t or adhuku munnaadi latest free slot. Use pannina <code>parent[t] = t - 1</code>. Slot 0 = free slot illa.</li></ol>",
+      code: `int[] jobSequencing(int[] deadline, int[] profit) {
+    int n = deadline.length, maxD = 0;
+    Integer[] idx = new Integer[n];
+    for (int i = 0; i < n; i++) { idx[i] = i; maxD = Math.max(maxD, deadline[i]); }
+    Arrays.sort(idx, (a, b) -> Integer.compare(profit[b], profit[a])); // profit desc
+    int[] parent = new int[maxD + 1];
+    for (int t = 0; t <= maxD; t++) parent[t] = t;
+    int count = 0, total = 0;
+    for (int i : idx) {
+        int slot = find(parent, deadline[i]);
+        if (slot > 0) {               // free slot kidaichudhu
+            count++;
+            total += profit[i];
+            parent[slot] = slot - 1;  // adutha murai munnaadi slot-ku po
+        }
+    }
+    return new int[]{count, total};
+}
+int find(int[] parent, int x) {
+    while (parent[x] != x) { parent[x] = parent[parent[x]]; x = parent[x]; }
+    return x;
+}`,
+      time: "O(n log n)", space: "O(n + maxDeadline)",
+    },
+    {
+      no: 12, title: "Huffman Encoding", source: "GFG: Huffman Encoding", difficulty: "Medium", pattern: "min-heap merge", scenario: "Optimal prefix-free code", companies: "Amazon, Microsoft, Morgan Stanley",
+      question: "<p>String S-oda distinct chars and avanga frequencies <code>f[]</code>. Huffman tree build panni, <b>preorder</b> traversal-la ovvoru leaf-oda code (left = 0, right = 1) list return pannunga. Same frequency-na munnaadi vandhadhu left-la.</p>",
+      example: "Input: S = \"abcdef\", f = [5,9,12,13,16,45]\nOutput: [0, 100, 101, 1100, 1101, 111]",
+      approach: "<ol><li>Ovvoru char-um oru leaf node, min-heap-la podunga (freq, apram insertion order).</li><li>Rendu smallest poll: first = left, second = right; pudhu node freq = sum, push.</li><li>Oru node mattum aagura varaikkum repeat. Apram preorder DFS, path string-a code-a add.</li><li>Kammi freq chars deep-a pogum, so total bits minimum.</li></ol>",
+      code: `static class HNode {
+    int freq, order;
+    HNode left, right;
+    HNode(int freq, int order) { this.freq = freq; this.order = order; }
+}
+List<String> huffmanCodes(String S, int[] f) {
+    int n = f.length;
+    PriorityQueue<HNode> pq = new PriorityQueue<>((a, b) ->
+        a.freq != b.freq ? Integer.compare(a.freq, b.freq) : Integer.compare(a.order, b.order));
+    for (int i = 0; i < n; i++) pq.add(new HNode(f[i], i));
+    int order = n;
+    while (pq.size() > 1) {
+        HNode l = pq.poll(), r = pq.poll(); // rendu chinna freq
+        HNode p = new HNode(l.freq + r.freq, order++);
+        p.left = l; p.right = r;
+        pq.add(p);
+    }
+    List<String> res = new ArrayList<>();
+    HNode root = pq.poll();
+    if (root != null && root.left == null) res.add("0"); // ore char mattum
+    else preorder(root, "", res);
+    return res;
+}
+void preorder(HNode node, String code, List<String> res) {
+    if (node == null) return;
+    if (node.left == null && node.right == null) { res.add(code); return; }
+    preorder(node.left, code + "0", res);
+    preorder(node.right, code + "1", res);
+}`,
+      time: "O(n log n)", space: "O(n)",
+    },
+    {
+      no: 13, title: "Smallest number", source: "GFG: Smallest number", difficulty: "Medium", pattern: "digit greedy from right", scenario: "Digits sum fixed, number minimize", companies: "Amazon",
+      question: "<p>Digit sum S and digits count D. Adha satisfy pannura <b>smallest</b> D-digit number (leading zero illa). Mudiyalana \"-1\".</p>",
+      example: "Input: S = 9, D = 2\nOutput: 18\nInput: S = 20, D = 3\nOutput: 299",
+      approach: "<ol><li>S &gt; 9·D aana impossible.</li><li>First digit-ku kandippa 1 reserve pannunga (<code>S -= 1</code>).</li><li>Right side-la irundhu ovvoru position-layum <code>min(9, S)</code>: periya digits right-la pona number chinnadhaa irukkum.</li><li>Meedhi S + 1 first digit.</li><li>Dry run S=20, D=3: S=19, last 9 (S=10), middle 9 (S=1), first 1+1=2 → 299.</li></ol>",
+      code: `String smallestNumber(int S, int D) {
+    if (S == 0) return D == 1 ? "0" : "-1";
+    if (S > 9 * D) return "-1";
+    int[] digits = new int[D];
+    S -= 1; // first digit-ku 1 reserve
+    for (int i = D - 1; i > 0; i--) {
+        int d = Math.min(9, S);
+        digits[i] = d;
+        S -= d;
+    }
+    digits[0] = S + 1;
+    StringBuilder sb = new StringBuilder();
+    for (int d : digits) sb.append(d);
+    return sb.toString();
+}`,
+      time: "O(D)", space: "O(D)",
+    },
+    {
+      no: 14, title: "Max length chain", source: "GFG: Max length chain", difficulty: "Medium", pattern: "sort by end", scenario: "Pairs chain (activity selection disguise)", companies: "Amazon",
+      question: "<p>N pairs (a, b), a &lt; b. Pair (c, d) chain-la (a, b)-ku apram varalam if <code>b &lt; c</code>. Longest chain length enna? Endha order-la venaa edukkalam.</p>",
+      example: "Input: pairs = [[5,24],[39,60],[15,28],[27,40],[50,90]]\nOutput: 3\nWhy: [5,24] -> [27,40] -> [50,90]",
+      approach: "<ol><li>DP (LIS style) O(n^2) work aagum, aana idhu activity selection dhaan.</li><li>Second value (end)-la sort. <code>pair[0] &gt; lastEnd</code> aana chain-la add, <code>lastEnd = pair[1]</code>.</li></ol>",
+      code: `int maxChainLen(int[][] pairs) {
+    int[][] p = pairs.clone();
+    Arrays.sort(p, (x, y) -> Integer.compare(x[1], y[1])); // end-la sort
+    int count = 0;
+    long lastEnd = Long.MIN_VALUE;
+    for (int[] pr : p) {
+        if (pr[0] > lastEnd) { count++; lastEnd = pr[1]; }
+    }
+    return count;
+}`,
+      time: "O(n log n)", space: "O(n)",
+    },
+    {
+      no: 15, title: "Police and Thieves", source: "GFG: Police and Thieves", difficulty: "Medium", pattern: "two pointers greedy", scenario: "Nearest match pairing", companies: "Amazon, Flipkart",
+      question: "<p>Array-la ovvoru cell 'P' (police) or 'T' (thief). Oru police oru thief-a mattum pidikkalam, distance <code>&lt;= K</code> irundha. Maximum evlo thieves pidikkalam?</p>",
+      example: "Input: arr = ['P','T','T','P','T'], K = 1\nOutput: 2",
+      approach: "<ol><li>Police indices and thief indices thaniya list (rendum sorted aagidum).</li><li>Two pointers: <code>|pol[i] - thf[j]| &lt;= K</code> aana catch, i++, j++.</li><li>Illana yaaru left-la irukkaangalo avanga pointer move: avangaluku right-la matra yaarum match aaga maattaanga.</li></ol>",
+      code: `int catchThieves(char[] arr, int K) {
+    List<Integer> pol = new ArrayList<>(), thf = new ArrayList<>();
+    for (int i = 0; i < arr.length; i++) {
+        if (arr[i] == 'P') pol.add(i); else thf.add(i);
+    }
+    int i = 0, j = 0, caught = 0;
+    while (i < pol.size() && j < thf.size()) {
+        int p = pol.get(i), t = thf.get(j);
+        if (Math.abs(p - t) <= K) { caught++; i++; j++; }
+        else if (p < t) i++;   // police romba left-la, adutha police
+        else j++;              // thief romba left-la, adutha thief
+    }
+    return caught;
+}`,
+      time: "O(n)", space: "O(n)",
+    },
+    {
+      no: 16, title: "Minimize the Heights II", source: "GFG: Minimize the Heights II", difficulty: "Medium", pattern: "sort + split point", scenario: "Ovvoru element-kum +K or -K, range minimize", mustDo: true, companies: "Adobe, Microsoft",
+      question: "<p>Towers heights <code>arr[]</code> and K. Ovvoru tower-um kandippa K increase or K decrease pannanum; height negative aaga koodadhu. Max - min minimum enna?</p>",
+      example: "Input: arr = [1,5,8,10], K = 2\nOutput: 5\nWhy: [3,3,6,8] -> 8 - 3",
+      approach: "<ol><li>Sort. Optimal-la oru split point i irukkum: left part (0..i-1) ellam +K, right part (i..n-1) ellam -K.</li><li>Appo min = <code>min(a[0] + K, a[i] - K)</code>, max = <code>max(a[i-1] + K, a[n-1] - K)</code>.</li><li><code>a[i] - K &lt; 0</code> aana skip (negative height). Initial ans = <code>a[n-1] - a[0]</code> (ellarum same direction).</li></ol>",
+      code: `int getMinDiff(int[] arr, int K) {
+    int n = arr.length;
+    if (n <= 1) return 0;
+    int[] a = arr.clone();
+    Arrays.sort(a);
+    int ans = a[n - 1] - a[0];
+    for (int i = 1; i < n; i++) {
+        if (a[i] - K < 0) continue; // negative aaga koodadhu
+        int mn = Math.min(a[0] + K, a[i] - K);
+        int mx = Math.max(a[i - 1] + K, a[n - 1] - K);
+        ans = Math.min(ans, mx - mn);
+    }
+    return ans;
+}`,
+      time: "O(n log n)", space: "O(n)",
+    },
+    {
+      no: 17, title: "Minimum Cost to cut a board into squares", source: "GFG: Minimum Cost to cut a board into squares", difficulty: "Medium", pattern: "costliest cut first", scenario: "Cut cost pieces count-ala multiply aagum", companies: "Amazon",
+      question: "<p>m × n board. <code>X[]</code> = vertical cut costs (m-1), <code>Y[]</code> = horizontal cut costs (n-1). Oru cut-oda cost = adhoda cost × adhu cross pannura pieces count. 1×1 squares aakka minimum total cost?</p>",
+      example: "Input: m = 6, n = 4, X = [2,1,3,1,4], Y = [4,1,2]\nOutput: 42",
+      approach: "<ol><li>Oru cut late-a pannina adhu adhigama pieces-a cross pannum, cost multiply aagum. Adhanala <b>costliest cut first</b>.</li><li>Rendu arrays-um descending sort, merge maadhiri compare.</li><li>Vertical cut = cost × horizontal pieces, apram vertical pieces++. Horizontal-ku opposite.</li></ol>",
+      code: `long minimumCostOfBreaking(int[] X, int[] Y) {
+    int[] x = X.clone(), y = Y.clone();
+    Arrays.sort(x);
+    Arrays.sort(y);
+    int i = x.length - 1, j = y.length - 1; // periya cost-la irundhu
+    long hPieces = 1, vPieces = 1, cost = 0;
+    while (i >= 0 || j >= 0) {
+        if (j < 0 || (i >= 0 && x[i] >= y[j])) {
+            cost += (long) x[i--] * hPieces; // vertical cut
+            vPieces++;
+        } else {
+            cost += (long) y[j--] * vPieces; // horizontal cut
+            hPieces++;
+        }
+    }
+    return cost;
+}`,
+      time: "O(m log m + n log n)", space: "O(m + n)",
+    },
+    {
+      no: 18, title: "Water the plants", source: "GFG: Water the plants", difficulty: "Hard", pattern: "interval covering (jump game II style)", scenario: "Minimum intervals vachu full range cover", companies: "Amazon",
+      question: "<p>Gallery length n. <code>gallery[i]</code> = position i-la irukkura sprinkler-oda range (-1 na sprinkler illa). Range r-na adhu [i - r, i + r] water pannum. 0..n-1 full-a cover panna minimum sprinklers? Mudiyalana -1.</p>",
+      example: "Input: gallery = [-1,2,2,-1,0,0]\nOutput: 2\nWhy: index 2 covers [0,4], index 5 covers [5,5]",
+      approach: "<ol><li>Ovvoru sprinkler-um oru interval. <code>reach[l]</code> = l-la start aagura intervals-la farthest right end.</li><li>Jump Game II maadhiri: <code>target</code> = innum cover aagadha first index. <code>l &lt;= target</code> irukkura ella intervals-layum best right end edu.</li><li><code>best &lt; target</code> aana gap, -1. Illana count++, <code>target = best + 1</code>.</li></ol>",
+      code: `int minSprinklers(int[] gallery) {
+    int n = gallery.length;
+    int[] reach = new int[n];
+    Arrays.fill(reach, -1);
+    for (int i = 0; i < n; i++) {
+        if (gallery[i] < 0) continue;
+        int l = Math.max(0, i - gallery[i]);
+        int r = Math.min(n - 1, i + gallery[i]);
+        reach[l] = Math.max(reach[l], r);
+    }
+    int target = 0, i = 0, count = 0;
+    while (target < n) {
+        int best = -1;
+        while (i < n && i <= target) { best = Math.max(best, reach[i]); i++; }
+        if (best < target) return -1; // gap irukku
+        count++;
+        target = best + 1;
+    }
+    return count;
+}`,
+      time: "O(n)", space: "O(n)",
+      followUp: "LeetCode 1326 (Minimum Number of Taps) idhe problem.",
+    },
+  ],
+});

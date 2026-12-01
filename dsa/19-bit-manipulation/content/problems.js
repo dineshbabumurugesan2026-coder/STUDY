@@ -278,3 +278,152 @@ int xorRange(int L, int R) {
 }`,
     time: "O(n)", space: "O(1)",
   },
+  {
+    no: 20, title: "Bitwise AND of Numbers Range", source: "LeetCode 201", difficulty: "Medium", pattern: "common prefix of left and right", scenario: "Range AND = common binary prefix", companies: "Amazon, Microsoft",
+    question: "<p><code>left</code>, <code>right</code> (0 &lt;= left &lt;= right &lt;= 2^31 - 1). Range-la irukkura ella numbers-oda bitwise AND return pannu.</p>",
+    example: "Input: left = 5, right = 7\nOutput: 4\nWhy: 101 & 110 & 111 = 100",
+    approach: "<ol><li>Brute force loop: range 2 billion varaikkum pogum, TLE. Plus <code>i++</code> overflow risk.</li><li>Key insight: left-la irundhu right varaikkum count pannumbodhu, common prefix-ku apram ulla ovvoru bit position-um edho oru number-la 0 aagidum. So AND = common prefix, meedhi 0s.</li><li>Rendu numbers-ayum equal aagura varaikkum right shift pannu, shift count note pannu, apram prefix-a thirumba left shift.</li><li>Dry run 5 (101), 7 (111): shift1: 10, 11. shift2: 1, 1 equal. 1 &lt;&lt; 2 = 100 = 4.</li><li>Alternate: <code>while (right &gt; left) right &amp;= right - 1;</code> (Kernighan) return right.</li></ol>",
+    code: `int rangeBitwiseAnd(int left, int right) {
+    int shift = 0;
+    while (left != right) { // common prefix varaikkum shift
+        left >>= 1;
+        right >>= 1;
+        shift++;
+    }
+    return left << shift;
+}`,
+    time: "O(32) = O(1)", space: "O(1)",
+  },
+  {
+    no: 21, title: "Gray Code", source: "LeetCode 89", difficulty: "Medium", pattern: "i ^ (i >> 1)", scenario: "Adjacent values-la oru bit mattum change", companies: "Amazon, Google",
+    question: "<p>Integer <code>n</code>. 2^n numbers-oda sequence return pannu: 0-la start, ovvoru adjacent pair-um (first and last kooda) exactly oru bit dhaan differ aaganum, ella values-um [0, 2^n - 1]-la oru thadava.</p>",
+    example: "Input: n = 2\nOutput: [0,1,3,2]\nWhy: 00, 01, 11, 10",
+    approach: "<ol><li>Backtracking-la oru bit flip panni unvisited thedalaam, aanaa formula irukku.</li><li>i-th Gray code = <code>i ^ (i &gt;&gt; 1)</code>. i-la irundhu i+1-ku pogumbodhu binary-la trailing 1s ellam flip aagum; XOR with shifted version andha changes-a oru bit-aa compress pannum.</li><li>Mirror method kooda: n-1 sequence-a reverse panni top bit add pannu.</li><li>Dry run n=2: i=0 -&gt; 0, i=1 -&gt; 1^0=1, i=2 -&gt; 10^01=11=3, i=3 -&gt; 11^01=10=2. [0,1,3,2].</li></ol>",
+    code: `List<Integer> grayCode(int n) {
+    List<Integer> res = new ArrayList<>();
+    for (int i = 0; i < (1 << n); i++) res.add(i ^ (i >> 1)); // binary -> gray
+    return res;
+}`,
+    time: "O(2^n)", space: "O(1) extra",
+  },
+  {
+    no: 22, title: "Total Hamming Distance", source: "LeetCode 477", difficulty: "Medium", pattern: "per-bit contribution (ones × zeros)", scenario: "Ella pairs mela bit sum", companies: "Facebook, Amazon",
+    question: "<p>Array <code>nums</code>. Ella pairs (i &lt; j)-oda Hamming distance sum-a return pannu. n up to 10^4.</p>",
+    example: "Input: nums = [4,14,2]\nOutput: 6\nWhy: HD(4,14)=2, HD(4,2)=2, HD(14,2)=2",
+    approach: "<ol><li>Brute force: ella pairs O(n^2 · 32), 10^4-ku slow.</li><li>Per-bit yosi: oru bit position-la <code>ones</code> numbers 1, <code>zeros = n - ones</code> numbers 0. Andha position oru pair-ku 1 contribute pannum only if oru 1, oru 0. So pairs = <code>ones × zeros</code>.</li><li>32 positions-kum add pannu. Contribution technique: 'pairs count pannaadhe, ovvoru bit evlo kodukkudhu nu paaru'.</li><li>Dry run [4 (0100), 14 (1110), 2 (0010)]: bit1: ones=2 (14,2) zeros=1 -&gt; 2. bit2: ones=2 (4,14) -&gt; 2. bit3: ones=1 -&gt; 1·2=2. bit0: 0. Total 6.</li></ol>",
+    code: `int totalHammingDistance(int[] nums) {
+    int n = nums.length, total = 0;
+    for (int bit = 0; bit < 32; bit++) {
+        int ones = 0;
+        for (int x : nums) ones += (x >> bit) & 1;
+        total += ones * (n - ones); // 1-0 pairs mattum differ
+    }
+    return total;
+}`,
+    time: "O(32 · n)", space: "O(1)",
+  },
+  {
+    no: 23, title: "Minimum Flips to Make a OR b Equal to c", source: "LeetCode 1318", difficulty: "Medium", pattern: "per-bit case analysis", scenario: "Ovvoru bit-um independent decision", companies: "Microsoft",
+    question: "<p>Positive integers <code>a</code>, <code>b</code>, <code>c</code>. a, b-la minimum ethana bits flip panna <code>(a | b) == c</code> aagum?</p>",
+    example: "Input: a = 2, b = 6, c = 5\nOutput: 3\nWhy: a=010, b=110, c=101",
+    approach: "<ol><li>Ovvoru bit position-um thaniya decide pannalaam (OR bitwise dhaan).</li><li>c-oda bit 1: a, b rendum 0 na 1 flip venum, illana 0.</li><li>c-oda bit 0: a, b rendum 0 aaganum. So flips = abit + bbit (rendum 1 na 2 flips).</li><li>Dry run a=010, b=110, c=101: bit0: c=1, a=0,b=0 -&gt; 1. bit1: c=0, a=1,b=1 -&gt; 2. bit2: c=1, b=1 -&gt; 0. Total 3.</li></ol>",
+    code: `int minFlips(int a, int b, int c) {
+    int flips = 0;
+    for (int i = 0; i < 31; i++) {
+        int x = (a >> i) & 1, y = (b >> i) & 1, z = (c >> i) & 1;
+        if (z == 1) { if ((x | y) == 0) flips++; } // oru bit on pannanum
+        else flips += x + y;                         // rendayum off pannanum
+    }
+    return flips;
+}`,
+    time: "O(31)", space: "O(1)",
+  },
+  {
+    no: 24, title: "XOR Queries of a Subarray", source: "LeetCode 1310", difficulty: "Medium", pattern: "prefix XOR", scenario: "Range XOR queries", companies: "Airbnb, Amazon",
+    question: "<p>Array <code>arr</code> and queries <code>[L, R]</code>. Ovvoru query-kum arr[L] ^ ... ^ arr[R] return pannu.</p>",
+    example: "Input: arr = [1,3,4,8], queries = [[0,1],[1,2],[0,3],[3,3]]\nOutput: [2,7,14,8]",
+    approach: "<ol><li>Brute force ovvoru query-kum loop: O(n · q).</li><li>Prefix sum maadhiri prefix XOR: <code>pre[i+1] = pre[i] ^ arr[i]</code>.</li><li>XOR thannoda inverse dhaan, so <code>XOR(L..R) = pre[R+1] ^ pre[L]</code>: common prefix cancel aagum.</li><li>Dry run: pre = [0,1,2,6,14]. [1,2] -&gt; pre[3]^pre[1] = 6^1 = 7.</li></ol>",
+    code: `int[] xorQueries(int[] arr, int[][] queries) {
+    int n = arr.length;
+    int[] pre = new int[n + 1];
+    for (int i = 0; i < n; i++) pre[i + 1] = pre[i] ^ arr[i];
+    int[] ans = new int[queries.length];
+    for (int q = 0; q < queries.length; q++) {
+        ans[q] = pre[queries[q][1] + 1] ^ pre[queries[q][0]]; // prefix cancel
+    }
+    return ans;
+}`,
+    time: "O(n + q)", space: "O(n)",
+    followUp: "Subarrays with XOR = k count pannanum na? Prefix XOR + HashMap (prefix ^ k munnaadi ethana thadava vandhuchu), subarray sum = k maadhiri.",
+  },
+  {
+    no: 25, title: "Maximum Product of Word Lengths", source: "LeetCode 318", difficulty: "Medium", pattern: "26-bit letter mask", scenario: "Set of letters-a oru int-la store", companies: "Google",
+    question: "<p>Words array. Common letters illadha rendu words-oda <code>length × length</code> maximum enna? Apdi pair illana 0.</p>",
+    example: "Input: words = [\"abcw\",\"baz\",\"foo\",\"bar\",\"xtfn\",\"abcdef\"]\nOutput: 16\nWhy: \"abcw\" and \"xtfn\"",
+    approach: "<ol><li>Brute force: ovvoru pair-kum letters compare O(n^2 · L).</li><li>Ovvoru word-kum 26-bit mask: letter c irundha bit <code>c - 'a'</code> on. Attendance register maadhiri, yaar vandhaanga nu oru line-la.</li><li>Rendu words common letter illa &lt;=&gt; <code>(mask[i] &amp; mask[j]) == 0</code>. Compare O(1) aagidum.</li><li>Dry run: abcw = bits {a,b,c,w}, xtfn = {x,t,f,n}, AND = 0 -&gt; 4×4 = 16.</li></ol>",
+    code: `int maxProduct(String[] words) {
+    int n = words.length;
+    int[] mask = new int[n];
+    for (int i = 0; i < n; i++)
+        for (char c : words[i].toCharArray()) mask[i] |= 1 << (c - 'a');
+    int best = 0;
+    for (int i = 0; i < n; i++)
+        for (int j = i + 1; j < n; j++)
+            if ((mask[i] & mask[j]) == 0) // common letter illa
+                best = Math.max(best, words[i].length() * words[j].length());
+    return best;
+}`,
+    time: "O(n · L + n^2)", space: "O(n)",
+  },
+  {
+    no: 26, title: "Divide Two Integers", source: "LeetCode 29", difficulty: "Medium", pattern: "shift-based doubling (repeated subtraction of 2^k · divisor)", scenario: "* / % illama divide, overflow edge case", companies: "Facebook, Microsoft, Amazon",
+    question: "<p><code>dividend</code>, <code>divisor</code>. Multiplication, division, mod use pannaama quotient (zero-ku truncate) return pannu. Result 32-bit range thaandina <code>Integer.MAX_VALUE</code>.</p>",
+    example: "Input: dividend = 10, divisor = 3\nOutput: 3\nInput: dividend = -2147483648, divisor = -1\nOutput: 2147483647 (overflow)",
+    approach: "<ol><li>Brute force: divisor-a thirumba thirumba subtract pannu. MAX / 1 = 2 billion steps, TLE.</li><li>Doubling: divisor-a <code>&lt;&lt;</code> panni dividend-ku keezha irukkura periya <code>divisor · 2^k</code> kandupidi, adha subtract panni quotient-la <code>2^k</code> add pannu. Bit by bit quotient build aagum, long division maadhiri.</li><li>Edge: MIN_VALUE / -1 overflow, first-e handle. Sign-a XOR vechu decide (<code>(dividend &lt; 0) ^ (divisor &lt; 0)</code>), abs value long-la edunga (|MIN_VALUE| int-la fit aagaadhu).</li><li>Dry run 10/3: bit 1: 3&lt;&lt;1=6 &lt;= 10 -&gt; a=4, q=2. bit 0: 3 &lt;= 4 -&gt; a=1, q=3. Answer 3.</li></ol>",
+    code: `int divide(int dividend, int divisor) {
+    if (dividend == Integer.MIN_VALUE && divisor == -1) return Integer.MAX_VALUE; // overflow
+    boolean neg = (dividend < 0) ^ (divisor < 0);
+    long a = Math.abs((long) dividend), b = Math.abs((long) divisor);
+    long q = 0;
+    for (int k = 31; k >= 0; k--) {
+        if ((b << k) <= a) { // divisor * 2^k fit aagudha
+            a -= b << k;
+            q += 1L << k;
+        }
+    }
+    return (int) (neg ? -q : q);
+}`,
+    time: "O(32) = O(1)", space: "O(1)",
+  },
+  {
+    no: 27, title: "Maximum XOR of Two Numbers in an Array", source: "LeetCode 421", difficulty: "Medium", pattern: "binary trie, greedy from MSB", scenario: "XOR maximize: opposite bit greedy-aa edu", mustDo: true, companies: "Google, Amazon, Microsoft",
+    question: "<p>Non-negative integers array <code>nums</code>. <code>nums[i] ^ nums[j]</code>-oda maximum value return pannu. n up to 2·10^5.</p>",
+    example: "Input: nums = [3,10,5,25,2,8]\nOutput: 28\nWhy: 5 ^ 25 = 00101 ^ 11001 = 11100",
+    approach: "<ol><li>Brute force ella pairs O(n^2): 2·10^5-ku TLE.</li><li>XOR periyadha aaganum na <b>high bit</b> 1 aagradhu dhaan mukkiyam (2^k &gt; ella lower bits sum). So MSB-la irundhu greedy.</li><li>Ella numbers-ayum bit 30 -&gt; 0 order-la oru binary trie-la (0/1 children) insert pannu.</li><li>Ovvoru x-kum trie-la walk pannu: x-oda bit b na, <code>1 - b</code> child irundha adhula po (andha bit XOR-la 1 aagum), illana same bit child.</li><li>Dry run x=5 (00101): bit4 = 0, 1 child venum -&gt; 25 path (1). bit3 = 0, 25-oda bit3 = 1 -&gt; take. bit2 = 1, want 0, 25 has 0 -&gt; take. Result 11100 = 28.</li></ol>",
+    code: `static class Trie { Trie[] ch = new Trie[2]; }
+int findMaximumXOR(int[] nums) {
+    Trie root = new Trie();
+    for (int x : nums) {
+        Trie cur = root;
+        for (int b = 30; b >= 0; b--) {
+            int bit = (x >> b) & 1;
+            if (cur.ch[bit] == null) cur.ch[bit] = new Trie();
+            cur = cur.ch[bit];
+        }
+    }
+    int best = 0;
+    for (int x : nums) {
+        Trie cur = root;
+        int val = 0;
+        for (int b = 30; b >= 0; b--) {
+            int bit = (x >> b) & 1;
+            if (cur.ch[1 - bit] != null) { val |= 1 << b; cur = cur.ch[1 - bit]; } // opposite bit greedy
+            else cur = cur.ch[bit];
+        }
+        best = Math.max(best, val);
+    }
+    return best;
+}`,
+    time: "O(31 · n)", space: "O(31 · n)",
+    followUp: "Trie illama: MSB-la irundhu prefix HashSet + 'candidate ^ prefix set-la irukka' greedy. Queries with limit vandha offline sort + trie (next card).",
+  },
