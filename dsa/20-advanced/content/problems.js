@@ -105,7 +105,7 @@ DSAKit.problems([
     time: "O(log k) per add", space: "O(k)",
   },
   {
-    no: 6, title: "Min Stack", source: "LeetCode 155", difficulty: "Medium", pattern: "augmented stack (extra info per element)", scenario: "Stack-la O(1)-la min venum", mustDo: true, companies: "Amazon, Google, Microsoft, Bloomberg",
+    no: 6, title: "Min Stack", source: "LeetCode 155", difficulty: "Medium", pattern: "augmented stack (extra info per element)", scenario: "Stack-la O(1)-la min venum", companies: "Amazon, Google, Microsoft, Bloomberg",
     question: "<p><code>push</code>, <code>pop</code>, <code>top</code>, <code>getMin</code> ellam O(1)-la work aagura stack design pannanum.</p>",
     example: "Input: push(-2), push(0), push(-3), getMin(), pop(), top(), getMin()\nOutput: -3, 0, -2",
     approach: "<ol><li><b>Brute force:</b> getMin-ku full stack scan, O(n).</li><li><b>Idea:</b> ovvoru element push pannum podhu 'indha level varaikkum min enna' nu kooda store pannrom: <code>{val, minSoFar}</code>. Pop pannaa min automatic-a pazhaya value-ku pogum.</li><li>Tiffin box stack analogy: ovvoru box mela oru sticker 'keezha irukkura ellathulayum chinna item idhu' nu.</li><li><b>Dry run:</b> push -2 -> [(-2,-2)], push 0 -> (0,-2), push -3 -> (-3,-3). getMin = -3. pop -> top (0,-2): top 0, getMin -2.</li></ol>",
@@ -384,7 +384,7 @@ void union(int a, int b) {
     followUp: "Duplicates allowed (LC 381): map val -&gt; Set of indices. pos.put(last, i)-ku munnadi pos.remove(val) pannaa val == last case-la bug varum, order kavanam.",
   },
   {
-    no: 16, title: "Time Based Key-Value Store", source: "LeetCode 981", difficulty: "Medium", pattern: "HashMap + TreeMap floor (or binary search)", scenario: "Versioned values: timestamp-ku munnadi latest", mustDo: true, companies: "Google, Amazon, Netflix, Uber",
+    no: 16, title: "Time Based Key-Value Store", source: "LeetCode 981", difficulty: "Medium", pattern: "HashMap + TreeMap floor (or binary search)", scenario: "Versioned values: timestamp-ku munnadi latest", companies: "Google, Amazon, Netflix, Uber",
     question: "<p><code>set(key, value, timestamp)</code> and <code>get(key, timestamp)</code>. get-ku <code>timestamp_prev &lt;= timestamp</code> aana largest timestamp_prev-oda value return; illana \"\". set timestamps strictly increasing.</p>",
     example: "Input: set(\"foo\",\"bar\",1), get(\"foo\",1), get(\"foo\",3), set(\"foo\",\"bar2\",4), get(\"foo\",4), get(\"foo\",5)\nOutput: \"bar\", \"bar\", \"bar2\", \"bar2\"",
     approach: "<ol><li><b>Brute force:</b> key-oda list-a linear scan, O(n) per get.</li><li><b>Idea:</b> key -&gt; TreeMap&lt;timestamp, value&gt;. get = <code>floorEntry(timestamp)</code>: timestamp-ku samam or keezha irukkura biggest. O(log n).</li><li>Timestamps increasing-a varudhu, adhanala ArrayList + manual binary search kooda podhum (insert O(1)). Interviewer adha expect pannalaam.</li><li>Git commit history analogy: 'indha time-la code eppadi irundhuchu' = andha time-ku munnadi last commit.</li><li><b>Dry run:</b> foo: {1:bar, 4:bar2}. get(3) -> floor 1 -> bar. get(5) -> floor 4 -> bar2.</li></ol>",
@@ -535,3 +535,291 @@ void union(int a, int b) {
     time: "set O(log s), snap O(1), get O(log s)", space: "O(n + total sets)",
     followUp: "TreeMap badhila ArrayList&lt;int[]&gt; + binary search use pannaa constant kammi (snapIds increasing order-la dhaan varum).",
   },
+  {
+    no: 22, title: "LFU Cache", source: "LeetCode 460", difficulty: "Hard", pattern: "HashMap + frequency buckets (LinkedHashSet) + minFreq", scenario: "Cache eviction: least frequently used, tie-na LRU", mustDo: true, companies: "Amazon, Google, Microsoft, Uber",
+    question: "<p>Capacity kudupaanga. <code>get</code> / <code>put</code> O(1). Full aana least frequently used key evict; same frequency-la tie-na adhula least recently used key evict. get and put rendum frequency-a +1 pannum.</p>",
+    example: "Input: cap 2; put(1,1), put(2,2), get(1), put(3,3), get(2), get(3), put(4,4), get(1), get(3), get(4)\nOutput: 1, -1, 3, -1, 3, 4\nWhy: put(3): freq{1:2, 2:1} -&gt; 2 evict. put(4): freq{1:2, 3:2} tie, 1 older -&gt; 1 evict.",
+    approach: "<ol><li><b>Brute force:</b> ovvoru eviction-kum ella keys scan panni min freq + oldest, O(n).</li><li><b>Structures:</b> <code>kv: key -&gt; {value, freq}</code>; <code>buckets: freq -&gt; LinkedHashSet of keys</code> (insertion order = LRU order within same freq); <code>minFreq</code>.</li><li><b>touch(key):</b> freq f bucket-la irundhu remove, f+1 bucket-la add. f bucket empty aagi f == minFreq na <code>minFreq++</code>.</li><li><b>put new key:</b> full-na <code>buckets[minFreq]</code>-oda first key evict. Apram new key freq 1, <code>minFreq = 1</code> (puthu key eppovume min).</li><li>Library book analogy: kammiya borrow aana book shelf-la irundhu remove, tie-na romba naal touch aagaadhadhu.</li><li><b>Dry run:</b> after get(1): b{1:[2], 2:[1]}, minFreq 1. put(3): evict first of b[1] = 2. b{1:[3],2:[1]}.</li></ol>",
+    code: `static class LFUCache {
+    int cap, minFreq = 0;
+    Map<Integer, int[]> kv = new HashMap<>();                     // key -> {value, freq}
+    Map<Integer, LinkedHashSet<Integer>> buckets = new HashMap<>(); // freq -> keys (LRU order)
+    LFUCache(int capacity) { cap = capacity; }
+    void touch(int key) {
+        int[] e = kv.get(key);
+        int f = e[1];
+        LinkedHashSet<Integer> set = buckets.get(f);
+        set.remove(key);
+        if (set.isEmpty()) { buckets.remove(f); if (minFreq == f) minFreq++; } // min bucket kaali
+        e[1] = f + 1;
+        buckets.computeIfAbsent(f + 1, k -> new LinkedHashSet<>()).add(key);
+    }
+    int get(int key) {
+        if (!kv.containsKey(key)) return -1;
+        touch(key);
+        return kv.get(key)[0];
+    }
+    void put(int key, int value) {
+        if (cap <= 0) return;
+        if (kv.containsKey(key)) { kv.get(key)[0] = value; touch(key); return; }
+        if (kv.size() == cap) {
+            LinkedHashSet<Integer> set = buckets.get(minFreq);
+            int evict = set.iterator().next(); // min freq-la oldest
+            set.remove(evict);
+            if (set.isEmpty()) buckets.remove(minFreq);
+            kv.remove(evict);
+        }
+        kv.put(key, new int[]{value, 1});
+        buckets.computeIfAbsent(1, k -> new LinkedHashSet<>()).add(key);
+        minFreq = 1; // puthu key freq 1
+    }
+}`,
+    time: "O(1) get / put", space: "O(capacity)",
+    followUp: "capacity 0 edge case marakkaadheenga. LinkedHashSet illama pannunga nu sonna: freq node-ku own doubly linked list (LRU problem maadhiri) + freq lists-oda list.",
+  },
+  {
+    no: 23, title: "Count of Smaller Numbers After Self", source: "LeetCode 315", difficulty: "Hard", pattern: "Fenwick tree (BIT) + coordinate compression", scenario: "Ovvoru element-kum right side-la chinnadhu count", mustDo: true, companies: "Google, Amazon, Microsoft",
+    question: "<p>Array <code>nums</code>. <code>counts[i]</code> = <code>nums[i]</code>-ku right side-la irukkura strictly smaller elements count. n up to 10^5, values -10^4..10^4.</p>",
+    example: "Input: nums = [5,2,6,1]\nOutput: [2,1,1,0]",
+    approach: "<ol><li><b>Brute force:</b> ovvoru i-kum right side scan, O(n^2), 10^10 TLE.</li><li><b>Idea:</b> right to left pogum podhu ippo varaikkum paatha values-a oru frequency structure-la vachukkalaam. 'nums[i]-a vida chinna values evlo' = prefix sum on value axis.</li><li><b>Fenwick tree (BIT):</b> prefix sum + point update rendum O(log n). <code>i &amp; -i</code> = lowest set bit; update-la <code>i += i &amp; -i</code>, query-la <code>i -= i &amp; -i</code>. BIT 1-indexed!</li><li>Values negative / periya range irundha <b>coordinate compression</b>: sorted unique values-la rank (1-based).</li><li><b>Dry run:</b> ranks 1-&gt;1, 2-&gt;2, 5-&gt;3, 6-&gt;4. i=3 (1): query(0)=0, add rank1. i=2 (6): query(3)=1. i=1 (2): query(1)=1. i=0 (5): query(2)=2 (1 and 2). -&gt; [2,1,1,0].</li></ol>",
+    code: `List<Integer> countSmaller(int[] nums) {
+    int n = nums.length;
+    int[] sorted = nums.clone();
+    Arrays.sort(sorted);
+    int m = 0;
+    int[] uniq = new int[n];
+    for (int x : sorted) if (m == 0 || uniq[m - 1] != x) uniq[m++] = x; // compression
+    int[] bit = new int[m + 1];
+    Integer[] res = new Integer[n];
+    for (int i = n - 1; i >= 0; i--) {
+        int r = Arrays.binarySearch(uniq, 0, m, nums[i]) + 1; // 1-based rank
+        res[i] = query(bit, r - 1);                          // strictly smaller count
+        for (int j = r; j <= m; j += j & -j) bit[j]++;        // indha value-a add
+    }
+    return Arrays.asList(res);
+}
+int query(int[] bit, int i) {
+    int s = 0;
+    for (; i > 0; i -= i & -i) s += bit[i];
+    return s;
+}`,
+    time: "O(n log n)", space: "O(n)",
+    followUp: "Merge sort-la kooda pannalaam (index array sort panni, right half-la irundhu eththana munnadi ponadhu nu count). Count of inversions idhoda total sum dhaan.",
+  },
+  {
+    no: 24, title: "Reverse Pairs", source: "LeetCode 493", difficulty: "Hard", pattern: "merge sort counting (or BIT)", scenario: "i &lt; j and condition across pairs count (overflow kavanam)", companies: "Google, Amazon",
+    question: "<p>Array <code>nums</code>. <code>i &lt; j</code> and <code>nums[i] &gt; 2 * nums[j]</code> aagura pairs count return pannanum. Values full int range, adhanala 2*nums[j] overflow aagum.</p>",
+    example: "Input: nums = [1,3,2,3,1]\nOutput: 2\nWhy: (3,1) at (1,4) and (3,1) at (3,4)",
+    approach: "<ol><li><b>Brute force:</b> ella pairs, O(n^2).</li><li><b>Merge sort idea:</b> left half and right half rendum sorted-a irukkum podhu, cross pairs-a two pointers-la O(n)-la count pannalaam: ovvoru left i-kum <code>a[i] &gt; 2*a[j]</code> aagura j pointer munnadi mattum dhaan pogum (sorted adhanala).</li><li>Count pannitu apram normal merge.</li><li><b>Overflow:</b> <code>(long) a[i] &gt; 2L * a[j]</code>.</li><li><b>Dry run:</b> split [1,3,2] | [3,1]. Left-kulla pairs 0. Right-kulla [3,1]: 3 &gt; 2 -&gt; 1. Cross: sorted [1,2,3] | [1,3]: i=1: 1 &gt; 2? no; i=2: 2 &gt; 2? no; i=3: 3 &gt; 2 yes (j munnadi pogum), 3 &gt; 6 no -&gt; +1. Total 2.</li></ol>",
+    code: `int reversePairs(int[] nums) {
+    return sort(nums, 0, nums.length - 1, new int[nums.length]);
+}
+int sort(int[] a, int lo, int hi, int[] tmp) {
+    if (lo >= hi) return 0;
+    int mid = (lo + hi) >>> 1;
+    int cnt = sort(a, lo, mid, tmp) + sort(a, mid + 1, hi, tmp);
+    int j = mid + 1;
+    for (int i = lo; i <= mid; i++) {
+        while (j <= hi && (long) a[i] > 2L * a[j]) j++; // long: overflow avoid
+        cnt += j - (mid + 1);
+    }
+    int i = lo, k = lo;
+    j = mid + 1;
+    while (i <= mid && j <= hi) tmp[k++] = a[i] <= a[j] ? a[i++] : a[j++];
+    while (i <= mid) tmp[k++] = a[i++];
+    while (j <= hi) tmp[k++] = a[j++];
+    for (k = lo; k <= hi; k++) a[k] = tmp[k];
+    return cnt;
+}`,
+    time: "O(n log n)", space: "O(n)",
+    followUp: "BIT version: values + 2*values compress panni right to left, count of values &lt; nums[i]/2.0. Same template Count Inversions-ku.",
+  },
+  {
+    no: 25, title: "Count of Range Sum", source: "LeetCode 327", difficulty: "Hard", pattern: "prefix sum + merge sort (or BIT)", scenario: "Subarray sums oru range-kulla evlo", mustDo: true, companies: "Google, Amazon",
+    question: "<p>Array <code>nums</code>, <code>lower</code>, <code>upper</code>. Sum <code>[lower, upper]</code>-kulla irukkura subarrays (range sums) count return pannanum. n up to 10^5.</p>",
+    example: "Input: nums = [-2,5,-1], lower = -2, upper = 2\nOutput: 3\nWhy: [0,0] = -2, [2,2] = -1, [0,2] = 2",
+    approach: "<ol><li><b>Brute force:</b> ella subarrays O(n^2) (prefix sum use pannaalum).</li><li><b>Reframe:</b> pre[] (long, overflow!). Subarray (i, j] sum = <code>pre[j] - pre[i]</code>. Count pairs <code>i &lt; j</code> with <code>lower &lt;= pre[j] - pre[i] &lt;= upper</code>.</li><li><b>Merge sort on pre:</b> left half sorted, right half sorted. Ovvoru left i-kum right-la <code>a</code> = first j with diff &gt;= lower, <code>b</code> = first j with diff &gt; upper. Count += b - a. i increase aaga a, b munnadi mattum pogum (sorted), O(n) per level.</li><li><b>Dry run:</b> pre = [0,-2,3,2]. Pairs: (0,1): -2 ok, (0,3): 2 ok, (2,3): -1 ok, others out -&gt; 3.</li></ol>",
+    code: `int countRangeSum(int[] nums, int lower, int upper) {
+    int n = nums.length;
+    long[] pre = new long[n + 1];
+    for (int i = 0; i < n; i++) pre[i + 1] = pre[i] + nums[i];
+    return sort(pre, 0, n, lower, upper, new long[n + 1]);
+}
+int sort(long[] p, int lo, int hi, int lower, int upper, long[] tmp) {
+    if (lo >= hi) return 0;
+    int mid = (lo + hi) >>> 1;
+    int cnt = sort(p, lo, mid, lower, upper, tmp) + sort(p, mid + 1, hi, lower, upper, tmp);
+    int a = mid + 1, b = mid + 1;
+    for (int i = lo; i <= mid; i++) {
+        while (a <= hi && p[a] - p[i] < lower) a++;  // first valid j
+        while (b <= hi && p[b] - p[i] <= upper) b++; // first too-big j
+        cnt += b - a;
+    }
+    int i = lo, j = mid + 1, k = lo;
+    while (i <= mid && j <= hi) tmp[k++] = p[i] <= p[j] ? p[i++] : p[j++];
+    while (i <= mid) tmp[k++] = p[i++];
+    while (j <= hi) tmp[k++] = p[j++];
+    for (k = lo; k <= hi; k++) p[k] = tmp[k];
+    return cnt;
+}`,
+    time: "O(n log n)", space: "O(n)",
+    followUp: "BIT version: pre values compress, left to right pogum podhu count of earlier pre in [pre[j]-upper, pre[j]-lower] = two prefix queries.",
+  },
+  {
+    no: 26, title: "Range Add + Range Sum (Lazy Propagation)", source: "Classic (segment tree with lazy)", difficulty: "Hard", pattern: "segment tree lazy propagation", scenario: "Range update-um range query-um online-a mix", companies: "Google, Codenation, DE Shaw",
+    question: "<p>Array <code>arr</code>. Rendu operations: <code>rangeAdd(l, r, v)</code> (l..r ellathukkum +v) and <code>query(l, r)</code> (sum). Rendum O(log n)-la venum.</p>",
+    example: "Input: arr = [1,2,3,4,5]; rangeAdd(1,3,10), query(0,4), query(2,2)\nOutput: 45, 13",
+    approach: "<ol><li><b>Plain segment tree:</b> range update = r-l+1 point updates, O(n log n). Slow.</li><li><b>Lazy idea:</b> node range full-a update range-kulla irundha, keezha pogaadha. <code>sum[node] += v * len</code>, <code>lazy[node] += v</code> ('children-ku innum kudukka vendiyadhu') nu note pannitu return.</li><li>Partial overlap-la child-ku pogum podhu munnadi <b>push</b>: lazy-a rendu children-ku apply panni clear.</li><li>Office manager analogy: 'team full-ku bonus' nu team lead-kitta sollitu vidrom; yaaraavadhu individual detail kettaa mattum team lead split panni solluvaar.</li><li><b>Dry run:</b> rangeAdd(1,3,10): full cover aagura nodes [1,1], [2,2], [3,3]; ovvondrum +10, parents recompute -&gt; root sum 15 -&gt; 45. query(2,2): leaf [2,2] sum 3 -&gt; 13.</li></ol>",
+    code: `static class LazySegTree {
+    int n;
+    long[] sum, lazy;
+    LazySegTree(int[] arr) {
+        n = arr.length;
+        sum = new long[4 * Math.max(1, n)];
+        lazy = new long[4 * Math.max(1, n)];
+        if (n > 0) build(arr, 1, 0, n - 1);
+    }
+    void build(int[] a, int node, int l, int r) {
+        if (l == r) { sum[node] = a[l]; return; }
+        int m = (l + r) / 2;
+        build(a, 2 * node, l, m);
+        build(a, 2 * node + 1, m + 1, r);
+        sum[node] = sum[2 * node] + sum[2 * node + 1];
+    }
+    void apply(int node, int l, int r, long v) {
+        sum[node] += v * (r - l + 1); // full range-ku add
+        lazy[node] += v;              // children-ku pending
+    }
+    void push(int node, int l, int r) {
+        if (lazy[node] == 0) return;
+        int m = (l + r) / 2;
+        apply(2 * node, l, m, lazy[node]);
+        apply(2 * node + 1, m + 1, r, lazy[node]);
+        lazy[node] = 0;
+    }
+    void rangeAdd(int ql, int qr, long v) { rangeAdd(1, 0, n - 1, ql, qr, v); }
+    void rangeAdd(int node, int l, int r, int ql, int qr, long v) {
+        if (qr < l || r < ql) return;
+        if (ql <= l && r <= qr) { apply(node, l, r, v); return; } // full cover: lazy-a nirutthu
+        push(node, l, r);
+        int m = (l + r) / 2;
+        rangeAdd(2 * node, l, m, ql, qr, v);
+        rangeAdd(2 * node + 1, m + 1, r, ql, qr, v);
+        sum[node] = sum[2 * node] + sum[2 * node + 1];
+    }
+    long query(int ql, int qr) { return query(1, 0, n - 1, ql, qr); }
+    long query(int node, int l, int r, int ql, int qr) {
+        if (qr < l || r < ql) return 0;
+        if (ql <= l && r <= qr) return sum[node];
+        push(node, l, r); // keezha pogum munnadi pending-a kudu
+        int m = (l + r) / 2;
+        return query(2 * node, l, m, ql, qr) + query(2 * node + 1, m + 1, r, ql, qr);
+    }
+}`,
+    time: "O(log n) per op", space: "O(4n)",
+    followUp: "Range assign (set) lazy-ku 'assigned' flag venum, add-um assign-um combine order kavanam. My Calendar III, Falling Squares (LC 699) idhe technique.",
+  },
+  {
+    no: 27, title: "Sliding Window Maximum", source: "LeetCode 239", difficulty: "Hard", pattern: "monotonic deque", scenario: "Ovvoru window-kum max O(1) amortized", companies: "Amazon, Google, Microsoft, Zoho",
+    question: "<p>Array <code>nums</code> and window size <code>k</code>. Left to right slide aagura ovvoru window-kum max return pannanum. n up to 10^5.</p>",
+    example: "Input: nums = [1,3,-1,-3,5,3,6,7], k = 3\nOutput: [3,3,5,5,6,7]",
+    approach: "<ol><li><b>Brute force:</b> ovvoru window-kum k scan, O(n*k). Heap O(n log n).</li><li><b>Monotonic deque:</b> indices store pannum, values decreasing order-la. Front = current window max.</li><li>Puthu i: (a) front index window-ku veliya (<code>&lt;= i-k</code>) na pollFirst. (b) back-la <code>nums[back] &lt;= nums[i]</code> na pollLast: avanga inimel max aaga mudiyaadhu (i periyavan, late-a kooda irukkaan). (c) i-a add.</li><li>Cricket selection analogy: puthu strong player vandhaa avanukku munnadi vandha weak players-ku chance-e illa.</li><li><b>Dry run:</b> i=2: dq [1(3),2(-1)] -&gt; max 3. i=4 (5): front 1 out, pop -1,-3 -&gt; [4(5)] -&gt; 5.</li></ol>",
+    code: `int[] maxSlidingWindow(int[] nums, int k) {
+    int n = nums.length;
+    int[] res = new int[n - k + 1];
+    Deque<Integer> dq = new ArrayDeque<>(); // indices, values decreasing
+    for (int i = 0; i < n; i++) {
+        if (!dq.isEmpty() && dq.peekFirst() <= i - k) dq.pollFirst();       // window veliya
+        while (!dq.isEmpty() && nums[dq.peekLast()] <= nums[i]) dq.pollLast(); // weak ones out
+        dq.offerLast(i);
+        if (i >= k - 1) res[i - k + 1] = nums[dq.peekFirst()];
+    }
+    return res;
+}`,
+    time: "O(n) (ovvoru index max 1 push, 1 pop)", space: "O(k)",
+    followUp: "Sliding window min-ku same, comparison flip. Static array range max-ku sparse table (problem 13); dynamic-ku segment tree.",
+  },
+  {
+    no: 28, title: "Shortest Subarray with Sum at Least K", source: "LeetCode 862", difficulty: "Hard", pattern: "monotonic deque on prefix sums", scenario: "Negative numbers irukkum podhu sliding window fail aagum", companies: "Google, Amazon, Goldman Sachs",
+    question: "<p>Array <code>nums</code> (negative values irukkalaam) and <code>k</code>. Sum <code>&gt;= k</code> aagura shortest non-empty subarray length; illana -1.</p>",
+    example: "Input: nums = [2,-1,2], k = 3\nOutput: 3",
+    approach: "<ol><li>Positive-only-na normal sliding window. Negatives irukkradhaala window shrink panna sum increase aagalaam, two pointers fail.</li><li><b>Prefix sums</b> (long): need <code>pre[j] - pre[i] &gt;= k</code> with j - i min.</li><li>Deque of indices with increasing pre. (a) Front-la <code>pre[j] - pre[front] &gt;= k</code> na answer update panni front poll (adhukku inimel better j varaadhu, j increasing). (b) Back-la <code>pre[back] &gt;= pre[j]</code> na poll: j chinna value, late-a irukkaan, eppovume better start.</li><li><b>Dry run:</b> pre [0,2,1,3]. j=2: back pre 2 &gt;= 1 pop. j=3: 3 - pre[0] = 3 &gt;= 3 -&gt; len 3.</li></ol>",
+    code: `int shortestSubarray(int[] nums, int k) {
+    int n = nums.length;
+    long[] pre = new long[n + 1];
+    for (int i = 0; i < n; i++) pre[i + 1] = pre[i] + nums[i];
+    Deque<Integer> dq = new ArrayDeque<>();
+    int best = n + 1;
+    for (int j = 0; j <= n; j++) {
+        while (!dq.isEmpty() && pre[j] - pre[dq.peekFirst()] >= k) best = Math.min(best, j - dq.pollFirst()); // valid
+        while (!dq.isEmpty() && pre[dq.peekLast()] >= pre[j]) dq.pollLast(); // worse start remove
+        dq.offerLast(j);
+    }
+    return best <= n ? best : -1;
+}`,
+    time: "O(n)", space: "O(n)",
+  },
+  {
+    no: 29, title: "Number of Islands II", source: "LeetCode 305", difficulty: "Hard", pattern: "online Union-Find on grid", scenario: "Land add aaga aaga components count (dynamic connectivity)", companies: "Google, Uber, Amazon",
+    question: "<p>m x n grid full water. <code>positions[i] = [r, c]</code> order-la land add pannuvaanga. Ovvoru add apram islands count return pannanum. Same cell rendu thadava varalaam.</p>",
+    example: "Input: m = 3, n = 3, positions = [[0,0],[0,1],[1,2],[2,1]]\nOutput: [1,1,2,3]",
+    approach: "<ol><li><b>Brute force:</b> ovvoru add-kum full grid DFS, O(k*m*n).</li><li><b>Online DSU:</b> cell id = <code>r*n + c</code>. parent -1 = water. Add pannum podhu <code>parent[id] = id</code>, <code>count++</code>.</li><li>4 neighbours-la land irundhu root different-na union, <code>count--</code>.</li><li>Duplicate position: count maaradhu, apdiye add pannu (common bug!).</li><li><b>Dry run:</b> (0,0): 1. (0,1): +1 = 2, neighbour (0,0) union -&gt; 1. (1,2): 2 (no land neighbour). (2,1): 3.</li></ol>",
+    code: `List<Integer> numIslands2(int m, int n, int[][] positions) {
+    int[] parent = new int[m * n];
+    Arrays.fill(parent, -1); // -1 = water
+    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+    List<Integer> res = new ArrayList<>();
+    int count = 0;
+    for (int[] p : positions) {
+        int id = p[0] * n + p[1];
+        if (parent[id] != -1) { res.add(count); continue; } // duplicate land
+        parent[id] = id;
+        count++;
+        for (int[] d : dirs) {
+            int r = p[0] + d[0], c = p[1] + d[1];
+            if (r < 0 || c < 0 || r >= m || c >= n || parent[r * n + c] == -1) continue;
+            int ra = find(parent, id), rb = find(parent, r * n + c);
+            if (ra != rb) { parent[ra] = rb; count--; } // rendu island merge
+        }
+        res.add(count);
+    }
+    return res;
+}
+int find(int[] p, int x) {
+    while (p[x] != x) { p[x] = p[p[x]]; x = p[x]; }
+    return x;
+}`,
+    time: "O(k * α(mn)) + O(mn) init", space: "O(mn)",
+    followUp: "Land remove kooda pannaa? DSU delete support pannaadhu: offline reverse order (remove-a add-a maathi) process pannunga, LC 803 Bricks Falling maadhiri.",
+  },
+  {
+    no: 30, title: "The Skyline Problem", source: "LeetCode 218", difficulty: "Hard", pattern: "sweep line + TreeMap (multiset of heights)", scenario: "Active set-la max, delete-um venum", mustDo: true, companies: "Google, Microsoft, Uber, Amazon",
+    question: "<p><code>buildings[i] = [left, right, height]</code>. City skyline outline-a key points <code>[x, height]</code> list-a return pannanum (height change aagura points mattum, x sorted, consecutive same height illa).</p>",
+    example: "Input: [[2,9,10],[3,7,15],[5,12,12],[15,20,10],[19,24,8]]\nOutput: [[2,10],[3,15],[7,12],[12,0],[15,10],[20,8],[24,0]]",
+    approach: "<ol><li><b>Brute force:</b> ovvoru x-kum ella buildings max, O(n * range).</li><li><b>Sweep line:</b> events: start (x, -h), end (x, +h). Sort by x; same x-la negative first (start before end), starts-la taller first, ends-la shorter first. Idhu duplicate points avoid pannum.</li><li>Active heights multiset venum: max + arbitrary delete. Java-la <code>TreeMap&lt;height, count&gt;</code> (PriorityQueue remove O(n)). Ground 0 eppovume irukkum.</li><li>Ovvoru event apram current max = <code>lastKey()</code>; previous max-la irundhu maarinaa key point add.</li><li><b>Dry run:</b> x=2 add 10 -&gt; max 0-&gt;10, add [2,10]. x=3 add 15 -&gt; [3,15]. x=5 add 12, max 15 same. x=7 remove 15 -&gt; max 12 -&gt; [7,12]. x=9 remove 10, max 12 same. x=12 remove 12 -&gt; 0 -&gt; [12,0].</li></ol>",
+    code: `List<List<Integer>> getSkyline(int[][] buildings) {
+    List<int[]> ev = new ArrayList<>();
+    for (int[] b : buildings) {
+        ev.add(new int[]{b[0], -b[2]}); // start: negative height
+        ev.add(new int[]{b[1], b[2]});  // end: positive height
+    }
+    ev.sort((a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(a[1], b[1]));
+    TreeMap<Integer, Integer> heights = new TreeMap<>(); // height -> count (multiset)
+    heights.put(0, 1);                                   // ground
+    int prev = 0;
+    List<List<Integer>> res = new ArrayList<>();
+    for (int[] e : ev) {
+        if (e[1] < 0) heights.merge(-e[1], 1, Integer::sum);
+        else {
+            int c = heights.get(e[1]);
+            if (c == 1) heights.remove(e[1]); else heights.put(e[1], c - 1);
+        }
+        int cur = heights.lastKey(); // active max height
+        if (cur != prev) { res.add(Arrays.asList(e[0], cur)); prev = cur; }
+    }
+    return res;
+}`,
+    time: "O(n log n)", space: "O(n)",
+    followUp: "Divide and conquer (merge two skylines) approach-um irukku, merge sort maadhiri O(n log n). Segment tree on compressed x with 'max assign' kooda pannalaam.",
+  },
+]);
