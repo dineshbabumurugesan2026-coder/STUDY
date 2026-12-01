@@ -74,34 +74,7 @@ void dfs(int u, ArrayList<ArrayList<Integer>> adj, boolean[] vis, ArrayList<Inte
       time: "O(V + E)", space: "O(V) recursion",
     },
     {
-      no: 3, title: "Detect cycle in an undirected graph", source: "GFG: Undirected Graph Cycle", difficulty: "Medium", pattern: "BFS with parent", scenario: "Undirected cycle detection",
-      companies: "Amazon, Samsung",
-      question: "<p>V nodes, adjacency list kudukkuraanga (disconnected-a irukkalam). Graph-la cycle irukka nu true/false sollanum.</p>",
-      example: "Input: V = 5, edges = 0-1, 1-2, 2-0, 3-4\nOutput: true   (0-1-2-0 cycle)",
-      approach: "<ol><li>Ovvoru unvisited node-la irundhum BFS start pannu (disconnected handle panna).</li><li>Queue-la (node, parent) pair.</li><li>Neighbour visited and adhu en parent illa na, vera path-la already reach aagirukkom, cycle.</li><li>Parent check illana undirected edge u-v, v-u-ve cycle-a thappa kaattum.</li></ol>",
-      code: `boolean isCycle(int V, ArrayList<ArrayList<Integer>> adj) {
-    boolean[] vis = new boolean[V];
-    for (int s = 0; s < V; s++) {
-        if (vis[s]) continue;
-        Deque<int[]> q = new ArrayDeque<>();
-        q.add(new int[]{s, -1});
-        vis[s] = true;
-        while (!q.isEmpty()) {
-            int[] cur = q.poll();
-            int u = cur[0], par = cur[1];
-            for (int nb : adj.get(u)) {
-                if (!vis[nb]) { vis[nb] = true; q.add(new int[]{nb, u}); }
-                else if (nb != par) return true;   // parent illadha visited = cycle
-            }
-        }
-    }
-    return false;
-}`,
-      time: "O(V + E)", space: "O(V)",
-      followUp: "Union-Find vachu pannunga: edge (u, v)-la find(u) == find(v) na cycle.",
-    },
-    {
-      no: 4, title: "Detect cycle in a directed graph", source: "GFG: Directed Graph Cycle", difficulty: "Medium", pattern: "DFS colours", scenario: "Directed cycle detection (recursion path)",
+      no: 3, title: "Detect cycle in a directed graph", source: "GFG: Directed Graph Cycle", difficulty: "Medium", pattern: "DFS colours", scenario: "Directed cycle detection (recursion path)",
       companies: "Microsoft, Flipkart",
       question: "<p>Directed graph-la cycle irukka nu sollanum.</p>",
       example: "Input: V = 4, edges = 0→1, 1→2, 2→3, 3→1\nOutput: true   (1→2→3→1)",
@@ -125,7 +98,7 @@ boolean dfs(int u, ArrayList<ArrayList<Integer>> adj, int[] state) {
       time: "O(V + E)", space: "O(V)",
     },
     {
-      no: 5, title: "Topological sort", source: "GFG: Topological sort", difficulty: "Medium", pattern: "Kahn's BFS", scenario: "DAG ordering",
+      no: 4, title: "Topological sort", source: "GFG: Topological sort", difficulty: "Medium", pattern: "Kahn's BFS", scenario: "DAG ordering",
       companies: "Amazon, Flipkart",
       question: "<p>DAG kudukkuraanga. Ovvoru edge u→v-kum u, v-ku munnadi varra maadhiri oru order return pannanum.</p>",
       example: "Input: V = 6, edges = 5→2, 5→0, 4→0, 4→1, 2→3, 3→1\nOutput: [4, 5, 2, 0, 3, 1]  (oru valid order)",
@@ -148,7 +121,7 @@ boolean dfs(int u, ArrayList<ArrayList<Integer>> adj, int[] state) {
       time: "O(V + E)", space: "O(V)",
     },
     {
-      no: 6, title: "Shortest path in Undirected Graph having unit distance", source: "GFG: Shortest path in Undirected Graph", difficulty: "Medium", pattern: "BFS shortest path", scenario: "Unweighted single-source shortest path",
+      no: 5, title: "Shortest path in Undirected Graph having unit distance", source: "GFG: Shortest path in Undirected Graph", difficulty: "Medium", pattern: "BFS shortest path", scenario: "Unweighted single-source shortest path",
       question: "<p>Undirected graph, ella edges weight 1. Source-la irundhu ovvoru node-kum shortest distance; reach panna mudiyalana -1.</p>",
       example: "Input: V = 4, edges = 0-1, 1-2, 0-3, src = 0\nOutput: [0, 1, 2, 1]",
       approach: "<ol><li>dist ellam -1, dist[src] = 0.</li><li>BFS: neighbour dist -1 na dist[nb] = dist[u] + 1, push.</li><li>BFS first reach = minimum edges, adhanala Dijkstra venaam.</li></ol>",
@@ -170,7 +143,7 @@ boolean dfs(int u, ArrayList<ArrayList<Integer>> adj, int[] state) {
       time: "O(V + E)", space: "O(V)",
     },
     {
-      no: 7, title: "Knight Walk", source: "GFG: Knight Walk", difficulty: "Medium", pattern: "grid BFS", scenario: "Chess board-la minimum moves",
+      no: 6, title: "Knight Walk", source: "GFG: Knight Walk", difficulty: "Medium", pattern: "grid BFS", scenario: "Chess board-la minimum moves",
       companies: "Amazon",
       question: "<p>N×N chess board, knight position and target position (1-indexed) kudukkuraanga. Knight target-a reach panna minimum steps enna? Mudiyalana -1.</p>",
       example: "Input: N = 6, knight = (4,5), target = (1,1)\nOutput: 3",
@@ -201,7 +174,7 @@ boolean dfs(int u, ArrayList<ArrayList<Integer>> adj, int[] state) {
       time: "O(N²)", space: "O(N²)",
     },
     {
-      no: 8, title: "Snake and Ladder Problem", source: "GFG: Snake and Ladder Problem", difficulty: "Medium", pattern: "BFS on board", scenario: "Dice throw = edge, minimum throws",
+      no: 7, title: "Snake and Ladder Problem", source: "GFG: Snake and Ladder Problem", difficulty: "Medium", pattern: "BFS on board", scenario: "Dice throw = edge, minimum throws",
       companies: "Amazon, MakeMyTrip",
       question: "<p>30 cells board (1..30), N snakes/ladders pairs kudukkuraanga (arr-la start, end alternate-a). Cell 1-la irundhu 30 reach panna minimum dice throws enna? Dice-la 1..6 namma choose pannalam.</p>",
       example: "Input: N = 8, arr = [3,22, 5,8, 11,26, 20,29, 17,4, 19,7, 27,1, 21,9]\nOutput: 3",
@@ -228,7 +201,7 @@ boolean dfs(int u, ArrayList<ArrayList<Integer>> adj, int[] state) {
       time: "O(30 · 6)", space: "O(30)",
     },
     {
-      no: 9, title: "Number of Distinct Islands", source: "GFG: Number of Distinct Islands", difficulty: "Medium", pattern: "DFS + shape hashing", scenario: "Island shape compare",
+      no: 8, title: "Number of Distinct Islands", source: "GFG: Number of Distinct Islands", difficulty: "Medium", pattern: "DFS + shape hashing", scenario: "Island shape compare",
       companies: "Amazon, Microsoft",
       question: "<p>0/1 grid. Rendu islands translate (shift) panni same shape aana adhu same. Distinct island shapes count pannanum (rotate / reflect consider panna venaam).</p>",
       example: "Input: grid = [[1,1,0,1,1],[1,0,0,0,0],[0,0,0,0,1],[1,1,0,1,1]]\nOutput: 3",
@@ -259,7 +232,7 @@ void dfs(int[][] g, int r, int c, int r0, int c0, StringBuilder sb) {
       time: "O(R · C)", space: "O(R · C)",
     },
     {
-      no: 10, title: "Shortest Path in Weighted undirected graph", source: "GFG: Shortest Path in Weighted undirected graph", difficulty: "Medium", pattern: "Dijkstra + parent", scenario: "Weighted shortest path with path print",
+      no: 9, title: "Shortest Path in Weighted undirected graph", source: "GFG: Shortest Path in Weighted undirected graph", difficulty: "Medium", pattern: "Dijkstra + parent", scenario: "Weighted shortest path with path print",
       companies: "Microsoft, Amazon",
       question: "<p>n nodes (1..n), weighted undirected edges [u, v, w]. Node 1-la irundhu n varaikkum shortest path-oda nodes return pannanum. Path illana [-1]. (GFG output-la first element total weight; inga path mattum.)</p>",
       example: "Input: n = 5, edges = [[1,2,2],[2,5,5],[2,3,4],[1,4,1],[4,3,3],[3,5,1]]\nOutput: [1, 4, 3, 5]   (cost 5)",
@@ -299,7 +272,7 @@ void dfs(int[][] g, int r, int c, int r0, int c0, StringBuilder sb) {
       time: "O((V + E) log V)", space: "O(V + E)",
     },
     {
-      no: 11, title: "Distance from the Source (Bellman-Ford Algorithm)", source: "GFG: Distance from the Source (Bellman-Ford Algorithm)", difficulty: "Medium", pattern: "Bellman-Ford", scenario: "Negative weights + negative cycle",
+      no: 10, title: "Distance from the Source (Bellman-Ford Algorithm)", source: "GFG: Distance from the Source (Bellman-Ford Algorithm)", difficulty: "Medium", pattern: "Bellman-Ford", scenario: "Negative weights + negative cycle",
       question: "<p>V nodes, directed weighted edges [u, v, w] (negative weights irukkalam), source S. Ovvoru node-kum shortest distance; reach aagalana 100000000. Negative cycle irundha [-1] return.</p>",
       example: "Input: V = 3, edges = [[0,1,5],[1,0,3],[1,2,-1],[2,0,1]], S = 2\nOutput: [1, 6, 0]",
       approach: "<ol><li>dist = INF, dist[S] = 0.</li><li>V-1 rounds: ovvoru edge-ayum relax pannu (dist[u] INF illana).</li><li>Innum oru round: edhavadhu relax aana negative cycle, [-1].</li><li>Dijkstra-la idhu mudiyadhu, adhanala O(V·E) cost pay pannrom.</li></ol>",
@@ -321,7 +294,7 @@ void dfs(int[][] g, int r, int c, int r0, int c0, StringBuilder sb) {
       time: "O(V · E)", space: "O(V)",
     },
     {
-      no: 12, title: "Floyd Warshall", source: "GFG: Floyd Warshall", difficulty: "Medium", pattern: "all-pairs DP", scenario: "Ella pairs-kum shortest path",
+      no: 11, title: "Floyd Warshall", source: "GFG: Floyd Warshall", difficulty: "Medium", pattern: "all-pairs DP", scenario: "Ella pairs-kum shortest path",
       companies: "Amazon, Samsung",
       question: "<p>V×V matrix <code>dist</code>, <code>dist[i][j]</code> = edge weight, edge illana -1 (GFG convention). In-place-a ella pairs shortest distance-a update pannanum.</p>",
       example: "Input: [[0,25],[-1,0]]\nOutput: [[0,25],[-1,0]]\n\nInput: [[0,1,43],[1,0,6],[-1,-1,0]]\nOutput: [[0,1,7],[1,0,6],[-1,-1,0]]",
@@ -343,7 +316,7 @@ void dfs(int[][] g, int r, int c, int r0, int c0, StringBuilder sb) {
       time: "O(V³)", space: "O(1) extra",
     },
     {
-      no: 13, title: "Minimum Spanning Tree", source: "GFG: Minimum Spanning Tree", difficulty: "Medium", pattern: "Prim's algorithm", scenario: "MST total weight",
+      no: 12, title: "Minimum Spanning Tree", source: "GFG: Minimum Spanning Tree", difficulty: "Medium", pattern: "Prim's algorithm", scenario: "MST total weight",
       companies: "Amazon, Flipkart, Samsung",
       question: "<p>Connected weighted undirected graph, V nodes, edges [u, v, w]. MST-oda total weight return pannanum.</p>",
       example: "Input: V = 3, edges = [[0,1,5],[1,2,3],[0,2,1]]\nOutput: 4   (0-2 + 1-2)",
@@ -373,7 +346,7 @@ void dfs(int[][] g, int r, int c, int r0, int c0, StringBuilder sb) {
       followUp: "Kruskal-la pannunga: edges sort + Union-Find, V-1 edges edutha stop.",
     },
     {
-      no: 14, title: "Mother Vertex", source: "GFG: Mother Vertex", difficulty: "Medium", pattern: "DFS finish order", scenario: "Ella nodes-ayum reach pannra vertex",
+      no: 13, title: "Mother Vertex", source: "GFG: Mother Vertex", difficulty: "Medium", pattern: "DFS finish order", scenario: "Ella nodes-ayum reach pannra vertex",
       question: "<p>Directed graph-la, ella vertices-kum path irukkura vertex = mother vertex. Smallest mother vertex return pannanum, illana -1.</p>",
       example: "Input: V = 5, edges = 0→2, 0→3, 1→0, 2→1, 3→4\nOutput: 0",
       approach: "<ol><li>Brute: ovvoru node-la irundhum DFS, O(V·(V+E)).</li><li>Optimal (Kosaraju idea): full DFS pass-la <b>kadaisiya start aana</b> DFS root dhaan candidate. Mother vertex irundha adhu indha candidate (or adhe SCC).</li><li>Candidate-la irundhu oru DFS: ella nodes-um reach aana candidate valid.</li><li>Smallest venum, adhanala candidate-oda SCC-la smallest: candidate reach pannra nodes-la, candidate-a thirumba reach pannra smallest. Simple-a: ella i &lt; candidate check pannalam, aana inga candidate-la irundhu reach aagura node i-la irundhu full DFS check pannrom.</li></ol>",
@@ -403,7 +376,7 @@ void dfs(int u, ArrayList<ArrayList<Integer>> adj, boolean[] vis) {
       time: "O(V + E) to find one, O(V·(V+E)) worst for smallest", space: "O(V)",
     },
     {
-      no: 15, title: "M-Coloring Problem", source: "GFG: M-Coloring Problem", difficulty: "Medium", pattern: "backtracking on graph", scenario: "Adjacent nodes different colour",
+      no: 14, title: "M-Coloring Problem", source: "GFG: M-Coloring Problem", difficulty: "Medium", pattern: "backtracking on graph", scenario: "Adjacent nodes different colour",
       companies: "Amazon, Microsoft, Samsung",
       question: "<p>Undirected graph (V nodes, edges list) and m colours. Adjacent nodes same colour illama ella nodes-ayum m colours-kulla colour panna mudiyuma?</p>",
       example: "Input: V = 4, edges = [[0,1],[1,2],[2,3],[3,0],[0,2]], m = 3\nOutput: true",
@@ -429,7 +402,7 @@ boolean solve(int node, int V, int m, List<List<Integer>> adj, int[] color) {
       time: "O(m^V · V)", space: "O(V)",
     },
     {
-      no: 16, title: "Hamiltonian Path", source: "GFG: Hamiltonian Path", difficulty: "Medium", pattern: "bitmask DP", scenario: "Ella vertices-um ore murai",
+      no: 15, title: "Hamiltonian Path", source: "GFG: Hamiltonian Path", difficulty: "Medium", pattern: "bitmask DP", scenario: "Ella vertices-um ore murai",
       question: "<p>Undirected graph, N vertices (1..N), M edges. Ella vertices-ayum exactly oru murai visit pannra path irukka?</p>",
       example: "Input: N = 4, edges = [[1,2],[2,3],[3,4],[2,4]]\nOutput: true   (1-2-3-4)",
       approach: "<ol><li>Brute: ella permutations O(N!).</li><li>Bitmask DP: <code>dp[mask][v]</code> = mask-la irukkura nodes-a visit panni v-la mudiyura path irukka.</li><li>Base: <code>dp[1&lt;&lt;v][v] = true</code>.</li><li>Transition: v-oda neighbour u mask-la illana <code>dp[mask | 1&lt;&lt;u][u] = true</code>.</li><li>Full mask-la edhavadhu v true-na answer true. N ≤ 20 limits-ku mattum.</li></ol>",
@@ -456,7 +429,7 @@ boolean solve(int node, int V, int m, List<List<Integer>> adj, int[] color) {
       time: "O(2^N · N²)", space: "O(2^N · N)",
     },
     {
-      no: 17, title: "Word Ladder II", source: "GFG: Word Ladder II", difficulty: "Hard", pattern: "BFS levels + backtrack", scenario: "Ella shortest transformation sequences",
+      no: 16, title: "Word Ladder II", source: "GFG: Word Ladder II", difficulty: "Hard", pattern: "BFS levels + backtrack", scenario: "Ella shortest transformation sequences",
       companies: "Amazon, Google",
       question: "<p>startWord, targetWord, wordList kudukkuraanga. Ovvoru step-la oru letter maathalam, intermediate word list-la irukkanum. <b>Ella</b> shortest sequences-um return pannanum.</p>",
       example: "Input: start = \"der\", target = \"dfs\", list = [\"des\",\"der\",\"dfr\",\"dgt\",\"dfs\"]\nOutput: [[der, dfr, dfs], [der, des, dfs]]",
@@ -509,7 +482,7 @@ void build(String w, String start, Map<String, List<String>> parents, LinkedList
       time: "O(N · L · 26) BFS + output size", space: "O(N · L)",
     },
     {
-      no: 18, title: "Strongly Connected Components (Kosaraju's Algo)", source: "GFG: Strongly Connected Components (Kosaraju's Algo)", difficulty: "Hard", pattern: "Kosaraju", scenario: "Directed graph-la SCC count",
+      no: 17, title: "Strongly Connected Components (Kosaraju's Algo)", source: "GFG: Strongly Connected Components (Kosaraju's Algo)", difficulty: "Hard", pattern: "Kosaraju", scenario: "Directed graph-la SCC count",
       companies: "Amazon, Microsoft",
       question: "<p>Directed graph-la strongly connected components ethana? (SCC = ovvoru pair-um oruthar innoruthar-a reach panna mudiyura maximal group.)</p>",
       example: "Input: V = 5, edges = 1→0, 0→2, 2→1, 0→3, 3→4\nOutput: 3   ({0,1,2}, {3}, {4})",
@@ -541,7 +514,7 @@ void dfs2(int u, ArrayList<ArrayList<Integer>> rev, boolean[] vis) {
       time: "O(V + E)", space: "O(V + E)",
     },
     {
-      no: 19, title: "Articulation Point - I", source: "GFG: Articulation Point - I", difficulty: "Hard", pattern: "Tarjan low-link", scenario: "Remove panna graph udaiyura vertices",
+      no: 18, title: "Articulation Point - I", source: "GFG: Articulation Point - I", difficulty: "Hard", pattern: "Tarjan low-link", scenario: "Remove panna graph udaiyura vertices",
       companies: "Google, Amazon",
       question: "<p>Undirected graph-la articulation points (remove panna components increase aagura vertices) ellam sorted order-la return pannanum. Illana [-1].</p>",
       example: "Input: V = 5, edges = 0-1, 1-4, 2-3, 2-4, 3-4\nOutput: [1, 4]",
@@ -578,7 +551,7 @@ void dfs(int u, int parent, ArrayList<ArrayList<Integer>> adj, boolean[] vis, in
       followUp: "Bridges-ku same code, condition mattum <code>low[v] &gt; tin[u]</code> (strict) and root rule venaam.",
     },
     {
-      no: 20, title: "Alien Dictionary", source: "GFG: Alien Dictionary", difficulty: "Hard", pattern: "topo sort on characters", scenario: "Sorted words-la irundhu letter order",
+      no: 19, title: "Alien Dictionary", source: "GFG: Alien Dictionary", difficulty: "Hard", pattern: "topo sort on characters", scenario: "Sorted words-la irundhu letter order",
       companies: "Amazon, Google, Microsoft, Flipkart",
       question: "<p>Alien language-la sorted dictionary words kudukkuraanga. Letters-oda order (string) return pannanum. Invalid (cycle, or prefix rule break) na \"\".</p>",
       example: "Input: words = [\"baa\",\"abcd\",\"abca\",\"cab\",\"cad\"]\nOutput: \"bdac\"",

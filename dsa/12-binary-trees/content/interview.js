@@ -387,34 +387,7 @@ int total(TreeNode n) {
       time: "O(n)", space: "O(n)",
     },
     {
-      no: 13, title: "Boundary Traversal of binary tree", source: "GFG: Boundary Traversal of binary tree", difficulty: "Medium", pattern: "three-part DFS", scenario: "Left boundary + leaves + reverse right boundary", companies: "Amazon, Microsoft, Flipkart, Samsung", mustDo: true,
-      question: "<p>Anti-clockwise boundary: root, left boundary (leaves illama), ellaa leaves left to right, right boundary (leaves illama) keezha irundhu mela.</p>",
-      example: "Input: root = [1,2,3,4,5,6,7,null,null,8,9]\nOutput: [1,2,4,8,9,6,7,3]",
-      approach: "<ol><li>Root leaf illana add.</li><li>Left boundary: root.left-la irundhu, left irundhaa left, illana right; leaf vandhaa stop.</li><li>Leaves: full DFS, left to right.</li><li>Right boundary: root.right-la irundhu, right irundhaa right illana left; list-la eduthu reverse-a add.</li></ol><p>Bug: root-a rendu murai add pannradhu, or leaf-a boundary-layum leaves-layum add pannradhu.</p>",
-      code: `List<Integer> boundary(TreeNode root) {
-    List<Integer> res = new ArrayList<>();
-    if (root == null) return res;
-    if (!isLeaf(root)) res.add(root.val);
-    for (TreeNode c = root.left; c != null && !isLeaf(c); c = (c.left != null ? c.left : c.right))
-        res.add(c.val);                         // left boundary
-    addLeaves(root, res);                       // leaves
-    List<Integer> right = new ArrayList<>();
-    for (TreeNode c = root.right; c != null && !isLeaf(c); c = (c.right != null ? c.right : c.left))
-        right.add(c.val);
-    for (int i = right.size() - 1; i >= 0; i--) res.add(right.get(i)); // reverse
-    return res;
-}
-boolean isLeaf(TreeNode n) { return n.left == null && n.right == null; }
-void addLeaves(TreeNode n, List<Integer> res) {
-    if (n == null) return;
-    if (isLeaf(n)) { res.add(n.val); return; }
-    addLeaves(n.left, res);
-    addLeaves(n.right, res);
-}`,
-      time: "O(n)", space: "O(h)",
-    },
-    {
-      no: 14, title: "Sum of the Longest Bloodline of a Tree", source: "GFG: Sum of the Longest Bloodline of a Tree", difficulty: "Medium", pattern: "pre-order DFS with state", scenario: "Root-to-leaf path: length first, sum tie-break",
+      no: 13, title: "Sum of the Longest Bloodline of a Tree", source: "GFG: Sum of the Longest Bloodline of a Tree", difficulty: "Medium", pattern: "pre-order DFS with state", scenario: "Root-to-leaf path: length first, sum tie-break",
       question: "<p>Root-la irundhu leaf varaikkum longest path-oda nodes sum. Rendu path same length-a irundhaa periya sum edukkanum.</p>",
       example: "Input: root = [4,2,5,7,1,2,3,null,null,6]\nOutput: 13\nWhy: longest path 4-2-1-6, sum 13",
       approach: "<ol><li>Preorder-la (length, sum) keezha pass pannrom.</li><li>Leaf-la: length periyadhu na rendaiyum update; length same, sum periyadhu na sum mattum update.</li></ol>",
@@ -437,7 +410,7 @@ void dfs(TreeNode n, int len, int sum) {
       time: "O(n)", space: "O(h)",
     },
     {
-      no: 15, title: "Min distance between two given nodes of a Binary Tree", source: "GFG: Min distance between two given nodes of a Binary Tree", difficulty: "Medium", pattern: "LCA + depth", scenario: "Rendu node-kku naduvula edges", companies: "Amazon, Linkedin",
+      no: 14, title: "Min distance between two given nodes of a Binary Tree", source: "GFG: Min distance between two given nodes of a Binary Tree", difficulty: "Medium", pattern: "LCA + depth", scenario: "Rendu node-kku naduvula edges", companies: "Amazon, Linkedin",
       question: "<p>Unique values irukka tree-la <code>a</code>, <code>b</code> rendu values kudukkuraanga. Avanga naduvula minimum edges evlo?</p>",
       example: "Input: root = [1,2,3], a = 2, b = 3\nOutput: 2   (2 → 1 → 3)",
       approach: "<ol><li>Path eppavum LCA vazhiya dhaan pogum.</li><li>LCA kandupidi (values vachu).</li><li>dist = depth(LCA → a) + depth(LCA → b).</li></ol>",
@@ -460,7 +433,7 @@ int depth(TreeNode n, int x, int d) {
       time: "O(n)", space: "O(h)",
     },
     {
-      no: 16, title: "Kth Ancestor in a Tree", source: "GFG: Kth Ancestor in a Tree", difficulty: "Medium", pattern: "post-order DFS returning distance", scenario: "Node-la irundhu k level mela", companies: "Amazon",
+      no: 15, title: "Kth Ancestor in a Tree", source: "GFG: Kth Ancestor in a Tree", difficulty: "Medium", pattern: "post-order DFS returning distance", scenario: "Node-la irundhu k level mela", companies: "Amazon",
       question: "<p>Node value <code>node</code>, number <code>k</code>. Andha node-oda k-th ancestor value return pannanum, illana -1.</p>",
       example: "Input: root = [1,2,3,4,5], k = 2, node = 4\nOutput: 1   (4 → 2 → 1)",
       approach: "<ol><li>DFS returns: indha subtree-la target irundhaa target-la irundhu indha node evlo distance, illana -1.</li><li>Target-la 0. Child -1 illama return pannaa, parent distance = child + 1.</li><li>Distance == k aana adhu answer, save pannu.</li></ol><p>Path list store panni path[size-1-k] edukkalam, aana idhu extra list illama.</p>",
@@ -483,7 +456,7 @@ int find(TreeNode n, int k, int target) {
       followUp: "Niraiya queries na binary lifting: up[j][v] = 2^j-th ancestor, query O(log n).",
     },
     {
-      no: 17, title: "Binary Tree to DLL", source: "GFG: Binary Tree to DLL", difficulty: "Hard", pattern: "inorder with prev pointer", scenario: "In-place structure change", companies: "Amazon, Microsoft, Goldman Sachs", mustDo: true,
+      no: 16, title: "Binary Tree to DLL", source: "GFG: Binary Tree to DLL", difficulty: "Hard", pattern: "inorder with prev pointer", scenario: "In-place structure change", companies: "Amazon, Microsoft, Goldman Sachs", mustDo: true,
       question: "<p>Binary tree-a in-place doubly linked list-a maathanum, order = inorder. <code>left</code> = prev, <code>right</code> = next. Head return pannanum.</p>",
       example: "Input: root = [10,12,15,25,30,36]\nOutput: 25 <-> 12 <-> 30 <-> 10 <-> 36 <-> 15",
       approach: "<ol><li>Inorder traversal, <code>prev</code> global.</li><li>prev null na idhu first node = head. Illana <code>prev.right = cur; cur.left = prev</code>.</li><li><code>prev = cur</code>. Right subtree-ku po.</li></ol><p>Right child-a modify pannradhu safe, yena cur-oda right subtree-a <code>cur</code> visit aagi <b>apram</b> dhaan recurse pannrom, adhu varaikkum cur.right maaraadhu.</p>",
@@ -505,7 +478,7 @@ void inorder(TreeNode cur) {
       followUp: "Circular DLL venum na: head.left = prev; prev.right = head.",
     },
     {
-      no: 18, title: "Maximum Path Sum between 2 Special Nodes", source: "GFG: Maximum Path Sum between 2 Special Nodes", difficulty: "Hard", pattern: "post-order DFS, return vs global", scenario: "Leaf-to-leaf max path", companies: "Amazon, Microsoft",
+      no: 17, title: "Maximum Path Sum between 2 Special Nodes", source: "GFG: Maximum Path Sum between 2 Special Nodes", difficulty: "Hard", pattern: "post-order DFS, return vs global", scenario: "Leaf-to-leaf max path", companies: "Amazon, Microsoft",
       question: "<p>Special node = exactly oru node-oda connect aana node (leaf; root-ku oru child mattum irundhaa root-um special). Rendu special nodes naduvula max path sum.</p>",
       example: "Input: root = [3,4,5,-10,4]\nOutput: 16\nWhy: 4 → 4 → 3 → 5",
       approach: "<ol><li>dfs(node) = node-la irundhu keezha oru leaf varaikkum max sum.</li><li>Leaf: val. Oru child mattum: andha side + val (leaf illaadha empty side-a edukka koodadhu).</li><li>Rendu child-um irundhaa: <code>best = max(best, l + r + val)</code>, parent-ku <code>max(l, r) + val</code>.</li><li>Root-ku oru child mattum na root-um special, so <code>best = max(best, dfs(root))</code>.</li></ol>",

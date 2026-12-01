@@ -157,7 +157,6 @@ DSAKit.interview({
       time: "O(2^n)", space: "O(n) stack (+ output)",
       followUp: "Moves list venaam, count mattum na? Direct formula 2^n - 1, O(1).",
     },
-    },
     {
       no: 3, title: "Power Of Numbers", source: "GFG: Power Of Numbers", difficulty: "Easy", pattern: "fast power (divide by 2)", scenario: "Exponent-a paadhi paadhi-a kuraikura recursion",
       companies: "Amazon",
@@ -324,33 +323,7 @@ void walk(int[][] mat, int r, int c, boolean[][] vis, StringBuilder path, ArrayL
       time: "O(3^(n^2)) worst (ovvoru cell-la max 3 pudhu direction)", space: "O(n^2) visited + stack",
     },
     {
-      no: 10, title: "M-Coloring Problem", source: "GFG: M-Coloring Problem", difficulty: "Medium", pattern: "constraint satisfaction", scenario: "Ovvoru node-ku valid color assign, illana backtrack",
-      companies: "Amazon, Microsoft",
-      question: "<p>V vertices, edges list, m colors. Adjacent vertices same color illama ellaa vertices-ayum m colors-kulla color panna mudiyuma? true / false.</p>",
-      example: "Input: V = 4, edges = [[0,1],[1,2],[2,3],[3,0],[0,2]], m = 3\nOutput: true\nInput: same graph, m = 2\nOutput: false (0,1,2 triangle)",
-      approach: "<ol><li>Adjacency list build pannu.</li><li>Node 0-la irundhu order-la: ovvoru color 1..m try.</li><li>Neighbours yaarukkum andha color illana assign, adutha node-ku recurse.</li><li>Recurse true aana true return; illana color-a 0 aakki (undo) next color.</li><li>Ellaa colors fail → false, parent vera color try pannum.</li></ol>",
-      code: `boolean graphColoring(int v, List<int[]> edges, int m) {
-    List<List<Integer>> adj = new ArrayList<>();
-    for (int i = 0; i < v; i++) adj.add(new ArrayList<>());
-    for (int[] e : edges) { adj.get(e[0]).add(e[1]); adj.get(e[1]).add(e[0]); }
-    return color(0, v, m, adj, new int[v]);
-}
-boolean color(int node, int v, int m, List<List<Integer>> adj, int[] col) {
-    if (node == v) return true;                 // ellaarukkum color aachu
-    for (int c = 1; c <= m; c++) {
-        boolean ok = true;
-        for (int nb : adj.get(node)) if (col[nb] == c) { ok = false; break; }
-        if (!ok) continue;                      // prune
-        col[node] = c;
-        if (color(node + 1, v, m, adj, col)) return true;
-        col[node] = 0;                          // undo
-    }
-    return false;
-}`,
-      time: "O(m^V · V)", space: "O(V + E)",
-    },
-    {
-      no: 11, title: "Largest number in K swaps", source: "GFG: Largest number in K swaps", difficulty: "Medium", pattern: "greedy + backtracking", scenario: "Greedy choice-la tie irundha ellaa options-um try",
+      no: 10, title: "Largest number in K swaps", source: "GFG: Largest number in K swaps", difficulty: "Medium", pattern: "greedy + backtracking", scenario: "Greedy choice-la tie irundha ellaa options-um try",
       companies: "Amazon",
       question: "<p>Digits string <code>s</code> and <code>k</code>. Atmost k swaps (any two digits) panni kidaikura largest number-a string-a return pannanum.</p>",
       example: "Input: s = \"1234567\", k = 4\nOutput: \"7654321\"\nInput: s = \"3435335\", k = 3\nOutput: \"5543333\"",
@@ -378,7 +351,7 @@ void solve(char[] arr, int k, int idx) {
       time: "O(n^k · n) worst", space: "O(n) stack",
     },
     {
-      no: 12, title: "Unique partitions", source: "GFG: Unique partitions", difficulty: "Medium", pattern: "non-increasing combination", scenario: "Order matter illadha combinations (duplicate avoid with max bound)",
+      no: 11, title: "Unique partitions", source: "GFG: Unique partitions", difficulty: "Medium", pattern: "non-increasing combination", scenario: "Order matter illadha combinations (duplicate avoid with max bound)",
       question: "<p>Positive integer n-a positive integers sum-a ezhudha ellaa unique vazhigalum. Ovvoru partition non-increasing order-la, ellaam decreasing (reverse lexicographic) order-la.</p>",
       example: "Input: n = 4\nOutput: [[4], [3,1], [2,2], [2,1,1], [1,1,1,1]]",
       approach: "<ol><li>remain and maxPart parameters. Next part ≤ maxPart: idhu dhaan [3,1] and [1,3] rendum varaama thadukkum.</li><li>x = min(remain, maxPart) to 1 varai (periya first → decreasing order).</li><li>x add, recurse(remain - x, x), remove.</li><li>remain == 0 aana copy add.</li><li>Combination Sum-la start index use pannradhu maadhiri dhaan maxPart.</li></ol>",
@@ -398,7 +371,7 @@ void part(int remain, int maxPart, List<Integer> cur, List<List<Integer>> res) {
       time: "O(p(n) · n), p(n) = partition count", space: "O(n) stack",
     },
     {
-      no: 13, title: "Hamiltonian Path", source: "GFG: Hamiltonian Path", difficulty: "Medium", pattern: "path backtracking on graph", scenario: "Graph-la ellaa nodes-um oru thadava visit pannura path",
+      no: 12, title: "Hamiltonian Path", source: "GFG: Hamiltonian Path", difficulty: "Medium", pattern: "path backtracking on graph", scenario: "Graph-la ellaa nodes-um oru thadava visit pannura path",
       companies: "Amazon",
       question: "<p>Undirected graph, n vertices (1..n), edges. Ellaa vertices-ayum <b>exactly oru thadava</b> visit pannura path irukka? true / false.</p>",
       example: "Input: n = 4, edges = [[1,2],[2,3],[3,4],[2,4]]\nOutput: true (1-2-3-4)\nInput: n = 4, edges = [[1,2],[1,3],[1,4]]\nOutput: false (star)",
@@ -429,7 +402,7 @@ boolean dfs(int u, int count, int n, List<List<Integer>> adj, boolean[] vis) {
       followUp: "Faster: bitmask DP dp[mask][v], O(2^n · n^2).",
     },
     {
-      no: 14, title: "Word Break - Part 2", source: "GFG: Word Break - Part 2", difficulty: "Hard", pattern: "partition backtracking", scenario: "String-a ellaa valid vazhiyilum cut pannradhu",
+      no: 13, title: "Word Break - Part 2", source: "GFG: Word Break - Part 2", difficulty: "Hard", pattern: "partition backtracking", scenario: "String-a ellaa valid vazhiyilum cut pannradhu",
       companies: "Amazon, Google",
       question: "<p>Dictionary words and string s. s-a dictionary words-a split panni ezhudha mudiyura <b>ellaa sentences</b>-ayum return pannanum (words space separated).</p>",
       example: "Input: dict = [cat, cats, and, sand, dog], s = \"catsanddog\"\nOutput: [cat sand dog, cats and dog]",
@@ -453,7 +426,7 @@ void brk(String s, int start, Set<String> words, List<String> cur, List<String> 
       time: "O(2^n · n) worst", space: "O(n) stack (+ output)",
     },
     {
-      no: 15, title: "Partition array to K subsets", source: "GFG: Partition array to K subsets", difficulty: "Hard", pattern: "bucket filling + pruning", scenario: "Pala buckets-la elements-a distribute pannradhu",
+      no: 14, title: "Partition array to K subsets", source: "GFG: Partition array to K subsets", difficulty: "Hard", pattern: "bucket filling + pruning", scenario: "Pala buckets-la elements-a distribute pannradhu",
       companies: "Amazon, Google",
       question: "<p>Integer array and k. Array-a k non-empty subsets-a, ellaa subset sum-um equal-a irukura maadhiri split panna mudiyuma? true / false.</p>",
       example: "Input: a = [2,1,4,5,6], k = 3\nOutput: true ([2,4], [1,5], [6])\nInput: a = [2,1,5,5,6], k = 3\nOutput: false",
@@ -481,39 +454,6 @@ boolean fill(int[] arr, int idx, int[] bucket, int target) {
 }`,
       time: "O(k^n) worst, pruning-naala practical-a fast", space: "O(n + k)",
       followUp: "Bitmask DP: dp[mask] = current bucket fill, O(n · 2^n).",
-    },
-    {
-      no: 16, title: "Remove Invalid Parentheses", source: "GFG: Remove Invalid Parentheses", difficulty: "Hard", pattern: "minimum removals + backtracking", scenario: "Minimum changes count first, apram adhukku ulla ellaa answers",
-      companies: "Facebook, Amazon",
-      question: "<p>'(' , ')' and letters irukura string. <b>Minimum</b> number of parentheses remove panni valid aakkanum. Ellaa unique valid results-um sorted-a return pannanum.</p>",
-      example: "Input: s = \"()())()\"\nOutput: [(())(), ()()()]\nInput: s = \")(\"\nOutput: [\"\"]",
-      approach: "<ol><li>First pass: extra '(' (openRem) and match illadha ')' (closeRem) count pannu. Idhu dhaan minimum removals.</li><li>Recursion index i-la: '(' and openRem &gt; 0 aana remove panni try. ')' and closeRem &gt; 0 aana remove panni try.</li><li>Keep option: append, balance update ('(' → +1, ')' → -1). balance &lt; 0 aana prune.</li><li>End-la openRem == closeRem == 0 and balance == 0 aana valid; TreeSet duplicates-a remove panni sort pannum.</li><li>BFS alternative: level by level ore oru char remove, first valid level-la stop.</li></ol>",
-      code: `List<String> validParenthesis(String s) {
-    int openRem = 0, closeRem = 0;
-    for (char ch : s.toCharArray()) {
-        if (ch == '(') openRem++;
-        else if (ch == ')') { if (openRem > 0) openRem--; else closeRem++; }
-    }
-    Set<String> res = new TreeSet<>();
-    rem(s, 0, openRem, closeRem, 0, new StringBuilder(), res);
-    return new ArrayList<>(res);
-}
-void rem(String s, int i, int openRem, int closeRem, int bal, StringBuilder sb, Set<String> res) {
-    if (bal < 0) return;                                   // prune
-    if (i == s.length()) {
-        if (openRem == 0 && closeRem == 0 && bal == 0) res.add(sb.toString());
-        return;
-    }
-    char ch = s.charAt(i);
-    if (ch == '(' && openRem > 0) rem(s, i + 1, openRem - 1, closeRem, bal, sb, res);   // remove
-    if (ch == ')' && closeRem > 0) rem(s, i + 1, openRem, closeRem - 1, bal, sb, res);  // remove
-    int len = sb.length();
-    sb.append(ch);                                         // keep
-    int nb = ch == '(' ? bal + 1 : ch == ')' ? bal - 1 : bal;
-    rem(s, i + 1, openRem, closeRem, nb, sb, res);
-    sb.setLength(len);                                     // undo
-}`,
-      time: "O(2^n · n)", space: "O(n) stack (+ output)",
     },
   ],
 });
