@@ -426,3 +426,235 @@ int root(int[] p, int x) {
 }`,
       time: "O(n log n)", space: "O(n)",
     },
+    {
+      no: 8, title: "Range Minimum Query", source: "GFG: Range Minimum Query", difficulty: "Medium", pattern: "segment tree", scenario: "Range min, build + query",
+      companies: "Google, Amazon", mustDo: true,
+      question: `<p>Array kudupaanga. <code>constructST(arr, n)</code> segment tree build pannanum, <code>RMQ(st, n, a, b)</code> = <code>arr[a..b]</code>-la minimum (0-based, inclusive).</p>`,
+      example: "Input: arr = [1, 2, 3, 4, 5], queries (0, 4), (1, 2)\nOutput: 1 2",
+      approach: `<ol><li>Brute force: ovvoru query O(n).</li>
+<li>Segment tree: node = range [l, r]-oda min. Root 1, children 2*node, 2*node+1. Size 4n.</li>
+<li>Query: no overlap na identity <code>Integer.MAX_VALUE</code>; full overlap na node value; partial na rendu side recurse, min edu.</li>
+<li>Updates illa na sparse table O(1) query kooda option; updates vandha segment tree dhaan.</li></ol>`,
+      code: `int[] constructST(int[] arr, int n) {
+    int[] st = new int[4 * n];
+    build(st, arr, 1, 0, n - 1);
+    return st;
+}
+
+void build(int[] st, int[] arr, int node, int l, int r) {
+    if (l == r) { st[node] = arr[l]; return; }
+    int mid = (l + r) / 2;
+    build(st, arr, 2 * node, l, mid);
+    build(st, arr, 2 * node + 1, mid + 1, r);
+    st[node] = Math.min(st[2 * node], st[2 * node + 1]);
+}
+
+int RMQ(int[] st, int n, int a, int b) {
+    return query(st, 1, 0, n - 1, a, b);
+}
+
+int query(int[] st, int node, int l, int r, int ql, int qr) {
+    if (qr < l || r < ql) return Integer.MAX_VALUE;     // no overlap: identity
+    if (ql <= l && r <= qr) return st[node];            // full overlap
+    int mid = (l + r) / 2;
+    return Math.min(query(st, 2 * node, l, mid, ql, qr),
+                    query(st, 2 * node + 1, mid + 1, r, ql, qr));
+}`,
+      time: "Build O(n), query O(log n)", space: "O(4n)",
+      followUp: "Point update support? update(node, l, r, idx, val): leaf maathi, return path-la min recompute, O(log n).",
+    },
+    {
+      no: 9, title: "Range LCM Queries", source: "GFG: Range LCM Queries", difficulty: "Medium", pattern: "segment tree custom merge", scenario: "BIT-la mudiyaadha operation (lcm)",
+      question: `<p>Array-la rendu type operations: <code>update(i, v)</code> (arr[i] = v) and <code>query(l, r)</code> = arr[l..r]-oda LCM. Values chinnadhu, answer long-la fit aagum nu assume.</p>`,
+      example: "Input: arr = [5, 7, 5, 2, 10, 12, 11, 17, 14, 1, 44]\nquery(2, 5) -> 60, update(4, 3)... ",
+      approach: `<ol><li>LCM associative, aana invertible illa: prefix LCM-la irundhu "subtract" panna mudiyadhu. Adhanala BIT illa, segment tree.</li>
+<li>Merge = <code>lcm(a, b) = a / gcd(a, b) * b</code> (divide first, overflow kammi).</li>
+<li>Identity = 1 (lcm(x, 1) = x), no overlap-la 1 return.</li>
+<li>Update: leaf maathi, mela pogumbodhu ovvoru parent-um recompute.</li></ol>`,
+      code: `long[] tree;
+int n;
+
+void init(int[] arr) {
+    n = arr.length;
+    tree = new long[4 * n];
+    build(arr, 1, 0, n - 1);
+}
+
+void build(int[] arr, int node, int l, int r) {
+    if (l == r) { tree[node] = arr[l]; return; }
+    int mid = (l + r) / 2;
+    build(arr, 2 * node, l, mid);
+    build(arr, 2 * node + 1, mid + 1, r);
+    tree[node] = lcm(tree[2 * node], tree[2 * node + 1]);
+}
+
+void update(int idx, int val) { update(1, 0, n - 1, idx, val); }
+
+void update(int node, int l, int r, int idx, int val) {
+    if (l == r) { tree[node] = val; return; }
+    int mid = (l + r) / 2;
+    if (idx <= mid) update(2 * node, l, mid, idx, val);
+    else update(2 * node + 1, mid + 1, r, idx, val);
+    tree[node] = lcm(tree[2 * node], tree[2 * node + 1]); // parent recompute
+}
+
+long query(int ql, int qr) { return query(1, 0, n - 1, ql, qr); }
+
+long query(int node, int l, int r, int ql, int qr) {
+    if (qr < l || r < ql) return 1;                  // lcm identity
+    if (ql <= l && r <= qr) return tree[node];
+    int mid = (l + r) / 2;
+    return lcm(query(2 * node, l, mid, ql, qr), query(2 * node + 1, mid + 1, r, ql, qr));
+}
+
+long gcd(long a, long b) { return b == 0 ? a : gcd(b, a % b); }
+long lcm(long a, long b) { return a / gcd(a, b) * b; }`,
+      time: "Build O(n log V), query / update O(log n · log V)", space: "O(4n)",
+    },
+    {
+      no: 10, title: "Minimum Spanning Tree", source: "GFG: Minimum Spanning Tree", difficulty: "Medium", pattern: "Kruskal + DSU", scenario: "Greedy edges + DSU cycle check",
+      companies: "Amazon, Flipkart, Samsung", mustDo: true,
+      question: `<p>Weighted undirected connected graph, V vertices. <code>adj.get(u)</code>-la <code>{v, w}</code> pairs. MST-oda total weight return pannanum.</p>`,
+      example: "Input: V = 3, edges = (0,1,5), (1,2,3), (0,2,1)\nOutput: 4   (edges 0-2 and 1-2)",
+      approach: `<ol><li>Kruskal: ellaa edges-um weight ascending sort.</li>
+<li>Chinna edge-la irundhu: rendu ends vera vera set-la irundha (DSU find different) edge-a edu, union. Same set na cycle aagum, skip.</li>
+<li>V - 1 edges eduthaachu na stop.</li>
+<li>Dry run: (0,2,1) take, (1,2,3) take, (0,1,5) skip (0, 1 already connected). Total 4.</li>
+<li>Adjacency list-la ovvoru edge rendu murai, <code>u &lt; v</code> mattum edunga.</li></ol>`,
+      code: `int spanningTree(int V, int E, List<List<int[]>> adj) {
+    List<int[]> edges = new ArrayList<>();
+    for (int u = 0; u < V; u++)
+        for (int[] e : adj.get(u))
+            if (u < e[0]) edges.add(new int[]{e[1], u, e[0]}); // {w, u, v}
+    edges.sort((a, b) -> Integer.compare(a[0], b[0]));
+    int[] parent = new int[V], rank = new int[V];
+    for (int i = 0; i < V; i++) parent[i] = i;
+    int total = 0, used = 0;
+    for (int[] e : edges) {
+        int a = find(parent, e[1]), b = find(parent, e[2]);
+        if (a == b) continue;                       // cycle aagum, skip
+        if (rank[a] < rank[b]) { int t = a; a = b; b = t; }
+        parent[b] = a;
+        if (rank[a] == rank[b]) rank[a]++;
+        total += e[0];
+        if (++used == V - 1) break;
+    }
+    return total;
+}
+
+int find(int[] p, int x) {
+    while (p[x] != x) { p[x] = p[p[x]]; x = p[x]; }
+    return x;
+}`,
+      time: "O(E log E)", space: "O(V + E)",
+      followUp: "Dense graph na Prim with PriorityQueue O(E log V). Disconnected na used &lt; V - 1, MST illa.",
+    },
+    {
+      no: 11, title: "Count Inversions", source: "GFG: Count Inversions", difficulty: "Medium", pattern: "BIT + coordinate compression", scenario: "Order statistics with Fenwick tree",
+      companies: "Amazon, Microsoft, Flipkart, Adobe", mustDo: true,
+      question: `<p><code>i &lt; j</code> and <code>arr[i] &gt; arr[j]</code> aana pairs count = inversions. Array sorted-a irukka evlo dooram nu kaatum. n 10<sup>5</sup>, values 10<sup>18</sup> varaikkum.</p>`,
+      example: "Input: arr = [2, 4, 1, 3, 5]\nOutput: 3   (2,1), (4,1), (4,3)",
+      approach: `<ol><li>Brute force: ellaa pairs O(n²).</li>
+<li>Merge sort count (classic) O(n log n). Inga BIT approach:</li>
+<li>Coordinate compression: values-a sort panni rank 1..m kudu (periya values / negatives handle).</li>
+<li>Right to left: arr[i]-oda rank r. Right side-la already paatha elements-la r-a vida chinnadhu = <code>sum(r - 1)</code>; add to answer. Apram <code>add(r, 1)</code>.</li>
+<li>Dry run [2,4,1,3,5]: 5 → 0, 3 → 0, 1 → 0, 4 → {1,3} = 2, 2 → {1} = 1. Total 3.</li>
+<li>Answer n²/2 varaikkum, long.</li></ol>`,
+      code: `long inversionCount(long[] arr) {
+    int n = arr.length;
+    long[] sorted = arr.clone();
+    Arrays.sort(sorted);
+    int m = 0;                                   // unique values compress
+    for (int i = 0; i < n; i++) if (i == 0 || sorted[i] != sorted[i - 1]) sorted[m++] = sorted[i];
+    int[] bit = new int[m + 1];
+    long inv = 0;
+    for (int i = n - 1; i >= 0; i--) {
+        int r = Arrays.binarySearch(sorted, 0, m, arr[i]) + 1;   // rank 1..m
+        for (int j = r - 1; j > 0; j -= j & -j) inv += bit[j];   // right-la chinnadhu
+        for (int j = r; j <= m; j += j & -j) bit[j]++;           // idha add pannu
+    }
+    return inv;
+}`,
+      time: "O(n log n)", space: "O(n)",
+      followUp: "Equal elements inversion illa: strictly smaller mattum count pannrom (sum(r - 1)), adhanala correct.",
+    },
+    {
+      no: 12, title: "Number Of Islands", source: "GFG: Number Of Islands", difficulty: "Medium", pattern: "online DSU", scenario: "Grid-la land add aaga aaga components count",
+      companies: "Google, Amazon",
+      question: `<p>rows x cols grid, mudhalla ellaam water. <code>operators</code>-la ovvoru <code>[r, c]</code>-um andha cell-a land aakkum. Ovvoru operation-kum apram ethana islands irukku nu list return pannanum.</p>`,
+      example: "Input: rows = 4, cols = 5, operators = [[1,1],[0,1],[3,3],[3,4]]\nOutput: [1, 1, 2, 2]",
+      approach: `<ol><li>Brute force: ovvoru operation-kum full grid DFS, O(q · rows · cols).</li>
+<li>DSU: cell id = <code>r * cols + c</code>. Already land na count maaradhu (duplicate operator!).</li>
+<li>New land: <code>count++</code>. 4 neighbours-la land irundhu, roots different na union, <code>count--</code>.</li>
+<li>Dry run: (1,1) count 1. (0,1) count 2, neighbour (1,1) union → 1. (3,3) → 2. (3,4) → 3, union with (3,3) → 2.</li></ol>`,
+      code: `List<Integer> numOfIslands(int rows, int cols, int[][] operators) {
+    int[] parent = new int[rows * cols];
+    boolean[] land = new boolean[rows * cols];
+    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+    List<Integer> res = new ArrayList<>();
+    int count = 0;
+    for (int[] op : operators) {
+        int id = op[0] * cols + op[1];
+        if (land[id]) { res.add(count); continue; }  // already land, maatram illa
+        land[id] = true;
+        parent[id] = id;
+        count++;
+        for (int[] d : dirs) {
+            int nr = op[0] + d[0], nc = op[1] + d[1];
+            if (nr < 0 || nc < 0 || nr >= rows || nc >= cols) continue;
+            int nid = nr * cols + nc;
+            if (!land[nid]) continue;
+            int a = find(parent, id), b = find(parent, nid);
+            if (a != b) { parent[a] = b; count--; }     // rendu island join
+        }
+        res.add(count);
+    }
+    return res;
+}
+
+int find(int[] p, int x) {
+    while (p[x] != x) { p[x] = p[p[x]]; x = p[x]; }
+    return x;
+}`,
+      time: "O(rows · cols + q · α)", space: "O(rows · cols)",
+    },
+    {
+      no: 13, title: "Queries for number of distinct elements in a subarray", source: "GFG: Queries for number of distinct elements in a subarray", difficulty: "Hard", pattern: "offline queries + BIT", scenario: "Range-la distinct count, queries sort panni",
+      companies: "Codenation, DE Shaw",
+      question: `<p>Array and q queries <code>[l, r]</code> (0-based). Ovvoru query-kum <code>arr[l..r]</code>-la ethana distinct values nu sollanum. n, q 10<sup>5</sup>.</p>`,
+      example: "Input: arr = [1, 1, 2, 1, 3], queries = [[0,4],[1,3],[2,4]]\nOutput: [3, 2, 3]",
+      approach: `<ol><li>Brute force: ovvoru query-kum HashSet, O(n · q). TLE.</li>
+<li>Offline trick: queries-a <b>r</b> wise sort. Left to right pogumbodhu, ovvoru value-oda <b>last occurrence</b> position-la mattum 1 vechukko BIT-la.</li>
+<li>arr[i] munnaadi position p-la vandhirundha: <code>add(p, -1)</code>, apram <code>add(i, +1)</code>.</li>
+<li>i == r aana queries-ku answer = <code>sum(l..r)</code>: [l, r]-la ovvoru distinct value-um exactly once (adhoda latest position) count aagum.</li>
+<li>Dry run i = 3 (arr = 1,1,2,1): positions-la 1 irukuradhu 2 and 3 mattum. Query [1,3] = 2.</li></ol>`,
+      code: `int[] distinctQueries(int[] arr, int[][] queries) {
+    int n = arr.length, q = queries.length;
+    Integer[] order = new Integer[q];
+    for (int i = 0; i < q; i++) order[i] = i;
+    Arrays.sort(order, (a, b) -> Integer.compare(queries[a][1], queries[b][1])); // r wise
+    int[] bit = new int[n + 1];
+    Map<Integer, Integer> last = new HashMap<>();
+    int[] ans = new int[q];
+    int k = 0;
+    for (int i = 0; i < n && k < q; i++) {
+        Integer prev = last.get(arr[i]);
+        if (prev != null) add(bit, prev + 1, -1);   // old occurrence remove
+        add(bit, i + 1, 1);                         // latest occurrence mark
+        last.put(arr[i], i);
+        while (k < q && queries[order[k]][1] == i) {
+            int l = queries[order[k]][0];
+            ans[order[k]] = sum(bit, i + 1) - sum(bit, l);
+            k++;
+        }
+    }
+    return ans;
+}
+
+void add(int[] bit, int i, int d) { for (; i < bit.length; i += i & -i) bit[i] += d; }
+int sum(int[] bit, int i) { int s = 0; for (; i > 0; i -= i & -i) s += bit[i]; return s; }`,
+      time: "O((n + q) log n + q log q)", space: "O(n + q)",
+      followUp: "Online-a venum na (queries sort panna mudiyaadhu) persistent segment tree, O(log n) per query.",
+    },
+  ],
+});

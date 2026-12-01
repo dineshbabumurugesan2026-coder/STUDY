@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Trie · DSA Tanglish</title>
+  <meta name="description" content="Prefix tree vachu words-a fast-a thedradhu: autocomplete, word search, XOR tricks" />
+  <link rel="stylesheet" href="../_kit/dsa-kit.css" />
+  <script src="../_kit/topics.js"></script>
+  <script src="../_kit/dsa-kit.js"></script>
+</head>
+<body data-topic="18-trie">
+  <main class="kit-wrap">
+    <section class="kit-hero">
+      <h1>🌿 18 · Trie</h1>
+      <p>Prefix tree vachu words-a fast-a thedradhu: autocomplete, word search, XOR tricks</p>
+      <nav class="kit-toc" aria-label="On this page">
+        <a href="#script">📖 Script</a>
+        <a href="#visual">🎬 Visual</a>
+        <a href="#complexity">⏱ Complexity</a>
+        <a href="#problems">🧩 Problems</a>
+        <a href="#interview">🎤 Interview</a>
+        <a href="#gfg">🟢 GFG practice</a>
+        <a href="#topics">🗺 Other topics</a>
+      </nav>
+    </section>
+
+    <section id="script" class="kit-section">
+      <h2><span class="num">1</span>Tanglish script: concept-a purinjukalam</h2>
+      <div class="kit-body">
+<h3>🎯 Idhu enna?</h3>
+<p><b>Trie</b> (prefix tree nu kooda solluvanga) oru tree data structure. Idhula ovvoru node-um oru <b>character</b>-a represent pannum. Root-la irundhu keela pora oru path = oru word-oda prefix. Same prefix irukkura words (app, apple, apply) ellaam <b>ore path-a share</b> pannum. Adhanala oru word insert / search / prefix check panna O(L) dhaan aagum (L = word length). Total ethana words irukkunu kavalai illa.</p>
+<p>Ovvoru node-la rendu vishayam irukkum: <code>children</code> (adutha characters-ku pointers) and <code>isEnd</code> flag (inga oru full word mudiyudha illaya).</p>
+<div class="kit-box">🧠 Real life: Phone contacts-la "Ra" type pannina udane Rahul, Raja, Ramesh ellaam varudhu illaya? Adhu dhaan trie. "R" folder ulla "a" folder, adhukulla "h", "j", "m" nu sub-folders. Ovvoru letter-um oru kadhavu maadhiri, adhu vazhiya ulla pona andha prefix-la start aagura ellaa names-um anga dhaan irukkum.</div>
+
+<h3>🤔 Eppo use pannanum?</h3>
+<ul>
+  <li>Question-la <b>"prefix"</b>, <b>"startsWith"</b>, <b>"autocomplete"</b>, <b>"suggestions"</b>, <b>"dictionary"</b> maadhiri words vandha, trie dhaan first thought.</li>
+  <li>Niraya words irukku, adhula repeat-a prefix queries kekuraanga: HashSet-la ovvoru query-kum ellaa words-aiyum check pannanum, trie-la O(L) mattum.</li>
+  <li><b>Wildcard</b> search ('.' = edhu venaalum) or <b>"word search in grid"</b> with many words: trie + DFS.</li>
+  <li><b>"Maximum XOR of two numbers"</b>, "max XOR with element", "XOR queries": numbers-a bits-a treat panni <b>bitwise trie</b> (binary trie) use pannrom.</li>
+  <li>"Shortest root / replace with prefix", "count words with prefix", "longest common prefix": ellaam trie problems.</li>
+  <li>Constraints: words count 10<sup>4</sup>-10<sup>5</sup>, word length chinna (≤ 100), lowercase 'a'-'z' mattum na <code>children[26]</code> array perfect.</li>
+</ul>
+
+<h3>🧠 Core idea step by step</h3>
+<ol>
+  <li><b>Node design:</b> <code>TrieNode[] children = new TrieNode[26]</code> + <code>boolean isEnd</code>. Counting venumna <code>prefixCount</code> (indha node vazhiya ethana words pogudhu) and <code>endCount</code> (inga ethana words mudiyudhu) add pannrom.</li>
+  <li><b>Root</b> oru empty node, adhu endha character-aiyum represent pannadhu.</li>
+  <li><b>Insert:</b> <code>node = root</code>. Ovvoru char <code>ch</code>-kum index <code>i = ch - 'a'</code>. <code>children[i] == null</code> na pudhu node create pannu. Apram <code>node = children[i]</code>, <code>prefixCount++</code>. Word mudinjadhum <code>isEnd = true</code>, <code>endCount++</code>.</li>
+  <li><b>Search:</b> same maadhiri walk pannrom. Edhavadhu char-ku child <code>null</code> na word illa, false. Ellaa chars-um mudinjadhum <b><code>node.isEnd</code></b> return pannrom (just node irukku nu true kudukka koodadhu).</li>
+  <li><b>startsWith:</b> walk mattum pannrom. Ellaa chars-um path-la irundha true, isEnd check venaam.</li>
+  <li><b>Count with prefix:</b> prefix-oda last node-oda <code>prefixCount</code> dhaan answer. Example: apple, app, apple insert pannina, "app" node-la prefixCount 0 → 1 → 2 → 3 aagum.</li>
+  <li><b>Delete:</b> first word irukka nu check. Irundha path-la ovvoru node-oda <code>prefixCount</code>-a 1 kurai. Edhavadhu node-la count 0 aana, andha full branch-a <code>null</code> pannidu (prune). Last node-la <code>endCount--</code>, 0 aana <code>isEnd = false</code>.</li>
+  <li><b>Time:</b> insert / search / startsWith ellaam O(L). <b>Space:</b> worst O(total characters × 26) for array children.</li>
+</ol>
+
+<h3>☕ Java template</h3>
+<pre class="kit-code"><code>class TrieNode {
+    TrieNode[] children = new TrieNode[26];
+    boolean isEnd;      // inga oru word mudiyudhu
+    int prefixCount;    // indha node vazhiya pora words count
+    int endCount;       // inga mudiyura words count (duplicates kooda)
+}
+
+class Trie {
+    TrieNode root = new TrieNode();
+
+    void insert(String word) {
+        TrieNode node = root;
+        for (char ch : word.toCharArray()) {
+            int i = ch - 'a';
+            if (node.children[i] == null) node.children[i] = new TrieNode();
+            node = node.children[i];
+            node.prefixCount++;
+        }
+        node.isEnd = true;
+        node.endCount++;
+    }
+
+    TrieNode walk(String s) {             // prefix-oda last node, illana null
+        TrieNode node = root;
+        for (char ch : s.toCharArray()) {
+            node = node.children[ch - 'a'];
+            if (node == null) return null;
+        }
+        return node;
+    }
+
+    boolean search(String word) {
+        TrieNode node = walk(word);
+        return node != null &amp;&amp; node.isEnd;   // isEnd check marakkaadheenga
+    }
+
+    boolean startsWith(String prefix) {
+        return walk(prefix) != null;
+    }
+}</code></pre>
+
+<h3>🔀 Variations / patterns</h3>
+
+<h4>1. Children: array of 26 vs HashMap</h4>
+<p>Lowercase letters mattum na <code>TrieNode[26]</code>: fast, index direct. Aana characters set periya-va irundha (Unicode, uppercase + digits, URL paths) 26 slots waste aagum, illa pathaadhu. Appo <code>HashMap&lt;Character, Node&gt;</code> use pannrom: memory kammi, konjam slow (hashing).</p>
+<pre class="kit-code"><code>class MapNode {
+    Map&lt;Character, MapNode&gt; children = new HashMap&lt;&gt;();
+    boolean isEnd;
+}
+
+void mapInsert(MapNode root, String word) {
+    MapNode node = root;
+    for (char ch : word.toCharArray()) {
+        node = node.children.computeIfAbsent(ch, k -&gt; new MapNode());
+    }
+    node.isEnd = true;
+}</code></pre>
+
+<h4>2. Counting prefixes / words with prefix</h4>
+<p>"Ethana words 'app'-la start aagudhu?" nu ketta, ovvoru query-kum DFS panna slow. Insert pannum podhe path-la ellaa node-layum <code>prefixCount++</code> pannidrom. Query O(L).</p>
+<pre class="kit-code"><code>int countWordsStartingWith(String prefix) {
+    TrieNode node = walk(prefix);
+    return node == null ? 0 : node.prefixCount;
+}
+
+int countWordsEqualTo(String word) {
+    TrieNode node = walk(word);
+    return node == null ? 0 : node.endCount;
+}</code></pre>
+
+<h4>3. Deleting a word</h4>
+<p>Delete-la periya risk: "apple" delete pannum podhu "app" path-a udaikka koodadhu. Counts irundha easy: prefixCount 0 aana node-ku vera yaarum use panna maatanga, adhanala branch-a cut pannalam.</p>
+<pre class="kit-code"><code>boolean delete(String word) {
+    if (countWordsEqualTo(word) == 0) return false;   // word illa
+    TrieNode node = root;
+    for (char ch : word.toCharArray()) {
+        int i = ch - 'a';
+        TrieNode next = node.children[i];
+        next.prefixCount--;
+        if (next.prefixCount == 0) { node.children[i] = null; return true; } // prune
+        node = next;
+    }
+    node.endCount--;
+    if (node.endCount == 0) node.isEnd = false;
+    return true;
+}</code></pre>
+
+<h4>4. Wildcard search with DFS (Add and Search Words)</h4>
+<p>'.' vandha endha character venaalum match aagum. Adhanala andha position-la <b>ellaa 26 children-kum</b> DFS pannrom, edhavadhu oru path true kudutha podhum. Normal char na adhe oru child mattum. Worst case O(26<sup>L</sup>) aana practically romba prune aagum.</p>
+<pre class="kit-code"><code>boolean searchWild(TrieNode node, String word, int idx) {
+    if (node == null) return false;
+    if (idx == word.length()) return node.isEnd;
+    char ch = word.charAt(idx);
+    if (ch == '.') {
+        for (TrieNode child : node.children) {
+            if (searchWild(child, word, idx + 1)) return true;
+        }
+        return false;
+    }
+    return searchWild(node.children[ch - 'a'], word, idx + 1);
+}</code></pre>
+
+<h4>5. Shortest prefix match (Replace Words)</h4>
+<p>Dictionary roots-a trie-la podrom. Sentence-la ovvoru word-kum trie-la walk pannrom; <b>first <code>isEnd</code></b> node vandha udane adhu dhaan shortest root, anga cut pannrom. Path udainja (null) original word-ae vechukrom.</p>
+<pre class="kit-code"><code>String replaceWords(List&lt;String&gt; dictionary, String sentence) {
+    Trie trie = new Trie();
+    for (String root : dictionary) trie.insert(root);
+    StringBuilder sb = new StringBuilder();
+    for (String w : sentence.split(" ")) {
+        if (sb.length() &gt; 0) sb.append(' ');
+        TrieNode node = trie.root;
+        int cut = -1;
+        for (int i = 0; i &lt; w.length(); i++) {
+            node = node.children[w.charAt(i) - 'a'];
+            if (node == null) break;
+            if (node.isEnd) { cut = i + 1; break; }   // shortest root kidaichiduchu
+        }
+        sb.append(cut == -1 ? w : w.substring(0, cut));
+    }
+    return sb.toString();
+}</code></pre>
+
+<h4>6. Autocomplete (Search Suggestions System)</h4>
+<p>Products-a first <b>sort</b> pannrom. Apram insert pannum podhu ovvoru node-layum max 3 words store pannrom; sorted order-la insert pannradhaala first 3 dhaan lexicographically smallest. Type panna ovvoru char-kum andha node-oda list dhaan answer.</p>
+<pre class="kit-code"><code>class SugNode {
+    SugNode[] children = new SugNode[26];
+    List&lt;String&gt; top = new ArrayList&lt;&gt;();   // max 3 words
+}
+
+List&lt;List&lt;String&gt;&gt; suggestedProducts(String[] products, String searchWord) {
+    Arrays.sort(products);
+    SugNode root = new SugNode();
+    for (String p : products) {
+        SugNode node = root;
+        for (char ch : p.toCharArray()) {
+            int i = ch - 'a';
+            if (node.children[i] == null) node.children[i] = new SugNode();
+            node = node.children[i];
+            if (node.top.size() &lt; 3) node.top.add(p);
+        }
+    }
+    List&lt;List&lt;String&gt;&gt; ans = new ArrayList&lt;&gt;();
+    SugNode node = root;
+    for (char ch : searchWord.toCharArray()) {
+        node = (node == null) ? null : node.children[ch - 'a'];
+        ans.add(node == null ? new ArrayList&lt;&gt;() : node.top);
+    }
+    return ans;
+}</code></pre>
+
+<h4>7. Bitwise trie for maximum XOR</h4>
+<p>Ovvoru number-um 32 bits string maadhiri: bit 31 (MSB) la irundha bit 0 varaikkum. Node-ku rendu children mattum: <code>child[0]</code>, <code>child[1]</code>. XOR periya-va varanumna high bits-la <b>opposite bit</b> venum. Adhanala query pannum podhu greedy-a opposite bit path irundha andha pakkam pogi <code>cur |= (1 &lt;&lt; b)</code>, illana same bit path. Brute force O(n<sup>2</sup>), idhu O(32·n). Example: 5 (00101) ^ 25 (11001) = 28 (11100).</p>
+<pre class="kit-code"><code>class BitNode { BitNode[] child = new BitNode[2]; }
+
+int findMaximumXOR(int[] nums) {
+    if (nums.length &lt; 2) return 0;
+    BitNode root = new BitNode();
+    int best = 0;
+    for (int num : nums) {
+        BitNode node = root;                       // insert num
+        for (int b = 31; b &gt;= 0; b--) {
+            int bit = (num &gt;&gt;&gt; b) &amp; 1;
+            if (node.child[bit] == null) node.child[bit] = new BitNode();
+            node = node.child[bit];
+        }
+        node = root;                               // query: opposite bit thedu
+        int cur = 0;
+        for (int b = 31; b &gt;= 0; b--) {
+            int bit = (num &gt;&gt;&gt; b) &amp; 1;
+            if (node.child[1 - bit] != null) { cur |= (1 &lt;&lt; b); node = node.child[1 - bit]; }
+            else node = node.child[bit];
+        }
+        best = Math.max(best, cur);
+    }
+    return best;
+}</code></pre>
+
+<h4>8. Trie + grid DFS (Word Search II)</h4>
+<p>Ovvoru word-kum thani-ya grid DFS panna romba slow (words × cells × 4<sup>L</sup>). Badhila ellaa words-aiyum trie-la pottu, grid-la <b>oru DFS</b>-la trie-aiyum kooda walk pannrom. Current prefix trie-la illana udane return (prune). Word kandupidicha <code>node.word = null</code> pannrom, duplicate add aagaadhu. Visited cell-a <code>'#'</code> aakki, backtrack-la thirumba vechidrom.</p>
+<pre class="kit-code"><code>class WNode { WNode[] children = new WNode[26]; String word; }
+
+void dfs(char[][] board, int r, int c, WNode parent, List&lt;String&gt; res) {
+    if (r &lt; 0 || c &lt; 0 || r &gt;= board.length || c &gt;= board[0].length) return;
+    char ch = board[r][c];
+    if (ch == '#') return;                   // already visited
+    WNode node = parent.children[ch - 'a'];
+    if (node == null) return;                // indha prefix-la word illa, prune
+    if (node.word != null) { res.add(node.word); node.word = null; }
+    board[r][c] = '#';
+    dfs(board, r + 1, c, node, res);
+    dfs(board, r - 1, c, node, res);
+    dfs(board, r, c + 1, node, res);
+    dfs(board, r, c - 1, node, res);
+    board[r][c] = ch;                        // backtrack
+}</code></pre>
+
+<h3>⚠️ Common mistakes</h3>
+<div class="kit-box warn">
+<ul>
+  <li><b>isEnd flag marakkuradhu:</b> "apple" mattum insert panni <code>search("app")</code> kettaa, path irukkradhaala true return aagidum. Correct answer false. Search-la <code>node.isEnd</code> dhaan return pannanum; startsWith-la mattum dhaan isEnd venaam.</li>
+  <li><code>ch - 'a'</code> use pannum podhu uppercase / digit / space vandha negative index, ArrayIndexOutOfBounds. Input range confirm pannunga, illana HashMap children.</li>
+  <li>Delete-la word illama irundhaalum counts-a kuraikradhu, illa shared prefix ("app") branch-a cut pannradhu. First existence check, apram prefixCount 0 aana mattum prune.</li>
+  <li>Word Search II-la found word-a <code>null</code> pannaama vittaa same word rendu murai add aagum. Backtrack-la cell value-a restore panna marandhaa vera paths fail aagum.</li>
+  <li>Bitwise trie-la LSB-la irundha start pannradhu: XOR maximize panna <b>MSB (bit 31) la irundhu</b> greedy pogaanum. Negative numbers irundha <code>&gt;&gt;&gt;</code> use pannunga.</li>
+  <li>Search Suggestions-la products-a sort pannama first 3 store panna lexicographic order thappaa varum.</li>
+  <li>Space-a ignore pannradhu: 10<sup>5</sup> words × 26 pointers = memory heavy. Interviewer kekkum, HashMap / compressed trie mention pannunga.</li>
+</ul>
+</div>
+
+<h3>🎤 Interview-la eppadi explain pannanum</h3>
+<div class="kit-box tip">"Indha problem-la repeated prefix queries irukku, adhanala trie use pannren. Ovvoru node-la 26 size children array and oru isEnd flag vechukren. Insert-la ovvoru character-kum child illana create panni keela poren, last node-la isEnd true. Search-la path follow panni last-la isEnd check pannren, startsWith-la path irundha podhum. Ellaa operations-um O(L), L word length; words count-a depend pannaadhu. Space worst case O(total chars × 26). Brute force HashSet-la ovvoru prefix query-kum ellaa words-aiyum scan pannanum, O(N·L). Edge cases: empty string, duplicate words (endCount), prefix-a irukkura words maadhiri app vs apple, isEnd flag adha handle pannum."</div>
+
+<h3>📝 Quick revision</h3>
+<ul>
+  <li>Node = <code>children[26]</code> (or HashMap) + <code>isEnd</code>; counting-ku <code>prefixCount</code>, <code>endCount</code>.</li>
+  <li>Insert / search / startsWith = O(L) time; space O(total chars × alphabet).</li>
+  <li>search → <code>isEnd</code> check; startsWith → path irundha podhum.</li>
+  <li>Words with prefix count → prefix node-oda <code>prefixCount</code>.</li>
+  <li>Delete → counts kurai, 0 aana branch prune, shared prefix-a thodaadheenga.</li>
+  <li>'.' wildcard → ellaa children-kum DFS.</li>
+  <li>Max XOR → binary trie, MSB to LSB, opposite bit greedy, O(32·n).</li>
+  <li>Many words in grid → trie + DFS + backtrack, found word-a null pannu.</li>
+</ul>
+      </div>
+    </section>
+
+    <section id="visual" class="kit-section">
+      <h2><span class="num">2</span>Visual: 3 scenario-la step by step paarunga</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="complexity" class="kit-section">
+      <h2><span class="num">3</span>Time &amp; space complexity: live-aa flow paarunga</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="problems" class="kit-section">
+      <h2><span class="num">4</span>Important problems: question + Tanglish answer + Java</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="interview" class="kit-section">
+      <h2><span class="num">5</span>Interview questions &amp; answers</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="gfg" class="kit-section">
+      <h2><span class="num">6</span>GeeksforGeeks practice: question + answer</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <section id="topics" class="kit-section">
+      <h2><span class="num">7</span>Other DSA topics</h2>
+      <div class="kit-body"></div>
+    </section>
+
+    <p class="kit-foot">Generated by the /dsaagent DSA pipeline · Java + Tanglish · <a href="https://github.com/dineshbabumurugesan2026-coder/STUDY/blob/main/dsa/18-trie/README.md">Topic plan (README)</a></p>
+  </main>
+
+  <script src="content/visual.js"></script>
+  <script src="content/complexity.js"></script>
+  <script src="content/problems.js"></script>
+  <script src="content/interview.js"></script>
+</body>
+</html>
