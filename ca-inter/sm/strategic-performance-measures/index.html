@@ -437,7 +437,7 @@
 <script>
 // ---------- progress ----------
 const KEY='spm_progress_v1';
-let done=JSON.parse(localStorage.getItem(KEY)||'[]');
+let done=[];try{done=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
 function paintProgress(){
   document.getElementById('progTxt').textContent=done.length+' / 10';
   document.getElementById('progBar').style.width=(done.length*10)+'%';
@@ -450,16 +450,16 @@ function paintProgress(){
 document.querySelectorAll('.done-btn').forEach(b=>b.addEventListener('click',()=>{
   const id=b.dataset.done;
   done=done.includes(id)?done.filter(x=>x!==id):[...done,id];
-  localStorage.setItem(KEY,JSON.stringify(done));paintProgress();
+  try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}paintProgress();
 }));
 paintProgress();
 
 // ---------- nav highlight ----------
 const links=[...document.querySelectorAll('nav a')];
-const obs=new IntersectionObserver(es=>es.forEach(e=>{
+const obs=('IntersectionObserver' in window)&&new IntersectionObserver(es=>es.forEach(e=>{
   if(e.isIntersecting){links.forEach(l=>l.classList.toggle('active',l.getAttribute('href')==='#'+e.target.id));}
 }),{rootMargin:'-40% 0px -55% 0px'});
-document.querySelectorAll('main section').forEach(s=>obs.observe(s));
+if(obs)document.querySelectorAll('main section').forEach(s=>obs.observe(s));
 
 // ---------- calculator ----------
 function rag(actual,target,higherBetter){
