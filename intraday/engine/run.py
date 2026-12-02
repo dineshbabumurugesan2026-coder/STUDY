@@ -208,7 +208,7 @@ def cmd_build(a):
         "stocks": stocks, "history": {"week": h["week"], "days": prev_days, "past_weeks": h["past_weeks"]},
         "today_picks": next(d for d in h["days"] if d["date"] == a.date)["picks"],
         "research_files": research["files"], "fetch_errors": fetch.errors()[:5],
-        "reports": sorted([os.path.basename(p)[:-5] for p in glob.glob(os.path.join(ROOT, "reports", "*.html"))]
+        "reports": sorted([os.path.basename(p)[:-5] for p in glob.glob(os.path.join(ROOT, "reports", "*.html")) if not p.endswith("-summary.html")]
                           + [a.date], reverse=True),
     }
     report["reports"] = sorted(set(report["reports"]), reverse=True)[:30]
@@ -219,8 +219,16 @@ def cmd_build(a):
     for p in (os.path.join(ROOT, "reports", f"{a.date}.html"), os.path.join(ROOT, "index.html")):
         with open(p, "w") as f:
             f.write(html)
+    full_url = None
+    art = os.path.join(ROOT, "artifact.json")
+    if os.path.exists(art):
+        full_url = json.load(open(art)).get("url")
+    small = render.render_summary(report, full_url)
+    for p in (os.path.join(ROOT, "reports", f"{a.date}-summary.html"), os.path.join(ROOT, "summary.html")):
+        with open(p, "w") as f:
+            f.write(small)
     print(json.dumps({"stocks": len(stocks), "picks": len(report["today_picks"]), "mode": report["data_mode"],
-                      "report": f"intraday/reports/{a.date}.html", "latest": "intraday/index.html"}))
+                      "report": f"intraday/reports/{a.date}.html", "latest": "intraday/index.html", "summary": "intraday/summary.html"}))
 
 
 def cmd_check(a):

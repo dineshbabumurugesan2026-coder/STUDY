@@ -10,7 +10,7 @@ Type **`/intraday`** in Claude Code. The agent builds a daily interactive HTML r
 | 4. Score | Technical 50% (RSI, MACD, EMA 9/20/50/200, Supertrend, ADX, Bollinger, VWAP, CPR, pivots, Camarilla, swing S/R, candle patterns, volume) + News 25% + Fundamentals 15% (P/E, P/B, ROE, ROCE, debt, growth) + Traders talk 10%. |
 | 5. Plan | BUY / SELL / WAIT with entry, stop loss, target 1 & 2, risk:reward, confidence ★, fair price (fundamental Graham number vs forum average target vs technical pivot). |
 | 6. History | Yesterday's picks are checked against the real candles: target hit / SL hit / not triggered / 3:15 exit, P&L %. Detail is kept for the current week; at the start of a new week it folds into a weekly summary line. |
-| 7. Report | `index.html` (latest) + `reports/<date>.html` (archive), published as a private Claude artifact link and pushed to git. |
+| 7. Report | `summary.html` (small daily list: picks, watch list, top news, yesterday result) + `index.html` (full report) + `reports/<date>.html` (archive), published as a private Claude artifact link and pushed to git. |
 
 Tabs in the page: 🏠 Today (very important news, market mood, top picks, position-size calculator) ·
 🏭 Sector wise (filter by Nifty 50 / 100 / Midcap / Smallcap) · 📋 All Stocks (search, filter, sort) ·

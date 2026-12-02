@@ -51,12 +51,16 @@ Launch together:
      `index.html` ← `intraday/index.html` and `reports/D.html` ← `intraday/reports/D.html` (patch mode keeps old reports).
    - Missing → `publish_files` without slug, title "Intraday Analysis (Tanglish)", icon "chart", same files;
      save the returned slug + URL into `intraday/artifact.json`.
+   - Small daily list (kutty page): `get_artifact` on `summary_slug`, then `publish_files` with that slug +
+     base_version and the single file `index.html` ← `intraday/summary.html`. If `summary_slug` is missing, publish it
+     new (title "Intraday Daily List", icon "list") and save `summary_slug` / `summary_url` in `intraday/artifact.json`.
    - If the artifacts tools (`mcp__claude-artifacts__*`) are not available in this session, skip the artifact
      step, say so in the summary, and rely on the git push (the report is at `intraday/index.html`).
 2. Git: `git add intraday && git commit -m "Intraday report D"` and push to the current branch
    (`git push -u origin <branch>`, retry up to 4 times on network errors).
 
 ## Phase 5: report to the user (Tanglish, short)
+- First line: the small daily list link (`summary_url`), then the full report link.
 - Artifact link, data mode (live / research – if research, warn prices are last available close and to verify
   at 9:15).
 - Top 5 picks: symbol, BUY/SELL, entry, SL, T1.
