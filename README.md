@@ -9,3 +9,4 @@ study materials creation and code path
 - [Kuthuvilakku store (demo website)](https://dineshbabumurugesan2026-coder.github.io/STUDY/kuthuvilakku/)
 - [DSA Tutor (AI agent)](tutor/README.md): chat tutor that reads this plan, teaches, quizzes, reviews code and ticks off solved problems
 - [DSA page agents](dsa/_kit/README.md): type `/dsaagent <topic>` in Claude Code to generate a Tanglish + Java learning page (visual, complexity, problems, interview, GFG) for any DSA topic · [example page](dsa/_kit/example/index.html)
+- [Intraday stock analysis agent](intraday/README.md): type `/intraday` in Claude Code for a daily Tanglish intraday report (Nifty 50/100, Midcap, Smallcap by sector: technicals, fundamentals, news, traders talk, entry/SL/targets, yesterday P&L)
