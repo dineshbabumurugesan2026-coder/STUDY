@@ -25,6 +25,8 @@ Research format + rules: `.claude/skills/intraday-research/SKILL.md`. Overview: 
 3. Yesterday's picks: last entry of `intraday/data/history.json` `days` (if any) → list of symbols + date.
 
 ## Phase 2: research (parallel, one message)
+If the agent types `intraday-market-scout` / `intraday-stock-researcher` are not available in this session,
+launch `general-purpose` agents instead and tell each to read and act as `.claude/agents/<name>.md`.
 Launch together:
 - `intraday-market-scout` with D, data mode, yesterday's picks list.
 - `intraday-stock-researcher` × 4-6 batches. Split the shortlist by sector into batches of 5-8 symbols
@@ -46,6 +48,8 @@ Launch together:
      `index.html` ← `intraday/index.html` and `reports/D.html` ← `intraday/reports/D.html` (patch mode keeps old reports).
    - Missing → `publish_files` without slug, title "Intraday Analysis (Tanglish)", icon "chart", same files;
      save the returned slug + URL into `intraday/artifact.json`.
+   - If the artifacts tools (`mcp__claude-artifacts__*`) are not available in this session, skip the artifact
+     step, say so in the summary, and rely on the git push (the report is at `intraday/index.html`).
 2. Git: `git add intraday && git commit -m "Intraday report D"` and push to the current branch
    (`git push -u origin <branch>`, retry up to 4 times on network errors).
 

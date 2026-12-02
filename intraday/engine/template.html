@@ -111,8 +111,9 @@ function spark(arr, w = 260, h = 60) {
 $('#hdate').textContent = R.date;
 $('#arch').innerHTML = R.reports.map(d => `<option value="${esc(d)}" ${d === R.date ? 'selected' : ''}>📁 ${esc(d)}</option>`).join('');
 $('#arch').onchange = e => { const d = e.target.value; location.href = (location.pathname.includes('/reports/') ? '' : 'reports/') + d + '.html'; };
-const th = localStorage.getItem('theme'); if (th) document.documentElement.dataset.theme = th;
-$('#theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; localStorage.setItem('theme', t); };
+const LS = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }};
+const th = LS.get('theme'); if (th) document.documentElement.dataset.theme = th;
+$('#theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; LS.set('theme', t); };
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#tabs button,section').forEach(x => x.classList.remove('on'));
   b.classList.add('on'); $('#' + b.dataset.t).classList.add('on'); scrollTo(0, 0);
