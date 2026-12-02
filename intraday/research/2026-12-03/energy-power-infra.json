@@ -1,0 +1,249 @@
+{
+  "stocks": {
+    "RELIANCE": {
+      "quote": {"price": 1349.10, "prev_close": 1369.10, "hi52": 1611.20, "as_of": "2026-12-02",
+                "source": "NSE quote page (nseindia.in, timestamped 02-Dec-2026; probable close, not officially labelled) + ICICI Direct/Indmoney for 1 Dec close; 52w high from NewsBytes"},
+      "technical": {"trend": "Bearish", "support": [1349.10], "resistance": [1388.00, 1400.00],
+                    "summary": "Rendu naal-a red: 1 Dec ₹1,369.10 (-1.03%, range ₹1,367.70-₹1,388), 2 Dec ~₹1,349 (-1.46%). Nov end ₹1,350-1,400 range-la irundhuchu, ippo range bottom-la ukkaandhirukku. ₹1,349 break aana weakness continue aagalaam; ₹1,388-1,400 thaandinaa thaan relief. RSI/EMA data kidaikala."},
+      "fundamentals": {"pe": 22.12, "roe": 8.91, "roce": 10.3, "promoter_holding": 50.44, "pledged": 0,
+                       "last_result": "Q2 FY27: record profit, estimates beat – 2 Nov stock 8-12% jump (sources differ)"},
+      "news": [
+        {"title": "Reliance adds record $19 billion in market value on profit beat", "date": "2026-11-02",
+         "url": "https://www.bloomberg.com/news/articles/2026-11-02/reliance-industries-surges-most-in-nine-months-on-earnings-beat",
+         "sentiment": "positive", "tanglish": "Q2 FY27 results expectation-a beat pannuchu, April 2020-kku apram biggest one-day rally."},
+        {"title": "Reliance Industries promoters buy 4.26L shares worth ₹57.15 Cr amid rally", "date": "2026-11-16",
+         "url": "https://www.newsbytesapp.com/news/business/reliance-industries-promoters-buy-426l-shares-worth-rs5715cr-amid-rally/tldr",
+         "sentiment": "positive", "tanglish": "Promoter-e share vaanguraanga – confidence signal; aana stock innum ₹1,611.20 52w high-kku keezha."},
+        {"title": "Reliance Industries stock: Macquarie cuts rating, target to INR 1,400", "date": "2026-11-23",
+         "url": "https://www.ad-hoc-news.de/boerse/news/corporate-news/reliance-industries-stock-macquarie-cuts-rating-target-to-inr-1-400/70549131",
+         "sentiment": "negative", "tanglish": "Macquarie Neutral-kku downgrade, target ₹1,490-la irundhu ₹1,400 – upside limited nu solraanga."},
+        {"title": "Reliance Industries stock enters Jefferies' preferred list after upgrade", "date": "2026-11-27",
+         "url": "https://www.ad-hoc-news.de/boerse/news/corporate-news/reliance-industries-stock-enters-jefferies-preferred-list-after-upgrade/70562638",
+         "sentiment": "positive", "tanglish": "Jefferies preferred list-la serthuchu – Sep quarter strong results-naala."},
+        {"title": "Oil marketing companies slide as Brent nears $95, ONGC fades", "date": "2026-12-02",
+         "url": "https://www.marketcalls.in/stock-watch/brent-near-95-splits-oil-stocks-omcs-slide-ongc-fades.html",
+         "sentiment": "negative", "tanglish": "2 Dec risk-off day – crude ~$95, Reliance afternoon-la ~1.94% down."}
+      ],
+      "chatter": [
+        {"source": "Marketcalls (trader blog)", "summary": "2 Dec-a 'oil day illa, risk-off day' nu frame pannaanga; Reliance -1.94% intraday, broad selling.", "sentiment": "bearish",
+         "url": "https://www.marketcalls.in/stock-watch/brent-near-95-splits-oil-stocks-omcs-slide-ongc-fades.html"}
+      ],
+      "targets": [
+        {"source": "JPMorgan", "target": 1675, "view": "Buy", "date": "2026-11-19"},
+        {"source": "Macquarie", "target": 1400, "view": "Hold", "date": "2026-11-23"}
+      ],
+      "news_sentiment": 0.2,
+      "crowd_sentiment": -0.5,
+      "why_up": "Q2 FY27 record profit, promoter buying, Jefferies preferred list, JPMorgan ₹1,675 target – medium term story strong. ₹1,350 range bottom-la support kidaichaa bounce aagalaam.",
+      "risks": "Macquarie downgrade (₹1,400 target), crude ~$95-kku pogudhu, market 2 naal-a fall (Sensex 2 Dec -1.01%). ₹1,349 break aana ₹1,300 side pogalaam.",
+      "future_plans": "Q2 FY27-la record profit; Jio Platforms listing pathi reports varudhu aana dates conflict-a irukku, confirm aagala. Retail, Jio, new energy – moonu engine-um growth drivers.",
+      "tomorrow_view": "Rendu naal red, range bottom ₹1,349 kitta. Gap-down vandhaa ₹1,349 hold aagudha paarunga; hold aanaa ₹1,388 varaikkum bounce trade, break aanaa short side. Fresh long-ku confirmation venum."
+    },
+    "ONGC": {
+      "quote": {"price": 222.34, "day_high": 225.80, "day_low": 222.30, "prev_close": 223.18, "hi52": 307.5, "lo52": 218.53,
+                "as_of": "2026-12-02", "source": "Kotak Neo – intraday snapshot 02-Dec-2026 09:54 IST (not close); 52w range from Kotak Neo"},
+      "technical": {"trend": "Bearish", "support": [218.53], "resistance": [225.80, 232.50],
+                    "summary": "Oct-la irundhu ₹222-236 band-la sideways-to-down; 52w low ₹218.53 romba pakkam. Crude up aanaalum stock fade aagudhu. ₹225.80 thaandinaa thaan strength; ₹218.5 break aanaa fresh low. RSI data kidaikala."},
+      "fundamentals": {"last_result": "Q2 FY27: consolidated profit ~+47% to ~₹18,535 Cr, revenue +25.6%; ₹8 interim dividend"},
+      "news": [
+        {"title": "ONGC Q2 Results: Profit Jumps 47%; ₹8 Interim Dividend Announced",
+         "url": "https://www.kotakneo.com/news/stocks/ongc-q2-results-fy27-share-in-focus/",
+         "sentiment": "positive", "tanglish": "Nov first week results: profit 47% up, ₹8 dividend – aana stock react pannala."},
+        {"title": "ONGC stock: CLSA sees 72% upside after Q2 results",
+         "url": "https://www.ad-hoc-news.de/boerse/news/corporate-news/ongc-stock-clsa-sees-72-prozent-upside-after-q2-results/70482111",
+         "sentiment": "positive", "tanglish": "CLSA ₹405 target – aana profit impairment/one-off provision-naala estimate-a vida 5% kammi."},
+        {"title": "Two brokerages see 38% to 72% upside for ONGC after Q2 results",
+         "url": "https://indianopinion.org/two-brokerages-see-38-to-72-upside-for-ongc-after-q2-results/",
+         "sentiment": "positive", "tanglish": "Elara ₹320 Buy – dividend yield + gas portfolio reason."},
+        {"title": "Oil marketing companies slide as Brent nears $95, ONGC fades", "date": "2026-12-02",
+         "url": "https://www.marketcalls.in/stock-watch/brent-near-95-splits-oil-stocks-omcs-slide-ongc-fades.html",
+         "sentiment": "neutral", "tanglish": "Crude ~$95 – upstream-ku nalladhu thaan, aana risk-off-la ONGC-um fade aachu."}
+      ],
+      "chatter": [
+        {"source": "Marketcalls (trader blog)", "summary": "Brent $95 kitta irundhum ONGC Nifty-oda fade aachu – crude benefit price-la reflect aagala.", "sentiment": "neutral",
+         "url": "https://www.marketcalls.in/stock-watch/brent-near-95-splits-oil-stocks-omcs-slide-ongc-fades.html"}
+      ],
+      "targets": [
+        {"source": "CLSA", "target": 405, "view": "Buy"},
+        {"source": "Elara Capital", "target": 320, "view": "Buy"}
+      ],
+      "news_sentiment": 0.3,
+      "crowd_sentiment": 0,
+      "why_up": "Crude ~$95 upstream realisation-ku positive; Q2 profit +47%, ₹8 dividend, brokers ₹320-405 targets – valuation cheap, 52w low kitta.",
+      "risks": "52w low ₹218.53 romba pakkam – break aanaa stop-loss selling; PSU stocks 2 Dec-la broad selling; windfall tax/subsidy burden risk crude high-la.",
+      "future_plans": "Gas portfolio and dividend yield-a brokers highlight pannuraanga; Q2-la revenue 25.6% growth.",
+      "tomorrow_view": "₹222 kitta weak. ₹218.5 hold aagi ₹225.8 cross aanaa crude theme-la bounce trade; illana avoid. Big move expect panna vendaam."
+    },
+    "NTPC": {
+      "quote": {"price": 325.35, "day_high": 329.30, "day_low": 324.85, "prev_close": 327.35,
+                "as_of": "2026-12-02", "source": "Bajaj Broking – intraday snapshot 02-Dec-2026 10:15 IST (not close); prev close derived from its '-₹2.0' change"},
+      "technical": {"trend": "Bearish", "support": [324.70, 319.10], "resistance": [329.30, 335.35],
+                    "summary": "30 Nov ₹335.35 (Kotak Neo) irundhu ₹325 varaikkum ~3% fall. Mid-Nov ₹319 kitta irundhuchu – adhu next support. ₹329-335 resistance zone. Sources conflict pannudhu, RSI kidaikala."},
+      "news": [
+        {"title": "NTPC Ltd. share price target – Trendlyne consensus", "date": "2026-11-04",
+         "url": "https://trendlyne.com/research-reports/stock/959/NTPC/ntpc-ltd/",
+         "sentiment": "positive", "tanglish": "Analyst average target ~₹418.57, Axis Direct ₹420 Buy – current price-ku 25%+ upside."},
+        {"title": "NTPC Ltd stock – analyst targets (Investing.com)",
+         "url": "https://www.investing.com/equities/ntpc",
+         "sentiment": "positive", "tanglish": "27 analysts Buy; range ₹355-485; CLSA ₹459 (29 Sep), Kotak ₹355 (4 Sep upgrade)."},
+        {"title": "NHPC Shares Fall 3% Amid Broad-Based Selling in PSU Stocks", "date": "2026-12-02",
+         "url": "https://www.equitypandit.com/nhpc-shares-fall-3-amid-broad-based-selling-in-psu-stocks/",
+         "sentiment": "negative", "tanglish": "2 Dec PSU stocks-la broad selling – power PSU-kalum pressure-la."}
+      ],
+      "targets": [
+        {"source": "Trendlyne consensus", "target": 418.57, "view": "Buy", "date": "2026-11-04"},
+        {"source": "CLSA", "target": 459, "view": "Buy", "date": "2026-09-29"},
+        {"source": "Kotak", "target": 355, "view": "Buy", "date": "2026-09-04"},
+        {"source": "Axis Direct", "target": 420, "view": "Buy"}
+      ],
+      "news_sentiment": 0,
+      "why_up": "Analyst consensus ~₹418, almost ellaarum Buy; ₹319-325 zone-la mid-Nov support irundhuchu.",
+      "risks": "PSU selling (2 Dec), market 2 naal fall; ₹319 break aanaa ₹300 side pogalaam. Q2 FY27 result details kidaikala.",
+      "future_plans": "Late 2025-la 2037 varaikkum 244 GW expansion plan, ~₹7 trillion investment nu report vandhuchu (old news, Business Standard) – long-term capacity story.",
+      "tomorrow_view": "Weak bias. ₹324.7 hold aagudha paarunga; break aanaa ₹319 test. ₹329.3 mela close aanaa thaan short-covering bounce. Intraday-la sell-on-rise better."
+    },
+    "POWERGRID": {
+      "quote": {"price": 269.0, "prev_close": 271.55, "hi52": 324.95, "lo52": 242.30,
+                "as_of": "2026-12-02", "source": "Screener – 02-Dec-2026 13:39 IST snapshot (-1.01%, not close); another page showed ₹269.70"},
+      "technical": {"trend": "Bearish", "support": [260.0, 252.0], "resistance": [271.55, 283.80],
+                    "summary": "June-la ₹284-293, ippo ₹269 – downtrend. Nov-la ₹252-260 quote aachu (Trendlyne/ICICI Sec) adhu support zone. ₹271.55 prev close-e immediate resistance. RSI kidaikala."},
+      "fundamentals": {"last_result": "Q2 FY27: operating income +7.7%, transmission income +₹887 Cr; ₹3 interim dividend; FY27 capex guidance ₹37,000-40,000 Cr"},
+      "news": [
+        {"title": "Power Grid Q2 FY27 slides: capex raised, capitalization surges",
+         "url": "https://in.investing.com/news/stock-market-news/power-grid-q2-fy27-slides-capex-raised-capitalization-surges-139-93CH-5677201",
+         "sentiment": "positive", "tanglish": "FY27 capex ₹37-40k Cr-ku raise; Q2 capitalisation ₹4,023 Cr (+82% YoY)."},
+        {"title": "Power Grid Q2 2027 earnings call highlights",
+         "url": "https://sg.finance.yahoo.com/news/power-grid-corp-india-ltd-110919379.html",
+         "sentiment": "negative", "tanglish": "Full-year capitalisation guidance ₹25-30k Cr-ku cut – right-of-way, execution issues."},
+        {"title": "ICICI Securities sets ₹350 target for Power Grid; stock trades at ₹260",
+         "url": "https://www.whalesbook.com/news/English/brokerage-reports/ICICI-Securities-Sets-indian-rupee350-Target-for-Power-Grid-Stock-Trades-at-indian-rupee260/6aeb4fd34fc30694db5ce733",
+         "sentiment": "positive", "tanglish": "ICICI Sec Buy, target ₹360-la irundhu ₹350-ku trim – innum 30%+ upside."}
+      ],
+      "targets": [
+        {"source": "ICICI Securities", "target": 350, "view": "Buy"},
+        {"source": "TradingView consensus (~22 analysts)", "target": 315.77, "view": "Buy"}
+      ],
+      "news_sentiment": 0.1,
+      "why_up": "Capex raise, transmission growth, ₹3 dividend; brokers ₹315-350 targets – valuation support ₹250-260 zone.",
+      "risks": "Capitalisation guidance cut, PSU selling, market weak. ₹260 break aanaa 52w low ₹242.30 side.",
+      "future_plans": "FY27 capex ₹37,000-40,000 Cr guidance – transmission projects, renewable evacuation lines. Execution (right-of-way) thaan bottleneck.",
+      "tomorrow_view": "Defensive stock, aana trend down. ₹271.55 mela pogaadha varaikkum sell-on-rise; ₹260 kitta vandhaa value buyers vara chance."
+    },
+    "NHPC": {
+      "quote": {"price": 78.15, "day_low": 77.26, "prev_close": 80.05, "as_of": "2026-12-02",
+                "source": "NSE quote page (nseindia.in, close as on 02-Dec-2026 16:00 IST, -₹1.90 / -2.37%); prev close derived"},
+      "technical": {"trend": "Bearish", "support": [77.26], "resistance": [80.05],
+                    "summary": "2 Dec -2.37% close ₹78.15, low ₹77.26. PSU broad selling-la big loser. ₹77.26 break aanaa next leg down; ₹80 reclaim aanaa thaan recovery. RSI kidaikala."},
+      "fundamentals": {"last_result": "Q2 FY27: consolidated profit ~₹1,658 Cr (+~36%), revenue up; PAF 92.24% vs 78.58% – estimates beat"},
+      "news": [
+        {"title": "NHPC Q2 FY27 Results: Net Profit Jumps 36%", "date": "2026-11-04",
+         "url": "https://indianmasterminds.com/news/nhpc-q2-fy27-results-net-profit-revenue-growth-248449/",
+         "sentiment": "positive", "tanglish": "Q2 profit 36% up – Subansiri Lower commissioning, Teesta-V restart-naala availability 92% aachu."},
+        {"title": "NHPC Q2FY27 Results: Net profit up 52% to ₹1,550 crore, beats estimates",
+         "url": "https://scanx.trade/stock-market-news/companies/nhpc-q2-net-profit-rises-52-1-550-crore-beats-estimates/55354537",
+         "sentiment": "positive", "tanglish": "Estimate ₹1,220 Cr, actual ~₹1,550 Cr – clear beat (standalone/consol figures sources-la vera vera)."},
+        {"title": "PSU stocks today, December 2: BPCL falls 2.89%, HPCL down 2.79%, NHPC slips 2.67%", "date": "2026-12-02",
+         "url": "https://businessupturn.com/finance/stock-market/psu-stocks-today-december-2-bpcl-falls-2-89-hpcl-down-2-79-nhpc-slips-2-67/",
+         "sentiment": "negative", "tanglish": "2 Dec PSU selling-la NHPC ~2.7% fall."},
+        {"title": "NHPC Shares Fall 3% Amid Broad-Based Selling in PSU Stocks", "date": "2026-12-02",
+         "url": "https://www.equitypandit.com/nhpc-shares-fall-3-amid-broad-based-selling-in-psu-stocks/",
+         "sentiment": "negative", "tanglish": "Investors government companies-la exposure kammi pannuraanga – company-specific news illa."}
+      ],
+      "targets": [],
+      "news_sentiment": -0.1,
+      "why_up": "Q2 strong beat, plant availability 92%, Subansiri Lower commissioning – earnings visibility improve.",
+      "risks": "ICICI Securities REDUCE rating (10 Nov 2026 update); PSU sector selling; ₹77.26 break aanaa weakness.",
+      "future_plans": "Subansiri Lower hydro project commissioning, Teesta-V restart; management EBITDA ₹10K Cr target FY28 nu StockWatch note.",
+      "tomorrow_view": "Selling pressure irukku. ₹77.26 hold aanaa small bounce ₹80 varaikkum; break aanaa avoid long. Low-price stock, volume high – scalping only."
+    },
+    "LT": {
+      "quote": {"price": 4139.80, "prev_close": 4180.00, "hi52": 4440.00, "lo52": 3288.65, "as_of": "2026-12-01",
+                "source": "BusinessToday (1 Dec close as 'previous close' in 2 Dec article); 52w range from BSE quote page"},
+      "technical": {"trend": "Neutral", "support": [4101.50], "resistance": [4180.00, 4209.10],
+                    "summary": "2 Dec early: open ₹4,130.15, high ₹4,142.80, low ₹4,101.50 (BusinessToday). 18-20 Nov ₹4,159-4,209 range. Big orders vandhaalum market weakness-la stock flat-to-down. ₹4,100 support, ₹4,180-4,210 resistance. RSI kidaikala."},
+      "news": [
+        {"title": "L&T wins major order for Bengaluru airport expansion", "date": "2026-12-02",
+         "url": "https://www.businesstoday.in/markets/stocks/story/lt-wins-major-order-for-bengaluru-airport-expansion-check-stock-reaction-570702-2026-12-02",
+         "sentiment": "positive", "tanglish": "Kempegowda airport T2 Phase II EPC – 'Major' order ₹5,000-10,000 Cr."},
+        {"title": "L&T wins mega GRSE orders for two Navy corvettes; Bernstein sees 13% upside", "date": "2026-12-01",
+         "url": "https://businesstoday.in/markets/stocks/story/lt-wins-mega-grse-orders-for-two-navy-corvettes-bernstein-sees-13-upside-570456-2026-12-01",
+         "sentiment": "positive", "tanglish": "Defence order ₹10-15k Cr; Bernstein defence, thermal, nuclear opportunities highlight."},
+        {"title": "CLSA backs $1.4-billion NVIDIA AI-factory win, 10x data centre push",
+         "url": "https://www.zeebiz.com/markets/stocks/news-lt-share-price-target-clsa-target-suggests-over-16-upside-on-14-billion-nvidia-ai-factory-win-10x-data-centre-push-405711",
+         "sentiment": "positive", "tanglish": "CLSA target ₹4,842 – AI infra, record order backlog, H2 FY27 execution pickup (~18 Nov)."},
+        {"title": "Motilal Oswal recommends a buy on L&T with ₹4,700 target", "date": "2026-11-30",
+         "url": "https://www.newsbytesapp.com/news/business/motilal-oswal-recommends-a-buy-on-lt-with-rs4700-target/tldr",
+         "sentiment": "positive", "tanglish": "MOSL Buy ₹4,700."}
+      ],
+      "targets": [
+        {"source": "CLSA", "target": 4842, "view": "Buy", "date": "2026-11-18"},
+        {"source": "Motilal Oswal", "target": 4700, "view": "Buy", "date": "2026-11-30"},
+        {"source": "Trendlyne consensus (7 analysts)", "target": 4512.11, "view": "Buy", "date": "2026-11-13"}
+      ],
+      "news_sentiment": 0.8,
+      "why_up": "Rendu naal-la rendu big orders (GRSE defence ₹10-15k Cr, Bengaluru airport ₹5-10k Cr), Nvidia AI-factory, brokers ₹4,500-4,842 targets – order flow very strong.",
+      "risks": "Market 2 naal fall, orders vandhum stock react pannala (sell-on-news). ₹4,100 break aanaa ₹4,000 side.",
+      "future_plans": "Record order backlog; AI infrastructure/data centre 10x push, defence shipbuilding, nuclear and thermal power EPC – H2 FY27-la execution pickup expect pannuraanga.",
+      "tomorrow_view": "News flow bullish, price weak – divergence. ₹4,100 hold aagi ₹4,142.8 cross aanaa ₹4,180-4,210 target-oda long try pannalaam; SL ₹4,095 kitta. Market recovery aanaa first bounce candidate."
+    },
+    "ADANIPORTS": {
+      "quote": {"price": 1894.60, "day_high": 1899.50, "day_low": 1868.90, "prev_close": 1867.60, "as_of": "2026-12-02",
+                "source": "Groww/HDFC Sec quote (undated snapshot; prev close ₹1,867.60 matches HDFC Sky 2 Dec article) – intraday, not confirmed close"},
+      "technical": {"trend": "Bullish", "support": [1868.90, 1845.60], "resistance": [1920.00, 1936.60],
+                    "summary": "Market fall day-layum 2 Dec green (+~1.5-2.5%) – relative strength. 6 Nov ~₹1,936.60, 52w high ~₹1,979 pakkam. ₹1,869 support, ₹1,920-1,937 resistance. RSI kidaikala."},
+      "news": [
+        {"title": "Adani Ports shares gain as November cargo volumes rise 22%", "date": "2026-12-02",
+         "url": "https://www.businessworld.in/article/adani-ports-shares-gain-2-as-november-cargo-volumes-rise-22-636268",
+         "sentiment": "positive", "tanglish": "Nov cargo record 50 MMT, +22% YoY; liquid +31%, dry +28%, container +12%. Sensex-la top gainer."},
+        {"title": "Adani Ports and SEZ reports 50 MMT cargo in November, up 22%", "date": "2026-12-02",
+         "url": "https://blacklitt.com/insights/adani-ports-and-special-economic-zone-reports-50-mmt-cargo-in-november-up-22",
+         "sentiment": "positive", "tanglish": "YTD 381 MMT (+17%); aana rail volume 8% down."},
+        {"title": "ICICI Securities starts Adani Ports at Buy, INR 2,400 target",
+         "url": "https://exencialrp.substack.com/p/icici-securities-starts-adani-ports",
+         "sentiment": "positive", "tanglish": "ICICI Sec initiation ₹2,400 (25x FY29E + land value) – secondary blog summary."},
+        {"title": "Adani Ports stock gets Jefferies Buy rating, INR 2,180 target",
+         "url": "https://www.ad-hoc-news.de/boerse/news/corporate-news/adani-ports-stock-gets-jefferies-buy-rating-inr-2-180-target/70546163",
+         "sentiment": "positive", "tanglish": "1 billion tonne by 2030 ambition-a Jefferies back pannuraanga."}
+      ],
+      "targets": [
+        {"source": "ICICI Securities", "target": 2400, "view": "Buy"},
+        {"source": "Jefferies", "target": 2180, "view": "Buy"},
+        {"source": "Nomura", "target": 2150, "view": "Buy"}
+      ],
+      "news_sentiment": 0.8,
+      "why_up": "Record Nov cargo +22%, weak market-la relative strength, three brokers ₹2,150-2,400 Buy. 52w high ~₹1,979 break aanaa momentum.",
+      "risks": "Adani Group headline risk, regulatory approvals (Jefferies flag), rail volume fall; market risk-off continue aanaa profit booking.",
+      "future_plans": "2030-kulla 1 billion tonne cargo target; port capacity expansion and logistics (rail) build-out.",
+      "tomorrow_view": "Batch-la strongest chart. ₹1,869 mela irukkura varaikkum buy-on-dip; ₹1,900 cross aanaa ₹1,920-1,937 targets, SL ₹1,865. Gap-up-la chase panna vendaam."
+    },
+    "BHEL": {
+      "quote": {"price": 446.5, "day_high": 449.20, "day_low": 440.30, "prev_close": 446.35, "hi52": 464.00, "as_of": "2026-12-02",
+                "source": "Indmoney (2 Dec 4:01 PM close, unverified); 1 Dec close ₹446.35 (+2.73%, range ₹431.60-448) from NSE quote page; 52w high from Univest (17 Nov)"},
+      "technical": {"trend": "Bullish", "support": [440.30, 431.60], "resistance": [449.20, 464.00],
+                    "summary": "1 Dec +2.73% breakout ₹446, 2 Dec market fall-layum flat (₹446.5) – strength. 52w high ₹464 next resistance. ₹440 support. RSI kidaikala."},
+      "news": [
+        {"title": "BHEL rallies 6% on securing large project works from Adani Power", "date": "2026-11-04",
+         "url": "https://www.business-standard.com/markets/news/bhel-rallies-6-on-securing-large-project-works-from-adani-power-126110400467_1.html",
+         "sentiment": "positive", "tanglish": "Adani Power 4 projects (~₹5-7k Cr each) – order book ₹2.57 lakh Cr."},
+        {"title": "BHEL wins ₹600-900 crore order from Power Grid", "date": "2026-11-11",
+         "url": "https://www.angelone.in/news/stocks/bhel-share-price-in-focus-company-wins-600-900-crore-order-from-power-grid",
+         "sentiment": "positive", "tanglish": "Gujarat-la 2 synchronous condensers order."},
+        {"title": "BHEL share price target: Analysts see up to 40% upside as thermal power pipeline expands", "date": "2026-11-23",
+         "url": "https://www.businesstoday.in/amp/markets/trending-stocks/story/bhel-share-price-target-analysts-see-up-to-40-upside-as-thermal-power-pipeline-expands-569090-2026-11-23",
+         "sentiment": "positive", "tanglish": "Thermal pipeline expand – 360 ONE ₹578, JM ₹535, Geojit ₹453."}
+      ],
+      "targets": [
+        {"source": "360 ONE Capital", "target": 578, "view": "Buy", "date": "2026-11-23"},
+        {"source": "JM Financial", "target": 535, "view": "Buy"},
+        {"source": "Geojit", "target": 453, "view": "Buy"},
+        {"source": "ICICI Direct", "target": 605, "view": "Buy", "date": "2026-10-15"},
+        {"source": "Trendlyne consensus", "target": 436.79, "view": "Hold", "date": "2026-11-30"}
+      ],
+      "news_sentiment": 0.7,
+      "why_up": "Order book ₹2.57 lakh Cr, thermal power capex cycle, Adani Power + Power Grid orders; weak market-la stable – 52w high ₹464 nokki pogalaam.",
+      "risks": "Consensus target ₹436.79 already cross aachu (Hold level) – valuation stretched; execution margin risk; PSU selling spread aanaa pressure.",
+      "future_plans": "Thermal power order pipeline expand aagudhu (Adani Power etc.), transmission equipment (Power Grid condensers) – order book execution thaan next 2-3 years story.",
+      "tomorrow_view": "Bullish bias. ₹440 hold aagi ₹449.2 cross aanaa ₹458-464 target long, SL ₹439. ₹440 break aanaa ₹431.6 varaikkum fall possible."
+    }
+  }
+}

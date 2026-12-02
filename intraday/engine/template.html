@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ta-en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intraday Analysis – __DATE__</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1b2130;--mute:#667085;--line:#e4e7ee;--buy:#0f9d58;--sell:#d93025;--wait:#b26a00;--acc:#3b5bdb;--soft:#eef2ff;--warn:#fff4e5}
+[data-theme=dark]{--bg:#0f131a;--card:#171c25;--ink:#e6e9ef;--mute:#98a2b3;--line:#273042;--soft:#1d2540;--warn:#2b2214;--buy:#34c77b;--sell:#ff6b5e;--wait:#f0b44c;--acc:#8ea2ff}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--acc)}header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 14px}
+.top{display:flex;align-items:center;gap:10px;padding:10px 0;flex-wrap:wrap}.top h1{font-size:19px;margin:0;flex:1}
+.top select,.top button,input,select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:6px}nav button{border:0;background:none;color:var(--mute);padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;font:inherit}
+nav button.on{background:var(--soft);color:var(--acc);font-weight:600}
+section{display:none;padding:16px 0 40px}section.on{display:block}
+h2{font-size:18px;margin:22px 0 10px}h3{font-size:15px;margin:14px 0 6px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.mute{color:var(--mute)}.small{font-size:13px}.big{font-size:22px;font-weight:700}
+.up{color:var(--buy)}.down{color:var(--sell)}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;color:#fff}
+.BUY{background:var(--buy)}.SELL{background:var(--sell)}.WAIT{background:var(--wait)}
+.alert{background:var(--warn);border:1px solid #f0b44c;border-radius:12px;padding:12px 14px;margin:12px 0}
+.hot{border-left:5px solid var(--sell)}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px;white-space:nowrap}
+th{background:var(--soft);cursor:pointer;user-select:none;position:sticky;top:0}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--soft)}
+.tbl{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:12px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.bar{height:8px;border-radius:9px;background:var(--line);position:relative;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0}
+.stars{color:#f5a524;letter-spacing:1px}
+.modal{position:fixed;inset:0;background:#0009;display:none;z-index:9;overflow:auto;padding:20px 10px}
+.modal.on{display:block}.mbox{max-width:980px;margin:0 auto;background:var(--bg);border-radius:14px;padding:16px;position:relative}
+.x{position:absolute;right:12px;top:10px;font-size:22px;background:none;border:0;color:var(--ink);cursor:pointer}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.kv div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+.kv b{display:block;font-size:16px}
+.plan{border:2px solid var(--acc);border-radius:12px;padding:12px;background:var(--card)}
+ul.notes{margin:6px 0;padding-left:20px}ul.notes li{margin:3px 0}
+.tag{font-size:11px;padding:1px 7px;border-radius:6px;background:var(--soft);color:var(--acc);margin-right:4px}
+.pos{color:var(--buy)}.neg{color:var(--sell)}
+.calc{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.calc label{font-size:12px;color:var(--mute);display:flex;flex-direction:column}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+.secthead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.footer{color:var(--mute);font-size:12px;padding:20px 0}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <h1>📈 Intraday Analysis – <span id="hdate"></span></h1>
+    <select id="arch" title="Old reports"></select>
+    <button id="theme">🌓</button>
+  </div>
+  <nav id="tabs">
+    <button data-t="today" class="on">🏠 Indru (Today)</button>
+    <button data-t="sectors">🏭 Sector wise</button>
+    <button data-t="all">📋 All Stocks</button>
+    <button data-t="news">📰 News & Traders Talk</button>
+    <button data-t="hist">📅 Yesterday / History</button>
+    <button data-t="guide">📚 Eppadi use panradhu</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+<section id="today" class="on"></section>
+<section id="sectors"></section>
+<section id="all"></section>
+<section id="news"></section>
+<section id="hist"></section>
+<section id="guide"></section>
+<div class="footer" id="foot"></div>
+</main>
+
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+
+<script id="DATA" type="application/json">__DATA__</script>
+<script>
+const R = JSON.parse(document.getElementById('DATA').textContent);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const url = u => /^https?:\/\//i.test(u || '') ? esc(u) : '#';
+const rs = v => v == null || v === '' ? '–' : '₹' + Number(v).toLocaleString('en-IN', {maximumFractionDigits: 2});
+const num = (v, d = 2) => v == null || v === '' ? '–' : Number(v).toLocaleString('en-IN', {maximumFractionDigits: d});
+const pct = v => v == null ? '–' : `<span class="${v >= 0 ? 'up' : 'down'}">${v >= 0 ? '▲' : '▼'} ${Math.abs(v).toFixed(2)}%</span>`;
+const stars = n => '<span class="stars">' + '★'.repeat(n) + '☆'.repeat(5 - n) + '</span>';
+const pill = s => `<span class="pill ${s}">${s}</span>`;
+const CAP = {N50: 'Nifty 50', N100: 'Nifty 100', MID: 'Midcap', SMALL: 'Smallcap'};
+const sentCls = s => /pos|bull|up/i.test(s) ? 'pos' : /neg|bear|down/i.test(s) ? 'neg' : 'mute';
+const S = R.stocks;
+const bySym = Object.fromEntries(S.map(s => [s.symbol, s]));
+
+function scoreBar(v) {
+  const w = Math.min(Math.abs(v), 100) / 2, left = v >= 0 ? 50 : 50 - w;
+  return `<div class="bar" title="${v}"><i style="left:${left}%;width:${w}%;background:${v >= 0 ? 'var(--buy)' : 'var(--sell)'}"></i><i style="left:50%;width:1px;background:var(--mute)"></i></div>`;
+}
+function spark(arr, w = 260, h = 60) {
+  if (!arr || arr.length < 2) return '';
+  const mn = Math.min(...arr), mx = Math.max(...arr), dx = w / (arr.length - 1);
+  const pts = arr.map((v, i) => `${(i * dx).toFixed(1)},${(h - (v - mn) / (mx - mn || 1) * (h - 4) - 2).toFixed(1)}`).join(' ');
+  const col = arr[arr.length - 1] >= arr[0] ? 'var(--buy)' : 'var(--sell)';
+  return `<svg width="100%" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="max-width:${w}px"><polyline fill="none" stroke="${col}" stroke-width="2" points="${pts}"/></svg>`;
+}
+
+/* ---------------- header & archive ---------------- */
+$('#hdate').textContent = R.date;
+$('#arch').innerHTML = R.reports.map(d => `<option value="${esc(d)}" ${d === R.date ? 'selected' : ''}>📁 ${esc(d)}</option>`).join('');
+$('#arch').onchange = e => { const d = e.target.value; location.href = (location.pathname.includes('/reports/') ? '' : 'reports/') + d + '.html'; };
+const LS = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }};
+const th = LS.get('theme'); if (th) document.documentElement.dataset.theme = th;
+$('#theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; LS.set('theme', t); };
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#tabs button,section').forEach(x => x.classList.remove('on'));
+  b.classList.add('on'); $('#' + b.dataset.t).classList.add('on'); scrollTo(0, 0);
+});
+
+/* ---------------- TODAY ---------------- */
+function renderToday() {
+  const M = R.market || {};
+  let h = '';
+  if (R.data_mode !== 'live') h += `<div class="alert">⚠️ <b>Data mode: Web research.</b> Live price feed (Yahoo/NSE) indha run-la reach aagala. Prices web search-la irundhu eduthadhu – ovvoru stock-la "price as of" date check pannunga. Market open aana piragu 9:15–9:30 first candle paathu thaan entry podunga.</div>`;
+  const imp = (M.important_news || []).filter(n => /high|critical/i.test(n.impact || 'high'));
+  h += `<h2>🚨 Romba mukkiyamaana news (Very Important)</h2>`;
+  h += imp.length ? imp.map(n => `<div class="card hot" style="margin-bottom:8px"><b>${esc(n.title)}</b>
+     <div class="small">${esc(n.tanglish || n.summary || '')}</div>
+     <div class="small mute">${(n.stocks || []).map(s => `<span class="tag">${esc(s)}</span>`).join('')} ${n.url ? `<a href="${url(n.url)}" target="_blank" rel="noopener">source ↗</a>` : ''} ${esc(n.date || '')}</div></div>`).join('')
+     : '<div class="card mute">Indha run-la high-impact news edhuvum record aagala.</div>';
+
+  h += `<h2>🌍 Market mood</h2><div class="grid">`;
+  h += (R.indices || []).map(i => `<div class="card"><div class="mute small">${esc(i.name)}</div><div class="big">${num(i.price)}</div>${pct(i.change_pct)} <span class="small mute">${esc(i.trend || '')}${i.rsi ? ' · RSI ' + i.rsi : ''}</span></div>`).join('');
+  for (const [k, lbl] of [['mood', '🧭 Overall view'], ['gift_nifty', '🎁 GIFT Nifty'], ['global_cues', '🌐 Global cues'], ['fii_dii', '🏦 FII / DII'], ['levels', '📏 Nifty levels'], ['events_today', '🗓️ Indru events']]) {
+    const v = M[k]; if (!v || (Array.isArray(v) && !v.length)) continue;
+    h += `<div class="card"><div class="mute small">${lbl}</div><div class="small">${Array.isArray(v) ? '<ul class="notes">' + v.map(x => `<li>${esc(typeof x === 'string' ? x : (x.title || JSON.stringify(x)))}</li>`).join('') + '</ul>' : esc(v)}</div></div>`;
+  }
+  h += `</div>`;
+
+  h += `<h2>🎯 Indraiku top intraday picks</h2><p class="small mute">Score = Technical 50% + News 25% + Fundamentals 15% + Traders talk 10%. Row click pannunga – full analysis varum.</p>`;
+  h += `<div class="tbl"><table><thead><tr><th>Stock</th><th>Sector</th><th>Call</th><th>Price</th><th>Entry</th><th>Stop Loss</th><th>Target 1</th><th>Target 2</th><th>R:R</th><th>Confidence</th></tr></thead><tbody>`;
+  h += R.today_picks.map(p => { const s = bySym[p.symbol] || {}; return `<tr data-sym="${esc(p.symbol)}"><td><b>${esc(p.symbol)}</b><div class="small mute">${esc(p.name)}</div></td><td>${esc(p.sector)}<div class="small mute">${CAP[s.cap] || ''}</div></td><td>${pill(p.side)}</td><td>${rs(s.price)}</td><td><b>${rs(p.entry)}</b></td><td class="down">${rs(p.sl)}</td><td class="up">${rs(p.t1)}</td><td class="up">${rs(p.t2)}</td><td>${num(s.plan?.rr)}</td><td>${stars(p.confidence)}</td></tr>`; }).join('')
+    || '<tr><td colspan="10" class="mute">Indru clear setup illa – cash-la irukradhum oru position thaan 🙏</td></tr>';
+  h += `</tbody></table></div>`;
+
+  h += `<h2>🧮 Position size calculator</h2><div class="card"><div class="calc">
+     <label>Capital (₹)<input id="cCap" type="number" value="100000"></label>
+     <label>Risk per trade (%)<input id="cRisk" type="number" value="1" step="0.25"></label>
+     <label>Stock<select id="cSym">${R.today_picks.map(p => `<option>${esc(p.symbol)}</option>`).join('')}</select></label>
+     <label>Leverage (x)<input id="cLev" type="number" value="5"></label></div>
+     <p id="cOut" class="small"></p></div>`;
+  $('#today').innerHTML = h;
+  const calc = () => {
+    const p = R.today_picks.find(x => x.symbol === $('#cSym').value); if (!p) return;
+    const cap = +$('#cCap').value, risk = cap * $('#cRisk').value / 100, per = Math.abs(p.entry - p.sl);
+    let qty = Math.floor(risk / per); const maxQty = Math.floor(cap * $('#cLev').value / p.entry); qty = Math.min(qty, maxQty);
+    $('#cOut').innerHTML = `👉 <b>${p.symbol}</b>: ${qty} shares vaangalaam (₹${num(qty * p.entry, 0)} exposure). SL hit aana loss ≈ <span class="neg">₹${num(qty * per, 0)}</span>, Target 1 hit aana profit ≈ <span class="pos">₹${num(qty * Math.abs(p.t1 - p.entry), 0)}</span> (brokerage/taxes thaniya).`;
+  };
+  ['#cCap', '#cRisk', '#cSym', '#cLev'].forEach(s => $(s) && ($(s).oninput = calc)); calc();
+}
+
+/* ---------------- SECTORS ---------------- */
+function renderSectors() {
+  const secs = [...new Set(S.map(s => s.sector))];
+  const stat = secs.map(sec => { const l = S.filter(s => s.sector === sec); return {sec, l, avg: Math.round(l.reduce((a, s) => a + s.scores.final, 0) / l.length)}; }).sort((a, b) => b.avg - a.avg);
+  let h = `<div class="filters"><select id="secCap"><option value="">All caps</option>${Object.entries(CAP).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>`;
+  h += `<div class="grid">${stat.map(x => `<div class="card"><b>${esc(x.sec)}</b> <span class="small mute">(${x.l.length})</span><div class="small">${x.avg >= 15 ? '🟢 Bullish' : x.avg <= -15 ? '🔴 Bearish' : '🟡 Neutral'} · avg score ${x.avg}</div>${scoreBar(x.avg)}</div>`).join('')}</div>`;
+  h += `<div id="secList"></div>`;
+  $('#sectors').innerHTML = h;
+  const draw = () => {
+    const cap = $('#secCap').value;
+    $('#secList').innerHTML = stat.map(x => {
+      const l = x.l.filter(s => !cap || s.cap === cap); if (!l.length) return '';
+      const best = l.filter(s => s.plan.side !== 'WAIT').sort((a, b) => b.confidence - a.confidence)[0];
+      const note = (R.market.sector_notes || {})[x.sec];
+      return `<h2>${esc(x.sec)} ${x.avg >= 15 ? '🟢' : x.avg <= -15 ? '🔴' : '🟡'}</h2>
+       ${note ? `<p class="small">${esc(note)}</p>` : ''}
+       ${best ? `<div class="card plan small">💡 <b>Sector best idea:</b> ${pill(best.plan.side)} <b>${esc(best.symbol)}</b> – ${esc(best.plan.reason)}</div>` : `<div class="small mute">Indha sector-la indru clear trade illa – wait pannunga.</div>`}
+       <div class="grid" style="margin-top:8px">${l.map(card).join('')}</div>`;
+    }).join('');
+  };
+  $('#secCap').onchange = draw; draw();
+}
+function card(s) {
+  return `<div class="card" data-sym="${esc(s.symbol)}" style="cursor:pointer"><div class="secthead"><b>${esc(s.symbol)}</b>${pill(s.plan.side)}</div>
+   <div class="small mute">${esc(s.name)} · ${CAP[s.cap]}</div><div><span class="big">${rs(s.price)}</span> ${pct(s.change_pct)}</div>
+   ${spark(s.tech.spark, 220, 40)}${scoreBar(s.scores.final)}<div class="small">Score ${s.scores.final} · ${stars(s.confidence)}</div>
+   ${s.plan.entry ? `<div class="small">E ${rs(s.plan.entry)} · SL ${rs(s.plan.sl)} · T ${rs(s.plan.t1)}</div>` : `<div class="small mute">${esc(s.plan.reason || '')}</div>`}</div>`;
+}
+
+/* ---------------- ALL STOCKS ---------------- */
+let sortK = 'final', sortDir = -1;
+function renderAll() {
+  const secs = [...new Set(S.map(s => s.sector))].sort();
+  $('#all').innerHTML = `<div class="filters"><input id="q" placeholder="🔍 Stock theda…">
+   <select id="fCap"><option value="">All caps</option>${Object.entries(CAP).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
+   <select id="fSec"><option value="">All sectors</option>${secs.map(s => `<option>${esc(s)}</option>`).join('')}</select>
+   <select id="fSide"><option value="">All calls</option><option>BUY</option><option>SELL</option><option>WAIT</option></select></div>
+   <div class="tbl"><table><thead><tr>
+   ${[['symbol', 'Stock'], ['sector', 'Sector'], ['cap', 'Cap'], ['price', 'Price'], ['change_pct', 'Chg%'], ['side', 'Call'], ['tech', 'Tech'], ['fund', 'Fund'], ['news', 'News'], ['crowd', 'Talk'], ['final', 'Score'], ['pe', 'P/E'], ['rsi', 'RSI'], ['fair', 'Forum avg target']].map(([k, l]) => `<th data-k="${k}">${l}</th>`).join('')}
+   </tr></thead><tbody id="allBody"></tbody></table></div>`;
+  const val = (s, k) => ({symbol: s.symbol, sector: s.sector, cap: s.cap, price: s.price, change_pct: s.change_pct, side: s.plan.side,
+    pe: s.fund.pe, rsi: (s.tech.views['1d'] || {}).rsi, fair: s.fair.forum_avg, ...s.scores})[k];
+  const draw = () => {
+    const q = $('#q').value.toLowerCase(), c = $('#fCap').value, se = $('#fSec').value, sd = $('#fSide').value;
+    const l = S.filter(s => (!q || (s.symbol + s.name).toLowerCase().includes(q)) && (!c || s.cap === c) && (!se || s.sector === se) && (!sd || s.plan.side === sd))
+      .sort((a, b) => { const x = val(a, sortK), y = val(b, sortK); return (x == null) - (y == null) || (x > y ? 1 : x < y ? -1 : 0) * sortDir; });
+    $('#allBody').innerHTML = l.map(s => `<tr data-sym="${esc(s.symbol)}"><td><b>${esc(s.symbol)}</b></td><td>${esc(s.sector)}</td><td>${CAP[s.cap]}</td><td>${rs(s.price)}${s.stale_days >= 1 ? ' <span class="small down" title="as of ' + esc(s.price_as_of) + '">⚠️</span>' : ''}</td><td>${pct(s.change_pct)}</td><td>${pill(s.plan.side)}${s.plan.bias && s.plan.bias !== 'NEUTRAL' ? ' <span class="small mute">(' + s.plan.bias + ' bias)</span>' : ''}</td>
+      ${['tech', 'fund', 'news', 'crowd'].map(k => `<td class="${s.scores[k] > 0 ? 'up' : s.scores[k] < 0 ? 'down' : ''}">${s.scores[k]}</td>`).join('')}
+      <td><b>${s.scores.final}</b></td><td>${num(s.fund.pe)}</td><td>${num((s.tech.views['1d'] || {}).rsi, 1)}</td><td>${rs(s.fair.forum_avg)}</td></tr>`).join('');
+  };
+  ['#q', '#fCap', '#fSec', '#fSide'].forEach(s => $(s).oninput = draw);
+  document.querySelectorAll('#all th').forEach(t => t.onclick = () => { sortDir = sortK === t.dataset.k ? -sortDir : -1; sortK = t.dataset.k; draw(); });
+  draw();
+}
+
+/* ---------------- NEWS ---------------- */
+function renderNews() {
+  const M = R.market || {};
+  let h = `<h2>📰 Market news</h2>` + ((M.important_news || []).map(n => `<details ${/high|critical/i.test(n.impact || '') ? 'open' : ''}><summary>${/high|critical/i.test(n.impact || '') ? '🚨 ' : ''}${esc(n.title)}</summary><p class="small">${esc(n.tanglish || n.summary || '')}</p><div class="small mute">${(n.stocks || []).map(s => `<span class="tag">${esc(s)}</span>`).join('')} ${esc(n.date || '')} ${n.url ? `<a href="${url(n.url)}" target="_blank" rel="noopener">source ↗</a>` : ''}</div></details>`).join('') || '<p class="mute">News illa.</p>');
+  h += `<h2>🗣️ Traders / forums enna pesuraanga</h2>`;
+  const ch = S.filter(s => s.chatter.length);
+  h += ch.map(s => `<details><summary>${esc(s.symbol)} – ${s.chatter.length} posts · talk score ${s.scores.crowd}</summary>${s.chatter.map(c => `<p class="small"><span class="tag">${esc(c.source)}</span><span class="${sentCls(c.sentiment)}">${esc(c.sentiment || '')}</span> ${esc(c.summary)} ${c.url ? `<a href="${url(c.url)}" target="_blank" rel="noopener">↗</a>` : ''}</p>`).join('')}</details>`).join('') || '<p class="mute">Forum chatter collect aagala.</p>';
+  h += `<h2>🏢 Stock-wise news</h2>`;
+  h += S.filter(s => s.news.length).map(s => `<details><summary>${esc(s.symbol)} (${s.news.length}) · news score ${s.scores.news}</summary>${s.news.map(n => `<p class="small"><span class="${sentCls(n.sentiment)}">●</span> <b>${esc(n.title)}</b> <span class="mute">${esc(n.date || '')}</span> ${n.url ? `<a href="${url(n.url)}" target="_blank" rel="noopener">↗</a>` : ''}<br>${esc(n.tanglish || '')}</p>`).join('')}</details>`).join('');
+  $('#news').innerHTML = h;
+}
+
+/* ---------------- HISTORY ---------------- */
+function renderHist() {
+  const H = R.history; let h = '';
+  const days = [...H.days].reverse();
+  const y = days[0];
+  h += `<h2>📅 Nethu (Yesterday) picks – enna aachu?</h2>`;
+  if (!y) h += '<p class="mute">Indha week-la previous report illa (Monday or first run).</p>';
+  const dayTable = d => {
+    const res = d.picks.map(p => p.result || {}); const done = res.filter(r => r.pnl_pct != null && r.status !== 'NOT TRIGGERED');
+    const net = done.reduce((a, r) => a + r.pnl_pct, 0), win = done.filter(r => r.pnl_pct > 0).length;
+    return `<div class="card small" style="margin:8px 0">📆 <b>${esc(d.date)}</b> · Trades ${done.length} · ✅ ${win} · ❌ ${done.length - win} · Net <b class="${net >= 0 ? 'pos' : 'neg'}">${net.toFixed(2)}%</b> (per-trade % kootuthogai)</div>
+     <div class="tbl"><table><thead><tr><th>Stock</th><th>Call</th><th>Entry</th><th>SL</th><th>Target</th><th>Result</th><th>Exit</th><th>P&L %</th></tr></thead><tbody>
+     ${d.picks.map(p => { const r = p.result || {}; return `<tr><td><b>${esc(p.symbol)}</b></td><td>${pill(p.side)}</td><td>${rs(p.entry)}</td><td>${rs(p.sl)}</td><td>${rs(p.t1)}</td><td>${r.status === 'TARGET HIT' ? '🎯' : r.status === 'SL HIT' ? '🛑' : r.status === 'NOT TRIGGERED' ? '⏸️' : '⏱️'} ${esc(r.status || 'pending')}</td><td>${rs(r.exit)}</td><td class="${(r.pnl_pct || 0) >= 0 ? 'pos' : 'neg'}">${r.pnl_pct == null ? '–' : r.pnl_pct.toFixed(2) + '%'}</td></tr>`; }).join('')}</tbody></table></div>`;
+  };
+  if (y) h += dayTable(y);
+  if (days.length > 1) h += `<h2>🗓️ Indha week (${esc(H.week)}) – munnaadi naatkal</h2>` + days.slice(1).map(dayTable).join('');
+  if (H.past_weeks.length) h += `<h2>📦 Pazhaya weeks summary</h2><div class="tbl"><table><thead><tr><th>Week</th><th>Trades</th><th>Wins</th><th>Losses</th><th>Accuracy</th><th>Net %</th></tr></thead><tbody>${H.past_weeks.map(w => `<tr><td>${esc(w.week)}</td><td>${w.trades}</td><td>${w.wins}</td><td>${w.losses}</td><td>${w.accuracy ?? '–'}%</td><td class="${w.net_pct >= 0 ? 'pos' : 'neg'}">${w.net_pct}%</td></tr>`).join('')}</tbody></table></div>`;
+  h += `<p class="small mute">Week maarumbodhu detail history clear aagi, summary mattum keezha irukkum. Old full reports mela 📁 dropdown-la irukku.</p>`;
+  $('#hist').innerHTML = h;
+}
+
+/* ---------------- GUIDE ---------------- */
+function renderGuide() {
+  $('#guide').innerHTML = `<div class="card"><h3>🧭 Indha page-a eppadi padikradhu</h3><ul class="notes">
+  <li><b>Call</b>: BUY = vaangi vikkalam, SELL = short sell (mudhalla vithu appuram vaangu), WAIT = setup clear illa.</li>
+  <li><b>Entry</b>: andha price-a 15-min candle close cross pannina thaan entry. Market open aana mudhal 15 nimisham (9:15–9:30) wait pannunga.</li>
+  <li><b>Stop Loss</b>: kandippa podunga. SL illama intraday = casino 🎰.</li>
+  <li><b>Target 1</b> hit aana half quantity book panni, SL-a entry-ku move pannunga (cost-to-cost). Target 2 varaikkum meedhi.</li>
+  <li><b>3:15 PM</b>-ku munnaadi ellam square-off pannunga.</li>
+  <li><b>Score</b>: -100 to +100. +25 mela BUY bias, -25 keezha SELL bias. ★ adhigam = signals ellam ore side-la.</li>
+  <li><b>Timeframes</b>: 5m/15m = entry timing, 1h = intraday trend, Daily/Weekly/Monthly = big picture. Ellam ore direction-la irundha strong setup.</li>
+  <li><b>CPR / Pivots</b>: price CPR mela open aana bullish, keezha open aana bearish. Narrow CPR = trending day.</li>
+  <li><b>Fair price</b>: Fundamental (Graham number), Forum/analyst average target, Technical pivot – moonum compare panni paarunga.</li>
+  <li><b>Risk</b>: oru trade-la capital-oda 1% mela risk edukaadheenga. Calculator use pannunga.</li></ul></div>
+  <div class="alert"><b>⚖️ Disclaimer:</b> Idhu oru automated AI analysis – education &amp; information-ku mattum. SEBI registered investment advice illa. Data delay / thappu irukkalaam. Real money podradhuku munnaadi unga broker chart-la verify pannunga. Loss-ku neenga thaan responsible. Intraday trading-la 70%+ retail traders loss pannuraanga (SEBI study).</div>`;
+}
+
+/* ---------------- STOCK DETAIL ---------------- */
+function openStock(sym) {
+  const s = bySym[sym]; if (!s) return;
+  const t = s.tech, p = s.plan, pv = t.pivots || {}, f = s.fund;
+  const tfRow = Object.entries(t.views).map(([k, v]) => `<tr><td><b>${{'5m': '5 Min', '15m': '15 Min', '1h': '1 Hour', '1d': 'Daily', '1wk': 'Weekly', '1mo': 'Monthly'}[k]}</b></td><td class="${v.bias > 0 ? 'up' : v.bias < 0 ? 'down' : ''}">${esc(v.trend)}</td><td>${num(v.rsi, 1)}</td><td>${esc(v.macd)}</td><td>${esc(v.supertrend)}</td><td>${num(v.adx, 1)}</td><td>${num(v.ema20)}</td><td>${num(v.ema50)}</td><td>${num(v.ema200)}</td><td>${esc(v.pattern || '')}</td></tr>`).join('');
+  const fair = [['Current price', s.price], ['Fundamental fair (Graham)', s.fair.fundamental], ['Forum / analyst avg target', s.fair.forum_avg], ['Technical pivot (P)', pv.P], ['VWAP', t.vwap]];
+  const L = (a, b) => `<li>${a}</li>`;
+  $('#mbox').innerHTML = `<button class="x" onclick="closeM()">×</button>
+  <div class="secthead"><div><h2 style="margin:0">${esc(s.symbol)} <span class="small mute">${esc(s.name)} · ${esc(s.sector)} · ${CAP[s.cap]}</span></h2>
+  <span class="big">${rs(s.price)}</span> ${pct(s.change_pct)} <span class="small ${s.stale_days >= 1 ? 'down' : 'mute'}">as of ${esc(s.price_as_of)}${s.stale_days >= 1 ? ' ⚠️ ' + s.stale_days + ' session pazhasu' : ''} · ${esc(s.price_source)}</span></div>${pill(p.side)}</div>
+  ${spark(t.spark, 900, 90)}
+  <div class="plan" style="margin:10px 0"><b>🎯 Intraday plan:</b> ${esc(p.reason)}
+   ${p.entry ? `<div class="kv" style="margin-top:8px"><div>Entry<b>${rs(p.entry)}</b></div><div>Stop Loss<b class="down">${rs(p.sl)}</b></div><div>Target 1<b class="up">${rs(p.t1)}</b></div><div>Target 2<b class="up">${rs(p.t2)}</b></div><div>Risk:Reward<b>1 : ${num(p.rr)}</b></div><div>Risk<b>${num(p.risk_pct)}%</b></div></div>` : ''}
+   <div class="small" style="margin-top:6px">Confidence ${stars(s.confidence)}</div></div>
+  <div class="kv">${['tech', 'fund', 'news', 'crowd', 'final'].map(k => `<div>${{tech: '📊 Technical', fund: '🏦 Fundamental', news: '📰 News', crowd: '🗣️ Traders talk', final: '⭐ Final'}[k]}<b>${s.scores[k]}</b>${scoreBar(s.scores[k])}</div>`).join('')}</div>
+  ${s.tomorrow_view ? `<h3>🔮 Indru / Naalaiku view</h3><p>${esc(s.tomorrow_view)}</p>` : ''}
+  ${s.why_up ? `<h3>🚀 Yen stock mela pogalaam</h3><p>${esc(s.why_up)}</p>` : ''}
+  ${s.risks ? `<h3>⚠️ Risks</h3><p>${esc(s.risks)}</p>` : ''}
+  ${s.future_plans ? `<h3>🏗️ Company future plans</h3><p>${esc(s.future_plans)}</p>` : ''}
+  ${s.events?.length ? `<h3>🗓️ Upcoming events</h3><ul class="notes">${s.events.map(e => L(esc(typeof e === 'string' ? e : (e.date || '') + ' – ' + (e.title || '')))).join('')}</ul>` : ''}
+  <h3>📊 Technical – ella timeframe</h3>
+  ${tfRow ? `<div class="tbl"><table><thead><tr><th>TF</th><th>Trend</th><th>RSI</th><th>MACD</th><th>Supertrend</th><th>ADX</th><th>EMA20</th><th>EMA50</th><th>EMA200</th><th>Pattern</th></tr></thead><tbody>${tfRow}</tbody></table></div>` : '<p class="mute">Timeframe data illa.</p>'}
+  ${t.summary_note ? `<p class="small">${esc(t.summary_note)}</p>` : ''}
+  <ul class="notes">${s.tech_notes.map(n => L(esc(n))).join('')}</ul>
+  <h3>📏 Levels</h3><div class="kv">
+   ${['R3', 'R2', 'R1', 'CPR_top', 'P', 'CPR_bottom', 'S1', 'S2', 'S3', 'camarilla_H3', 'camarilla_L3'].filter(k => pv[k] != null).map(k => `<div>${k.replace('_', ' ')}<b>${rs(pv[k])}</b></div>`).join('')}
+   <div>Support<b>${(t.support || []).map(rs).join(', ') || '–'}</b></div><div>Resistance<b>${(t.resistance || []).map(rs).join(', ') || '–'}</b></div>
+   <div>ATR (daily)<b>${rs(t.atr)} (${num(t.atr_pct)}%)</b></div><div>52W High / Low<b>${rs(t.hi52)} / ${rs(t.lo52)}</b></div>
+   <div>Prev day H / L<b>${rs(t.prev?.high)} / ${rs(t.prev?.low)}</b></div><div>Volume vs avg<b>${num(t.vol_ratio)}x</b></div></div>
+  <h3>💰 Fair price comparison</h3><div class="kv">${fair.map(([k, v]) => `<div>${k}<b>${rs(v)}</b>${v && s.price && k !== 'Current price' ? pct((v - s.price) / s.price * 100) : ''}</div>`).join('')}</div>
+  ${s.targets.length ? `<p class="small">${s.targets.map(x => `<span class="tag">${esc(x.source)}: ${rs(x.target)} ${esc(x.view || '')}</span>`).join(' ')}</p>` : ''}
+  <h3>🏦 Fundamentals</h3><div class="kv">
+   ${[['Market cap (Cr)', f.mcap_cr], ['P/E', f.pe], ['Sector P/E', f.sector_pe], ['P/B', f.pb], ['ROE %', f.roe], ['ROCE %', f.roce], ['Debt / Equity', f.debt_equity], ['Div yield %', f.div_yield], ['EPS (TTM)', f.eps], ['3Y sales growth %', f.sales_growth_3y], ['3Y profit growth %', f.profit_growth_3y], ['Promoter %', f.promoter_holding], ['Pledged %', f.pledged], ['FII %', f.fii_holding], ['Book value', f.book_value]].filter(x => x[1] != null).map(([k, v]) => `<div>${k}<b>${num(v)}</b></div>`).join('') || '<div class="mute">Fundamentals data illa</div>'}</div>
+  <ul class="notes">${s.fund_notes.map(n => L(esc(n))).join('')}${(f.pros || []).map(x => L('✅ ' + esc(x))).join('')}${(f.cons || []).map(x => L('❌ ' + esc(x))).join('')}</ul>
+  ${f.last_result ? `<p class="small">📑 Latest result: ${esc(f.last_result)}</p>` : ''}
+  <h3>📰 News</h3>${s.news.map(n => `<p class="small"><span class="${sentCls(n.sentiment)}">●</span> <b>${esc(n.title)}</b> <span class="mute">${esc(n.date || '')}</span> ${n.url ? `<a href="${url(n.url)}" target="_blank" rel="noopener">↗</a>` : ''}<br>${esc(n.tanglish || '')}</p>`).join('') || '<p class="mute">News illa</p>'}
+  <h3>🗣️ Traders talk</h3>${s.chatter.map(c => `<p class="small"><span class="tag">${esc(c.source)}</span><span class="${sentCls(c.sentiment)}">${esc(c.sentiment || '')}</span> ${esc(c.summary)}</p>`).join('') || '<p class="mute">Chatter illa</p>'}`;
+  $('#modal').classList.add('on'); $('#modal').scrollTop = 0;
+}
+function closeM() { $('#modal').classList.remove('on'); }
+$('#modal').onclick = e => { if (e.target.id === 'modal') closeM(); };
+document.addEventListener('keydown', e => e.key === 'Escape' && closeM());
+document.addEventListener('click', e => { const r = e.target.closest('[data-sym]'); if (r && !e.target.closest('a')) openStock(r.dataset.sym); });
+
+renderToday(); renderSectors(); renderAll(); renderNews(); renderHist(); renderGuide();
+$('#foot').innerHTML = `Generated ${esc(R.generated_at)} · data mode: ${esc(R.data_mode)} · ${S.length} stocks · research: ${esc(R.research_files.join(', ') || 'none')}<br>Not investment advice. Educational use only.`;
+</script>
+</body>
+</html>

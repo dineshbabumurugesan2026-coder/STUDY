@@ -1,0 +1,70 @@
+{
+  "market": {
+    "mood": "Market 2 naal-a continuous-aa fall aagudhu – 2 Dec Nifty 223 points (-0.86%) koranju 25,670-la close, Sensex 852 points (-1.01%) down 83,630.69. Oct lows-la irundhu 15%+ rally aanadhaala profit booking, RBI MPC (2-4 Dec) innoru rate hike panna poguthonnu bayam, Hormuz tanker attack-naala Brent $95-96, US 10Y 5% mela, rupee 92.97 record weak – ellam serndhu pressure. IT thaan worst (Nifty IT -2.2 to -2.5%), Bank Nifty -0.6%. Auto, Pharma, Healthcare mattum konjam green. India VIX 16.09 (+2%) – volatility yeri irukku. Indru (3 Dec) RBI result Friday-ku munnaadi cautious, range-bound/sell-on-rise mood expect pannalaam; 25,500-25,550 support hold aagudha nu paarunga. Big position edukaama, small qty + strict SL best.",
+    "gift_nifty": "3 Dec morning GIFT Nifty data kidaikkala (report evening 2 Dec prepare panninom). Latest seen: 2 Dec morning GIFT Nifty ~25,870-25,880 (flat-to-weak signal) – 2 Dec close 25,670 vida mela irundhaalum adhu stale; 3 Dec opening-ku munnaadi live GIFT Nifty check pannunga.",
+    "global_cues": [
+      "US close 1 Dec: Dow +0.22% at 50,935.33, S&P 500 +0.81% at 7,404.20, Nasdaq +1.31% at 24,800.05 – tech/AI rally (Nvidia CEO testimony export fears kuraichadhu)",
+      "US 10Y yield 1 Dec ~5.05-5.06% (5% mela) – Fed 25 bps hike odds ~90%+ (Bloomberg/Investing.com) – EM-ku negative",
+      "Asia 2 Dec close: Nikkei +0.46% at 60,632.73 (5th day gain), Kospi +1.22% at 5,348.86, Taiwan TAIEX -0.69% at 41,252.01",
+      "Brent crude: 1 Dec settle $94.79 (+4.8%, Hormuz-la 3 tankers mine hit), 2 Dec ~$95-96.3 (+1.3-1.6%); WTI ~$86.5-87.7",
+      "USD/INR 2 Dec: rupee 55 paise down, 92.97 provisional close (1 Dec 92.42); intraday low 93.20 – crude + equity fall + RBI oil-refiner dollar rule",
+      "US VIX 1 Dec 19.26 (StockMarketWatch)"
+    ],
+    "fii_dii": "FII +604 Cr, DII -119 Cr (1 Dec 2026, provisional cash). 2 Dec data search-la kidaikkala. Mudhal: 30 Nov FII +6,305 Cr, DII -2,306 Cr.",
+    "levels": "Nifty (close 25,670, 2 Dec low ~25,536-25,596): support 25,550 / 25,500, resistance 25,800 / 25,900 (Choice Broking). Bank Nifty (close 63,785.55): support 63,500, resistance 64,000 (64,000 reclaim aana thaan bullish).",
+    "events_today": [
+      "RBI MPC meeting day 2 (2-4 Dec); policy decision Friday 4 Dec – Oct-la repo 25 bps hike panni 5.50%, stance 'calibrated tightening'; innoru hike (some expect 50 bps) fear",
+      "HSBC India Services PMI final (Nov) release 3 Dec – flash 55.3 (Oct 55.8, expectation 56)",
+      "Hormuz/crude headlines – oil spike continue aana OMC, paints, aviation, rupee-ku pressure",
+      "US Fed meeting next week (9 Dec as reported) – 25 bps hike odds ~90%; US data/yields watch"
+    ],
+    "important_news": [
+      {"title": "Sensex slumps 852 pts to 83,630.69, Nifty -223 pts to 25,670 – second straight fall; IT, FMCG top losers", "impact": "high", "stocks": [], "date": "2026-12-02",
+       "url": "https://www.business-standard.com/markets/news/stock-market-live-december-2-nse-bse-sensex-today-nifty50-gift-nifty-warren-buffett-rbi-mpc-meet-126120200093_1.html",
+       "tanglish": "2 naal fall – Nifty 25,670 vandhaachu. Intraday 1,000+ point Sensex crash, ~₹4-5 lakh Cr wealth poachu. Short-term trend weak, bounce vandhaalum sell-on-rise chance."},
+      {"title": "RBI MPC begins 3-day meet (2-4 Dec); rate-hike fears after October 25 bps hike to 5.50%", "impact": "high", "stocks": ["SBIN", "HDFCBANK", "ICICIBANK", "KOTAKBANK", "AXISBANK", "BAJFINANCE"], "date": "2026-12-02",
+       "url": "https://www.business-standard.com/markets/news/sensex-plunges-1-000-points-intraday-nifty-below-25-650-5-reasons-126120200221_1.html",
+       "tanglish": "RBI Friday announce pannum. Innoru hike vandhaa banks, NBFC, realty, auto loan stocks-ku adi. Adhu varaikkum rate-sensitive stocks-la caution."},
+      {"title": "Nifty IT index falls ~2.5% as global AI shares recover; TCS, Infosys lead losses (up to 4%)", "impact": "high", "stocks": ["TCS", "INFY", "TECHM", "WIPRO", "HCLTECH"], "date": "2026-12-02",
+       "url": "https://www.tradingview.com/news/moneycontrol:ff4b774e6094b:0-nifty-it-index-crashes-2-5-amid-recovery-in-global-ai-shares-tcs-infosys-lead-losses/",
+       "tanglish": "Global AI stocks-ku money pogudhu, Indian IT-la profit booking. Wipro ADR ~8% fall, Infosys ADR ~2.5% down. US yields 5%+ – IT-la pressure continue aagalaam."},
+      {"title": "Brent jumps 4.8% to $94.79 after tankers hit mines near Strait of Hormuz; extends to ~$96 on 2 Dec", "impact": "high", "stocks": ["BPCL", "IOC", "HINDPETRO", "ONGC", "OIL", "ASIANPAINT", "INDIGO"], "date": "2026-12-02",
+       "url": "https://energynow.com/2026/12/oil-prices-extend-rally-as-strait-of-hormuz-shipping-attacks-push-wti-above-87-and-brent-above-96/",
+       "tanglish": "Crude $95+ – OMC, paint, aviation, tyre-ku negative; ONGC/Oil India upstream-ku positive. India-ku inflation + rupee pressure, RBI hike fear-a koodudhu."},
+      {"title": "Rupee drops 55 paise to settle at 92.97 against US dollar", "impact": "medium", "stocks": [], "date": "2026-12-02",
+       "url": "https://www.deccanherald.com/business/markets/rupee-drops-55-paise-to-settle-at-9297-against-us-dollar-4239136",
+       "tanglish": "Rupee weak aagudhu – importers, OMC-ku cost yerum; FII selling trigger aagalaam. RBI oil refiners-ku forex market-la half dollar demand vaanga allow pannadhu pressure kooduthu."},
+      {"title": "US 10-year Treasury yield tops 5% as wagers on Fed rate hikes mount", "impact": "high", "stocks": [], "date": "2026-12-01",
+       "url": "https://www.bloomberg.com/news/articles/2026-12-01/us-10-year-yield-rises-past-5-as-risk-assets-recover-oil-gains",
+       "tanglish": "US 10Y 5.05%+ – Fed hike ~90% odds. Emerging markets-la irundhu foreign money veliya pogalaam; India IT, growth stocks-ku negative."},
+      {"title": "India flash Services PMI slips to 55.3 in November; final data due 3 Dec", "impact": "low", "stocks": [], "date": "2026-11-23",
+       "url": "https://www.business-standard.com/economy/news/india-private-sector-activity-five-month-high-november-2026-flash-pmi-126112300435_1.html",
+       "tanglish": "Background: services growth konjam slow (55.8 -> 55.3). Final number indru – big surprise illaana market-a perisaa move pannaadhu."},
+      {"title": "Axis Securities lists 15 December picks incl. Bharti Airtel, Bajaj Finance, Kotak Bank, ICICI Bank, Minda Corp (up to 37% upside)", "impact": "low", "stocks": ["BHARTIARTL", "BAJFINANCE", "KOTAKBANK", "ICICIBANK", "MINDACORP", "HCG"], "date": "2026-12-02",
+       "url": "https://www.businesstoday.in/markets/stocks/story/15-stocks-to-buy-in-december-for-up-to-37-upside-nifty-target-more-570731-2026-12-02",
+       "tanglish": "Medium-term broker picks – intraday trigger illa, aana indha stocks dip-la buying interest irukkalaam."}
+    ],
+    "sector_notes": {
+      "Banking": "Bank Nifty -0.6% (63,785.55); IndusInd -2.7%, Union Bank -1.7%, Federal -1.6%, HDFC Bank -1.1%. RBI Friday decision varaikkum rate-hike bayam – 63,500 support, 64,000 resistance; range trade best.",
+      "IT": "2 Dec worst sector (Nifty IT -2.2 to -2.5%), TCS/Infy 4% varaikkum fall. Global AI stocks-ku money shift + US 10Y 5%+ – ADR weak (Wipro ADR ~-8%). Weak rupee konjam support, aana trend bearish; bounce-la sell better.",
+      "Auto": "2 Dec-la small gain-oda resilient sector. Aana crude $95+ and RBI hike fear (auto loan cost) risk – relative strength irukkura stocks mattum buy-on-dip paarunga.",
+      "Pharma": "Pharma/Healthcare 2 Dec-la small gain – defensive + weak rupee (92.97) export earnings-ku positive. Market weak-aa irundhaa money inga varalaam.",
+      "Metals": "Specific 2 Dec metal news kidaikkala. Global risk-on (Kospi/Nikkei up) support, aana strong dollar + EM outflow risk – stock-specific-aa mattum trade pannunga.",
+      "Energy": "Oil & Gas 2 Dec top losers-la onnu. Brent $95-96 (Hormuz mines) – BPCL/IOC/HPCL margins-ku negative, ONGC/Oil India upstream-ku positive. Hormuz headlines-a follow pannunga.",
+      "Power": "Specific news kidaikkala. Rate-hike fear-naala high-debt power/utility stocks-la pressure varalaam; crude spike direct-aa perisaa affect pannaadhu.",
+      "FMCG": "2 Dec FMCG top sectoral losers-la (IT-ku apram). Crude yerumbodhu packaging/raw material cost bayam – weak momentum, defensive buying innum varala.",
+      "Consumer": "Crude $95+ and rupee 92.97 – paints, aviation, consumer durables input cost yerum; RBI hike vandhaa discretionary demand-ku negative. Caution.",
+      "Infra": "Specific news kidaikkala. Higher rates (RBI hike fear, US 10Y 5%) capital-intensive infra/cement-ku negative sentiment; broader market weak (Midcap 100 -1.04%).",
+      "Defence": "Specific 2 Dec news kidaikkala. Middle East/Hormuz tension defence theme-ku sentiment support tharalaam, aana midcap selling (Midcap -1%) risk irukku.",
+      "Realty": "2 Dec realty sector biggest drags-la onnu. RBI rate-hike fear direct negative (home loan rates) – Friday varaikkum weak bias.",
+      "Telecom": "Axis Securities Bharti Airtel-a December top pick-la vachirukku (SOTP buy). Defensive, domestic theme – market weak-aa irundhaalum relative strength irukkalaam.",
+      "Financials": "NBFC/financials RBI hike fear-la pressure (borrowing cost). Axis Securities Bajaj Finance-a Dec pick-la vachirukku; aana Friday policy varaikkum cautious, strict SL."
+    },
+    "indices": [
+      {"name": "Nifty 50", "price": 25670.0, "change_pct": -0.86, "trend": "Down", "as_of": "2026-12-02", "source": "Business Standard / Upstox / BusinessToday"},
+      {"name": "Bank Nifty", "price": 63785.55, "change_pct": -0.6, "trend": "Down", "as_of": "2026-12-02", "source": "Liquide blog / Upstox market wrap"},
+      {"name": "India VIX", "price": 16.09, "change_pct": 2.03, "trend": "Up", "as_of": "2026-12-02", "source": "HDFC Sky news"},
+      {"name": "Nifty Midcap 100", "price": null, "change_pct": -1.04, "trend": "Down", "as_of": "2026-12-02", "source": "Kotak Neo / BusinessToday closing reports (level not found)"}
+    ]
+  }
+}

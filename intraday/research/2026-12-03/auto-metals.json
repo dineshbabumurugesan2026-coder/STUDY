@@ -1,0 +1,154 @@
+{
+  "market": {
+    "sector_notes": {
+      "Auto": "2 Dec close-la Nifty Auto +0.08% mattum – flat. 1 Dec November sales numbers (Maruti, M&M, Ashok Leyland, TVS) ellam street estimate-a miss pannichu, adhanaala auto-la pressure irukku. Nifty 50 25,670 (-0.86%) – 2nd day fall.",
+      "Metals": "2 Dec Nifty Metal -0.16%. Tata Steel APL Apollo deal-a revise pannichu (asset sale cancel, open offer retain) – aana Tata Steel 52-week low pakkathula. EU 9.5% anti-dumping duty on Indian cold-rolled steel (mid-Nov) – Tata Steel, JSW Steel-ku negative cue."
+    }
+  },
+  "stocks": {
+    "MARUTI": {
+      "quote": {"price": 13600, "as_of": "2026-12-01", "source": "Yahoo Finance (close 13,600, -2.02%; another report says 13,625, -1.27%) – 2 Dec close not found"},
+      "technical": {"trend": "Bearish", "summary": "Nov sales miss + Q2 profit fall – 1 Dec-la -1.3 to -2% close. Technical levels (RSI/support) reliable source kidaikkala – live chart-la check pannunga."},
+      "fundamentals": {"last_result": "Q2 FY27 (27 Oct 2026): consol profit -26% to ₹2,466 Cr, revenue +26% (~₹53,340 Cr); raw material cost +48% – margin squeeze"},
+      "news": [
+        {"title": "Maruti Suzuki November sales 2026: Total volume rises 2.8% to 2,35,478 units; exports decline 23.3%", "date": "2026-12-01", "url": "https://www.zeebiz.com/automobile/news-maruti-suzuki-november-2026-sales-exports-decline-406267", "sentiment": "negative", "tanglish": "Total sales +2.8% thaan, exports 23% vizhunduchu – domestic PV +10.6% okay, aana street expectation-ku keela."},
+        {"title": "Maruti Suzuki Sales Nov 2026 - Domestic Grows, Exports Decline", "date": "2026-12-01", "url": "https://www.rushlane.com/maruti-suzuki-sales-nov-2026-domestic-grows-exports-decline-12562469.html", "sentiment": "neutral", "tanglish": "Domestic growth irukku, export weak – mixed picture."},
+        {"title": "Maruti Q2FY27 results: Net profit declines 26.36% to ₹2,466.1 crore", "date": "2026-10-27", "url": "https://www.business-standard.com/companies/quarterly-results/maruti-q2fy27-results-net-profit-declines-26-36-to-2-466-1-crore-126102700965_1.html", "sentiment": "negative", "tanglish": "Record volume irundhum profit 26% down – West Asia conflict commodity cost margin-a saappidichu."}
+      ],
+      "chatter": [
+        {"source": "Market reports (1 Dec)", "summary": "Maruti, Hyundai, Tata Motors ellam November sales poll-ku keela vandhuchu; auto pack-la selling.", "sentiment": "bearish", "url": "https://www.business-standard.com/amp/markets/news/m-m-shares-tank-4-turn-top-sensex-loser-after-nov-auto-sales-disappoint-126120100652_1.html"}
+      ],
+      "targets": [
+        {"source": "Trendlyne consensus (10 analysts)", "target": 14498, "view": "Buy", "date": "2026-11-05"},
+        {"source": "Motilal Oswal", "target": 17064, "view": "Buy", "date": "2026-07"}
+      ],
+      "news_sentiment": -0.4,
+      "crowd_sentiment": -0.3,
+      "why_up": "Domestic PV sales +10.6% YoY, Apr-Nov total +23.7% – demand base strong. Broker consensus target ₹14,500 mela, so dip-la value buyers varalaam.",
+      "risks": "Exports -23%, Q2 profit -26% (input cost), November sales miss – near-term sentiment weak. Nifty 2 naal-a fall.",
+      "future_plans": "FY27-la Apr-Nov already 18.9 lakh units (+23.7%) – volume growth continue pannra plan. Margin recovery commodity cost cool aanaa thaan.",
+      "tomorrow_view": "Sales miss hangover irukku – 13,600 kitta hold aanaa thaan bounce; break aana innum weak. Aggressive long avoid, wait for 15-min structure."
+    },
+    "M&M": {
+      "quote": {"price": 3384, "day_low": 3352, "prev_close": 3499.25, "as_of": "2026-12-01", "source": "Business Standard (BSE, ~3 PM print; final close not confirmed)"},
+      "technical": {"trend": "Bearish", "resistance": [3550], "summary": "November-la 20%+ rally-ku apram exhaustion – profit booking. ₹3,550 (previous swing high) immediate resistance; 1 Dec low ₹3,352 near-term support."},
+      "fundamentals": {"last_result": "Q2 FY27 (5 Nov 2026): standalone PAT +13% to ₹5,102 Cr, revenue +26%; consol profit +25% to ₹4,588 Cr; tractor outlook cut"},
+      "news": [
+        {"title": "M&M shares tank 4%, turn top Sensex loser after Nov auto sales disappoint", "date": "2026-12-01", "url": "https://www.business-standard.com/amp/markets/news/m-m-shares-tank-4-turn-top-sensex-loser-after-nov-auto-sales-disappoint-126120100652_1.html", "sentiment": "negative", "tanglish": "SUV volume estimate-a vida ~9,000 units kammi – stock 4% fall, Sensex top loser."},
+        {"title": "Mahindra Sales Nov 2026 - 56k SUVs, Total Auto Sales Cross 1 Lakh", "date": "2026-12-01", "url": "https://www.rushlane.com/mahindra-sales-nov-2026-56k-suvs-total-auto-sales-cross-1-lakh-12562456.html", "sentiment": "neutral", "tanglish": "Total auto 1,05,624 (+14%), aana SUV 56,424 flat (production constraint), Oct-a vida -23%. Tractors ~-8%."},
+        {"title": "M&M jumps 5% even as firm cuts tractor outlook; what's behind the rise?", "date": "2026-11-06", "url": "https://www.business-standard.com/markets/news/m-m-jumps-5-even-as-firm-cuts-tractor-outlook-what-s-behind-the-rise-126110600504_1.html", "sentiment": "positive", "tanglish": "Q2 strong auto show-la stock 5% jump, tractor outlook cut irundhum."}
+      ],
+      "chatter": [
+        {"source": "Analyst comment in Business Standard", "summary": "Sharp 20%+ November rally-ku apram profit-taking; 3,550 resistance.", "sentiment": "bearish", "url": "https://www.business-standard.com/amp/markets/news/m-m-shares-tank-4-turn-top-sensex-loser-after-nov-auto-sales-disappoint-126120100652_1.html"}
+      ],
+      "targets": [
+        {"source": "Nomura", "target": 4583, "view": "Buy", "date": "2026-11-06"},
+        {"source": "Jefferies", "target": 4000, "view": "Buy", "date": "2026-11-06"},
+        {"source": "Brokerage (unnamed, Zee Business)", "target": 3850, "view": "Buy", "date": "2026-11-06"}
+      ],
+      "news_sentiment": -0.4,
+      "crowd_sentiment": -0.3,
+      "why_up": "Total auto +14%, CV +10%, exports +55%; FY27 YTD SUV +14.7%. Brokers ellam Buy, targets ₹3,850-4,583 – long-term story intact.",
+      "risks": "SUV volume flat + big miss, tractor outlook cut, November rally-ku apram profit booking – innum 1-2 naal pressure irukkalaam.",
+      "future_plans": "SUV production constraint fix panni capacity add pannra plan; YTD SUV dispatches 4.88 lakh (vs 4.26 lakh). Tractor segment slowdown company-ae guide pannirukku.",
+      "tomorrow_view": "3,352 low hold aanaa range-bound bounce possible; 3,550 cross aagaama bullish illa. Sell-on-rise bias near resistance."
+    },
+    "ASHOKLEY": {
+      "quote": {"price": 148.10, "prev_close": 152, "hi52": 215.42, "lo52": 138.03, "as_of": "2026-12-01", "source": "Kotak Neo news (close -2.71%); 52w range Yahoo Finance; prev close Groww 30 Nov"},
+      "technical": {"trend": "Bearish", "support": [138.03], "summary": "Sales miss-la 2.7% fall, year-la ~20% down. 52-week low ₹138 thaan major support; mid-Nov high ₹172.8-la irundhu continuous fall."},
+      "fundamentals": {"mcap_cr": 89335, "last_result": "Q2 FY27 (14-15 Nov 2026): standalone PAT +12.7% to ₹869 Cr, revenue ₹13,364 Cr; ₹1 interim dividend (record date 20 Nov)"},
+      "news": [
+        {"title": "Ashok Leyland Stock Price Falls Nearly 3% as November Vehicle Sales Rise 2% but Miss Street Estimates", "date": "2026-12-01", "url": "https://www.kotakneo.com/news/stocks/ashok-leyland-stock-falls-as-november-vehicle-sales-miss-market-estimates-despite-growth/", "sentiment": "negative", "tanglish": "18,726 units (+2%) – estimate ~20,600 vida romba kammi; stock ₹148.10-la close."},
+        {"title": "Ashok Leyland November 2026 sales: 18,726 units, up 2% on year", "date": "2026-12-01", "url": "https://businessupturn.com/sectors/auto/ashok-leyland-november-sales-rise-2-to-18-726-units-as-domestic-trucks-gain-10-and-buses-fall-47/", "sentiment": "neutral", "tanglish": "Domestic M&HCV trucks +10%, LCV +7%, aana buses -47% – mix weak."},
+        {"title": "Ashok Leyland shares rise 3% as brokerages retain bullish stance post Q2 results", "date": "2026-11-17", "url": "https://www.businesstoday.in/markets/stocks/story/ashok-leyland-shares-rise-3-as-brokerages-retain-bullish-view-after-q2-results-567756-2026-11-17", "sentiment": "positive", "tanglish": "Q2-ku apram brokers Buy maintain – aana stock adhukku apram ₹172-la irundhu ₹148 varaikkum vizhundhuchu."}
+      ],
+      "chatter": [
+        {"source": "Goldman Sachs note (via Zee Business)", "summary": "Neutral – steel prices innum cool aagala, margin-ku risk.", "sentiment": "bearish", "url": "https://www.zeebiz.com/markets/stocks/news-ashok-leyland-share-price-q2-fy27-results-citi-rating-target-price-405614"}
+      ],
+      "targets": [
+        {"source": "Nirmal Bang", "target": 198, "view": "Buy", "date": "2026-11-17"},
+        {"source": "Motilal Oswal", "target": 195, "view": "Buy", "date": "2026-11-17"},
+        {"source": "Citi", "target": 170, "view": "Buy", "date": "2026-11-17"},
+        {"source": "Goldman Sachs", "target": 152, "view": "Hold", "date": "2026-11-17"}
+      ],
+      "news_sentiment": -0.4,
+      "crowd_sentiment": -0.2,
+      "why_up": "Apr-Nov dispatches +19%, truck demand strong (+10%); most brokers Buy with ₹170-198 targets – ₹148-la oversold bounce chance.",
+      "risks": "Bus segment -47%, November miss, steel cost margin pressure, Goldman target ₹152 – stock already below 30 Nov close ₹152.",
+      "future_plans": "Truck + LCV growth, NBFC arm value (MOSL ~₹10/share). FY27 YTD volume 1.54 lakh units, +19%.",
+      "tomorrow_view": "Weak momentum – ₹148 hold aana small bounce ₹152 varaikkum; break aana ₹145/₹138 zone. Long only with confirmation."
+    },
+    "TATASTEEL": {
+      "quote": {"price": 161.75, "as_of": "2026-12-02", "source": "Kotak Neo quote 2 Dec (intraday reports: ₹160.75 -1.5%, ₹161.15 at 10:05 AM); final close not confirmed"},
+      "technical": {"trend": "Strong Bearish", "support": [159.1], "resistance": [165.22], "summary": "20/50/200 DMA ellam keela, 52-week low ₹159-160 zone pakkathula. Week to 27 Nov -7.7%. ₹165 cross aagaama trend change illa (MunafaSutra levels)."},
+      "fundamentals": {"last_result": "Q2 FY27 (Nov 2026): profit +16% YoY, aana results day stock ~3% fall"},
+      "news": [
+        {"title": "Tata Steel Shares Dip 1.26% on Revised APL Apollo Deal; ₹16,756 Crore Open Offer Retained", "date": "2026-12-02", "url": "https://insights.dsij.in/dsijarticledetail/tata-steel-shares-dip-126-on-revised-apl-apollo-deal-16756-crore-open-offer-retained-key-investor-takeaways", "sentiment": "negative", "tanglish": "Tubes/colour business transfer cancel, aana 26% open offer @ ₹2,301 continue – debt ↑ fear, stock 52w low kitta."},
+        {"title": "Brokerages turn positive on APL Apollo after Tata Steel recasts deal", "date": "2026-12-02", "url": "https://www.business-standard.com/markets/news/tata-steel-apl-apollo-reworked-deal-brokerages-minority-shareholders-126120200492_1.html", "sentiment": "neutral", "tanglish": "APL Apollo-ku positive; Tata Steel-ku brokers split – HSBC 'broadly negative', Nomura 'marginally net negative'."},
+        {"title": "Tata Steel Share Price Fall: Down 5.9% After APL Apollo Deal", "date": "2026-11-23", "url": "https://univest.in/blogs/tata-steel-share-price-fall-5-percent-rs-167-apl-apollo-stake-deal-23-november-2026", "sentiment": "negative", "tanglish": "Original deal (~₹32,266 Cr outlay) announce aanadhum stock 6-8% crash."},
+        {"title": "Tata Steel Shares Fall 1.84% After EU Imposes 9.5% Anti-Dumping Duty", "date": "2026-11-20", "url": "https://krore.in/news/tata-steel-shares-fall-1-84-pct-after-eu-imposes-9-5-pct-anti-dumping-duty", "sentiment": "negative", "tanglish": "EU cold-rolled steel-ku 9.5% duty – India export-ku hit (Tata Europe plants exclude)."}
+      ],
+      "chatter": [
+        {"source": "MunafaSutra", "summary": "All major averages-ku keela; next session bearish prediction, support 161.87 / resistance 165.22.", "sentiment": "bearish", "url": "https://munafasutra.com/nse/tomorrow/TATASTEEL"},
+        {"source": "Business Upturn", "summary": "Four brokerages split by 42% on reworked APL Apollo deal – no clear consensus.", "sentiment": "neutral", "url": "https://businessupturn.com/finance/stock-market/brokerages/tata-steel-shares-four-brokerages-split-reworked-apl-apollo-deal/"}
+      ],
+      "targets": [
+        {"source": "HSBC", "target": 170, "view": "Hold", "date": "2026-12-02"},
+        {"source": "Nomura", "target": 210, "view": "Buy", "date": "2026-12-02"},
+        {"source": "Nuvama", "target": 219, "view": "Buy", "date": "2026-12-02"},
+        {"source": "Emkay", "target": 190, "view": "Buy", "date": "2026-12-02"},
+        {"source": "Axis Securities", "target": 180, "view": "Buy", "date": "2026-12-02"},
+        {"source": "CLSA", "target": 225, "view": "Buy", "date": "2026-12-02"},
+        {"source": "Macquarie", "target": 241, "date": "2026-12-02"}
+      ],
+      "news_sentiment": -0.5,
+      "crowd_sentiment": -0.5,
+      "why_up": "Revised deal original-a vida chinna outlay; brokers targets ₹170-241 (most Buy) – 52w low-la oversold, short-covering bounce chance.",
+      "risks": "APL Apollo open offer-ku acquisition debt (~₹26,500 Cr), EU anti-dumping duty, 52w low break aana fresh selling. HSBC target ₹170 only.",
+      "future_plans": "APL Apollo-la open offer moolama up to ~42.5% stake – downstream tubes business-la presence. Tubes/colour-coated business Tata Steel kitta-ae irukkum.",
+      "tomorrow_view": "₹159-160 (52w low) critical – break aana breakdown; hold aana ₹165 varaikkum pullback. Trend strongly down, so sell-on-rise bias."
+    },
+    "JSWSTEEL": {
+      "quote": {"price": 1333.4, "day_high": 1355.9, "day_low": 1331, "as_of": "2026-12-01", "source": "Kotak Neo (NSE; BSE ₹1,339)"},
+      "technical": {"trend": "Neutral", "summary": "Nov 9-la ₹1,347, Dec 1-la ₹1,333 – ₹1,330-1,360 range-la sideways. Day low ₹1,331 near-term support, ₹1,356 resistance."},
+      "fundamentals": {"last_result": "Q2 FY27 (23 Oct 2026): EBITDA +42% to ₹10,120 Cr, profit ~3x YoY, record volumes, debt down"},
+      "news": [
+        {"title": "JSW Steel stock: Brokerages maintain bullish outlook as Q2 net profit rises three times", "date": "2026-10-26", "url": "https://www.businesstoday.in/markets/stocks/story/jsw-steel-stock-brokerages-maintain-bullish-outlook-as-q2-net-profit-rises-three-times-563539-2026-10-26", "sentiment": "positive", "tanglish": "Q2 profit 3 madangu, brokers bullish."},
+        {"title": "JSW Steel posts almost 20% jump in monthly crude steel production: Why it matters", "date": "2026-11-11", "url": "https://www.theweek.in/news/biz-tech/2026/11/11/jsw-steel-october-production-rises.html", "sentiment": "positive", "tanglish": "October output +19% to 25.73 lakh t, India capacity utilisation 92% – November data December mid-la varum."},
+        {"title": "Tata Steel Shares Fall 1.84% After EU Imposes 9.5% Anti-Dumping Duty", "date": "2026-11-20", "url": "https://krore.in/news/tata-steel-shares-fall-1-84-pct-after-eu-imposes-9-5-pct-anti-dumping-duty", "sentiment": "negative", "tanglish": "EU cold-rolled steel duty JSW Steel-aiyum affect pannum."}
+      ],
+      "chatter": [],
+      "targets": [
+        {"source": "Jefferies", "target": 1650, "view": "Buy", "date": "2026-10-26"},
+        {"source": "Motilal Oswal", "target": 1460, "view": "Buy", "date": "2026-10-26"},
+        {"source": "Goldman Sachs", "target": 1545, "date": "2026-11-25"}
+      ],
+      "news_sentiment": 0.2,
+      "crowd_sentiment": 0,
+      "why_up": "Q2 record volume + profit 3x, October production +19%, brokers ₹1,460-1,650 targets – sector-la relative strength irukku (Tata Steel-a vida).",
+      "risks": "EU anti-dumping duty, input cost pressure on margins, metal index weak, November production number disappoint aanaa.",
+      "future_plans": "Capacity 37.9 Mtpa (JFE JV included); Goldman per 53.8 Mt varaikkum capacity build plan.",
+      "tomorrow_view": "Range ₹1,331-1,356 – break side-la trade. Metal sector weak-aa irundha range low test aagalaam."
+    },
+    "SAIL": {
+      "quote": {"price": 163.95, "hi52": 209.7, "lo52": 124.0, "as_of": "2026-11-27", "source": "Bajaj Finserv (price); 52w range Upstox – Dec 1/2 price not found"},
+      "technical": {"trend": "Bearish", "summary": "Week to 20 Nov -6.75% (₹176.40 → ₹164.50); 27 Nov ₹164.10 (+1.67%). 6 months-la ~-19%. MarketsMojo 'mixed technical signals'."},
+      "fundamentals": {"mcap_cr": 67720, "last_result": "Q2 FY27 (28 Oct 2026): standalone PAT +315% to ₹1,774 Cr, EBITDA +61% to ₹4,561 Cr, revenue ~+20%; debt down to ₹20,583 Cr"},
+      "news": [
+        {"title": "SAIL Q2 Results: Profit Jumps 315% To ₹1,774 Crore", "date": "2026-10-28", "url": "https://www.kotakneo.com/news/stocks/sail-q2-results-profit-jumps-revenue-rises/", "sentiment": "positive", "tanglish": "Profit 4 madangu mela, debt kurainjirukku – aana margin pressure fear-la stock ~4% fall."},
+        {"title": "Steel Authority Of India Ltd Falls 6.75%: 4 Key Factors Driving the Weekly Decline", "date": "2026-11-20", "url": "https://www.marketsmojo.com/news/stocks-in-action/steel-authority-of-india-ltd-falls-675-4-key-factors-driving-the-weekly-decline-4270574", "sentiment": "negative", "tanglish": "Oru vaaram-la 6.75% fall – steel sector weak."},
+        {"title": "Steel Authority Of India Ltd. Faces 0.24% Weekly Dip Amid Mixed Technical Signals", "date": "2026-11-27", "url": "https://www.marketsmojo.com/news/stocks-in-action/steel-authority-of-india-ltd-faces-024-weekly-dip-amid-mixed-technical-signals-4277494", "sentiment": "neutral", "tanglish": "Next week flat-aa mudinjuchu, technical mixed."}
+      ],
+      "chatter": [
+        {"source": "MarketsMojo", "summary": "24 Nov-la Mojo grade Buy-la irundhu Hold-ku downgrade.", "sentiment": "bearish", "url": "https://www.marketsmojo.com/news/stocks-in-action/steel-authority-of-india-ltd-faces-024-weekly-dip-amid-mixed-technical-signals-4277494"}
+      ],
+      "targets": [],
+      "news_sentiment": -0.1,
+      "crowd_sentiment": -0.2,
+      "why_up": "Q2 profit +315%, debt reduction, FY27 21 Mt sales volume guidance reaffirm – valuation support irukku.",
+      "risks": "Margin pressure, iron ore sales target-ku keela (7-8 Mt vs 10 Mt), metal sector + EU duty sentiment weak, MarketsMojo downgrade.",
+      "future_plans": "FY27 sales volume 21 Mt guidance; iron ore sales 7-8 Mt expected (internal target 10 Mt); debt reduction continue.",
+      "tomorrow_view": "Latest price 27 Nov data mattum – open-la live price check pannunga. Metal weak, so ₹160-165 range-la cautious; strong breakout illaama long avoid."
+    }
+  }
+}

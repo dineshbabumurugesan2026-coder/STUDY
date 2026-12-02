@@ -1,0 +1,149 @@
+{
+  "stocks": {
+    "BEL": {
+      "quote": {"price": 411.45, "open": 403, "day_high": 415, "day_low": 403, "prev_close": 404.5,
+                "hi52": 473.45, "lo52": 354.55, "as_of": "2026-11-27", "source": "5paisa (via web search; 28 Nov-2 Dec quotes not found)"},
+      "technical": {"trend": "Bullish", "support": [400.9, 392.9], "resistance": [415, 425],
+                    "summary": "27 Nov-la ₹411 close, 50-DMA ₹392.9, 200-DMA ₹400.9 rendaiyum mela irukku (5paisa). ₹415 day high cross aana ₹425 target (Aug analyst view) varalaam; ₹400 keela pona weak. RSI data kidaikkala – data 5 days old, careful."},
+      "fundamentals": {"pe": 47.08, "sector_pe": 85.7, "roe": 27.88, "roce": 37.26, "mcap_cr": 297873,
+                       "promoter_holding": 51.14, "pledged": 0,
+                       "last_result": "Q2 FY27 (30 Oct): revenue ₹7,291 Cr +26.5% YoY, PAT ₹1,541 Cr +19.8%; EBITDA margin 28% vs ~29%; order book ₹68,717 Cr (1 Oct) vs ₹72,258 Cr (1 Jul)"},
+      "news": [
+        {"title": "BEL receives additional orders worth ₹619 crore (drones, electro-optics, comm equipment)", "date": "2026-11-13",
+         "url": "https://www.arthneeti.com/announcements/bharat-electronics-ltd-announcement-under-regulation-30-lodr-award_of_order_receipt_of_order-13-nov-2026",
+         "sentiment": "positive", "tanglish": "6 Nov-ku apram innoru ₹619 Cr order – order flow steady-a varudhu."},
+        {"title": "BEL receives orders worth ₹909 crore", "date": "2026-11-06",
+         "url": "https://www.arthneeti.com/announcements/bharat-electronics-ltd-announcement-under-regulation-30-lodr-award_of_order_receipt_of_order-06-nov-2026",
+         "sentiment": "positive", "tanglish": "November-la mattum ₹1,500 Cr+ orders – sentiment-ku support."},
+        {"title": "BEL Q2 FY27: profit +19.8%, revenue +26.5%", "date": "2026-10-30",
+         "url": "https://indianmasterminds.com/news/bel-q2-fy27-results-profit-rises-19-8-percent-revenue-order-book-246859/",
+         "sentiment": "positive", "tanglish": "Results strong, aana order book konjam slip aagirukku, margin 1% kammi."}
+      ],
+      "chatter": [
+        {"source": "Business Today (broker picks)", "summary": "Macquarie, Goldman Sachs and others pick defence top bets; BEL among names with hopes of strong orders ahead (27 Oct 2026)",
+         "sentiment": "bullish", "url": "https://www.businesstoday.in/markets/stocks/story/beml-bdl-hal-bel-mtar-shares-rise-up-to-5-macquarie-goldman-sachs-others-pick-top-bets-563842-2026-10-27"}
+      ],
+      "targets": [
+        {"source": "Analyst via Business Today (technical)", "target": 425, "view": "Buy", "date": "2026-08-03"}
+      ],
+      "news_sentiment": 0.5,
+      "crowd_sentiment": 0.3,
+      "why_up": "November-la ₹909 Cr + ₹619 Cr orders vandhirukku, Q2 profit ~20% growth, debt-free PSU. Price 50 & 200 DMA mela irukku – defence sector mood nalla irundha follow pannum.",
+      "risks": "Order book ₹72,258 Cr-la irundhu ₹68,717 Cr-ku kuranjirukku, EBITDA margin 28%-ku dip. P/E ~47 – valuation cheap illa. Latest price data 27 Nov – 28 Nov to 2 Dec move theriyaadhu.",
+      "future_plans": "Drones, electro-optics, radar, avionics, cyber security-nu diversified defence electronics orders edukkuranga. Big-ticket orders (QRSAM maadhiri) varum-nu market expect pannudhu; order inflow guidance-a watch pannunga.",
+      "tomorrow_view": "Neutral-to-positive. ₹400-405 hold aana ₹415-425 range test pannalaam; fresh order announcement vandha momentum. ₹400 break aana avoid."
+    },
+    "HAL": {
+      "quote": {"price": 5074, "day_high": 5148, "day_low": 4905, "as_of": "2026-11-27", "source": "Kotak Neo (Upstox showed ₹4,936 on 25 Nov)"},
+      "technical": {"trend": "Neutral", "support": [4905], "resistance": [5148],
+                    "summary": "27 Nov-la ₹4,905-5,148 wide range-la trade aachu, ₹5,074. Q2 results apram 4% fall aagi recover aagudhu. RSI/EMA data kidaikkala – ₹5,148 cross aana thaan strength."},
+      "fundamentals": {"pe": 34.1, "roe": 24.0, "roce": 32.0, "mcap_cr": 318069, "promoter_holding": 71.64, "pledged": 0,
+                       "last_result": "Q2 FY27 (12 Nov): consol PAT ₹1,936 Cr +16% YoY, revenue ~₹7,613 Cr +14.8%; operating margin missed estimates (P/E & mcap figures from Sep 2026)"},
+      "news": [
+        {"title": "HAL Q2 FY27: net profit +16%, revenue +15%; margins disappoint", "date": "2026-11-12",
+         "url": "https://indianmasterminds.com/news/hal-q2-fy27-results-net-profit-revenue-growth-249816/",
+         "sentiment": "neutral", "tanglish": "Profit growth ok, aana margin expectation-ku keezha – share 4% fall aachu."},
+        {"title": "Motilal Oswal retains Buy on HAL post 2QFY27, target ₹5,900", "date": "2026-11-12",
+         "url": "https://insights.dsij.in/markets/reports/report-details/hindustan-aeronautics-ltd/46181",
+         "sentiment": "positive", "tanglish": "Results apramum Motilal Buy, ~22% upside paakkuranga."},
+        {"title": "GE dispatches 15th F404-IN20 engine for Tejas Mk1A", "date": "2026-11-19",
+         "url": "https://indianmasterminds.com/news/tejas-mk1a-15th-f404-engine-251636/",
+         "sentiment": "positive", "tanglish": "Engine supply improve aagudhu – Tejas Mk1A delivery delay concern konjam kuraiyum."}
+      ],
+      "chatter": [
+        {"source": "Business Today (broker picks)", "summary": "HAL among defence names picked by Macquarie, Goldman Sachs and others (27 Oct 2026)",
+         "sentiment": "bullish", "url": "https://www.businesstoday.in/markets/stocks/story/beml-bdl-hal-bel-mtar-shares-rise-up-to-5-macquarie-goldman-sachs-others-pick-top-bets-563842-2026-10-27"}
+      ],
+      "targets": [
+        {"source": "Motilal Oswal", "target": 5900, "view": "Buy", "date": "2026-11-12"},
+        {"source": "JM Financial", "target": 5210, "view": "Buy", "date": "2026-08-31"}
+      ],
+      "news_sentiment": 0.3,
+      "crowd_sentiment": 0.3,
+      "why_up": "Q2 profit +16%, ₹2.4 lakh Cr range order book, GE engines vara aarambichirukku – Tejas Mk1A delivery visibility improve. Brokers (Motilal ₹5,900) Buy-la irukkanga.",
+      "risks": "Operating margin guidance miss, Tejas Mk1A delivery delay history, AMCA shortlist issue (Feb 2026). ₹4,905-5,148 wide range – intraday volatility high. Price data 27 Nov.",
+      "future_plans": "83 + 97 Tejas Mk1A order execute pannanum; first Mk1A IAF handover January 2027 (Aero India munnaadi) expect pannuranga (ThePrint report). First Mk1A squadron March 2027 target.",
+      "tomorrow_view": "Neutral. ₹4,905 support hold aagi ₹5,148 cross aana long consider; illana range-bound. Engine/delivery news vandha trigger."
+    },
+    "MAZDOCK": {
+      "quote": {"price": 1943.3, "prev_close": 1890, "hi52": 2810, "as_of": "2026-11-30", "source": "Rupeezy (intraday figure; Upstox showed ₹1,905.30 on 27 Nov, +4.9%)"},
+      "technical": {"trend": "Bearish", "support": [1890, 1850], "resistance": [2057.4],
+                    "summary": "1 year-la ~29% fall, 52w high ₹2,810-la irundhu romba keezha. Late Nov-la ₹1,850-ilirundhu ₹1,940 range-ku bounce. ₹1,890 hold aana short-term relief; RSI data illa. Resistance ₹2,057 (pazhaya 52w low, Sep data)."},
+      "fundamentals": {"pe": 38.04, "pb": 10.27, "promoter_holding": 81.22, "pledged": 0,
+                       "last_result": "Q2 FY27 (27 Oct): consol PAT ₹344 Cr -54% YoY, revenue ₹2,446 Cr -16% YoY (higher provisions); ₹5 interim dividend (P/E, P/B as of Jul 2026)"},
+      "news": [
+        {"title": "Mazagon Dock Q2: profit declines 54% to ₹344 crore, ₹5 dividend; stock crashes 10% intraday", "date": "2026-10-27",
+         "url": "https://upstox.com/news/market-news/earnings/mazagon-dock-q2-results-profit-declines-54-to-344-crore-5-share-dividend-declared-stock-crashes-10-intraday/article-202469/",
+         "sentiment": "negative", "tanglish": "Q2 romba weak – profit paadhi-ku mela kuranjidhu, stock 10% crash."},
+        {"title": "GRSE, Mazagon Dock, Cochin Shipyard rally up to 9% on ₹32,000 crore Navy corvette order (to GRSE)", "date": "2026-11-03",
+         "url": "https://upstox.com/news/market-news/stocks/grse-mazagon-dock-cochin-shipyard-defence-stocks-rally-up-to-9-as-investors-focus-on-32-000-crore-indian-navy-order/article-202883/",
+         "sentiment": "neutral", "tanglish": "Order GRSE-ku, MDL-ku illa – sector spillover rally mattum."}
+      ],
+      "targets": [
+        {"source": "HDFC Securities", "target": 2625, "view": "Buy", "date": "2026-08-02"},
+        {"source": "SMIFS (technical)", "target": 2757, "view": "Buy", "date": "2026-08-27"}
+      ],
+      "news_sentiment": -0.4,
+      "why_up": "Stock 52w high-la irundhu ~30% keezha – value buyers & short covering. P75I submarine deal (~₹70,000-99,000 Cr) sign aana big re-rating trigger. 27 Nov +4.9% bounce.",
+      "risks": "Q2 profit -54%, revenue -16% – earnings momentum weak. P75I contract innum sign aagala (repeated delay). Navy corvette order GRSE-ku pochu. Price sources inconsistent (27-30 Nov).",
+      "future_plans": "P75I (TKMS partnership, sole bidder) submarine contract final pannanum. Dighi (Maharashtra) & Dugarajapatnam (AP) greenfield shipbuilding clusters – commercial shipbuilding-kku expand plan.",
+      "tomorrow_view": "Bearish bias with bounce. ₹1,890 mela irundha ₹1,950-2,000 varaikkum pullback trade; P75I news illama big move kashtam. ₹1,850 break aana avoid."
+    },
+    "DLF": {
+      "quote": {"price": 806.8, "day_high": 816, "day_low": 801.8, "prev_close": 805.45, "as_of": "2026-11-30", "source": "Investing.com UK"},
+      "technical": {"trend": "Bullish", "support": [801.8, 795], "resistance": [816],
+                    "summary": "Mid-Nov-la 1 month-la +14% rally (JM Financial, 16 Nov). 26-30 Nov ₹795-816 range-la consolidate aagudhu. ₹816 cross aana next leg; ₹800 keela pona profit booking. RSI data illa."},
+      "fundamentals": {"pe": 37.7, "pb": 3.7, "mcap_cr": 186886,
+                       "last_result": "Q2 FY27 (Oct): consol PAT ₹1,301 Cr +10-11% YoY; bookings ~₹3,800 Cr (vs ₹4,332 Cr YoY); net cash ~₹15,100 Cr (P/E, P/B as of 1 Oct 2026)"},
+      "news": [
+        {"title": "DLF Q2 FY27: consolidated net profit +11% to ₹1,301 crore; operating cash flow ₹1,858 crore", "date": "2026-10-17",
+         "url": "https://www.kotakneo.com/news/stocks/dlf-share-price-and-q2-fy-27-results/",
+         "sentiment": "neutral", "tanglish": "Profit up, aana bookings ₹3,800 Cr – YoY kammi. Net cash strong."},
+        {"title": "DLF sells out Gurugram luxury retirement project The Aureva for ₹1,985 crore", "date": "2026-10-04",
+         "url": "https://www.businesstoday.in/real-estate/story/dlf-sells-out-gurugram-luxury-retirement-project-the-aureva-for-rs1985-crore-559393-2026-10-04",
+         "sentiment": "positive", "tanglish": "172 units full sell-out, avg ₹11.5 Cr per flat – luxury demand strong."},
+        {"title": "DLF gains 14.35% over one month vs 12.14% for BSE 500 Realty", "date": "2026-11-16",
+         "url": "https://www.jmfinancialservices.in/market-news-and-insights/1750642",
+         "sentiment": "positive", "tanglish": "Realty sector rally-la DLF lead pannudhu."}
+      ],
+      "targets": [
+        {"source": "HSBC", "target": 950, "view": "Buy", "date": "2026-10-19"},
+        {"source": "Motilal Oswal", "target": 780, "view": "Buy", "date": "2026-10-18"},
+        {"source": "BofA Securities", "target": 695, "view": "Sell", "date": "2026-08-06"}
+      ],
+      "news_sentiment": 0.3,
+      "why_up": "Realty sector momentum (Nifty Realty 52w high 985 pakkathula), luxury launches sell-out, ₹15,100 Cr net cash. FY27 booking guidance ₹20,000 Cr retain pannirukkanga.",
+      "risks": "Q2 bookings YoY kammi, H1 sales weak; price already Motilal target ₹780-a cross pannidichu. Brokers split (HSBC ₹950 Buy vs BofA ₹695 Sell). Nifty Realty 27 Nov -1.42%.",
+      "future_plans": "FY27 launch pipeline ~₹20,000 Cr (Arbour Senior Living, Hamilton II, Goa, Westpark phase II); medium-term pipeline ~₹60,200 Cr. Rental/annuity business-um grow pannuranga.",
+      "tomorrow_view": "Neutral-to-positive. ₹801-816 range breakout-ku wait pannunga; ₹816 mela volume-oda close aana long, ₹800 keela short bias."
+    },
+    "GODREJPROP": {
+      "quote": {"price": 1943, "as_of": "2026-11-27", "source": "HDFC Sky (Nifty Realty constituents table; -3.06% that day)"},
+      "technical": {"trend": "Neutral", "support": [1912.7, 1877.6], "resistance": [1953.8],
+                    "summary": "Oct 23 results apram ~₹1,493-la irundhu Nov-la ₹1,900+ varaikkum sharp recovery. 27 Nov -3% fall – profit booking. ₹1,912 (24 Nov day low) support, ₹1,954 resistance. RSI data illa; sources konjam inconsistent."},
+      "fundamentals": {"pe": 30.7, "pb": 2.5,
+                       "last_result": "Q2 FY27 (23 Oct): PAT ₹154 Cr -62% YoY; bookings ₹8,008 Cr -6% YoY; collections ₹5,318 Cr +31% (P/E, P/B as of 1 Oct 2026)"},
+      "news": [
+        {"title": "Godrej Properties Q2 FY27: profit drops 62%, booking value declines 6% YoY; stock falls over 4%", "date": "2026-10-23",
+         "url": "https://www.kotakneo.com/news/stocks/godrej-properties-q2-fy27-results-share-price-in-focus/",
+         "sentiment": "negative", "tanglish": "Profit & bookings rendum kammi, aana collections +31% – H2 guidance strong."},
+        {"title": "Godrej Properties adds 31-acre land parcel in Indore for plotted development", "date": "2026-11-13",
+         "url": "https://hdfcsky.com/news/godrej-properties-adds-31-acre-land-parcel-in-indore-for-residential-development-shares-down-0-9-percent",
+         "sentiment": "neutral", "tanglish": "0.7 mn sq ft saleable – chinna deal, cost/revenue disclose pannala."},
+        {"title": "Godrej Properties acquires 20-acre land parcel in East Bengaluru", "date": "2026-11-10",
+         "url": "https://constrofacilitator.com/godrej-properties-acquires-20-acre-land-parcel-in-bengaluru/",
+         "sentiment": "positive", "tanglish": "Land bank expansion continue – future launch pipeline-ku support (page date, article date confirm illa)."}
+      ],
+      "targets": [
+        {"source": "Motilal Oswal", "target": 2350, "view": "Buy", "date": "2026-08-04"},
+        {"source": "Choice Broking (technical)", "target": 2290, "view": "Buy", "date": "2026-08-27"},
+        {"source": "HSBC", "target": 2900, "view": "Buy", "date": "2026-05-05"}
+      ],
+      "news_sentiment": 0,
+      "why_up": "H2 FY27-la ₹22,500-25,000 Cr bookings, ~₹32,000 Cr launches guide pannirukkanga; FY27 total ₹39,000 Cr+ guidance. Land additions (Indore, Bengaluru) continue. Brokers targets ₹2,290-2,900.",
+      "risks": "Q2 profit -62%, bookings -6% YoY. 27 Nov -3% fall, Nifty Realty-yum dip. Oct low ₹1,493-la irundhu fast rally – profit booking risk.",
+      "future_plans": "H2 FY27-la heavy launch calendar (~₹32,000 Cr launch value), Bengaluru, Indore, Hyderabad land parcels add pannudhu – business development aggressive-a continue.",
+      "tomorrow_view": "Neutral. ₹1,912 hold aana bounce try; ₹1,954 cross aana long. Realty index weak-a irundha avoid. Data 27 Nov – latest move check pannunga."
+    }
+  }
+}

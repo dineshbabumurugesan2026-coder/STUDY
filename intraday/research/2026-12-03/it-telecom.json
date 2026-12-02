@@ -1,0 +1,409 @@
+{
+  "stocks": {
+    "TCS": {
+      "quote": {
+        "price": 2572.5,
+        "day_high": 2629.9,
+        "day_low": 2563.1,
+        "hi52": 3350,
+        "lo52": 1976.8,
+        "as_of": "2026-11-28",
+        "source": "Upstox quote page via web search (page dated 28 Nov 2026, a Saturday - likely the 27 Nov close; -2.57% that session)"
+      },
+      "technical": {
+        "trend": "Neutral",
+        "support": [
+          2467.3
+        ],
+        "resistance": [
+          2629.9
+        ],
+        "summary": "11 Nov-la 200-DMA ₹2,467 (5paisa) kitta irundhuchu; late Nov-la ₹2,570 range-ku vandhuchu, aana last session -2.57% fall with ₹2,630 high reject aachu. ₹2,467 200-DMA support, ₹2,630 cross aana thaan fresh upmove. Note: price 28 Nov dated source - live quote check pannunga."
+      },
+      "fundamentals": {
+        "last_result": "Q2 FY27 (8 Oct 2026): net profit ₹13,884 Cr (+~15% YoY, +4% QoQ), revenue ₹73,188 Cr (+11.2% YoY), CC growth only 0.5% QoQ, EBIT margin ~24%, AI annualised revenue $3.1 bn+, ₹12 interim dividend"
+      },
+      "news": [
+        {
+          "title": "TCS Q2 FY27: net profit ₹13,884 Cr, revenue ₹73,188 Cr; ₹12 dividend",
+          "date": "2026-10-08",
+          "url": "https://www.freepressjournal.in/business/tcs-net-profit-up-025-to-13884-crore-in-q2-fy27-revenue-rises-to-73188-crore",
+          "sentiment": "neutral",
+          "tanglish": "Profit numbers ok, aana CC growth 0.5% QoQ mattum - demand innum slow; AI revenue $3 bn cross aanadhu positive point."
+        },
+        {
+          "title": "TCS share price falls 1.20% to ₹2,442.40 on November 12",
+          "date": "2026-11-12",
+          "url": "https://www.5paisa.com/blog/tata-consultancy-services-stock-update-12-nov-26",
+          "sentiment": "neutral",
+          "tanglish": "Mid-Nov-la ₹2,440-2,500 range-la sideways; 52-week range ₹1,977 - ₹3,350."
+        },
+        {
+          "title": "Why IT stocks are falling: Nifty IT loses 4% in November while Nifty 50 surges",
+          "date": "2026-11-19",
+          "url": "https://www.kotakneo.com/news/stocks/factors-behind-the-fall-in-it-stocks-depite-broad-based-market-rally/",
+          "sentiment": "negative",
+          "tanglish": "October-la Nifty IT ~18% rally, November-la ~4% profit booking - FII money IT-la illa, matha sectors-ku pogudhu."
+        },
+        {
+          "title": "TCS unit HyperVault to invest up to $7.4 bn in 1 GW AI data centre campus in Hyderabad",
+          "date": "2026-09",
+          "url": "https://india.entrepreneur.com/business-news/tcs-unit-hypervault-to-invest-up-to-usd-7-4-bn-in-ai-data-centre-campus",
+          "sentiment": "positive",
+          "tanglish": "Long-term AI data centre bet - short-term-la capex burden, aana future growth story."
+        }
+      ],
+      "targets": [
+        {
+          "source": "Prabhudas Lilladher",
+          "target": 2390,
+          "view": "Buy",
+          "date": "2026-10-09"
+        },
+        {
+          "source": "Geojit",
+          "target": 2530,
+          "view": "Buy",
+          "date": "2026-10-14"
+        },
+        {
+          "source": "Motilal Oswal",
+          "target": 2400,
+          "view": "Buy"
+        },
+        {
+          "source": "JM Financial (pre-results)",
+          "target": 2375,
+          "view": "Buy",
+          "date": "2026-09-28"
+        }
+      ],
+      "news_sentiment": 0,
+      "why_up": "AI revenue $3 bn cross, HyperVault data centre story, October rally-ku apram 200-DMA mela sustain aagudhu; Nifty 50 strong-a irukku.",
+      "risks": "Price already broker targets (₹2,375-2,530) mela irukku - upside limited nu brokers paakuraanga. CC growth weak, Nifty IT November-la underperform, last session -2.57% fall.",
+      "future_plans": "HyperVault subsidiary moolama 1 GW AI data centre campus Hyderabad-la (up to $7.4 bn), TPG partner. AI services revenue scale pannradhu main focus.",
+      "tomorrow_view": "₹2,563-2,630 range-la consolidation expect pannalaam. ₹2,630 mela close aana mattum long; ₹2,560 break aana ₹2,470 (200-DMA) varaikkum weakness. Stale price - open-la confirm pannittu trade pannunga."
+    },
+    "INFY": {
+      "quote": {
+        "price": 1158.6,
+        "prev_close": 1183.0,
+        "hi52": 1728.0,
+        "as_of": "2026-11-27",
+        "source": "Investing.com (via web search); 52w high from Business Today"
+      },
+      "technical": {
+        "trend": "Bearish",
+        "support": [
+          1144,
+          1112.7
+        ],
+        "resistance": [
+          1171,
+          1203
+        ],
+        "summary": "11 Nov data: 50-DMA ₹1,112.70, 200-DMA ₹1,203 (5paisa) - price rendukkum naduvula, 200-DMA keezha dhaan irukku. 27 Nov ₹1,183 to ₹1,158.60 (-2%) fall. ₹1,203 cross aagaama bull trend illa."
+      },
+      "fundamentals": {
+        "last_result": "Q2 FY27 (23 Oct 2026): net profit ₹7,823 Cr (+6.2% YoY, estimate miss), revenue ₹49,244 Cr (+10.7%), FY27 CC guidance cut to 1-2% from 1.5-3%, margin guidance 20-22% retained, ₹26 interim dividend"
+      },
+      "news": [
+        {
+          "title": "Infosys Q2 Results: PAT up 6% to ₹7,823 Cr, cuts FY27 revenue guidance",
+          "date": "2026-10-23",
+          "url": "https://www.goodreturns.in/news/infosys-q2-results-pat-jumps-6-yoy-to-rs-7-823-crore-cuts-fy27-revenue-guidance-full-earnings-report-1543053.html",
+          "sentiment": "negative",
+          "tanglish": "Guidance cut 1-2% - growth romba slow; estimate-um miss. Idhu dhaan stock-a pressure-la vechirukku."
+        },
+        {
+          "title": "Infosys share price: highest, lowest targets post Q2 results",
+          "date": "2026-10-26",
+          "url": "https://www.businesstoday.in/markets/stocks/story/infosys-share-price-highest-lowest-targets-post-q2-results-buy-hold-or-sell-563530-2026-10-26",
+          "sentiment": "neutral",
+          "tanglish": "Brokers mixed - Nomura/UBS/Emkay Buy (₹1,300-1,415), JPM/GS/Citi Neutral (₹1,000-1,105)."
+        },
+        {
+          "title": "Infosys named Gartner Leader in public cloud services; shares fall nearly 1.2%",
+          "date": "2026-11-17",
+          "url": "https://hdfcsky.com/news/infosys-named-gartner-leader-in-public-cloud-services-for-fourth-consecutive-year-shares-fall-nearly-1-2-percent",
+          "sentiment": "neutral",
+          "tanglish": "Good recognition, aana stock react pannala - sentiment weak."
+        },
+        {
+          "title": "Infosys share price ends nearly flat at ₹1,155; gains 0.08%",
+          "date": "2026-11-11",
+          "url": "https://www.5paisa.com/blog/infosys-stock-update-11-nov-26",
+          "sentiment": "neutral",
+          "tanglish": "₹1,144-1,171 range-la sideways, 200-DMA ₹1,203 keezha."
+        }
+      ],
+      "targets": [
+        {
+          "source": "Nomura",
+          "target": 1300,
+          "view": "Buy",
+          "date": "2026-10-26"
+        },
+        {
+          "source": "Emkay",
+          "target": 1300,
+          "view": "Buy",
+          "date": "2026-10-26"
+        },
+        {
+          "source": "UBS",
+          "target": 1415,
+          "view": "Buy",
+          "date": "2026-10-26"
+        },
+        {
+          "source": "JPMorgan",
+          "target": 1050,
+          "view": "Hold",
+          "date": "2026-10-26"
+        },
+        {
+          "source": "Jefferies",
+          "target": 1140,
+          "date": "2026-10-26"
+        },
+        {
+          "source": "Citi",
+          "target": 1105,
+          "view": "Hold",
+          "date": "2026-10-26"
+        },
+        {
+          "source": "Goldman Sachs",
+          "target": 1000,
+          "view": "Hold",
+          "date": "2026-10-26"
+        },
+        {
+          "source": "Morgan Stanley",
+          "target": 1075,
+          "view": "Hold",
+          "date": "2026-10-26"
+        },
+        {
+          "source": "Systematix",
+          "target": 1150
+        }
+      ],
+      "news_sentiment": -0.4,
+      "why_up": "Valuation romba keezha vandhuduchu (YTD ~-29%), AI revenue growth, ₹26 dividend; buy-side brokers ₹1,300+ target solraanga.",
+      "risks": "FY27 guidance cut, 200-DMA ₹1,203 keezha bearish structure, Nifty IT November underperform, ADR weakness overnight follow pannum.",
+      "future_plans": "AI-led services (Topaz) scale pannradhu, cloud transformation deals - Gartner leader recognition. Margin 20-22% maintain panna target.",
+      "tomorrow_view": "Weak bias. ₹1,144 support break aana ₹1,113 (50-DMA) varaikkum pogalaam; ₹1,183 reclaim aana thaan short covering. US ADR move paathu open pannunga."
+    },
+    "PERSISTENT": {
+      "quote": {
+        "price": 6124.0,
+        "prev_close": 5880.0,
+        "hi52": 6599,
+        "lo52": 4244.5,
+        "as_of": "2026-11-20",
+        "source": "5paisa quote page (via web search); prev close derived from +₹244 (4.15%) move"
+      },
+      "technical": {
+        "trend": "Bullish",
+        "summary": "20 Nov-la +4.15% jump to ₹6,124; 52-week high ₹6,599-kku 7% keezha. 6 maasathula ~27% up (Kotak Neo). Mid-cap IT-la relative strength irukku, aana data 20 Nov - 2 vaaram pazhaiyadhu."
+      },
+      "fundamentals": {
+        "mcap_cr": 101557,
+        "last_result": "Q2 FY27 (15 Oct 2026): revenue $487.6 mn, +20% YoY (+20.8% CC), +7.8% QoQ; Nagarro integration costs margin-a weigh pannudhu"
+      },
+      "news": [
+        {
+          "title": "Persistent announces $487.6M revenue in Q2 FY27 with 20.0% Y-o-Y growth",
+          "date": "2026-10-15",
+          "url": "https://www.morningstar.com/news/pr-newswire/20261015io73288/persistent-announces-4876m-revenue-in-q2-fy27-with-200-y-o-y-growth",
+          "sentiment": "positive",
+          "tanglish": "Large-cap IT ellam 1-3% growth-la irukka, Persistent 20% YoY - sector-la top grower."
+        },
+        {
+          "title": "Persistent secured approximately 94.04% of Nagarro's share capital",
+          "date": "2026-10-15",
+          "url": "https://www.persistent.com/media/press-releases/q2-fy27-results/",
+          "sentiment": "positive",
+          "tanglish": "$2.9 bn Nagarro deal almost complete - Europe, ERP, CX-la big jump; closing Q4 CY26 / Q1 CY27 expected."
+        },
+        {
+          "title": "Persistent Systems minimum acceptance condition for Nagarro takeover offer fulfilled",
+          "date": "2026-09-17",
+          "url": "https://www.zerodha.com/markets/stocks/NSE/PERSISTENT/",
+          "sentiment": "positive",
+          "tanglish": "Takeover offer success - deal risk kuranjuchu; ₹7,600 Cr fund raise-um mudinjiduchu."
+        }
+      ],
+      "targets": [
+        {
+          "source": "Prabhudas Lilladher",
+          "target": 6550,
+          "view": "Buy",
+          "date": "2026-10-16"
+        },
+        {
+          "source": "ICICI Securities",
+          "target": 5670,
+          "view": "Hold",
+          "date": "2026-10"
+        },
+        {
+          "source": "Motilal Oswal",
+          "target": 6700,
+          "view": "Buy"
+        }
+      ],
+      "news_sentiment": 0.5,
+      "why_up": "Sector-la best growth (20% YoY), Nagarro deal moolama scale, 20 Nov strong +4% move, 52w high ₹6,599 kitta.",
+      "risks": "Nagarro integration cost + debt/equity dilution margin-a hit pannalaam; premium valuation; ICICI Sec Hold ₹5,670. Quote 20 Nov - stale.",
+      "future_plans": "Nagarro SE ($2.9 bn, EUR 81/share) acquisition close panni 'Persistent-Nagarro Group' AI-led digital engineering leader aaga plan; Europe, ERP, CX capabilities expand; deal closing Q4 CY2026 / Q1 CY2027.",
+      "tomorrow_view": "Momentum stock - Nifty IT weak-a irundhaalum relative strength. ₹6,599 52w high cross aana breakout; Nagarro closing news vandha gap-up chance. Latest price check pannittu entry."
+    },
+    "BHARTIARTL": {
+      "quote": {
+        "price": 2109.0,
+        "day_high": 2116.3,
+        "day_low": 2079.2,
+        "hi52": 2175,
+        "lo52": 1726,
+        "as_of": "2026-11-11",
+        "source": "5paisa daily stock update"
+      },
+      "technical": {
+        "trend": "Bullish",
+        "support": [
+          2079.2,
+          2072.1
+        ],
+        "resistance": [
+          2175
+        ],
+        "summary": "2 Nov-la 50/100/200-DMA ellathukkum ₹100+ mela irundhuchu (5paisa). 11 Nov ₹2,109 close, Indmoney 17 Nov ₹2,132 (delayed quote). 52w high ₹2,175 resistance - adha cross aana fresh high."
+      },
+      "fundamentals": {
+        "mcap_cr": 1262647,
+        "last_result": "Q2 FY27 (5 Nov 2026): net profit ₹8,888 Cr (+31% YoY, some said estimate miss), revenue ₹60,878 Cr (+16.7%), ARPU ₹271 (vs ₹264 QoQ, ₹256 YoY), 1.2 mn postpaid net adds"
+      },
+      "news": [
+        {
+          "title": "Bharti Airtel Q2 net profit rises 31% to Rs 8,888 crore, ARPU climbs to Rs 271",
+          "date": "2026-11-05",
+          "url": "https://www.businesstoday.in/markets/stocks/story/bharti-airtel-q2-net-profit-rises-31-to-rs-8888-crore-arpu-climbs-to-rs-271-565993-2026-11-05",
+          "sentiment": "positive",
+          "tanglish": "ARPU ₹271 - steady-a yerudhu, revenue +16.7%. Strong quarter."
+        },
+        {
+          "title": "Bharti Airtel shares jump after Q2 results: CLSA raises target, HSBC maintains Buy",
+          "date": "2026-11-06",
+          "url": "https://www.equentis.com/blog/?p=71627",
+          "sentiment": "positive",
+          "tanglish": "Results-ku apram 3%+ jump; CLSA target ₹2,765."
+        },
+        {
+          "title": "Bharti Airtel share price ends at ₹2,109; gains 1.8% on November 11",
+          "date": "2026-11-11",
+          "url": "https://www.5paisa.com/blog/bharti-airtel-stock-update-11-nov-26",
+          "sentiment": "positive",
+          "tanglish": "52w high ₹2,175-kku ₹66 dhooram - uptrend intact."
+        }
+      ],
+      "targets": [
+        {
+          "source": "CLSA",
+          "target": 2765,
+          "view": "Buy",
+          "date": "2026-11-06"
+        },
+        {
+          "source": "HSBC",
+          "target": 2500,
+          "view": "Buy",
+          "date": "2026-11-06"
+        },
+        {
+          "source": "ICICI Securities",
+          "target": 2430,
+          "view": "Buy",
+          "date": "2026-11"
+        },
+        {
+          "source": "Motilal Oswal",
+          "target": 2335,
+          "view": "Buy",
+          "date": "2026-08"
+        },
+        {
+          "source": "ICICI Direct",
+          "target": 2350,
+          "view": "Buy",
+          "date": "2026-08"
+        }
+      ],
+      "news_sentiment": 0.6,
+      "why_up": "ARPU growth continue, strong postpaid adds, brokers ellaarum Buy (₹2,335-2,765), DMAs mela strong uptrend; tariff hike FY27 H1-la expect pannraanga.",
+      "risks": "Profit some estimates miss; 52w high ₹2,175 resistance; tariff hike date confirm aagala; latest confirmed close 11 Nov - stale.",
+      "future_plans": "Airtel Africa stake ~79%-ku increase (share swap, June 2026), Airtel Money London listing plan; India-la tariff hike push, 5G/postpaid premiumisation, capex moderation.",
+      "tomorrow_view": "Defensive bullish. ₹2,175 52w high cross aana breakout trade; illana ₹2,080-2,175 range-la buy-on-dip. Live price check mukkiyam."
+    },
+    "INDUSTOWER": {
+      "quote": {
+        "price": 380.25,
+        "hi52": 481.5,
+        "lo52": 355.55,
+        "as_of": "2026-11-23",
+        "source": "Bajaj Finserv / Upstox quote pages (via web search); 52w from Kotak Neo"
+      },
+      "technical": {
+        "trend": "Bearish",
+        "support": [
+          376.2,
+          355.55
+        ],
+        "resistance": [
+          383.8
+        ],
+        "summary": "27 Nov range ₹376.20-383.80, prev close ₹379 (Indmoney). 6 maasathula ~12% down, 52w low ₹355.55-kku 7% mela mattum. Range-bound weak structure; ₹384 cross aana thaan relief."
+      },
+      "fundamentals": {
+        "last_result": "Q2 FY27: net profit ₹1,793 Cr (-2.5% YoY, slight miss vs ₹1,800 Cr est.), revenue ₹8,516 Cr (+4% YoY), net margin ~21.1% vs 22.5%"
+      },
+      "news": [
+        {
+          "title": "Indus Towers Q2 net profit slips 2.5% to Rs 1,793 Cr",
+          "date": "2026-10",
+          "url": "https://hdfcsky.com/news/indus-towers-q2-net-profit-slips-2-5-pc-to-rs-1793-cr",
+          "sentiment": "negative",
+          "tanglish": "Profit -2.5%, margin kuraiyudhu - growth slow; estimate-um konjam miss."
+        },
+        {
+          "title": "Indus Towers Q2 FY27 results: PAT ₹1,793 crore",
+          "date": "2026-10",
+          "url": "https://univest.in/blogs/indus-towers-q2-results-fy27-pat-1793-crore",
+          "sentiment": "neutral",
+          "tanglish": "Operating profit ₹4,703 Cr flat (+0.96%) - big trigger illa."
+        }
+      ],
+      "targets": [
+        {
+          "source": "Motilal Oswal",
+          "target": 435,
+          "view": "Hold",
+          "date": "2026-07-28"
+        },
+        {
+          "source": "Trendlyne consensus",
+          "target": 441,
+          "view": "Hold",
+          "date": "2026-08-26"
+        }
+      ],
+      "news_sentiment": -0.3,
+      "why_up": "52w low kitta valuation support, consensus target ₹435-441 (~15% upside), Vodafone Idea AGR relief-aal dues recovery better aagalaam.",
+      "risks": "Q2 profit dip, margin pressure, dividend 2022-la irundhu illa, Africa expansion capital allocation doubt, Vi dependency. Q2 FY27-ku apram fresh broker targets kidaikkala.",
+      "future_plans": "Africa (Nigeria, Uganda, Zambia) expansion with Airtel anchor customer; Vi-oda pending dues recovery; India 5G tower/tenancy growth.",
+      "tomorrow_view": "Weak-to-sideways. ₹376 support hold aana ₹384 varaikkum bounce; ₹376 break aana ₹356 (52w low) zone. Intraday-ku low conviction - telecom sector news (Vi, AGR) paathu trade."
+    }
+  }
+}

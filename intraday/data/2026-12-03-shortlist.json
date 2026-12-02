@@ -1,0 +1,416 @@
+{
+ "date": "2026-12-02",
+ "live_prices": false,
+ "shortlist": [
+  {
+   "symbol": "MARUTI",
+   "name": "Maruti Suzuki",
+   "sector": "Auto",
+   "cap": "N50",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "M&M",
+   "name": "Mahindra & Mahindra",
+   "sector": "Auto",
+   "cap": "N50",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "ASHOKLEY",
+   "name": "Ashok Leyland",
+   "sector": "Auto",
+   "cap": "MID",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "HDFCBANK",
+   "name": "HDFC Bank",
+   "sector": "Banking",
+   "cap": "N50",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "ICICIBANK",
+   "name": "ICICI Bank",
+   "sector": "Banking",
+   "cap": "N50",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "FEDERALBNK",
+   "name": "Federal Bank",
+   "sector": "Banking",
+   "cap": "MID",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "TITAN",
+   "name": "Titan",
+   "sector": "Consumer",
+   "cap": "N50",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "ASIANPAINT",
+   "name": "Asian Paints",
+   "sector": "Consumer",
+   "cap": "N50",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "VOLTAS",
+   "name": "Voltas",
+   "sector": "Consumer",
+   "cap": "MID",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "BEL",
+   "name": "Bharat Electronics",
+   "sector": "Defence",
+   "cap": "N50",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "HAL",
+   "name": "Hindustan Aeronautics",
+   "sector": "Defence",
+   "cap": "N100",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "MAZDOCK",
+   "name": "Mazagon Dock",
+   "sector": "Defence",
+   "cap": "MID",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "RELIANCE",
+   "name": "Reliance Industries",
+   "sector": "Energy",
+   "cap": "N50",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "ONGC",
+   "name": "ONGC",
+   "sector": "Energy",
+   "cap": "N50",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "HINDUNILVR",
+   "name": "Hindustan Unilever",
+   "sector": "FMCG",
+   "cap": "N50",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "ITC",
+   "name": "ITC",
+   "sector": "FMCG",
+   "cap": "N50",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "BAJFINANCE",
+   "name": "Bajaj Finance",
+   "sector": "Financials",
+   "cap": "N50",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "BAJAJFINSV",
+   "name": "Bajaj Finserv",
+   "sector": "Financials",
+   "cap": "N50",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "MUTHOOTFIN",
+   "name": "Muthoot Finance",
+   "sector": "Financials",
+   "cap": "MID",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "TCS",
+   "name": "Tata Consultancy Services",
+   "sector": "IT",
+   "cap": "N50",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "INFY",
+   "name": "Infosys",
+   "sector": "IT",
+   "cap": "N50",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "PERSISTENT",
+   "name": "Persistent Systems",
+   "sector": "IT",
+   "cap": "MID",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "LT",
+   "name": "Larsen & Toubro",
+   "sector": "Infra",
+   "cap": "N50",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "ADANIPORTS",
+   "name": "Adani Ports",
+   "sector": "Infra",
+   "cap": "N50",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "BHEL",
+   "name": "BHEL",
+   "sector": "Infra",
+   "cap": "MID",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "TATASTEEL",
+   "name": "Tata Steel",
+   "sector": "Metals",
+   "cap": "N50",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "JSWSTEEL",
+   "name": "JSW Steel",
+   "sector": "Metals",
+   "cap": "N50",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "SAIL",
+   "name": "SAIL",
+   "sector": "Metals",
+   "cap": "MID",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "SUNPHARMA",
+   "name": "Sun Pharma",
+   "sector": "Pharma",
+   "cap": "N50",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "CIPLA",
+   "name": "Cipla",
+   "sector": "Pharma",
+   "cap": "N50",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "LUPIN",
+   "name": "Lupin",
+   "sector": "Pharma",
+   "cap": "MID",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "NTPC",
+   "name": "NTPC",
+   "sector": "Power",
+   "cap": "N50",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "POWERGRID",
+   "name": "Power Grid",
+   "sector": "Power",
+   "cap": "N50",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "NHPC",
+   "name": "NHPC",
+   "sector": "Power",
+   "cap": "MID",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "DLF",
+   "name": "DLF",
+   "sector": "Realty",
+   "cap": "N100",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "GODREJPROP",
+   "name": "Godrej Properties",
+   "sector": "Realty",
+   "cap": "MID",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "BHARTIARTL",
+   "name": "Bharti Airtel",
+   "sector": "Telecom",
+   "cap": "N50",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  },
+  {
+   "symbol": "INDUSTOWER",
+   "name": "Indus Towers",
+   "sector": "Telecom",
+   "cap": "MID",
+   "tech": 0,
+   "atr_pct": null,
+   "vol_ratio": null
+  }
+ ],
+ "by_sector": {
+  "Auto": [
+   "MARUTI",
+   "M&M",
+   "ASHOKLEY"
+  ],
+  "Banking": [
+   "HDFCBANK",
+   "ICICIBANK",
+   "FEDERALBNK"
+  ],
+  "Consumer": [
+   "TITAN",
+   "ASIANPAINT",
+   "VOLTAS"
+  ],
+  "Defence": [
+   "BEL",
+   "HAL",
+   "MAZDOCK"
+  ],
+  "Energy": [
+   "RELIANCE",
+   "ONGC"
+  ],
+  "FMCG": [
+   "HINDUNILVR",
+   "ITC"
+  ],
+  "Financials": [
+   "BAJFINANCE",
+   "BAJAJFINSV",
+   "MUTHOOTFIN"
+  ],
+  "IT": [
+   "TCS",
+   "INFY",
+   "PERSISTENT"
+  ],
+  "Infra": [
+   "LT",
+   "ADANIPORTS",
+   "BHEL"
+  ],
+  "Metals": [
+   "TATASTEEL",
+   "JSWSTEEL",
+   "SAIL"
+  ],
+  "Pharma": [
+   "SUNPHARMA",
+   "CIPLA",
+   "LUPIN"
+  ],
+  "Power": [
+   "NTPC",
+   "POWERGRID",
+   "NHPC"
+  ],
+  "Realty": [
+   "DLF",
+   "GODREJPROP"
+  ],
+  "Telecom": [
+   "BHARTIARTL",
+   "INDUSTOWER"
+  ]
+ }
+}
