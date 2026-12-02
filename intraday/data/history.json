@@ -1,0 +1,83 @@
+{
+ "week": "2026-W49",
+ "days": [
+  {
+   "date": "2026-12-03",
+   "picks": [
+    {
+     "symbol": "TATASTEEL",
+     "name": "Tata Steel",
+     "sector": "Metals",
+     "side": "SELL",
+     "entry": 161.6,
+     "sl": 162.35,
+     "t1": 159.85,
+     "t2": 158.7,
+     "score": -68,
+     "confidence": 2
+    },
+    {
+     "symbol": "ADANIPORTS",
+     "name": "Adani Ports",
+     "sector": "Infra",
+     "side": "BUY",
+     "entry": 1896.5,
+     "sl": 1881.2,
+     "t1": 1914.85,
+     "t2": 1927.1,
+     "score": 45,
+     "confidence": 2
+    },
+    {
+     "symbol": "BHEL",
+     "name": "BHEL",
+     "sector": "Infra",
+     "side": "BUY",
+     "entry": 446.95,
+     "sl": 442.5,
+     "t1": 452.3,
+     "t2": 455.85,
+     "score": 42,
+     "confidence": 2
+    },
+    {
+     "symbol": "NHPC",
+     "name": "NHPC",
+     "sector": "Power",
+     "side": "SELL",
+     "entry": 77.65,
+     "sl": 78.1,
+     "t1": 77.1,
+     "t2": 76.75,
+     "score": -28,
+     "confidence": 2
+    },
+    {
+     "symbol": "RELIANCE",
+     "name": "Reliance Industries",
+     "sector": "Energy",
+     "side": "SELL",
+     "entry": 1347.75,
+     "sl": 1353.8,
+     "t1": 1333.2,
+     "t2": 1323.45,
+     "score": -27,
+     "confidence": 2
+    },
+    {
+     "symbol": "NTPC",
+     "name": "NTPC",
+     "sector": "Power",
+     "side": "SELL",
+     "entry": 325.0,
+     "sl": 327.2,
+     "t1": 322.35,
+     "t2": 320.55,
+     "score": -25,
+     "confidence": 2
+    }
+   ]
+  }
+ ],
+ "past_weeks": []
+}

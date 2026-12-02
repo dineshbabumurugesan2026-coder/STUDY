@@ -1,0 +1,246 @@
+{
+  "market": {
+    "sector_notes": {
+      "FMCG": "2 Dec-la Nifty FMCG -1.45% (48,907) – index-la 15 stock-um red, 0 advance. Nifty 50 -0.86% to 25,670. FMCG-la selling pressure strong, indru bounce vandhaa thaan relief.",
+      "Pharma": "2 Dec-la Nifty Pharma flat (+0.03%). Stock-specific moves thaan – Lupin USFDA news, Sun Pharma weak."
+    }
+  },
+  "stocks": {
+    "HINDUNILVR": {
+      "quote": {"price": 2176.0, "open": 2146.7, "day_high": 2189.0, "day_low": 2136.4, "hi52": 2484.3,
+                "as_of": "2026-12-01", "source": "Equitypandit historical data (52w high: Finology BSE). 2 Dec intraday 2,142.90 at 13:27 per NSE quote page – close not found"},
+      "technical": {"trend": "Neutral", "support": [2136.4], "resistance": [2189.0, 2484.3],
+                    "summary": "RSI/EMA data kidaikkala. 1 Dec range 2,136–2,189; 2 Dec FMCG sell-off-la 2,143 kitta trade aachu – 2,136 break aana weak, 2,189 mela pona thaan strength."},
+      "fundamentals": {"last_result": "Q2 FY27: USG 15% (14 quarter high), UVG 7%, PAT ~₹2,790-2,796 Cr (+~4%), EBITDA margin 22.6%"},
+      "news": [
+        {"title": "HUL Q2 results: Volumes grow at multi-quarter high of 7%", "date": "2026-10-28",
+         "url": "https://www.tradingview.com/news/moodys:b5382d5c34e7b:0-hul-q2-results-volumes-grow-at-multi-quarter-high-of-7/",
+         "sentiment": "positive", "tanglish": "Volume growth 7% – Q1 FY22-ku appuram best; home care 22% USG. Aana result day share 2.9% vizhundhuchu."},
+        {"title": "Hindustan Unilever Q2 FY27 Results: Revenue at ₹18,071 Crore, PAT at ₹2,796 Crore", "date": "2026-10-28",
+         "url": "https://www.5paisa.com/blog/hindustan-unilever-q2-fy27-results-revenue-indian-rupee18071-crore-pat-indian-rupee2796-crore",
+         "sentiment": "neutral", "tanglish": "Revenue ₹18,071 Cr, profit ₹2,796 Cr – profit growth chinnadhu, cost pressure irukku."},
+        {"title": "Markets extend losses for second day; Nifty drops 223 pts (FMCG among top drags)", "date": "2026-12-02",
+         "url": "https://upstox.com/news/market-news/trading/markets-extend-losses-for-second-consecutive-day-nifty-50-drops-223-pts-sensex-ends-1-lower-at-83-630/article-204340/",
+         "sentiment": "negative", "tanglish": "2 Dec FMCG index -1.45% – HUL-um sector selling-la maattikichu."}
+      ],
+      "targets": [
+        {"source": "Prabhudas Lilladher (via Whalesbook)", "target": 2268, "view": "Buy", "date": "2026-10-29"}
+      ],
+      "news_sentiment": 0.1,
+      "crowd_sentiment": 0,
+      "why_up": "Volume growth 7% multi-quarter high, pricing 8% – rural demand recovery story. PL Buy 2,268 target.",
+      "risks": "FMCG sector-wide selling (2 Dec 0 advances), cost inflation-la margin pressure, result-ku appuram stock reaction weak.",
+      "future_plans": "Management volume momentum sequentially improve aagudhunu sollirukku; EBITDA margin 22-24% guided range-la maintain panna plan. Premium portfolio focus.",
+      "tomorrow_view": "Sector weak-aa irukku – 2,136 support hold aana chinna bounce possible, illaati further slide. Fresh long-ku FMCG index turn aagura varaikkum wait pannunga."
+    },
+    "ITC": {
+      "quote": {"price": 303.5, "prev_close": 308.25, "as_of": "2026-12-02", "source": "NSE quote page (nseindia.in) – 2 Dec close; 1 Dec OHLC from Equitypandit/Investing.com"},
+      "technical": {"trend": "Neutral", "support": [303.5], "resistance": [310.55],
+                    "summary": "November-la 14% rally, 300 cross pannichu – overbought nu reports. 2 Dec -1.54% profit booking. 1 Dec high 310.55 resistance; 300 round number support."},
+      "fundamentals": {"last_result": "Q2 FY27 – cigarette excise duty change-ku appuram brokerages targets adjust pannanga (exact numbers kidaikkala)"},
+      "news": [
+        {"title": "ITC Shares Surge 14% in November; Analysts Set New Targets", "date": "2026-11-30",
+         "url": "https://www.thelateststories.com/news/business/itc-shares-soar-14-in-november-2026-hit-overbought-status-analysts-offer-new-price-targets",
+         "sentiment": "positive", "tanglish": "2 varushathula best monthly gain – Rs 300 cross; aana overbought zone-la irukku."},
+        {"title": "ITC excise hike: brokerages cut targets for FY27",
+         "url": "https://www.multibagg.ai/market-pulse/articles/itc-excise-hike-brokerage-cuts-cmq7uune3nhjcph0j31qlj21t",
+         "sentiment": "negative", "tanglish": "Cigarette excise ₹2,050-8,500 per 1,000 sticks – Goldman, Jefferies, Investec downgrade pannanga. Overhang innum irukku."},
+        {"title": "Closing Bell: Sensex, Nifty extend losses; IT, FMCG and Realty stocks fall", "date": "2026-12-02",
+         "url": "https://insights.dsij.in/dsijarticledetail/closing-bell-sensex-nifty-extend-losses-for-2nd-day-it-fmcg-and-realty-stocks-fall-60745",
+         "sentiment": "negative", "tanglish": "FMCG fall-la ITC-um 303.50-ku -1.54%."}
+      ],
+      "chatter": [
+        {"source": "The Latest Stories (market report)", "summary": "Nov rally-ku appuram stock overbought status-la; profit booking expect pannuranga", "sentiment": "neutral",
+         "url": "https://www.thelateststories.com/news/business/itc-shares-soar-14-in-november-2026-hit-overbought-status-analysts-offer-new-price-targets"}
+      ],
+      "targets": [
+        {"source": "ICICI Securities", "target": 315, "view": "Buy", "date": "2026-11-19"},
+        {"source": "Religare Broking", "target": 408, "view": "Buy", "date": "2026-11-19"},
+        {"source": "HDFC Securities", "target": 300, "view": "Hold"},
+        {"source": "Prabhudas Lilladher", "target": 294, "view": "Hold"},
+        {"source": "Axis Securities", "target": 260, "view": "Hold"}
+      ],
+      "news_sentiment": 0,
+      "crowd_sentiment": 0.1,
+      "why_up": "November-la strong momentum, 300 level reclaim; ICICI Sec Buy 315, Religare 408. FMCG growth tobacco pressure-a offset pannudhu.",
+      "risks": "Excise duty hike overhang, overbought after 14% rally, pala broker targets (260-300) current price-ku keezha.",
+      "future_plans": "FMCG (non-cigarette) business growth drive panna focus; cigarette price hikes moolama excise impact pass panna try pannuvaanga.",
+      "tomorrow_view": "300 support mukkiyam – adhu hold aana range trade 300-310. 300 break aana profit booking continue aagalaam."
+    },
+    "TITAN": {
+      "quote": {"price": 4710.0, "open": 4685.1, "day_high": 4748.9, "day_low": 4652.1, "hi52": 5186.7, "lo52": 3751,
+                "as_of": "2026-12-01", "source": "Equitypandit historical data (52w: ICICI Direct)"},
+      "technical": {"trend": "Neutral", "support": [4652.1], "resistance": [4748.9, 5186.7],
+                    "summary": "RSI kidaikkala. Nov 12 4,922-la irundhu 4,710-ku correction; 1 Dec -0.11% flat. 4,652 support, 4,749 cross aana momentum."},
+      "fundamentals": {"last_result": "Q2 FY27: consolidated net profit 2x+ jump to ₹2,393 Cr – estimates beat"},
+      "news": [
+        {"title": "Titan shares rally 4% after Q2 results beat estimates; Jefferies, Citi say 'Buy'", "date": "2026-11-06",
+         "url": "https://www.tradingview.com/news/moneycontrol:007e64228094b:0-titan-shares-rally-4-after-q2-results-beat-estimates-jefferies-citi-say-buy/",
+         "sentiment": "positive", "tanglish": "Profit double-ku mela – ₹2,393 Cr. Jefferies upgrade to Buy 6,000."},
+        {"title": "Titan Company share price slips 0.97% to ₹4,921.90 on November 12", "date": "2026-11-12",
+         "url": "https://www.5paisa.com/blog/titan-company-stock-update-12-nov-26",
+         "sentiment": "neutral", "tanglish": "Nov 12-la 4,922 – appo moving averages mela irundhuchu; ippo 4,710 – correction nadandhirukku."}
+      ],
+      "targets": [
+        {"source": "Jefferies", "target": 6000, "view": "Buy", "date": "2026-11-06"},
+        {"source": "Citi", "target": 5875, "view": "Buy", "date": "2026-11-06"},
+        {"source": "JPMorgan", "target": 5540, "view": "Hold", "date": "2026-11-06"},
+        {"source": "HSBC", "target": 5610, "view": "Buy"},
+        {"source": "Motilal Oswal", "target": 5700, "view": "Buy"},
+        {"source": "Prabhudas Lilladher", "target": 5330, "view": "Hold"},
+        {"source": "Trendlyne consensus", "target": 5514.65, "view": "Buy", "date": "2026-11-23"}
+      ],
+      "news_sentiment": 0.5,
+      "crowd_sentiment": 0.3,
+      "why_up": "Q2 strong beat, brokers targets 5,330-6,000 – current 4,710-la irundhu 15%+ upside. Wedding season jewellery demand.",
+      "risks": "Rich valuation (PL downgrade to Accumulate), gold price swing, Nov high-la irundhu correction continue aagalaam.",
+      "future_plans": "Jewellery expansion + lab-grown diamond segment entry (Dec 2025 la announce panninaanga). Gold price high-a irundhaalum revenue growth strong.",
+      "tomorrow_view": "Market weak-aa irundhaa 4,652 support test aagalaam; adhu hold aana buy-on-dip candidate, 4,750 mela breakout watch pannunga."
+    },
+    "ASIANPAINT": {
+      "quote": {"price": 2586.4, "day_high": 2589.0, "day_low": 2544.9, "hi52": 2985.7, "lo52": 2115,
+                "as_of": "2026-12-01", "source": "ICICI Direct close (day range: Kotak Neo)"},
+      "technical": {"trend": "Neutral", "support": [2544.9], "resistance": [2608.3, 2985.7],
+                    "summary": "RSI kidaikkala. Oct-end 2,315 kitta irundhu 2,586-ku recover aachu; 1 Dec +1.58%. 2,608 (20 Nov level) cross aana next leg."},
+      "fundamentals": {"mcap_cr": 244221, "last_result": "Q2 FY27: PAT ₹1,068 Cr (+~7.5%), revenue ~₹9,977 Cr (+~17%), EBITDA margin 15.6% (guidance 18-20% keezha)"},
+      "news": [
+        {"title": "Asian Paints posts Q2 FY27 PAT at Rs. 1,068 Cr",
+         "url": "https://www.indianchemicalnews.com/general/asian-paints-posts-q2-fy27-pat-at-rs-1068-cr-32475",
+         "sentiment": "neutral", "tanglish": "Revenue 17% up, aana raw material inflation-naala margin 200 bps down."},
+        {"title": "Margin pressures remain a major headwind for Asian Paints stocks", "date": "2026-10-30",
+         "url": "https://www.business-standard.com/markets/news/margin-pressures-remain-a-major-headwind-for-asian-paints-stocks-126103001411_1.html",
+         "sentiment": "negative", "tanglish": "FY28 earnings-ku 39x valuation, margin pressure – brokers targets cut panninaanga."},
+        {"title": "Weekly Recap: Asian Paints Ltd. Q2 profit growth and price adjustments",
+         "url": "https://www.tradingview.com/news/tradingview:05dd0521222f7:0-weekly-recap-asian-paints-ltd-q2-profit-growth-and-price-adjustments/",
+         "sentiment": "positive", "tanglish": "Management price hike plan pannuranga, 18-20% EBITDA target – margin recover aagalaam."}
+      ],
+      "targets": [
+        {"source": "Macquarie", "target": 3300, "view": "Buy"},
+        {"source": "Jefferies", "target": 3025, "view": "Buy"},
+        {"source": "ICICI Securities", "target": 2600, "view": "Buy"},
+        {"source": "Motilal Oswal", "target": 2600, "view": "Hold"},
+        {"source": "PL Capital", "target": 2544, "view": "Hold"},
+        {"source": "HSBC", "target": 2420, "view": "Hold"},
+        {"source": "Goldman Sachs", "target": 2375, "view": "Sell"}
+      ],
+      "news_sentiment": -0.2,
+      "crowd_sentiment": -0.1,
+      "why_up": "Volume growth 6% decorative, price hikes coming; Oct low-la irundhu recovery strong.",
+      "risks": "Margin guidance miss, brokers split (GS Sell 2,375), current price pala targets-ku mela; competition pressure.",
+      "future_plans": "Price hikes moolama margin 18-20% range-ku kondu varanum. Leo Puri chairman-aa 23 Jan 2027 mudhal (Reuters report, year confirm aagala).",
+      "tomorrow_view": "2,545-2,610 range-la trade aagalaam. 2,610 mela close aana thaan fresh long; illaati range-bound."
+    },
+    "VOLTAS": {
+      "quote": {"price": 1186.8, "prev_close": 1215.5, "as_of": "2026-11-27", "source": "ICICI Direct / Kotak Neo / INDmoney (NSE close 27 Nov)"},
+      "technical": {"trend": "Neutral",
+                    "summary": "Latest dated close 27 Nov 1,186.80 (-2.36%). Oct-la 990-1,040 range-la irundhu sharp rally aagi ippo profit booking. 1 Dec/2 Dec price kidaikkala."},
+      "fundamentals": {"last_result": "Q2 FY27: net profit ₹48 Cr vs ₹32 Cr, total income ₹2,746 Cr vs ₹2,412 Cr; RAC volume +32%, but UCP margin ~1.3% only"},
+      "news": [
+        {"title": "Voltas Q2 2027 Earnings Call Highlights: 32% Room AC Volume Growth and Record Voltbek Sales Offset by Margin Pressure",
+         "url": "https://www.gurufocus.com/news/9186864/voltas-ltd-bom500575-q2-2027-earnings-call-highlights-32-room-ac-volume-growth-and-record-voltbek-sales-offset-by-margin-pressure",
+         "sentiment": "neutral", "tanglish": "AC volume 32% growth, market share 17.4% – aana margin romba thin."},
+        {"title": "Voltas Q2 Review: Goldman, Jefferies, UBS split on outlook as margin recovery remains key concern",
+         "url": "https://www.bundle.app/en/breaking-news/voltas-q2-review-goldman-jefferies-ubs-split-on-outlook-as-margin-recovery-remains-key-concern-28B81409-5ACC-59F3-85A2-55F38E4C0043",
+         "sentiment": "negative", "tanglish": "Price hikes input inflation-a catch up pannala – Jefferies concern. Kotak Reduce, target 1,100."},
+        {"title": "Voltas Q2 FY27: Margin Compression and Seasonal Weakness Weigh on Performance",
+         "url": "https://www.marketsmojo.com/news/result-analysis/voltas-q2-fy27-margin-compression-and-seasonal-weakness-weigh-on-performance-4255997",
+         "sentiment": "negative", "tanglish": "Margin compression + off-season – earnings quality weak."}
+      ],
+      "targets": [
+        {"source": "Kotak Institutional Equities", "target": 1100, "view": "Sell"}
+      ],
+      "news_sentiment": -0.3,
+      "crowd_sentiment": -0.2,
+      "why_up": "RAC volume 32% growth, leadership 4.2 points lead; summer season build-up story-la traders interest varalaam.",
+      "risks": "Margin pressure (copper/raw material), Kotak target 1,100 current-ku keezha, 27 Nov -2.36% fall; latest price data stale.",
+      "future_plans": "Additional 5-7% price hikes expected to offset raw material inflation; Voltbek (appliances JV) record sales. Numerical guidance kudukala.",
+      "tomorrow_view": "Price data 27 Nov thaan – live price check pannunga. Margin worries-naala rally-la sell pressure varalaam; avoid aggressive long."
+    },
+    "SUNPHARMA": {
+      "quote": {"price": 1913.4, "open": 1948.0, "day_high": 1948.0, "day_low": 1905.0, "prev_close": 1970.0, "hi52": 2046.9, "lo52": 1583.7,
+                "as_of": "2026-12-01", "source": "Google Finance (NSE, 1 Dec 3:30 PM); prev close per Kotak Neo. ICICI Direct shows ~1,895.50 on 2 Dec (close/intraday unclear)"},
+      "technical": {"trend": "Bearish", "support": [1905.0], "resistance": [1948.0, 1970.0],
+                    "summary": "1 Dec -2.87% (open=high 1,948 – selling from open). 2 Dec ~1,895 kitta – 1,905 support break aagiduchu pola. Marketsmojo: mixed indicators, momentum shift."},
+      "fundamentals": {"last_result": "Q2 FY27: net profit -36.2% to ₹1,989 Cr (₹1,269 Cr one-time charge – legal settlement + acquisition costs); Ilumya slowdown"},
+      "news": [
+        {"title": "Sun Pharma slides nearly 2% as Ilumya concerns weigh on analyst estimates",
+         "url": "https://www.tradingview.com/news/moodys:d404d72ebf344:0-sun-pharma-slides-nearly-2-as-ilumya-concerns-weigh-on-analyst-estimates/",
+         "sentiment": "negative", "tanglish": "Ilumya (key US specialty drug) slow aagudhu – analysts estimates cut."},
+        {"title": "Sun Pharma Shares Fall as Q2 Profit Declines 36%",
+         "url": "https://www.whalesbook.com/news/English/healthcarebiotech/Sun-Pharma-Shares-Fall-as-Q2-Profit-Declines-36percent/6ae84d6b4fc30694db575c97",
+         "sentiment": "negative", "tanglish": "One-time charge ₹1,269 Cr-naala profit 36% down."},
+        {"title": "Sun Pharma Share Price Ends Nov 13 Session at Rs 1,876 After Surpassing Key Resistance Level", "date": "2026-11-13",
+         "url": "https://pro.edgex.exchange/en-US/news/article/sun-pharma-share-price-nov-13-2026",
+         "sentiment": "neutral", "tanglish": "Mid-Nov 1,876; appuram 1,970 varaikkum rally, ippo 1 Dec-la sharp fall."}
+      ],
+      "chatter": [
+        {"source": "MarketsMojo", "summary": "Technical momentum shift, mixed indicators", "sentiment": "neutral",
+         "url": "https://marketsmojo.com/news/stocks-in-action/sun-pharmaceutical-industries-ltd-shows-technical-momentum-shift-amid-mixed-indicators-4279445"}
+      ],
+      "news_sentiment": -0.4,
+      "crowd_sentiment": -0.2,
+      "why_up": "Domestic sales strong, analysts overall positive; Organon acquisition + Ilumya PsA approval long-term triggers.",
+      "risks": "Ilumya US slowdown, Assam plant eye-care production halt (332 batch recall – regulator action), 1 Dec -2.87% fall, near-term EPS cuts.",
+      "future_plans": "Organon acquisition Q4 FY27-la close aaga track-la irukku; ILUMYA psoriatic arthritis approval – US-la November soft launch plan.",
+      "tomorrow_view": "Weak bias – 1,905 keezha irukkura varaikkum rally-la sell or avoid. 1,948 reclaim aana thaan trend change."
+    },
+    "CIPLA": {
+      "quote": {"price": 1455.6, "prev_close": 1455.3, "day_high": 1465.9,
+                "as_of": "2026-12-01", "source": "NSE quote page / ICICI Direct (1 Dec close)"},
+      "technical": {"trend": "Bullish", "resistance": [1465.9],
+                    "summary": "Nov-la 1,395-1,420 range-la irundhu 1,455-ku steady climb (27 Nov 1,439.90). 1 Dec flat. 1,466 cross aana next leg; day low ~1,444 support."},
+      "fundamentals": {},
+      "news": [
+        {"title": "Cipla Secures USFDA Approval for First Generic Flovent HFA Inhaler; Shares Rise 0.86%", "date": "2026-11-25",
+         "url": "https://hdfcsky.com/news/cipla-secures-usfda-approval-for-first-generic-flovent-hfa-inhaler-shares-rise",
+         "sentiment": "positive", "tanglish": "First generic Flovent HFA (110/220 mcg) approval – US respiratory portfolio-ku periya boost, launch-a depend pannum."},
+        {"title": "Cipla share price ends at ₹1,408.30, declines 0.82% on November 12", "date": "2026-11-12",
+         "url": "https://www.5paisa.com/blog/cipla-stock-update-12-nov-26",
+         "sentiment": "neutral", "tanglish": "Mid-Nov 1,408 – appuram 1,455 varaikkum recover."}
+      ],
+      "targets": [
+        {"source": "Nomura/Instinet", "target": 1580, "view": "Buy"},
+        {"source": "Jefferies", "target": 1270, "view": "Hold", "date": "2026-10-28"},
+        {"source": "Macquarie", "target": 1730, "view": "Buy", "date": "2026-10-07"}
+      ],
+      "news_sentiment": 0.4,
+      "crowd_sentiment": 0.1,
+      "why_up": "Flovent HFA first-generic approval, earlier Advair + Ventolin generics – US inhaler pipeline strong. Pharma index defensive in weak market.",
+      "risks": "Jefferies Hold 1,270 – current price-ku keezha; launch timing uncertain; range-bound price action.",
+      "future_plans": "US respiratory (inhaler) generics expand – Advair, Ventolin, Flovent. Vikram Janakiraman Global Chief Technical Operating Officer-aa Dec 2026 mudhal join.",
+      "tomorrow_view": "Pharma flat-aa irukkum podhu Cipla 1,445-1,466 range. 1,466 breakout aana intraday long try pannalaam, SL 1,444."
+    },
+    "LUPIN": {
+      "quote": {"price": 2111.0, "prev_close": 2016.0, "day_high": 2125.0,
+                "as_of": "2026-11-30", "source": "NSE quote page (30 Nov close, +4.71%); day high per Upstox. Kotak Neo shows 2,139.4 and Tickertape 2,152.30 on 1 Dec (close/intraday unclear)"},
+      "technical": {"trend": "Bullish", "support": [2016.0], "resistance": [2152.3],
+                    "summary": "30 Nov gap-up +4.71% on USFDA news, 1 Dec 2,139-2,152 kitta follow-through. Options OI surge + bullish pattern nu reports."},
+      "fundamentals": {"last_result": "Q2 FY27: consolidated net profit -~22% YoY, sales +11-14% (~₹7,786 Cr), operating margin 34.27% -> 26.26%"},
+      "news": [
+        {"title": "Lupin shares soar over 5% on securing US FDA approval for launch of Sitagliptin Tablets in USA", "date": "2026-11-30",
+         "url": "https://upstox.com/news/market-news/stocks/lupin-shares-soar-over-5-on-securing-us-fda-approval-for-launch-of-sitagliptin-tablets-in-usa/article-204174/",
+         "sentiment": "positive", "tanglish": "Generic Januvia US-la launch – US sales $2.33 bn market (IQVIA). Intraday high 2,125."},
+        {"title": "Lupin Shares Jump 4% as Generic Januvia Hits US Market", "date": "2026-11-30",
+         "url": "https://www.equitypandit.com/lupin-shares-jump-4-as-generic-januvia-hits-us-market/",
+         "sentiment": "positive", "tanglish": "25 Nov Janumet generic approval-um irundhuchu – sitagliptin franchise double boost."},
+        {"title": "Market opens higher, Lupin gets US FDA nod for a $2.3 bn drug",
+         "url": "https://trendlyne.com/posts/5968819/market-opens-higher-lupin-gets-us-fda-nod-for-a-2-3-bn-drug",
+         "sentiment": "positive", "tanglish": "Big-size molecule – US revenue-ku significant upside."}
+      ],
+      "chatter": [
+        {"source": "MarketsMojo (options data)", "summary": "Call option activity + open interest surge, bullish momentum", "sentiment": "bullish",
+         "url": "https://www.marketsmojo.com/news/stocks-in-action/lupin-ltd-sees-sharp-open-interest-surge-amid-bullish-momentum-4279103"},
+        {"source": "Trade Brains", "summary": "Chart-la strong pattern formation – upside signal", "sentiment": "bullish",
+         "url": "https://tradebrains.in/indian-markets/lupin-ltd-stock-signals-upside-after-strong-pattern-formation-on-its-chart-12853719"},
+        {"source": "MarketsMojo rating", "summary": "Technical improvement + valuation – rating upgraded to Hold", "sentiment": "neutral",
+         "url": "https://www.marketsmojo.com/news/stock-recommendation/lupin-ltd-upgraded-to-hold-by-marketsmojo-on-technical-improvements-and-valuation-appeal-4279710"}
+      ],
+      "news_sentiment": 0.8,
+      "crowd_sentiment": 0.6,
+      "why_up": "Generic Januvia + Janumet US launch – $2.3 bn market, early-launch exclusivity irundhaa margin boost. Options-la bullish build-up.",
+      "risks": "Q2 profit -22%, margin 8 pts down; sitagliptin price erosion fast-aa varalaam; gap-up-ku appuram profit booking.",
+      "future_plans": "US generics pipeline (sitagliptin franchise) + Vizag oncology block (Nov 2025 commission). Akhil Gupta independent director-aa 3 Nov 2026 join.",
+      "tomorrow_view": "Momentum strong – 2,111-2,125 zone hold aana buy-on-dip; 2,152 cross aana continuation. Weak market-la profit booking-ku ready-aa irunga, 2,016 (pre-gap close) keezha pona setup fail."
+    }
+  }
+}

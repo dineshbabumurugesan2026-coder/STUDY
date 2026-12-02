@@ -27,6 +27,6 @@ For **each** symbol:
 7. Only if data mode is `research`: `quote` (last price + day high/low + prev close + 52w high/low + as_of date
    + source) and `technical` (trend, RSI, support/resistance, summary) from the latest dated source.
 
-Work fast: 2-4 searches per stock. Never invent numbers or URLs – leave a field out if not found.
+Work fast: at most 3 searches per stock (all agents share ~200 searches per turn); combine questions in one query. Never invent numbers or URLs – leave a field out if not found.
 Write `intraday/research/<date>/<batch>.json`, validate with `python3 -m json.tool`, and end with a short report:
 symbols done, fields missing per symbol.

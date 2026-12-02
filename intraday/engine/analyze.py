@@ -173,7 +173,7 @@ def tech_notes(tb):
     if tb.get("vol_ratio"):
         vr = tb["vol_ratio"]
         notes.append(f"Volume {vr}x of 20-day avg – " + ("big players active 🐳" if vr >= 1.5 else "normal volume"))
-    if tb.get("pivots", {}).get("CPR_width_pct") is not None:
+    if tb["mode"] == "live" and tb.get("pivots", {}).get("CPR_width_pct") is not None:
         w = tb["pivots"]["CPR_width_pct"]
         notes.append(f"CPR width {w:.2f}% – " + ("narrow CPR, trending day expect pannalaam 🚀" if w < 0.25 else
                                                  "wide CPR, sideways day chance" if w > 0.6 else "normal CPR"))
@@ -225,21 +225,24 @@ def analyse(meta, frames, scr, research, as_of):
     cs = round(float(research.get("crowd_sentiment", 0) or 0) * 100)
     final = round(0.50 * ts + 0.15 * fs + 0.25 * ns + 0.10 * cs)
     as_of_px = tb.get("prev", {}).get("date") or q.get("as_of")
-    stale_days = None
+    stale_days = None  # trading sessions (weekdays) missing between the price date and the report date
     try:
         import datetime as _dt
-        stale_days = (_dt.date.fromisoformat(as_of) - _dt.date.fromisoformat(str(as_of_px)[:10])).days
+        a, b = _dt.date.fromisoformat(str(as_of_px)[:10]), _dt.date.fromisoformat(as_of)
+        stale_days = sum(1 for i in range(1, (b - a).days) if (a + _dt.timedelta(i)).weekday() < 5)
     except (TypeError, ValueError):
         stale_days = 99
-    if stale_days is not None and stale_days > 4:
+    if stale_days is not None and stale_days >= 1:
         plan = {"side": "WAIT", "bias": "BUY" if final >= 25 else "SELL" if final <= -25 else "NEUTRAL",
-                "reason": f"Price data {stale_days} naal pazhasu ({as_of_px}) – entry/SL/target podala. "
+                "reason": f"Price {as_of_px} date-oda ({stale_days} session miss aagirukku) – entry/SL/target podala. "
                           f"Bias: {'BUY' if final >= 25 else 'SELL' if final <= -25 else 'neutral'}. "
                           "9:15-ku live chart paathu levels confirm pannunga."}
     else:
         plan = trade_plan(final, tb, price)
     conf = 1 + sum([abs(final) >= 25, abs(final) >= 40, abs(final) >= 55,
                     bool(plan.get("rr") and plan["rr"] >= 1.2 and tb["mode"] == "live")])
+    if tb["mode"] != "live":
+        conf = min(conf, 2)  # levels from web-quoted day ranges, not real candles
     chg = None
     if price and tb.get("prev_close2"):
         chg = r2((price - tb["prev_close2"]) / tb["prev_close2"] * 100)

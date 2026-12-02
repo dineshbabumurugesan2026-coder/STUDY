@@ -25,6 +25,9 @@ Research format + rules: `.claude/skills/intraday-research/SKILL.md`. Overview: 
 3. Yesterday's picks: last entry of `intraday/data/history.json` `days` (if any) → list of symbols + date.
 
 ## Phase 2: research (parallel, one message)
+Search budget: all agents share ~200 web searches per turn. Tell the market scout to use at most 25 and each
+stock researcher at most 3 per stock (≈ 25 per batch of 8). Keep the shortlist ≤ 45 symbols.
+
 If the agent types `intraday-market-scout` / `intraday-stock-researcher` are not available in this session,
 launch `general-purpose` agents instead and tell each to read and act as `.claude/agents/<name>.md`.
 Launch together:
