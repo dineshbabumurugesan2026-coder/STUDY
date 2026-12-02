@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Strategic Performance Measures – CA Inter SM (Tanglish)</title>
+<style>
+  :root{
+    --bg:#f7f8fb; --card:#ffffff; --ink:#1d2433; --muted:#5b6478; --line:#e3e7ef;
+    --pri:#3b5bdb; --pri-soft:#e8edff; --ok:#2b8a3e; --ok-soft:#e6f6ea;
+    --warn:#c77700; --warn-soft:#fff4e0; --bad:#c92a2a; --bad-soft:#ffe8e8;
+    --tam:#7048e8; --tam-soft:#f1ecff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#11141b; --card:#1a1f2b; --ink:#e7eaf2; --muted:#a2abc0; --line:#2a3142;
+      --pri:#748ffc; --pri-soft:#222b47; --ok:#69db7c; --ok-soft:#1d3324; --warn:#ffc078; --warn-soft:#3a2d17;
+      --bad:#ff8787; --bad-soft:#3d1f1f; --tam:#b197fc; --tam-soft:#2a2342; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+  header{background:linear-gradient(135deg,#3b5bdb,#7048e8);color:#fff;padding:28px 20px}
+  header h1{margin:0 0 6px;font-size:1.7rem}
+  header p{margin:0;opacity:.92}
+  .wrap{display:grid;grid-template-columns:250px 1fr;gap:20px;max-width:1200px;margin:0 auto;padding:20px}
+  nav{position:sticky;top:12px;align-self:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;max-height:calc(100vh - 24px);overflow:auto}
+  nav a{display:block;padding:6px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:.92rem}
+  nav a:hover,nav a.active{background:var(--pri-soft);color:var(--pri)}
+  nav .prog{font-size:.8rem;color:var(--muted);margin:8px 10px}
+  nav .bar{height:6px;background:var(--line);border-radius:6px;margin:0 10px 8px;overflow:hidden}
+  nav .bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+  main section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:20px}
+  h2{margin-top:0;color:var(--pri)}
+  h3{margin-bottom:6px}
+  .tag{display:inline-block;font-size:.75rem;padding:2px 8px;border-radius:20px;background:var(--pri-soft);color:var(--pri);margin-right:6px;vertical-align:middle}
+  .tam{background:var(--tam-soft);border-left:4px solid var(--tam);padding:12px 14px;border-radius:8px;margin:12px 0}
+  .eg{background:var(--ok-soft);border-left:4px solid var(--ok);padding:12px 14px;border-radius:8px;margin:12px 0}
+  .warnbox{background:var(--warn-soft);border-left:4px solid var(--warn);padding:12px 14px;border-radius:8px;margin:12px 0}
+  .eng{background:var(--pri-soft);border-left:4px solid var(--pri);padding:12px 14px;border-radius:8px;margin:12px 0}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.93rem}
+  th,td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+  th{background:var(--pri-soft)}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .card{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg)}
+  details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0;background:var(--bg)}
+  summary{cursor:pointer;font-weight:600}
+  button{font:inherit;cursor:pointer;border:1px solid var(--pri);background:var(--pri);color:#fff;border-radius:8px;padding:7px 14px}
+  button.ghost{background:transparent;color:var(--pri)}
+  input,select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:100%}
+  label{font-size:.88rem;color:var(--muted)}
+  .rag{display:inline-block;min-width:64px;text-align:center;padding:2px 8px;border-radius:6px;font-weight:600;font-size:.85rem}
+  .G{background:var(--ok-soft);color:var(--ok)} .A{background:var(--warn-soft);color:var(--warn)} .R{background:var(--bad-soft);color:var(--bad)}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+  .flow span{background:var(--pri-soft);color:var(--pri);padding:6px 10px;border-radius:8px;font-weight:600;font-size:.9rem}
+  .flow b{color:var(--muted)}
+  .flip{perspective:800px;height:150px;cursor:pointer}
+  .flip .in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+  .flip.on .in{transform:rotateY(180deg)}
+  .flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;padding:14px;display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid var(--line)}
+  .flip .f{background:var(--pri-soft);font-weight:700;color:var(--pri)}
+  .flip .b{background:var(--card);transform:rotateY(180deg);font-size:.9rem}
+  .q{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+  .q label{display:block;color:var(--ink);padding:4px 6px;border-radius:6px;cursor:pointer}
+  .q label.right{background:var(--ok-soft)} .q label.wrong{background:var(--bad-soft)}
+  .q .why{display:none;margin-top:6px;font-size:.9rem;color:var(--muted)}
+  .q.done .why{display:block}
+  .mnemo{font-size:1.25rem;font-weight:800;letter-spacing:2px;color:var(--tam)}
+  .done-btn{margin-top:10px}
+  .lang-toggle{float:right}
+  mark{background:#ffe066;color:#000;padding:0 3px;border-radius:3px}
+  @media (max-width:860px){ .wrap{grid-template-columns:1fr} nav{position:static;max-height:none} }
+  @media print{ nav,button{display:none} .wrap{display:block} details{display:block} details>*{display:block} }
+</style>
+</head>
+<body>
+<header>
+  <h1>📊 Strategic Performance Measures (SPM)</h1>
+  <p>CA Inter · Paper 6B Strategic Management · Chapter 5 "Strategy Implementation and Evaluation" · Tanglish la full explanation + real-time example + mugup English + shortcuts</p>
+</header>
+
+<div class="wrap">
+<nav id="nav">
+  <div class="prog">Un progress: <b id="progTxt">0 / 10</b></div>
+  <div class="bar"><i id="progBar"></i></div>
+  <a href="#s1">1. Chapter map (big picture)</a>
+  <a href="#s2">2. Meaning – SPM na enna?</a>
+  <a href="#s3">3. Types of SPM</a>
+  <a href="#s4">4. Real-time example (data)</a>
+  <a href="#s5">5. KPI Calculator (try pannu)</a>
+  <a href="#s6">6. Importance of SPM</a>
+  <a href="#s7">7. Factors to choose right measure</a>
+  <a href="#s8">8. Tools: BSC, KPI, Benchmarking</a>
+  <a href="#s9">9. Quiz + Flashcards</a>
+  <a href="#s10">10. English mugup + shortcuts</a>
+</nav>
+
+<main>
+
+<!-- 1 -->
+<section id="s1">
+  <h2>1. Chapter map – first big picture paapom</h2>
+  <div class="tam">
+    Strategy-ah <b>plan</b> pannrom (Chapter 4 – Strategic Choices) → appuram <b>implement</b> pannrom (Chapter 5) → implement panna strategy <b>correct-ah work aagudha illaya</b>-nu check pannanum la? Andha "check panra scale / alavu kol" thaan <b>Strategic Performance Measures</b>.
+    <br><br>
+    Simple-ah sonna: <b>"Strategy oru journey na, SPM dhaan car dashboard"</b> – speed (revenue), fuel (cash), engine temperature (employee morale), GPS (market share) ellam kaatum.
+  </div>
+  <div class="flow">
+    <span>Vision / Mission</span><b>→</b><span>Objectives</span><b>→</b><span>Strategy</span><b>→</b><span>Implementation</span><b>→</b><span>Measure (SPM)</span><b>→</b><span>Strategic Control / Correction</span><b>↺</b>
+  </div>
+  <p><span class="tag">Exam focus</span> Indha topic la ICAI kekkura 3 main areas:</p>
+  <ol>
+    <li><b>Meaning</b> of Strategic Performance Measures</li>
+    <li><b>Types</b> of SPM (Financial, Customer, Internal process, Learning & growth, etc.)</li>
+    <li><b>Importance</b> of SPM &amp; <b>Factors</b> to consider while choosing the right measure</li>
+  </ol>
+  <div class="warnbox">⚠️ Note: Indha page ICAI module structure-ah follow pannudhu, aana exact wording un attempt-oda latest ICAI Study Material-oda oru thadava cross-check pannu (syllabus edition maaralaam).</div>
+  <button class="done-btn" data-done="s1">✅ Purinjidhu – mark done</button>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2>2. Meaning – Strategic Performance Measures na enna?</h2>
+  <div class="tam">
+    <b>Strategic Performance Measures</b> = Company thannoda <b>strategic goals</b>-ah nokki evlo dooram vandhirukku-nu <b>alakka use panra metrics (alavugal)</b>.
+    <ul>
+      <li>Performance-ah <b>track &amp; monitor</b> panna</li>
+      <li>Enga <b>improve</b> pannanum-nu kandupidikka</li>
+      <li>Namma strategy &amp; initiatives <b>effective-ah</b> irukka-nu assess panna</li>
+    </ul>
+    Normal "performance measure" vs "<b>strategic</b> performance measure" – difference enna? Normal measure = daily operation (e.g. "inniku 500 parcel deliver pannom"). Strategic measure = <b>long-term goal-oda link</b> aagi irukkum (e.g. "Tamil Nadu la No.1 delivery brand aaganum → market share 18% → 25% in 3 years").
+  </div>
+  <div class="eg">
+    <b>🏏 Cricket example:</b> CSK-oda strategy = "Playoffs qualify pannanum". <br>
+    Strategic measures: Net run rate, points table position, death-over economy, powerplay average. Oru match la Dhoni six adichadhu = operational highlight; aana <b>net run rate &amp; points</b> dhaan strategy success-ah measure pannudhu.
+  </div>
+  <h3>Key features (easy-ah)</h3>
+  <div class="grid">
+    <div class="card">🎯 <b>Goal-linked</b><br>Strategy / objectives-oda direct-ah connect aagum</div>
+    <div class="card">📏 <b>Quantifiable</b><br>Number-la solla mudiyanum (%, ₹, days, score)</div>
+    <div class="card">⚖️ <b>Financial + Non-financial</b><br>Profit mattum illa – customer, employee, process kooda</div>
+    <div class="card">⏳ <b>Long-term view</b><br>Inniku result mattum illa, future capability kooda</div>
+  </div>
+  <button class="done-btn" data-done="s2">✅ Purinjidhu – mark done</button>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2>3. Types of Strategic Performance Measures</h2>
+  <p>Ovvoru type-um click panni open pannu 👇 (Shortcut: <span class="mnemo">F-C-I-L-E</span> → "<b>F</b>ull <b>C</b>hennai <b>I</b>dli <b>L</b>unch <b>E</b>at" 😄)</p>
+
+  <details open>
+    <summary>💰 (1) Financial Measures</summary>
+    <div class="tam">Company <b>panam</b> sambandhapatta performance. "Shareholders-ku value create pannromaa?" nu kekkum.</div>
+    <table>
+      <tr><th>Measure</th><th>Formula / meaning</th><th>Tanglish explanation</th></tr>
+      <tr><td>Revenue growth</td><td>(This yr sales − Last yr sales) ÷ Last yr sales</td><td>Sales evlo % valarndhuchu</td></tr>
+      <tr><td>Profit margin</td><td>Net profit ÷ Sales</td><td>₹100 sales la evlo profit nikkudhu</td></tr>
+      <tr><td>ROI / ROCE</td><td>EBIT ÷ Capital employed</td><td>Pottra capital-ku evlo return</td></tr>
+      <tr><td>Cash flow</td><td>Operating cash inflow − outflow</td><td>Kaila actual-ah cash varudha</td></tr>
+      <tr><td>EPS / EVA</td><td>Earnings per share, Economic value added</td><td>Shareholder value</td></tr>
+    </table>
+  </details>
+
+  <details>
+    <summary>😊 (2) Customer Measures</summary>
+    <div class="tam">"Customer namma mela evlo santhosama irukkanga, thirumba varangala?" – idha measure pannum.</div>
+    <ul>
+      <li><b>Customer satisfaction score (CSAT) / Net Promoter Score (NPS)</b> – rating, feedback</li>
+      <li><b>Customer retention rate</b> – pazhaya customers evlo per thirumba vaanguranga</li>
+      <li><b>Customer acquisition</b> – pudhu customers evlo</li>
+      <li><b>Market share</b> – total market la namma pangu</li>
+      <li><b>Complaints count / resolution time</b></li>
+    </ul>
+    <div class="eg">E.g. Swiggy/Zomato maadhiri food app – "average delivery time", "app rating 4.5+", "repeat order %" – ellam customer measures.</div>
+  </details>
+
+  <details>
+    <summary>⚙️ (3) Internal Business Process (Operational) Measures</summary>
+    <div class="tam">Company <b>ulla</b> nadakkura work evlo <b>efficient</b>-ah nadakkudhu-nu paakum. "Correct-ah, fast-ah, kammi cost la pannromaa?"</div>
+    <ul>
+      <li><b>Productivity</b> – output per employee / per machine hour</li>
+      <li><b>Quality</b> – defect rate, rejection %, rework</li>
+      <li><b>Cycle time / Lead time</b> – order vandhu deliver aaga evlo naal</li>
+      <li><b>Capacity utilisation</b>, on-time delivery %</li>
+    </ul>
+    <div class="eg">E.g. Tiruppur garment factory: "Defect rate 4% → 1.5%", "Order to shipment 21 days → 14 days".</div>
+  </details>
+
+  <details>
+    <summary>📚 (4) Learning &amp; Growth / Innovation / Employee Measures</summary>
+    <div class="tam">Future-ku company <b>ready-ah</b> irukka? People, skills, technology, new ideas – idhellam measure pannum. Idhu <b>leading indicator</b> – inniku train panna, naalaiku result varum.</div>
+    <ul>
+      <li><b>Employee satisfaction / engagement score</b></li>
+      <li><b>Employee turnover (attrition) rate</b></li>
+      <li><b>Training hours per employee</b>, skill certification %</li>
+      <li><b>Innovation</b> – no. of new products, % revenue from new products, R&amp;D spend, patents</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>🌱 (5) Environmental &amp; Social (Sustainability) Measures</summary>
+    <div class="tam">Ippo ESG/BRSR kaalam – company <b>society &amp; environment</b>-ku evlo responsible-ah irukku-nu measure.</div>
+    <ul>
+      <li>Carbon emission, energy / water consumption per unit</li>
+      <li>Waste recycled %</li>
+      <li>CSR spend, community impact, employee safety (accident rate)</li>
+    </ul>
+  </details>
+
+  <div class="warnbox">
+    💡 <b>Exam tip:</b> Types ezhudhum bodhu (1) to (4) = <b>Balanced Scorecard-oda 4 perspectives</b>-nu oru line add pannu – examiner-ku "concept clarity" theriyum.
+    Also mention: <b>Financial measures = lagging</b> (past result), <b>Non-financial = leading</b> (future result-ah predict pannum).
+  </div>
+  <button class="done-btn" data-done="s3">✅ Purinjidhu – mark done</button>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2>4. Real-time example with data – "Kaveri Filter Coffee Pvt Ltd" (Chennai)</h2>
+  <p><span class="tag">Imaginary company</span> but numbers realistic-ah vechirukken – exam case study maadhiri.</p>
+  <div class="tam">
+    <b>Background:</b> Kaveri Filter Coffee – Chennai la 40 outlets. FY 2025-26 la board oru strategy decide pannuchu:
+    <br><b>"Tamil Nadu-oda No.1 premium filter coffee chain aaganum – 3 years la 100 outlets, customer loyalty high, profitable growth."</b>
+    <br>Strategy-ah eppadi measure pannanga-nu paaru 👇
+  </div>
+
+  <h3>Step 1: Strategy → Objectives → Measures (link panrom)</h3>
+  <table>
+    <tr><th>Perspective</th><th>Strategic objective</th><th>Measure (KPI)</th><th>Target FY26-27</th></tr>
+    <tr><td>Financial</td><td>Profitable growth</td><td>Revenue growth %, Net margin %</td><td>25%, 12%</td></tr>
+    <tr><td>Customer</td><td>Loyal customers</td><td>Repeat customer %, Google rating</td><td>60%, 4.5★</td></tr>
+    <tr><td>Internal process</td><td>Fast, same taste everywhere</td><td>Avg serving time, Taste audit score</td><td>≤ 4 min, ≥ 90/100</td></tr>
+    <tr><td>Learning &amp; growth</td><td>Skilled happy staff</td><td>Barista training hrs, Attrition %</td><td>40 hrs/yr, ≤ 20%</td></tr>
+    <tr><td>Environmental</td><td>Green brand</td><td>Paper cups recycled %</td><td>70%</td></tr>
+  </table>
+
+  <h3>Step 2: Actual data after 1 year (FY 2026-27)</h3>
+  <table>
+    <tr><th>Item</th><th class="num">FY 25-26 (Base)</th><th class="num">FY 26-27 (Actual)</th></tr>
+    <tr><td>Revenue (₹ crore)</td><td class="num">48.0</td><td class="num">62.4</td></tr>
+    <tr><td>Net profit (₹ crore)</td><td class="num">4.8</td><td class="num">5.6</td></tr>
+    <tr><td>Repeat customer %</td><td class="num">48%</td><td class="num">55%</td></tr>
+    <tr><td>Google rating</td><td class="num">4.2</td><td class="num">4.6</td></tr>
+    <tr><td>Avg serving time (min)</td><td class="num">6.5</td><td class="num">4.2</td></tr>
+    <tr><td>Taste audit score</td><td class="num">82</td><td class="num">91</td></tr>
+    <tr><td>Training hrs per barista</td><td class="num">12</td><td class="num">35</td></tr>
+    <tr><td>Attrition %</td><td class="num">38%</td><td class="num">27%</td></tr>
+    <tr><td>Cups recycled %</td><td class="num">20%</td><td class="num">72%</td></tr>
+  </table>
+
+  <h3>Step 3: Calculation &amp; reading (idhu dhaan "how it works in real time")</h3>
+  <table>
+    <tr><th>KPI</th><th>Working</th><th class="num">Result</th><th>Target</th><th>Status</th></tr>
+    <tr><td>Revenue growth</td><td>(62.4 − 48) ÷ 48</td><td class="num">30.0%</td><td>25%</td><td><span class="rag G">GREEN</span></td></tr>
+    <tr><td>Net margin</td><td>5.6 ÷ 62.4</td><td class="num">8.97%</td><td>12%</td><td><span class="rag R">RED</span></td></tr>
+    <tr><td>Repeat customer</td><td>actual</td><td class="num">55%</td><td>60%</td><td><span class="rag A">AMBER</span></td></tr>
+    <tr><td>Google rating</td><td>actual</td><td class="num">4.6</td><td>4.5</td><td><span class="rag G">GREEN</span></td></tr>
+    <tr><td>Serving time</td><td>actual</td><td class="num">4.2 min</td><td>≤ 4</td><td><span class="rag A">AMBER</span></td></tr>
+    <tr><td>Taste score</td><td>actual</td><td class="num">91</td><td>≥ 90</td><td><span class="rag G">GREEN</span></td></tr>
+    <tr><td>Training hrs</td><td>actual</td><td class="num">35</td><td>40</td><td><span class="rag A">AMBER</span></td></tr>
+    <tr><td>Attrition</td><td>actual</td><td class="num">27%</td><td>≤ 20%</td><td><span class="rag R">RED</span></td></tr>
+    <tr><td>Cups recycled</td><td>actual</td><td class="num">72%</td><td>70%</td><td><span class="rag G">GREEN</span></td></tr>
+  </table>
+
+  <div class="eg">
+    <b>🔍 Management enna kandupidichanga?</b>
+    <ul>
+      <li>Revenue super-ah valarndhudhu (30%) – aana <b>margin 10% → 8.97%</b> kammi aayiduchu. Why? Pudhu outlets fast-ah open panninaanga, rent + staff cost athigam. <mark>Revenue mattum paathirundha "success"-nu ninaichiruppanga</mark> – margin measure dhaan problem-ah kaattuchu.</li>
+      <li>Attrition 27% – still high. Pudhu staff = slow serving (4.2 min) = repeat customers target miss. <b>Learning measure → Process measure → Customer measure → Financial measure</b> – ellam link aagi irukku (cause &amp; effect chain).</li>
+      <li><b>Corrective action (Strategic control):</b> Barista incentive scheme + training 40 hrs, outlet opening speed slow pannu, central kitchen la decoction prepare panni cost cut.</li>
+    </ul>
+  </div>
+  <div class="flow">
+    <span>More training</span><b>→</b><span>Low attrition</span><b>→</b><span>Fast &amp; tasty service</span><b>→</b><span>Repeat customers</span><b>→</b><span>Revenue &amp; profit</span>
+  </div>
+  <div class="tam">👉 Idhu dhaan real life la SPM-oda power: <b>ore oru number paathu decide pannama</b>, balanced-ah ellam paathu <b>root cause</b> kandupidichu strategy-ah correct pannalam.</div>
+  <button class="done-btn" data-done="s4">✅ Purinjidhu – mark done</button>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2>5. KPI Calculator – nee numbers maathi paaru 🎮</h2>
+  <p>Kaveri Coffee-oda numbers-ah change pannu – status (Green / Amber / Red) live-ah maarum. Amber = target-oda 10% kulla miss.</p>
+  <div class="grid">
+    <div><label>Last year revenue (₹ cr)</label><input type="number" id="c_rev0" value="48" step="0.1"></div>
+    <div><label>This year revenue (₹ cr)</label><input type="number" id="c_rev1" value="62.4" step="0.1"></div>
+    <div><label>Net profit (₹ cr)</label><input type="number" id="c_np" value="5.6" step="0.1"></div>
+    <div><label>Repeat customer %</label><input type="number" id="c_rep" value="55"></div>
+    <div><label>Attrition %</label><input type="number" id="c_att" value="27"></div>
+    <div><label>Avg serving time (min)</label><input type="number" id="c_srv" value="4.2" step="0.1"></div>
+  </div>
+  <table id="calcOut"></table>
+  <div class="tam" id="calcMsg"></div>
+  <button class="done-btn" data-done="s5">✅ Try panniten – mark done</button>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2>6. Importance of Strategic Performance Measures</h2>
+  <p>Shortcut: <span class="mnemo">A-D-A-C-C-R-E</span> → "<b>ADA</b>, <b>CC</b> <b>RE</b>-charge pannu!" 📱</p>
+  <div class="grid">
+    <div class="card"><b>A – Alignment / Clarity</b><br>Ellarum (CEO to staff) ore goal nokki work panna help. "Namma target 60% repeat customers" – barista-ku kooda theriyum.</div>
+    <div class="card"><b>D – Decision making</b><br>Data based decisions. Kaveri case la margin data paathu "outlet expansion slow pannu" decide pannanga.</div>
+    <div class="card"><b>A – Accountability</b><br>Ovvoru KPI-ku oru owner. Attrition = HR head responsibility. Blame game illa.</div>
+    <div class="card"><b>C – Communication</b><br>Strategy-ah simple numbers-a convert panni stakeholders, investors, employees-ku explain panna easy.</div>
+    <div class="card"><b>C – Continuous improvement</b><br>Gap theriyum → fix pannalam → measure again → better. (PDCA cycle)</div>
+    <div class="card"><b>R – Resource allocation</b><br>Panam, aal, time-ah enga podanum-nu theriyum (e.g. training budget increase).</div>
+    <div class="card"><b>E – Early warning / Evaluation of strategy</b><br>Problem periya disaster aagura munnaadi signal kudukkum; strategy work aagudha illaya-nu evaluate panna.</div>
+  </div>
+  <div class="eg"><b>Real-life:</b> Nokia – market share &amp; innovation (smartphone shift) measures-ah serious-ah edukkala → late-ah react pannanga. Strong SPM system irundha early warning kidaichirukkum.</div>
+  <button class="done-btn" data-done="s6">✅ Purinjidhu – mark done</button>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <h2>7. Factors to consider while choosing the right measure</h2>
+  <div class="tam">Ellame measure panna mudiyadhu – "<b>What gets measured gets managed</b>". Thappaana measure choose panna, staff thappaana behaviour-ku poiduvaanga (e.g. call centre la "call duration short" mattum measure panna, customer problem solve pannama call cut pannuvanga!). So right measure choose panna indha factors paakanum:</div>
+  <p>Shortcut: <span class="mnemo">SMART + BCC</span> → "SMART-aana paiyan <b>BCC</b> (Bank, Cricket, Coffee) la join pannan" 😄</p>
+  <table>
+    <tr><th>Factor</th><th>Tanglish meaning</th><th>Example</th></tr>
+    <tr><td><b>S</b> – Simple / Specific</td><td>Ellarukum easy-ah puriyanum, clear-ah define pannanum</td><td>"Customer happy-ah irukkanum" ❌ → "Google rating ≥ 4.5" ✅</td></tr>
+    <tr><td><b>M</b> – Measurable</td><td>Number-la objective-ah alakka mudiyanum, data kidaikkanum</td><td>Serving time stopwatch / POS data la edukkalam</td></tr>
+    <tr><td><b>A</b> – Actionable</td><td>Result paathu action edukka mudiyanum; employee control la irukkanum</td><td>Barista serving time-ah control pannalam; rupee-dollar rate-ah control panna mudiyadhu</td></tr>
+    <tr><td><b>R</b> – Relevant (Aligned with strategy)</td><td>Strategy &amp; objectives-oda direct link venum</td><td>Premium strategy-ku "cheapest price" measure relevant illa</td></tr>
+    <tr><td><b>T</b> – Timely</td><td>Correct time-la data varanum, late-aana use illa</td><td>Monthly / weekly dashboard; year-end varaikkum wait panna koodadhu</td></tr>
+    <tr><td><b>B</b> – Balanced</td><td>Financial + non-financial, short + long term, leading + lagging mix</td><td>Revenue mattum illa, attrition, rating kooda</td></tr>
+    <tr><td><b>C</b> – Cost-effective</td><td>Measure panra cost &lt; adhula varra benefit</td><td>₹10 lakh survey for ₹2 lakh decision ❌</td></tr>
+    <tr><td><b>C</b> – Comparable (Benchmarkable)</td><td>Past years / competitors / industry kooda compare panna mudiyanum</td><td>Attrition 27% vs industry 30%</td></tr>
+  </table>
+  <div class="warnbox">💡 Also mention: <b>Number of measures limited-ah</b> irukkanum (too many KPIs = confusion) and measures <b>periodically review</b> pannanum (strategy maarina measures maaranum).</div>
+  <button class="done-btn" data-done="s7">✅ Purinjidhu – mark done</button>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+  <h2>8. Popular tools / frameworks for SPM</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>🧭 Balanced Scorecard (BSC)</h3>
+      <p>Kaplan &amp; Norton (1992). 4 perspectives: <b>Financial, Customer, Internal Business Process, Learning &amp; Growth</b>. Financial-ah mattum paakama "balanced" view.</p>
+      <p><i>Tanglish:</i> Car dashboard la speed mattum illa, fuel, temperature, GPS ellam paakura maadhiri.</p>
+    </div>
+    <div class="card">
+      <h3>🎯 Key Performance Indicators (KPIs)</h3>
+      <p>Most critical few measures – strategic success-ku romba mukkiyamaanadhu mattum. E.g. Airline-ku "on-time performance %", "seat load factor".</p>
+    </div>
+    <div class="card">
+      <h3>📐 Benchmarking</h3>
+      <p>Namma performance-ah best competitor / industry best practice kooda compare panradhu. E.g. Kaveri serving time vs. a leading café chain's serving time.</p>
+    </div>
+    <div class="card">
+      <h3>🗺️ Strategy Map / OKRs</h3>
+      <p>Objectives-ku cause &amp; effect link draw panradhu (Section 4 flow maadhiri). OKR = Objective + measurable Key Results (Google popular aakkinadhu).</p>
+    </div>
+  </div>
+  <div class="tam"><b>Link with Strategic Control:</b> SPM measure pannum → actual vs target gap kaattum → <b>Strategic control</b> (premise control, implementation control, strategic surveillance, special alert control) corrective action edukkum. So exam la "SPM is the backbone of strategic control" nu oru line podalam.</div>
+  <button class="done-btn" data-done="s8">✅ Purinjidhu – mark done</button>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2>9. Quick Quiz + Flashcards 🧠</h2>
+  <div id="quiz"></div>
+  <p><b>Score: <span id="score">0</span> / <span id="total">0</span></b> <button class="ghost" id="resetQuiz">Reset quiz</button></p>
+
+  <h3>Flashcards (click to flip)</h3>
+  <div class="grid" id="flash"></div>
+  <button class="done-btn" data-done="s9">✅ Quiz mudichitten – mark done</button>
+</section>
+
+<!-- 10 -->
+<section id="s10">
+  <h2>10. Original English answers for mugup ✍️ + Shortcuts</h2>
+  <div class="warnbox">Kela irukkura paras ICAI module style la exam-ready English la ezhudhirukken. Un attempt-oda latest ICAI SM module wording kooda oru thadava match pannu. Highlighted words = <mark>keywords</mark> – adhu kandippa answer la varanum.</div>
+
+  <h3>Q1. What are Strategic Performance Measures?</h3>
+  <div class="eng">
+    Strategic performance measures are the <mark>metrics used by organisations to evaluate their progress towards achieving their strategic goals</mark>. These measures are used to <mark>track and monitor performance</mark>, <mark>identify areas for improvement</mark>, and <mark>assess the effectiveness of strategies and initiatives</mark>. They link the day-to-day activities of the organisation with its long-term vision and objectives, and include both <mark>financial and non-financial measures</mark>.
+  </div>
+
+  <h3>Q2. Explain the types of Strategic Performance Measures.</h3>
+  <div class="eng">
+    <b>1. Financial measures:</b> These measure the financial performance of the organisation, such as <mark>revenue growth, profit margins, return on investment and cash flow</mark>.<br>
+    <b>2. Customer measures:</b> These measure how well the organisation meets customer needs, such as <mark>customer satisfaction, customer retention, customer acquisition and market share</mark>.<br>
+    <b>3. Internal business process measures:</b> These measure the efficiency and effectiveness of internal operations, such as <mark>productivity, quality, cycle time and cost of operations</mark>.<br>
+    <b>4. Learning and growth (innovation and employee) measures:</b> These measure the organisation's ability to innovate, improve and grow, such as <mark>employee satisfaction, employee turnover, training and development, and new product development / R&amp;D</mark>.<br>
+    <b>5. Environmental and social measures:</b> These measure the organisation's impact on society and the environment, such as <mark>carbon emissions, energy and water usage, waste reduction and community welfare</mark>.<br>
+    The first four together form the four perspectives of the <mark>Balanced Scorecard</mark>.
+  </div>
+
+  <h3>Q3. Explain the importance of Strategic Performance Measures.</h3>
+  <div class="eng">
+    <b>1. Alignment and clarity:</b> They <mark>align the efforts of all employees with the strategic goals</mark> of the organisation and provide clarity about what needs to be achieved.<br>
+    <b>2. Better decision-making:</b> They provide <mark>objective data for informed decision-making</mark>.<br>
+    <b>3. Accountability:</b> They <mark>assign responsibility</mark> for results to individuals and departments.<br>
+    <b>4. Communication:</b> They help to <mark>communicate the strategy</mark> to employees, investors and other stakeholders in simple, measurable terms.<br>
+    <b>5. Continuous improvement:</b> They <mark>identify gaps between actual and expected performance</mark>, enabling corrective action and continuous improvement.<br>
+    <b>6. Resource allocation:</b> They help in <mark>allocating resources</mark> to areas that matter most for strategic success.<br>
+    <b>7. Early warning and evaluation:</b> They act as an <mark>early warning system</mark> and help to evaluate whether the strategy is working.
+  </div>
+
+  <h3>Q4. What factors should be considered in choosing the right Strategic Performance Measures?</h3>
+  <div class="eng">
+    <b>1. Relevance:</b> Measures should be <mark>aligned with the organisation's strategy and objectives</mark>.<br>
+    <b>2. Measurability:</b> Measures should be <mark>quantifiable</mark> and supported by reliable data.<br>
+    <b>3. Actionability:</b> Measures should be <mark>within the control</mark> of those responsible and should lead to action.<br>
+    <b>4. Simplicity:</b> Measures should be <mark>easy to understand and communicate</mark>.<br>
+    <b>5. Timeliness:</b> Information should be available <mark>in time</mark> for decision-making.<br>
+    <b>6. Balance:</b> There should be a <mark>balance between financial and non-financial, short-term and long-term, and leading and lagging measures</mark>.<br>
+    <b>7. Cost-effectiveness:</b> The <mark>benefit of measuring should exceed the cost</mark> of collecting the data.<br>
+    <b>8. Comparability:</b> Measures should allow <mark>comparison over time and with competitors (benchmarking)</mark>.
+  </div>
+
+  <h3>🔑 Shortcut sheet (last-minute revision)</h3>
+  <table>
+    <tr><th>Topic</th><th>Shortcut</th><th>Expand</th></tr>
+    <tr><td>Meaning</td><td class="mnemo">T-I-A</td><td><b>T</b>rack &amp; monitor · <b>I</b>dentify improvement areas · <b>A</b>ssess effectiveness of strategy</td></tr>
+    <tr><td>Types</td><td class="mnemo">F-C-I-L-E</td><td>"<b>F</b>ull <b>C</b>hennai <b>I</b>dli <b>L</b>unch <b>E</b>at" → Financial, Customer, Internal process, Learning &amp; growth, Environmental/social</td></tr>
+    <tr><td>Importance</td><td class="mnemo">ADA CC RE</td><td>"ADA, CC RE-charge pannu" → Alignment, Decision making, Accountability, Communication, Continuous improvement, Resource allocation, Early warning</td></tr>
+    <tr><td>Factors</td><td class="mnemo">SMART + BCC</td><td>Simple, Measurable, Actionable, Relevant, Timely + Balanced, Cost-effective, Comparable</td></tr>
+    <tr><td>BSC 4 perspectives</td><td class="mnemo">F-C-I-L</td><td>Financial, Customer, Internal business process, Learning &amp; growth</td></tr>
+  </table>
+
+  <h3>📝 Exam answer writing template (4–5 marks)</h3>
+  <div class="tam">
+    1️⃣ Intro: Meaning – 2 lines (Q1 first sentence)<br>
+    2️⃣ Headings: Shortcut-la irundhu points – bold heading + 1–2 line explanation<br>
+    3️⃣ Example: oru line real example (e.g. "a coffee chain tracking repeat-customer % and serving time")<br>
+    4️⃣ Conclusion: "Thus, strategic performance measures act as the backbone of strategic control and help the organisation stay on course towards its vision."
+  </div>
+  <button class="done-btn" data-done="s10">✅ Mugup mudinjidhu – mark done</button>
+</section>
+
+</main>
+</div>
+
+<script>
+// ---------- progress ----------
+const KEY='spm_progress_v1';
+let done=JSON.parse(localStorage.getItem(KEY)||'[]');
+function paintProgress(){
+  document.getElementById('progTxt').textContent=done.length+' / 10';
+  document.getElementById('progBar').style.width=(done.length*10)+'%';
+  document.querySelectorAll('.done-btn').forEach(b=>{
+    const on=done.includes(b.dataset.done);
+    b.textContent=on?'✔ Done (click to undo)':b.textContent.replace('✔ Done (click to undo)','✅ Mark done');
+    b.classList.toggle('ghost',on);
+  });
+}
+document.querySelectorAll('.done-btn').forEach(b=>b.addEventListener('click',()=>{
+  const id=b.dataset.done;
+  done=done.includes(id)?done.filter(x=>x!==id):[...done,id];
+  localStorage.setItem(KEY,JSON.stringify(done));paintProgress();
+}));
+paintProgress();
+
+// ---------- nav highlight ----------
+const links=[...document.querySelectorAll('nav a')];
+const obs=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){links.forEach(l=>l.classList.toggle('active',l.getAttribute('href')==='#'+e.target.id));}
+}),{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('main section').forEach(s=>obs.observe(s));
+
+// ---------- calculator ----------
+function rag(actual,target,higherBetter){
+  const gap=higherBetter?(actual-target)/target:(target-actual)/target;
+  if(gap>=0) return 'G';
+  return gap>=-0.10?'A':'R';
+}
+const lbl={G:'GREEN',A:'AMBER',R:'RED'};
+function calc(){
+  const v=id=>parseFloat(document.getElementById(id).value)||0;
+  const r0=v('c_rev0'),r1=v('c_rev1'),np=v('c_np');
+  const growth=r0?((r1-r0)/r0*100):0, margin=r1?(np/r1*100):0;
+  const rows=[
+    ['Revenue growth %',growth.toFixed(2)+'%','≥ 25%',rag(growth,25,true),'Financial'],
+    ['Net margin %',margin.toFixed(2)+'%','≥ 12%',rag(margin,12,true),'Financial'],
+    ['Repeat customer %',v('c_rep')+'%','≥ 60%',rag(v('c_rep'),60,true),'Customer'],
+    ['Serving time',v('c_srv')+' min','≤ 4 min',rag(v('c_srv'),4,false),'Internal process'],
+    ['Attrition %',v('c_att')+'%','≤ 20%',rag(v('c_att'),20,false),'Learning & growth'],
+  ];
+  document.getElementById('calcOut').innerHTML='<tr><th>KPI</th><th>Perspective</th><th class="num">Actual</th><th>Target</th><th>Status</th></tr>'+
+    rows.map(r=>`<tr><td>${r[0]}</td><td>${r[4]}</td><td class="num">${r[1]}</td><td>${r[2]}</td><td><span class="rag ${r[3]}">${lbl[r[3]]}</span></td></tr>`).join('');
+  const reds=rows.filter(r=>r[3]==='R').map(r=>r[0]);
+  const msg=document.getElementById('calcMsg');
+  if(!reds.length) msg.innerHTML='🎉 Ella KPI-um Green/Amber – strategy on track! Board happy. Aana Amber items-ah next quarter watch pannanum.';
+  else msg.innerHTML='🚨 <b>RED alert:</b> '+reds.join(', ')+'. Idhu dhaan SPM-oda "early warning". Management root cause kandupidichu corrective action (strategic control) edukkanum.'+
+    (growth>=25&&margin<12?'<br>👉 Notice pannu: revenue growth Green aana margin Red – "growth at any cost" problem. Balanced measures illana idhu theriyave theriyadhu!':'');
+}
+document.querySelectorAll('#s5 input').forEach(i=>i.addEventListener('input',calc));calc();
+
+// ---------- quiz ----------
+const Q=[
+ {q:'Strategic performance measures are primarily used to…',o:['Prepare statutory financial statements','Evaluate progress towards strategic goals','Calculate income tax','Fix employee salaries only'],a:1,w:'SPM = metrics to evaluate progress towards strategic goals (track, identify improvement, assess effectiveness).'},
+ {q:'"Customer retention rate" belongs to which type?',o:['Financial','Internal process','Customer','Environmental'],a:2,w:'Retention, satisfaction, acquisition, market share – Customer measures.'},
+ {q:'"Defect rate" and "cycle time" are…',o:['Internal business process measures','Learning & growth measures','Financial measures','Social measures'],a:0,w:'Efficiency & quality of internal operations = Internal process measures.'},
+ {q:'Which is a LEADING indicator?',o:['Net profit','EPS','Employee training hours','Last year ROI'],a:2,w:'Training inniku → future la better service & profit. Financial measures are mostly lagging.'},
+ {q:'Kaveri Coffee: revenue +30% but margin fell to 8.97%. This shows the need for…',o:['Only financial measures','Balanced measures','No measurement','Measuring only revenue'],a:1,w:'Revenue mattum paatha success maadhiri theriyum – balanced view dhaan margin problem-ah kaattuchu.'},
+ {q:'A measure the employee cannot control (e.g. exchange rate for a barista) fails which factor?',o:['Timeliness','Actionability','Comparability','Cost-effectiveness'],a:1,w:'Actionable = within control of the person responsible.'},
+ {q:'Balanced Scorecard was developed by…',o:['Michael Porter','Kaplan & Norton','Peter Drucker','Ansoff'],a:1,w:'Robert Kaplan & David Norton, 1992.'},
+ {q:'Spending ₹10 lakh to collect data for a ₹2 lakh decision violates…',o:['Relevance','Simplicity','Cost-effectiveness','Measurability'],a:2,w:'Benefit of measuring should exceed the cost.'},
+];
+let score=0,answered=0;
+function renderQuiz(){
+  score=0;answered=0;
+  document.getElementById('total').textContent=Q.length;document.getElementById('score').textContent=0;
+  document.getElementById('quiz').innerHTML=Q.map((x,i)=>`<div class="q" id="q${i}"><b>Q${i+1}. ${x.q}</b>${x.o.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}" style="width:auto"> ${o}</label>`).join('')}<div class="why">💡 ${x.w}</div></div>`).join('');
+  Q.forEach((x,i)=>document.querySelectorAll(`input[name=q${i}]`).forEach(inp=>inp.addEventListener('change',()=>{
+    const box=document.getElementById('q'+i); if(box.classList.contains('done'))return;
+    box.classList.add('done');answered++;
+    const labs=box.querySelectorAll('label');
+    labs[x.a].classList.add('right');
+    if(+inp.value===x.a)score++; else labs[+inp.value].classList.add('wrong');
+    box.querySelectorAll('input').forEach(z=>z.disabled=true);
+    document.getElementById('score').textContent=score;
+  })));
+}
+document.getElementById('resetQuiz').addEventListener('click',renderQuiz);renderQuiz();
+
+// ---------- flashcards ----------
+const F=[
+ ['SPM meaning','Metrics to evaluate progress towards strategic goals – track, identify improvement, assess effectiveness'],
+ ['Types (FCILE)','Financial, Customer, Internal process, Learning & growth, Environmental & social'],
+ ['Importance (ADA CC RE)','Alignment, Decision making, Accountability, Communication, Continuous improvement, Resource allocation, Early warning'],
+ ['Factors (SMART + BCC)','Simple, Measurable, Actionable, Relevant, Timely, Balanced, Cost-effective, Comparable'],
+ ['Leading vs Lagging','Leading = predicts future (training, satisfaction). Lagging = past result (profit, ROI)'],
+ ['BSC','Kaplan & Norton – Financial, Customer, Internal Business Process, Learning & Growth'],
+];
+document.getElementById('flash').innerHTML=F.map(f=>`<div class="flip"><div class="in"><div class="f">${f[0]}</div><div class="b">${f[1]}</div></div></div>`).join('');
+document.querySelectorAll('.flip').forEach(c=>c.addEventListener('click',()=>c.classList.toggle('on')));
+</script>
+</body>
+</html>
