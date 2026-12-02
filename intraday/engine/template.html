@@ -207,7 +207,7 @@ function renderAll() {
     const q = $('#q').value.toLowerCase(), c = $('#fCap').value, se = $('#fSec').value, sd = $('#fSide').value;
     const l = S.filter(s => (!q || (s.symbol + s.name).toLowerCase().includes(q)) && (!c || s.cap === c) && (!se || s.sector === se) && (!sd || s.plan.side === sd))
       .sort((a, b) => { const x = val(a, sortK), y = val(b, sortK); return (x == null) - (y == null) || (x > y ? 1 : x < y ? -1 : 0) * sortDir; });
-    $('#allBody').innerHTML = l.map(s => `<tr data-sym="${esc(s.symbol)}"><td><b>${esc(s.symbol)}</b></td><td>${esc(s.sector)}</td><td>${CAP[s.cap]}</td><td>${rs(s.price)}</td><td>${pct(s.change_pct)}</td><td>${pill(s.plan.side)}</td>
+    $('#allBody').innerHTML = l.map(s => `<tr data-sym="${esc(s.symbol)}"><td><b>${esc(s.symbol)}</b></td><td>${esc(s.sector)}</td><td>${CAP[s.cap]}</td><td>${rs(s.price)}${s.stale_days > 4 ? ' <span class="small down" title="as of ' + esc(s.price_as_of) + '">⚠️</span>' : ''}</td><td>${pct(s.change_pct)}</td><td>${pill(s.plan.side)}${s.plan.bias && s.plan.bias !== 'NEUTRAL' ? ' <span class="small mute">(' + s.plan.bias + ' bias)</span>' : ''}</td>
       ${['tech', 'fund', 'news', 'crowd'].map(k => `<td class="${s.scores[k] > 0 ? 'up' : s.scores[k] < 0 ? 'down' : ''}">${s.scores[k]}</td>`).join('')}
       <td><b>${s.scores.final}</b></td><td>${num(s.fund.pe)}</td><td>${num((s.tech.views['1d'] || {}).rsi, 1)}</td><td>${rs(s.fair.forum_avg)}</td></tr>`).join('');
   };
@@ -274,7 +274,7 @@ function openStock(sym) {
   const L = (a, b) => `<li>${a}</li>`;
   $('#mbox').innerHTML = `<button class="x" onclick="closeM()">×</button>
   <div class="secthead"><div><h2 style="margin:0">${esc(s.symbol)} <span class="small mute">${esc(s.name)} · ${esc(s.sector)} · ${CAP[s.cap]}</span></h2>
-  <span class="big">${rs(s.price)}</span> ${pct(s.change_pct)} <span class="small mute">as of ${esc(s.price_as_of)} · ${esc(s.price_source)}</span></div>${pill(p.side)}</div>
+  <span class="big">${rs(s.price)}</span> ${pct(s.change_pct)} <span class="small ${s.stale_days > 4 ? 'down' : 'mute'}">as of ${esc(s.price_as_of)}${s.stale_days > 4 ? ' ⚠️ ' + s.stale_days + ' naal pazhasu' : ''} · ${esc(s.price_source)}</span></div>${pill(p.side)}</div>
   ${spark(t.spark, 900, 90)}
   <div class="plan" style="margin:10px 0"><b>🎯 Intraday plan:</b> ${esc(p.reason)}
    ${p.entry ? `<div class="kv" style="margin-top:8px"><div>Entry<b>${rs(p.entry)}</b></div><div>Stop Loss<b class="down">${rs(p.sl)}</b></div><div>Target 1<b class="up">${rs(p.t1)}</b></div><div>Target 2<b class="up">${rs(p.t2)}</b></div><div>Risk:Reward<b>1 : ${num(p.rr)}</b></div><div>Risk<b>${num(p.risk_pct)}%</b></div></div>` : ''}

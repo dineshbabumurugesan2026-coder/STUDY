@@ -224,14 +224,27 @@ def analyse(meta, frames, scr, research, as_of):
     ns = round(float(research.get("news_sentiment", 0) or 0) * 100)
     cs = round(float(research.get("crowd_sentiment", 0) or 0) * 100)
     final = round(0.50 * ts + 0.15 * fs + 0.25 * ns + 0.10 * cs)
-    plan = trade_plan(final, tb, price)
+    as_of_px = tb.get("prev", {}).get("date") or q.get("as_of")
+    stale_days = None
+    try:
+        import datetime as _dt
+        stale_days = (_dt.date.fromisoformat(as_of) - _dt.date.fromisoformat(str(as_of_px)[:10])).days
+    except (TypeError, ValueError):
+        stale_days = 99
+    if stale_days is not None and stale_days > 4:
+        plan = {"side": "WAIT", "bias": "BUY" if final >= 25 else "SELL" if final <= -25 else "NEUTRAL",
+                "reason": f"Price data {stale_days} naal pazhasu ({as_of_px}) – entry/SL/target podala. "
+                          f"Bias: {'BUY' if final >= 25 else 'SELL' if final <= -25 else 'neutral'}. "
+                          "9:15-ku live chart paathu levels confirm pannunga."}
+    else:
+        plan = trade_plan(final, tb, price)
     conf = 1 + sum([abs(final) >= 25, abs(final) >= 40, abs(final) >= 55,
                     bool(plan.get("rr") and plan["rr"] >= 1.2 and tb["mode"] == "live")])
     chg = None
     if price and tb.get("prev_close2"):
         chg = r2((price - tb["prev_close2"]) / tb["prev_close2"] * 100)
     return {
-        **meta, "price": price, "change_pct": chg, "price_as_of": tb.get("prev", {}).get("date") or q.get("as_of") or as_of,
+        **meta, "price": price, "stale_days": stale_days, "change_pct": chg, "price_as_of": tb.get("prev", {}).get("date") or q.get("as_of") or as_of,
         "price_source": "Yahoo Finance (live)" if tb["mode"] == "live" else q.get("source", "web research"),
         "scores": {"tech": ts, "fund": fs, "news": ns, "crowd": cs, "final": final},
         "confidence": conf, "plan": plan, "tech": tb, "tech_notes": tech_notes(tb),

@@ -1,0 +1,134 @@
+{
+  "stocks": {
+    "HDFCBANK": {
+      "quote": {"price": 812.30, "prev_close": 807.00, "hi52": 1018, "lo52": 669, "as_of": "2026-11-12", "source": "5paisa daily stock update (latest dated close found; Dec data not available)"},
+      "technical": {"trend": "Bullish", "resistance": [817.75], "support": [669],
+                    "summary": "28 Oct-la 52-week low ~₹669 touch panni, November-la sharp rebound – 11 Nov ₹817.75 3-month high. Trend recovery mode-la irukku, aana ₹817-820 cross aana thaan next leg. (RSI/EMA data kidaikkala – levels mid-Nov source-la irundhu.)"},
+      "fundamentals": {"last_result": "Q2 FY27: standalone profit ~₹19,510 Cr (+4.7% YoY), NII ₹34,619 Cr (+9.7%), NIM 8 bps QoQ drop; deposits +18.8% YoY, GNPA 1.11%"},
+      "news": [
+        {"title": "HDFC Bank share price rises 2.46% to ₹817.75, hits 3-month high – 5 factors driving the rally", "date": "2026-11-11", "url": "https://www.indiainfoline.com/news/companies/hdfc-bank-share-price-rises-2-46-to-817-75-hits-3-month-high-5-factors-driving-the-rally", "sentiment": "positive", "tanglish": "Floating-rate loan mix, retail/MSME growth-nala 52w low-la irundhu ~22% bounce – 3 maasa high touch pannichu."},
+        {"title": "HDFC Bank share price closes at ₹812.30; gains 0.71% on November 12", "date": "2026-11-12", "url": "https://www.5paisa.com/blog/hdfc-bank-stock-update-12-nov-26", "sentiment": "positive", "tanglish": "Rally continue aachu, ₹812 close – 52w range ₹669–₹1,018."},
+        {"title": "HDFC Bank shares fall over 1% amid market weakness; stock turns positive over 6 months", "date": "2026-11-13", "url": "https://upstox.com/news/market-news/stocks/hdfc-bank-shares-fall-over-1-amid-market-weakness-stock-turns-positive-over-6-months/article-203405/", "sentiment": "neutral", "tanglish": "Weak market-la 1% dip, aana 1 maasathula 12%+ gain – small profit booking mattum."},
+        {"title": "HDFC Bank Q2 review: earnings in line with estimates; brokerages share price targets", "date": "2026-10-19", "url": "https://www.businesstoday.in/markets/stocks/story/hdfc-bank-q2-review-earnings-in-line-with-estimates-brokerages-share-price-targets-562326-2026-10-19", "sentiment": "neutral", "tanglish": "Q2 in-line, core PPOP growth 13%-ku improve, aana NIM squeeze – brokerages mostly Buy."}
+      ],
+      "targets": [
+        {"source": "Bernstein (via Business Today)", "target": 1150, "view": "Buy", "date": "2026-10-19"},
+        {"source": "Nomura (via Business Today)", "target": 940, "view": "Buy", "date": "2026-10-19"},
+        {"source": "Goldman Sachs (via Business Today)", "target": 861, "view": "Buy", "date": "2026-10-19"},
+        {"source": "JPMorgan (via Equentis)", "target": 970, "view": "Buy"}
+      ],
+      "news_sentiment": 0.4,
+      "crowd_sentiment": 0.2,
+      "why_up": "52w low ₹669-la irundhu strong reversal, deposits 18.8% growth, GNPA 1.11% – asset quality stable. Brokerages ellaam Buy, targets ₹861–₹1,150. Bank Nifty November-la record zone-la irundhadhu, FII buying support.",
+      "risks": "NIM pressure continue aagudhu (Q2-la 8 bps drop), profit growth just 4.7%. Rally sentiment-driven – earnings growth vara-lana sustain aagadhu nu analysts solraanga. Latest price data Nov 12 dhaan – Dec move confirm pannala.",
+      "future_plans": "Anup Bagchi new CEO-a 27 Oct 2026 muthal (Sashidhar Jagdishan reappointment kekkala). Retail, MSME, floating-rate loans pakkam mix shift panni yield improve panna plan; deposit growth-a loan growth-ku mela vachu LDR normalise panradhu focus.",
+      "tomorrow_view": "Mid-Nov data padi stock ₹800-820 zone-la; ₹817.75 3-month high resistance. Bank Nifty strong-a irundha follow-through possible, illa-na range trade. Live price paathu thaan entry – data 3 weeks old."
+    },
+    "ICICIBANK": {
+      "quote": {"price": 1604.55, "prev_close": 1599, "hi52": 1616, "as_of": "2026-11-18", "source": "Univest (intraday 9:22 AM IST quote; latest dated price found)"},
+      "technical": {"trend": "Strong Bullish", "resistance": [1616], "support": [1571.6],
+                    "summary": "Nov-la ₹1,387 (2 Nov) irundhu ₹1,600+ varaikkum fast rally, 11 Nov ₹1,616 record high touch. 18-19 Nov 52w high-ku 2% kulla – momentum strong, ₹1,616 break aana fresh high."},
+      "fundamentals": {"last_result": "Q2 FY27 (Oct 2026): results strong per brokerages; shares closed lower post results but Goldman/Jefferies/Macquarie stayed Buy"},
+      "news": [
+        {"title": "ICICI Bank share price falls 1.1% to ₹1,571.60 after touching 52-week high", "date": "2026-11-11", "url": "https://www.5paisa.com/blog/icici-bank-stock-update-11-nov-26", "sentiment": "neutral", "tanglish": "Intraday ₹1,616 new high, aana profit booking-la ₹1,571.60 close."},
+        {"title": "ICICI Bank share price rises 1.53% to ₹1,589, nears new 52-week high", "date": "2026-11-09", "url": "https://www.5paisa.com/blog/icici-bank-stock-update-09-nov-26", "sentiment": "positive", "tanglish": "FII buying + crude cheap aanadhu – bank stocks-la ICICI leader."},
+        {"title": "Why ICICI Bank share price near 52-week high today", "date": "2026-11-18", "url": "https://univest.in/blogs/why-icici-bank-ltd-share-price-near-52-week-high-today-2026", "sentiment": "positive", "tanglish": "₹1,604 kitta trade, 52w high-ku romba pakkathula – strength continue."},
+        {"title": "ICICI Bank shares close lower after Q2 earnings; 3 brokerages remain bullish", "date": "2026-10-19", "url": "https://www.businesstoday.in/markets/stocks/story/icici-bank-shares-close-lower-after-q2-earnings-3-brokerages-remain-bullish-562481-2026-10-19", "sentiment": "positive", "tanglish": "Goldman ₹2,025, Jefferies ₹1,750, Macquarie ₹1,730 – ellaarum bullish."}
+      ],
+      "targets": [
+        {"source": "Goldman Sachs (via Business Today)", "target": 2025, "view": "Buy", "date": "2026-10-19"},
+        {"source": "Jefferies (via Business Today)", "target": 1750, "view": "Buy", "date": "2026-10-19"},
+        {"source": "Macquarie (via Business Today)", "target": 1730, "view": "Buy", "date": "2026-10-19"}
+      ],
+      "news_sentiment": 0.5,
+      "crowd_sentiment": 0.3,
+      "why_up": "Private bank-la best franchise nu brokerages consensus; 1 maasathula ~20% rally, record high zone. Targets ₹1,730–₹2,025 – innum upside space irukku nu analysts.",
+      "risks": "Record high-la profit booking (11 Nov madhiri intraday reversal). Rally fast-a vandhadhu – Bank Nifty correct aana ICICI-um vizhum. Price data Nov 18 dhaan.",
+      "future_plans": "Retail + business banking growth, subsidiaries (ICICI Pru Life, Lombard, AMC) value unlock – brokerages SOTP-la subsidiaries value include panraanga.",
+      "tomorrow_view": "Trend strong; ₹1,616 above sustain aana fresh breakout. Kela ₹1,571 (11 Nov close) near-term support. Live price confirm pannitu trade."
+    },
+    "FEDERALBNK": {
+      "quote": {"price": 364.90, "prev_close": 365.50, "as_of": "2026-11-18", "source": "Univest (early trade quote; near 52-week high)"},
+      "technical": {"trend": "Bullish",
+                    "summary": "Oct-la ₹337-353 zone-la irundhu Nov 18 ₹365 – 52w high pakkathula trade. Higher highs pattern, trend up."},
+      "fundamentals": {"mcap_cr": 89531.70, "last_result": "Q2 FY27: profit ₹1,386 Cr (+45% YoY), NII ~+26%, GNPA 1.32% / NNPA 0.17% – decade low"},
+      "news": [
+        {"title": "Federal Bank shares rise as NPAs hit decadal low; brokerages on price targets", "date": "2026-10-19", "url": "https://www.businesstoday.in/markets/stocks/story/federal-bank-shares-rise-as-npas-hit-decadal-low-brokerages-on-price-targets-562396-2026-10-19", "sentiment": "positive", "tanglish": "Q2 profit 45% jump, NPA 10 varusha low – stock 4.7% ₹353-ku jump."},
+        {"title": "Federal Bank Q2FY27 result update: core revenue profile continues to improve – BUY (PL)", "date": "2026-10-17", "url": "https://www.plindia.com/pl-research/federal-bank-fb-in-q2fy27-result-update-core-revenue-profile-continues-to-improve-buy/", "sentiment": "positive", "tanglish": "PL Buy, target ₹400 – NII/fee beat, aana opex konjam drag."},
+        {"title": "Why Federal Bank share price near 52-week high today", "date": "2026-11-18", "url": "https://univest.in/blogs/why-the-federal-bank-ltd-share-price-near-52-week-high-today-2026", "sentiment": "positive", "tanglish": "₹365 kitta 52w high pakkathula; mcap ~₹89,500 Cr."}
+      ],
+      "targets": [
+        {"source": "Prabhudas Lilladher", "target": 400, "view": "Buy", "date": "2026-10-17"},
+        {"source": "Trendlyne consensus (10 brokers avg)", "target": 353.58, "date": "2026-10-27"}
+      ],
+      "news_sentiment": 0.5,
+      "crowd_sentiment": 0.2,
+      "why_up": "Asset quality decade best, profit 45% growth, Blackstone 9.99% stake (₹227 warrant price) – institutional backing. Goldman Sachs India CIO tour-la (11 Nov) 29 investors meet pannaanga.",
+      "risks": "Price already consensus avg target ₹354-ai thaandi irukku – valuation stretch. Opex rising. Latest price Nov 18.",
+      "future_plans": "Blackstone affiliate warrants convert aana capital boost (~₹6,196 Cr), growth funding-ku use. Core revenue (NII, fees) improve panradhu focus; postal ballot e-voting 19 Nov – 18 Dec 2026.",
+      "tomorrow_view": "52w high zone-la; breakout aana momentum buy, illa-na ₹350-365 range. Live data illa – entry-ku live price venum.",
+      "events": [{"date": "2026-12-18", "title": "Postal ballot e-voting closes (started 19 Nov 2026)"}]
+    },
+    "BAJFINANCE": {
+      "quote": {"price": 1078.80, "prev_close": 1064.85, "hi52": 1176.4, "lo52": 787.9, "as_of": "2026-11-11", "source": "5paisa daily stock update (52w from 5paisa stock page as of 11 Nov)"},
+      "technical": {"trend": "Bullish",
+                    "summary": "2 Nov ₹959 irundhu 11 Nov ₹1,079 – strong up move. 12 Nov QIP news-la ₹1,102 varaikkum pochu. QIP floor ₹992.25 / indicative ~₹1,025 – idhu big-money cost level, dip-la watch pannalaam. Late-Nov Upstox page ~₹1,098 kaatudhu aana date confusing."},
+      "fundamentals": {"last_result": "Q2 FY27: net profit ₹6,367 Cr (+29% YoY), AUM ~₹5.85 lakh Cr (+26.5%); margin pressure flagged"},
+      "news": [
+        {"title": "Bajaj Finance launches ₹11,700 crore QIP at 5% discount; floor price ₹992.25", "date": "2026-11-11", "url": "https://www.kotakneo.com/news/stocks/bajaj-finance-11700-crore-qip/", "sentiment": "positive", "tanglish": "₹17,500 Cr fund raise plan – QIP + promoter Bajaj Finserv warrants ~₹5,800 Cr. Stock rally aachu."},
+        {"title": "Bajaj Finance share price closes at ₹1,078.80; rises 1.31% on November 11", "date": "2026-11-11", "url": "https://www.5paisa.com/blog/bajaj-finance-stock-update-11-nov-26", "sentiment": "positive", "tanglish": "Rally continue, ₹1,079 close."},
+        {"title": "Bajaj Finance shares fall 4% on margin pressure; what analysts said about Q2 results", "date": "2026-10-21", "url": "https://upstox.com/news/market-news/stocks/bajaj-finance-shares-fall-4-on-margin-pressure-here-is-what-analysts-said-about-q2-results/article-202145/", "sentiment": "negative", "tanglish": "Profit 29% up aanaalum NIM pressure – results day ₹923 low."},
+        {"title": "Bajaj Finance: what capital infusion, Q2 business update tell us about AUM forecasts, ROE dilution", "date": "2026-10-05", "url": "https://www.businesstoday.in/markets/stocks/story/bajaj-finance-what-capital-infusion-q2-business-update-tell-us-about-aum-forecasts-roe-dilution-559455-2026-10-05", "sentiment": "neutral", "tanglish": "AUM 26.5% growth, aana fresh capital-nala ROE dilution concern."}
+      ],
+      "targets": [
+        {"source": "ICICI Securities (via NewsBytes)", "target": 1250, "view": "Buy"}
+      ],
+      "news_sentiment": 0.3,
+      "crowd_sentiment": 0.1,
+      "why_up": "AUM 26%+ growth, FY27 guidance raise; QIP + promoter warrants-la ₹17,500 Cr capital – growth-ku fuel. Promoter (Bajaj Finserv) warrants subscribe panradhu confidence signal.",
+      "risks": "Equity dilution + ROE dilution; NIM headwinds. 18 Nov 2.43% fall (index drag). Bernstein madhiri bears irukkaanga. Price data Nov 11 (late-Nov ~₹1,098 unverified).",
+      "future_plans": "₹17,500 Cr fund raise (₹11,700 Cr QIP + ~₹5,800 Cr preferential warrants to Bajaj Finserv) – AUM growth 25-27% FY27-28 sustain panna capital. Management FY27 AUM guidance 26-27%-ku raise.",
+      "tomorrow_view": "₹1,075-1,100 zone-la consolidation possible; QIP price (~₹992-1,025) strong support area. Live price paathu thaan direction."
+    },
+    "BAJAJFINSV": {
+      "quote": {"price": 1879.90, "prev_close": 1892.00, "hi52": 2118.50, "as_of": "2026-11-23", "source": "Aggregator quote via web search (NSE, 23 Nov 2026; unverified)"},
+      "technical": {"trend": "Bullish",
+                    "summary": "2 Nov ₹1,691 irundhu 12 Nov ~₹1,887 varaikkum rally, 6 Nov 100-day SMA mela close. 23 Nov ₹1,880 – 52w high ₹2,118-ku 10% keezha. Uptrend but consolidating."},
+      "fundamentals": {"last_result": "Q2 FY27: consolidated revenue ₹43,416 Cr (+16.7%), PAT ₹5,952 Cr (+25.4%); general insurance claims pressure"},
+      "news": [
+        {"title": "Bajaj Finserv Q2 results: consolidated profit rises 25%, income up 17%", "date": "2026-11-03", "url": "https://www.businesstoday.in/markets/stocks/story/bajaj-finserv-q2-results-consolidated-profit-rises-25-income-up-17-565364-2026-11-03", "sentiment": "positive", "tanglish": "Lending + life insurance strong, general insurance konjam weak – overall 25% profit growth."},
+        {"title": "Bajaj Finserv share price ends at ₹1,845; gains 0.4% on November 11", "date": "2026-11-11", "url": "https://www.5paisa.com/blog/bajaj-finserv-stock-update-11-nov-26", "sentiment": "neutral", "tanglish": "Steady gain, ₹1,845 close."},
+        {"title": "Bajaj Finance launches ₹11,700 crore QIP; ~₹5,800 crore preferential warrants to Bajaj Finserv", "date": "2026-11-11", "url": "https://www.kotakneo.com/news/stocks/bajaj-finance-11700-crore-qip/", "sentiment": "neutral", "tanglish": "Finserv subsidiary-la ~₹5,800 Cr podudhu – stake protect, aana cash outflow."}
+      ],
+      "targets": [
+        {"source": "ICICI Direct (Q1 FY27 note)", "target": 2360, "view": "Buy"}
+      ],
+      "news_sentiment": 0.3,
+      "crowd_sentiment": 0,
+      "why_up": "Q2 profit 25% growth, Bajaj Finance (main subsidiary) strong AUM growth; holding company discount narrow aana upside. 52w high-ku 10% gap.",
+      "risks": "General insurance claims high, investment income kammi. Bajaj Finance warrants-ku ₹5,800 Cr outflow. Chatter/forum data kidaikkala.",
+      "future_plans": "Bajaj Finance-la stake maintain panna preferential warrants subscribe; lending + insurance arms growth focus.",
+      "tomorrow_view": "₹1,850-1,900 range trade expect; Bajaj Finance move-a follow pannum. Live price venum."
+    },
+    "MUTHOOTFIN": {
+      "quote": {"price": 2550.50, "as_of": "2026-11-20", "source": "Value Research"},
+      "technical": {"trend": "Bearish",
+                    "summary": "9 Nov ₹2,938 irundhu 20 Nov ₹2,550 – ~13% fall; 19 Nov varaikkum continuous 5 sessions down. Gold price-a romba follow pannudhu – short-term weak."},
+      "fundamentals": {"last_result": "Q2 FY27: consolidated profit ~₹3,278 Cr (+36% YoY), loan AUM ₹2.09 lakh Cr; standalone GNPA 3.87% vs 2.28% QoQ"},
+      "news": [
+        {"title": "Muthoot Finance share price rises as gold loan stocks gain 3% on Monday", "date": "2026-11-09", "url": "https://aliceblueonline.com/news/muthoot-finance-share-price-rise-as-gold-loan-stocks-gain-3-on-monday", "sentiment": "positive", "tanglish": "Gold rebound-la ₹2,938 varaikkum 3% jump."},
+        {"title": "Muthoot Finance Q2FY27 results update – MOFSL retains Neutral, TP ₹2,550", "date": "2026-11-01", "url": "https://investmentguruindia.com/editorial/uploads/news-pdf/3e8e24de_MUTH-20261101-MOFSL-RU-PG014.pdf", "sentiment": "neutral", "tanglish": "Profit growth nalla, aana GNPA 3.87%-ku jump – Motilal Neutral."}
+      ],
+      "targets": [
+        {"source": "Motilal Oswal", "target": 2550, "view": "Hold", "date": "2026-11-01"},
+        {"source": "ICICI Securities", "target": 3070, "view": "Buy"}
+      ],
+      "news_sentiment": -0.2,
+      "crowd_sentiment": -0.2,
+      "why_up": "AUM 42% consolidated growth, ₹2 lakh Cr cross; gold price bounce aana gold-loan stocks fast-a react aagum. ICICI Sec Buy ₹3,070.",
+      "risks": "Gold price volatility direct impact; GNPA 2.28% → 3.87% big jump; Motilal Neutral target ₹2,550 already price-la reach. JM Financial padi 19 Nov varaikkum 5 sessions continuous fall.",
+      "future_plans": "Gold loan AUM growth continue, subsidiaries (housing, microfinance) through diversification. ICICI Sec FY27E consolidated PAT growth just 3% estimate – growth slowdown expected.",
+      "tomorrow_view": "Short-term trend weak; gold price direction paathu thaan trade. ₹2,550 (Motilal target) kitta support try pannalaam, aana bounce confirm aagaama long avoid. Data Nov 20."
+    }
+  }
+}
