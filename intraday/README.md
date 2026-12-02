@@ -24,7 +24,7 @@ Tabs in the page: 🏠 Today (very important news, market mood, top picks, posit
   `query1.finance.yahoo.com`, `query2.finance.yahoo.com`, `www.screener.in`.
 
 ## Schedule
-A scheduled task runs `/intraday` Monday–Friday before 8:00 AM IST (skips NSE holidays).
+A scheduled task runs `/intraday` Monday–Friday at 8:13 AM IST so the list is ready before 9:00 AM (skips NSE holidays).
 
 ## Manual run
 ```bash
