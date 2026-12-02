@@ -94,6 +94,11 @@ def load_research(date):
         for sym, v in (d.get("stocks") or {}).items():
             cur = out["stocks"].setdefault(sym.upper(), {})
             for k, val in v.items():
+                if k == "quote" and isinstance(val, dict):
+                    old = cur.get("quote") or {}
+                    if str(val.get("as_of", "")) >= str(old.get("as_of", "")):
+                        cur["quote"] = dict(val)  # newer quote replaces the old one whole (no mixed dates)
+                    continue
                 if isinstance(val, list):
                     cur.setdefault(k, []).extend(val)
                 elif isinstance(val, dict):

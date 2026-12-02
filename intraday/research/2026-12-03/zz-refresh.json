@@ -1,0 +1,99 @@
+{
+  "market": {
+    "fii_dii": "FII +1,288.40 Cr, DII +2,268.03 Cr (2 Dec provisional, CNBC-TV18 via TradingView – single source, NSE report la confirm pannunga)",
+    "global_cues": [
+      "US 2 Dec (open-la): Nasdaq -0.8% (~24,602), Dow +0.5% (~51,204), US 10Y ~5.08% – final close innum varala",
+      "Brent ~$96 (2 Dec) – Iran tanker mine strike news"
+    ],
+    "important_news": [
+      {
+        "title": "Nasdaq falls at US open while Dow climbs; oil and Treasury yields rise (2 Dec)",
+        "impact": "high",
+        "stocks": [
+          "TCS",
+          "INFY",
+          "PERSISTENT"
+        ],
+        "date": "2026-12-02",
+        "url": "https://journalarta.com/en/2026/12/02/nasdaq-composite-falls-at-us-open-while-dow-jones-climbs/",
+        "tanglish": "US-la Nasdaq open-laye 0.8% fall, 10Y yield 5% mela – IT stocks-ku naalaikum pressure irukkalaam, India-la already Nifty IT 2.24% vizhundhuchu."
+      },
+      {
+        "title": "Chip stocks under pressure: Marvell falls despite earnings beat; Astera Labs down ~11% pre-market",
+        "impact": "medium",
+        "stocks": [
+          "TCS",
+          "INFY",
+          "PERSISTENT"
+        ],
+        "date": "2026-12-02",
+        "url": "https://www.cnbc.com/2026/12/02/stocks-moving-the-most-today-live-updates.html",
+        "tanglish": "AI/chip rally-la crack theriyudhu – tech sentiment weak, Indian IT-la gap-down risk paathukonga."
+      },
+      {
+        "title": "Crude-sensitive stocks fall as oil tops $96 on Iran tanker mine strikes; BPCL, HPCL top laggards",
+        "impact": "high",
+        "stocks": [
+          "ASIANPAINT",
+          "MARUTI",
+          "M&M",
+          "ASHOKLEY"
+        ],
+        "date": "2026-12-02",
+        "url": "https://business-standard.com/markets/news/crude-sensitive-stocks-fall-as-oil-tops-96-bpcl-hpcl-top-laggards-126120200525_1.html",
+        "tanglish": "Crude $95 pakkam – paints, auto, OMC stocks-ku cost pressure, rupee-um weak aagalaam; RBI rate hike bayam koodum."
+      }
+    ]
+  },
+  "stocks": {
+    "TCS": {
+      "quote": {
+        "price": 2522.3,
+        "as_of": "2026-12-02",
+        "source": "Angel One – Top Gainers and Losers on December 2, 2026 (close, -3.92%)"
+      }
+    },
+    "HDFCBANK": {
+      "quote": {
+        "price": 858.15,
+        "prev_close": 868.05,
+        "as_of": "2026-12-02",
+        "source": "univest.in – HDFC Bank prediction for 3 Dec 2026 (close -1.14%; multibagg.ai shows 857.05)"
+      }
+    },
+    "BHARTIARTL": {
+      "quote": {
+        "price": 2050.0,
+        "prev_close": 2097.4,
+        "as_of": "2026-12-02",
+        "source": "univest.in – Bharti Airtel prediction for 3 Dec 2026 (close -2.26%; multibagg.ai 2,049.95)"
+      }
+    },
+    "BAJFINANCE": {
+      "quote": {
+        "price": 1084.8,
+        "as_of": "2026-12-02",
+        "source": "univest.in – Nifty Fin Services ex-Bank prediction for 3 Dec 2026 (Bajaj Finance -0.11%)"
+      }
+    },
+    "LT": {
+      "news": [
+        {
+          "title": "Elara Capital raises L&T target to Rs 4,772, keeps Accumulate on Rs 2.8 trillion energy order book",
+          "date": "2026-12-02",
+          "url": "https://businessupturn.com/finance/stock-market/brokerages/larsen-toubro-shares-elara-capital-target-raise-energy-order-book",
+          "sentiment": "positive",
+          "tanglish": "Elara target ₹4,772 – Tuesday close ₹4,132.40-la irundhu 15.5% upside; energy order book strong-nu solraanga."
+        }
+      ],
+      "targets": [
+        {
+          "source": "Elara Capital (via Business Upturn)",
+          "target": 4772,
+          "view": "Buy",
+          "date": "2026-12-02"
+        }
+      ]
+    }
+  }
+}

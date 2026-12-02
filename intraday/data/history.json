@@ -41,6 +41,42 @@
      "confidence": 2
     },
     {
+     "symbol": "BHARTIARTL",
+     "name": "Bharti Airtel",
+     "sector": "Telecom",
+     "side": "BUY",
+     "entry": 2052.05,
+     "sl": 2042.8,
+     "t1": 2074.2,
+     "t2": 2088.95,
+     "score": 40,
+     "confidence": 2
+    },
+    {
+     "symbol": "HDFCBANK",
+     "name": "HDFC Bank",
+     "sector": "Banking",
+     "side": "BUY",
+     "entry": 859.0,
+     "sl": 855.15,
+     "t1": 868.25,
+     "t2": 874.45,
+     "score": 37,
+     "confidence": 2
+    },
+    {
+     "symbol": "BAJFINANCE",
+     "name": "Bajaj Finance",
+     "sector": "Financials",
+     "side": "BUY",
+     "entry": 1085.9,
+     "sl": 1081.0,
+     "t1": 1097.6,
+     "t2": 1105.45,
+     "score": 34,
+     "confidence": 2
+    },
+    {
      "symbol": "NHPC",
      "name": "NHPC",
      "sector": "Power",
