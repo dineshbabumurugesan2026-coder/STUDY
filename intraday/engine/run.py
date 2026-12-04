@@ -207,6 +207,7 @@ def cmd_build(a):
         "market": research["market"], "indices": index_view(c, research),
         "stocks": stocks, "history": {"week": h["week"], "days": prev_days, "past_weeks": h["past_weeks"]},
         "today_picks": next(d for d in h["days"] if d["date"] == a.date)["picks"],
+        "history_full": h, "perf": history.stats(h, a.date),
         "research_files": research["files"], "fetch_errors": fetch.errors()[:5],
         "reports": sorted([os.path.basename(p)[:-5] for p in glob.glob(os.path.join(ROOT, "reports", "*.html")) if not p.endswith("-summary.html")]
                           + [a.date], reverse=True),
@@ -229,6 +230,50 @@ def cmd_build(a):
             f.write(small)
     print(json.dumps({"stocks": len(stocks), "picks": len(report["today_picks"]), "mode": report["data_mode"],
                       "report": f"intraday/reports/{a.date}.html", "latest": "intraday/index.html", "summary": "intraday/summary.html"}))
+
+
+def cmd_restore(a):
+    """Restore history.json from a page's DATA JSON (summary or full report) when git could not keep it.
+    Keeps whichever history has the latest day; merges days by date."""
+    with open(a.file) as f:
+        d = json.load(f)
+    src = d.get("history_full") or d.get("history")
+    if not src:
+        print(json.dumps({"restored": False, "reason": "no history in file"}))
+        return
+    h = history.load()
+    days = {x["date"]: x for x in h["days"]}
+    for x in src.get("days", []):
+        cur = days.get(x["date"])
+        known = lambda dd: sum(1 for p in dd["picks"] if (p.get("result") or {}).get("status") not in (None, "NO DATA"))
+        if cur is None or known(x) > known(cur):
+            days[x["date"]] = x
+    if d.get("today_picks") and d.get("date") and d["date"] not in days:
+        days[d["date"]] = {"date": d["date"], "picks": d["today_picks"]}
+    h["days"] = [days[k] for k in sorted(days)]
+    h["week"] = h.get("week") or src.get("week")
+    if len(src.get("past_weeks", [])) > len(h["past_weeks"]):
+        h["past_weeks"] = src["past_weeks"]
+    history.save(h)
+    print(json.dumps({"restored": True, "days": [x["date"] for x in h["days"]]}))
+
+
+def cmd_resummary(a):
+    """Re-check pending picks with research/D/*.json yesterday_ohlc and re-render the small page
+    from an existing summary DATA JSON (a.file) without a full rebuild."""
+    research = load_research(a.date)
+    h = history.evaluate_pending(history.load(), bars_for_factory(load_cache(a.date), research))
+    history.save(h)
+    with open(a.file) as f:
+        d = json.load(f)
+    d["perf"] = history.stats(h, a.date)
+    d["history_full"] = h
+    import render
+    html = render.render_summary_data(d)
+    for p in (os.path.join(ROOT, "reports", f"{a.date}-summary.html"), os.path.join(ROOT, "summary.html")):
+        with open(p, "w") as f:
+            f.write(html)
+    print(json.dumps({"perf": d["perf"]["last"] and {k: d["perf"]["last"][k] for k in ("date", "trades", "wins", "losses", "net", "accuracy", "no_data")}}))
 
 
 def cmd_check(a):
@@ -263,13 +308,15 @@ def cmd_check(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["fetch", "screen", "build", "check"])
+    ap.add_argument("cmd", choices=["fetch", "screen", "build", "check", "restore", "resummary"])
     ap.add_argument("--date", default=today())
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--per-sector", type=int, default=3)
     ap.add_argument("--no-fund", action="store_true")
+    ap.add_argument("--file")
     a = ap.parse_args()
-    {"fetch": cmd_fetch, "screen": cmd_screen, "build": cmd_build, "check": cmd_check}[a.cmd](a)
+    {"fetch": cmd_fetch, "screen": cmd_screen, "build": cmd_build, "check": cmd_check,
+     "restore": cmd_restore, "resummary": cmd_resummary}[a.cmd](a)
 
 
 if __name__ == "__main__":

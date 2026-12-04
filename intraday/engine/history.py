@@ -91,3 +91,37 @@ def add_day(h, date, stocks, top_n=12):
                                      for s in picks[:top_n]]}
     h["days"] = [d for d in h["days"] if d["date"] != date] + [entry]
     return h
+
+
+def _done(picks):
+    return [p for p in picks if p.get("result") and p["result"].get("pnl_pct") is not None
+            and p["result"]["status"] != "NOT TRIGGERED"]
+
+
+def stats(h, today):
+    """Last trading day's per-stock performance + accuracy (last day, this week, overall)."""
+    prev = [d for d in h["days"] if d["date"] < today]
+    last = prev[-1] if prev else None
+
+    def acc(picks):
+        dn = _done(picks)
+        w = sum(1 for p in dn if p["result"]["pnl_pct"] > 0)
+        return {"trades": len(dn), "wins": w, "losses": len(dn) - w,
+                "net": round(sum(p["result"]["pnl_pct"] for p in dn), 2),
+                "accuracy": round(w / len(dn) * 100) if dn else None,
+                "no_data": sum(1 for p in picks if (p.get("result") or {}).get("status") in (None, "NO DATA")),
+                "not_triggered": sum(1 for p in picks if (p.get("result") or {}).get("status") == "NOT TRIGGERED")}
+
+    week = acc([p for d in prev for p in d["picks"]])
+    pw_tr = sum(w["trades"] for w in h["past_weeks"]) + week["trades"]
+    pw_w = sum(w["wins"] for w in h["past_weeks"]) + week["wins"]
+    overall = {"trades": pw_tr, "wins": pw_w, "accuracy": round(pw_w / pw_tr * 100) if pw_tr else None,
+               "net": round(sum(w["net_pct"] for w in h["past_weeks"]) + week["net"], 2)}
+    out = {"week": week, "overall": overall, "last": None}
+    if last:
+        out["last"] = {"date": last["date"], **acc(last["picks"]),
+                       "rows": [{"symbol": p["symbol"], "side": p["side"], "entry": p["entry"], "sl": p["sl"],
+                                 "t1": p["t1"], "status": (p.get("result") or {}).get("status", "pending"),
+                                 "exit": (p.get("result") or {}).get("exit"),
+                                 "pnl_pct": (p.get("result") or {}).get("pnl_pct")} for p in last["picks"]]}
+    return out

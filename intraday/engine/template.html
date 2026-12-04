@@ -238,7 +238,7 @@ function renderHist() {
   const dayTable = d => {
     const res = d.picks.map(p => p.result || {}); const done = res.filter(r => r.pnl_pct != null && r.status !== 'NOT TRIGGERED');
     const net = done.reduce((a, r) => a + r.pnl_pct, 0), win = done.filter(r => r.pnl_pct > 0).length;
-    return `<div class="card small" style="margin:8px 0">📆 <b>${esc(d.date)}</b> · Trades ${done.length} · ✅ ${win} · ❌ ${done.length - win} · Net <b class="${net >= 0 ? 'pos' : 'neg'}">${net.toFixed(2)}%</b> (per-trade % kootuthogai)</div>
+    return `<div class="card small" style="margin:8px 0">📆 <b>${esc(d.date)}</b> · Trades ${done.length} · ✅ ${win} · ❌ ${done.length - win} · 🎯 Accuracy <b>${done.length ? Math.round(win / done.length * 100) + '%' : '–'}</b> · Net <b class="${net >= 0 ? 'pos' : 'neg'}">${net.toFixed(2)}%</b> (per-trade % kootuthogai)</div>
      <div class="tbl"><table><thead><tr><th>Stock</th><th>Call</th><th>Entry</th><th>SL</th><th>Target</th><th>Result</th><th>Exit</th><th>P&L %</th></tr></thead><tbody>
      ${d.picks.map(p => { const r = p.result || {}; return `<tr><td><b>${esc(p.symbol)}</b></td><td>${pill(p.side)}</td><td>${rs(p.entry)}</td><td>${rs(p.sl)}</td><td>${rs(p.t1)}</td><td>${r.status === 'TARGET HIT' ? '🎯' : r.status === 'SL HIT' ? '🛑' : r.status === 'NOT TRIGGERED' ? '⏸️' : '⏱️'} ${esc(r.status || 'pending')}</td><td>${rs(r.exit)}</td><td class="${(r.pnl_pct || 0) >= 0 ? 'pos' : 'neg'}">${r.pnl_pct == null ? '–' : r.pnl_pct.toFixed(2) + '%'}</td></tr>`; }).join('')}</tbody></table></div>`;
   };
