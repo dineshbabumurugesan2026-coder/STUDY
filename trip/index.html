@@ -156,6 +156,12 @@ footer a{color:var(--mango)}
 .verdict b{font:800 26px/1.1 "Baloo Thambi 2",sans-serif}.verdict span{font-weight:600}
 .verdict.good{background:#0c8f5b}.verdict.warn{background:#b86a00}.verdict.bad{background:#d62f2f}
 .badge.skip{background:#8a8090}
+.dx>summary{background:linear-gradient(100deg,#6b6475,#8a8090)}
+table.cmpt{border-collapse:collapse;width:100%;min-width:640px;margin-top:10px;background:var(--card);border-radius:16px;overflow:hidden}
+.cmpt th,.cmpt td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+.cmpt th{font-weight:800}.cmpt tr.cur{outline:3px solid var(--mango);outline-offset:-3px}
+.pl{display:inline-block;margin:2px 4px 2px 0;padding:2px 9px;border-radius:99px;background:var(--soft);font-weight:700;font-size:14px}
+.pl.only{background:var(--mango);color:#22182a}.pl.ht{background:#2b2f5e;color:#fff}
 .card.night{background:light-dark(#eef0fb,#141a3a)}
 .card.off .pic{filter:grayscale(.85);opacity:.75}
 .ctl{justify-content:space-between;margin-top:auto}.ctl .tick{margin-top:0}
@@ -247,15 +253,17 @@ footer a{color:var(--mango)}
    <label class="fld" for="inStart"><span>Leave Trichy</span><input type="datetime-local" id="inStart" step="900"></label>
    <label class="fld" for="inBack"><span>Back in Trichy by</span><input type="datetime-local" id="inBack" step="900"></label>
    <label class="fld" for="inPace"><span>Driving pace</span><select id="inPace"><option value="1.25">Relaxed (family, more stops)</option><option value="1.1" selected>Normal</option><option value="1">Fast (empty highways)</option></select></label>
-   <label class="fld chk" for="inFit"><input type="checkbox" id="inFit" checked><span>Auto-skip optional stops so we're home on time</span></label>
+   <label class="fld" for="inWake"><span>Usual hotel wake-up</span><input type="time" id="inWake" step="300"></label>
   </div>
   <div class="row" style="margin-top:10px">
-   <button class="btn" id="presetA">Fri 10:00 AM → Sun 6:00 PM</button>
-   <button class="btn" id="presetB">Fri 5:00 AM start</button>
-   <button class="btn" id="presetC">Fri 7:00 AM start</button>
+   <button class="btn" id="presetA">Fri 10:00 AM start</button>
+   <button class="btn" id="presetB">Fri 7:00 AM start</button>
+   <button class="btn" id="presetC">Fri 5:00 AM start</button>
   </div>
   <div class="verdict" id="verdict" role="status"></div>
-  <p class="mut" style="margin:10px 0 0;font-size:15px">How it's worked out: road distances and drive times from OpenStreetMap routing, multiplied by your pace; a 30-minute food break on any leg over 3 hours; then each stop's opening hours for that weekday. A stop that is shut when you arrive (and won't open within its wait limit) is skipped, and you drive straight on.</p>
+  <h3 style="margin-top:22px">7 AM vs 10 AM start: which places fit</h3>
+  <div class="scroll" id="cmp"></div>
+  <p class="mut" style="margin:10px 0 0;font-size:15px">How it's worked out: road distances and drive times from OpenStreetMap routing, multiplied by your pace; a 30-minute food break on any leg over 3 hours; then each place's opening hours for that weekday. The planner tries thousands of orders and picks the one that fits the most worthwhile places, chooses where to sleep each night, and never lets you get home after your return time. Change the start time and the places, the order and the hotels all change.</p>
  </div>
 </section>
 
@@ -288,7 +296,7 @@ footer a{color:var(--mango)}
 <section class="band" id="stops" style="padding-top:0">
  <div class="wrap">
   <h2>Every stop, timed from your start</h2>
-  <p class="mut" style="margin:8px 0 0">Teal on each strip = open hours that day; the pin = when you reach (green if open, red if not). Untick "Include" to drop a stop and watch the times move. Visited ticks are saved in this browser.</p>
+  <p class="mut" style="margin:8px 0 0">Teal on each strip = open hours that day; the pin = when you reach (green if open, red if not). Untick "Include" to drop a place, or tick "Must visit" to force one in; the planner re-plans around it. Visited ticks are saved in this browser.</p>
   <div class="chips" role="group" aria-label="Filter by day" id="dayChips"></div>
   <div class="chips" role="group" aria-label="Filter by suitability" style="margin-top:8px">
    <button class="chip" data-st="all" aria-pressed="true">All stops</button>
@@ -320,7 +328,7 @@ footer a{color:var(--mango)}
 
 <script>
 {
-const MX={"keys":["trichy","wind","kksun","kkbeach","statue","thirp","mathoor","pechi","kovalam","shangu","padma","veli","napier","courtallam","fivefalls","tenkasi","panpozhi","agasthiyar","manimuthar"],"min":[[0,297,309,308,311,333,333,336,366,378,376,385,382,282,284,277,278,293,290],[323,0,25,25,27,38,38,40,72,84,82,91,88,96,98,96,111,78,75],[336,25,0,2,5,57,54,59,80,92,89,98,95,109,111,109,124,91,88],[335,24,3,0,4,56,54,58,79,91,88,97,94,108,110,108,123,90,87],[337,26,6,4,0,59,56,61,81,93,91,100,97,111,113,110,125,92,89],[360,38,56,56,58,0,11,12,43,55,52,61,56,132,133,133,136,115,112],[360,38,53,53,55,11,0,13,41,53,51,60,57,133,135,133,146,115,112],[362,40,58,58,60,12,13,0,48,60,58,67,64,135,138,135,147,117,114],[393,74,80,80,82,44,42,49,0,19,17,26,23,129,129,130,132,149,145],[405,85,91,91,93,55,53,60,19,0,8,7,12,119,119,120,122,155,157],[402,82,88,88,90,52,51,58,16,7,0,11,7,114,114,115,117,150,154],[411,91,98,97,100,62,60,67,26,7,11,0,13,118,118,119,121,154,163],[404,87,94,94,96,57,56,63,22,13,7,14,0,109,110,111,113,145,156],[303,97,109,109,111,133,133,136,128,119,113,117,110,0,2,6,18,36,48],[305,99,111,110,113,133,135,138,129,120,114,118,111,2,0,8,19,38,49],[298,96,109,108,111,133,133,135,130,121,115,119,112,6,8,0,16,36,47],[299,111,124,123,126,136,146,147,132,123,117,121,114,18,19,16,0,51,62],[319,78,91,90,93,115,115,117,148,155,150,154,146,37,39,36,51,0,27],[316,75,88,87,89,112,112,114,145,157,154,163,157,47,50,47,62,27,0]],"km":[[0,350,370,369,370,390,388,393,423,435,433,441,438,296,297,291,291,330,324],[363,0,32,31,31,40,38,43,78,90,88,95,92,104,106,103,118,84,78],[383,31,0,2,3,60,49,62,80,92,90,98,94,124,126,123,138,104,97],[382,30,2,0,2,59,48,61,79,91,89,97,94,123,125,122,137,103,97],[383,31,3,2,0,59,48,62,80,92,90,97,94,123,125,122,137,104,97],[403,40,58,59,59,0,10,13,44,56,54,61,52,131,132,143,133,124,118],[401,38,47,48,48,10,0,13,43,55,53,61,57,142,144,141,142,122,116],[406,43,60,61,62,13,13,0,52,64,62,70,67,146,148,145,143,126,120],[437,79,79,80,80,45,44,53,0,16,14,21,18,121,121,122,122,158,151],[448,90,90,91,91,56,55,64,16,0,6,6,10,114,114,115,115,151,163],[446,88,88,89,89,54,53,62,14,6,0,9,4,109,109,109,110,146,160],[453,95,95,96,96,61,60,69,21,6,9,0,9,112,112,113,113,150,167],[422,91,91,92,93,52,56,66,17,10,5,10,0,105,105,105,106,142,152],[325,104,124,123,123,131,142,146,121,114,108,115,105,0,2,6,16,38,48],[326,106,126,125,125,132,144,148,122,114,109,116,106,2,0,8,17,40,50],[320,103,123,122,122,143,141,145,122,115,109,116,106,6,8,0,15,37,47],[319,118,138,137,137,133,142,143,123,115,110,117,107,16,17,15,0,52,62],[343,84,104,103,103,124,122,127,157,151,146,153,143,38,40,37,52,0,26],[337,78,97,97,97,118,116,120,151,163,161,168,153,48,50,47,62,26,0]],"ll":{"trichy":[10.805,78.6869],"wind":[8.256,77.518],"kksun":[8.0812,77.53],"kkbeach":[8.0788,77.5418],"statue":[8.0806,77.5524],"thirp":[8.392,77.261],"mathoor":[8.345,77.2956],"pechi":[8.44,77.311],"kovalam":[8.3852,76.9793],"shangu":[8.4787,76.9118],"padma":[8.4828,76.9437],"veli":[8.5108,76.8857],"napier":[8.5087,76.9553],"courtallam":[8.9343,77.2754],"fivefalls":[8.918,77.26],"tenkasi":[8.959,77.3152],"panpozhi":[9.0336,77.2722],"agasthiyar":[8.703,77.3525],"manimuthar":[8.633,77.411]}};
+const MX={"keys":["trichy","wind","kksun","kkbeach","statue","thirp","mathoor","pechi","kovalam","shangu","padma","veli","napier","courtallam","fivefalls","tenkasi","panpozhi","agasthiyar","manimuthar","kumari","suchindram","vattakottai","padmapuram"],"min":[[0,297,309,308,311,333,333,336,366,378,376,385,382,282,284,277,278,293,290,308,309,304,325],[323,0,25,25,27,38,38,40,72,84,82,91,88,96,98,96,111,78,75,24,17,20,32],[336,25,0,2,5,57,54,59,80,92,89,98,95,109,111,109,124,91,88,3,15,8,38],[335,24,3,0,4,56,54,58,79,91,88,97,94,108,110,108,123,90,87,1,14,7,37],[337,26,6,4,0,59,56,61,81,93,91,100,97,111,113,110,125,92,89,3,17,10,40],[360,38,56,56,58,0,11,12,43,55,52,61,56,132,133,133,136,115,112,56,44,56,23],[360,38,53,53,55,11,0,13,41,53,51,60,57,133,135,133,146,115,112,53,41,53,17],[362,40,58,58,60,12,13,0,48,60,58,67,64,135,138,135,147,117,114,58,46,58,25],[393,74,80,80,82,44,42,49,0,19,17,26,23,129,129,130,132,149,145,80,68,80,46],[405,85,91,91,93,55,53,60,19,0,8,7,12,119,119,120,122,155,157,91,79,91,57],[402,82,88,88,90,52,51,58,16,7,0,11,7,114,114,115,117,150,154,88,76,88,54],[411,91,98,97,100,62,60,67,26,7,11,0,13,118,118,119,121,154,163,97,85,97,64],[404,87,94,94,96,57,56,63,22,13,7,14,0,109,110,111,113,145,156,93,82,93,60],[303,97,109,109,111,133,133,136,128,119,113,117,110,0,2,6,18,36,48,108,109,104,125],[305,99,111,110,113,133,135,138,129,120,114,118,111,2,0,8,19,38,49,110,111,106,127],[298,96,109,108,111,133,133,135,130,121,115,119,112,6,8,0,16,36,47,108,109,104,125],[299,111,124,123,126,136,146,147,132,123,117,121,114,18,19,16,0,51,62,123,124,119,140],[319,78,91,90,93,115,115,117,148,155,150,154,146,37,39,36,51,0,27,90,91,86,107],[316,75,88,87,89,112,112,114,145,157,154,163,157,47,50,47,62,27,0,87,87,82,104],[335,24,3,1,3,56,54,59,79,91,88,97,95,108,110,108,123,90,87,0,14,7,38],[335,17,15,15,17,45,42,47,67,79,77,86,83,108,111,108,123,90,87,14,0,15,26],[330,19,8,7,10,56,54,58,79,91,89,98,95,104,106,104,118,85,82,7,14,0,38],[351,32,37,37,39,23,18,25,45,57,54,63,60,124,126,124,139,106,103,37,25,37,0]],"km":[[0,350,370,369,370,390,388,393,423,435,433,441,438,296,297,291,291,330,324,369,365,363,378],[363,0,32,31,31,40,38,43,78,90,88,95,92,104,106,103,118,84,78,31,16,24,28],[383,31,0,2,3,60,49,62,80,92,90,98,94,124,126,123,138,104,97,3,15,9,35],[382,30,2,0,2,59,48,61,79,91,89,97,94,123,125,122,137,103,97,1,14,8,34],[383,31,3,2,0,59,48,62,80,92,90,97,94,123,125,122,137,104,97,1,14,7,35],[403,40,58,59,59,0,10,13,44,56,54,61,52,131,132,143,133,124,118,59,45,58,21],[401,38,47,48,48,10,0,13,43,55,53,61,57,142,144,141,142,122,116,48,34,47,14],[406,43,60,61,62,13,13,0,52,64,62,70,67,146,148,145,143,126,120,61,48,60,23],[437,79,79,80,80,45,44,53,0,16,14,21,18,121,121,122,122,158,151,80,66,79,46],[448,90,90,91,91,56,55,64,16,0,6,6,10,114,114,115,115,151,163,91,78,90,58],[446,88,88,89,89,54,53,62,14,6,0,9,4,109,109,109,110,146,160,89,75,88,55],[453,95,95,96,96,61,60,69,21,6,9,0,9,112,112,113,113,150,167,96,82,95,62],[422,91,91,92,93,52,56,66,17,10,5,10,0,105,105,105,106,142,152,92,79,91,59],[325,104,124,123,123,131,142,146,121,114,108,115,105,0,2,6,16,38,48,123,119,116,132],[326,106,126,125,125,132,144,148,122,114,109,116,106,2,0,8,17,40,50,125,121,118,134],[320,103,123,122,122,143,141,145,122,115,109,116,106,6,8,0,15,37,47,122,118,115,131],[319,118,138,137,137,133,142,143,123,115,110,117,107,16,17,15,0,52,62,137,133,130,146],[343,84,104,103,103,124,122,127,157,151,146,153,143,38,40,37,52,0,26,103,99,96,112],[337,78,97,97,97,118,116,120,151,163,161,168,153,48,50,47,62,26,0,97,93,90,106],[382,30,3,1,1,59,48,61,79,92,90,97,94,123,125,122,137,103,97,0,14,7,34],[378,16,15,14,14,46,35,48,66,78,76,83,80,119,121,118,133,99,93,14,0,13,21],[376,23,9,8,8,63,47,66,78,91,89,96,93,116,118,115,130,96,90,8,13,0,33],[391,28,33,34,34,21,14,23,45,58,56,63,60,132,134,131,146,112,105,34,20,33,0]],"ll":{"trichy":[10.805,78.6869],"wind":[8.256,77.518],"kksun":[8.0812,77.53],"kkbeach":[8.0788,77.5418],"statue":[8.0806,77.5524],"thirp":[8.392,77.261],"mathoor":[8.345,77.2956],"pechi":[8.44,77.311],"kovalam":[8.3852,76.9793],"shangu":[8.4787,76.9118],"padma":[8.4828,76.9437],"veli":[8.5108,76.8857],"napier":[8.5087,76.9553],"courtallam":[8.9343,77.2754],"fivefalls":[8.918,77.26],"tenkasi":[8.959,77.3152],"panpozhi":[9.0336,77.2722],"agasthiyar":[8.703,77.3525],"manimuthar":[8.633,77.411],"kumari":[8.078,77.55],"suchindram":[8.1546,77.467],"vattakottai":[8.1281,77.5638],"padmapuram":[8.2507,77.3266]}};
 /* ---------- scene illustrations ---------- */
 const skyOf=t=>t<400?['#2c2d63','#f6a06e']:t<960?['#3ba6dc','#c4ecf4']:t<1110?['#ff5f3d','#ffc85a']:['#0c1a3e','#3a4675'];
 const palm=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0Q5-32-2-62" stroke="#5a3a22" stroke-width="6" fill="none"/><g fill="#1c7a45"><path d="M-2-62Q-32-70-46-48Q-24-60-2-58Z"/><path d="M-2-62Q24-72 42-52Q20-62-2-58Z"/><path d="M-2-62Q-20-88-40-82Q-18-78-2-60Z"/><path d="M-2-62Q16-88 36-84Q14-76-2-60Z"/></g></g>`;
@@ -340,6 +348,7 @@ const KIND={
  aqueduct:u=>`${hills('#79b56e','#4e9a52')}<rect y="160" width="320" height="20" fill="url(#w${u})"/><rect y="76" width="320" height="12" fill="#c4bdb0"/><rect y="74" width="320" height="3" fill="#8d877c"/>${Array.from({length:10},(_,i)=>`<rect x="${10+i*34}" y="88" width="9" height="74" fill="#a9a296"/>`).join('')}`,
  falls:u=>`<path d="M0 30L120 46V160H0Z" fill="#2f6e3e"/><path d="M320 24L198 44V160H320Z" fill="#3a8248"/><rect x="120" y="44" width="78" height="112" fill="#e9f8ff"/>${[132,148,166,182].map(x=>`<path d="M${x} 44V154" stroke="#b9e2f0" stroke-width="3"/>`).join('')}<ellipse cx="160" cy="160" rx="120" ry="18" fill="url(#w${u})"/><g fill="#fff" opacity=".55"><circle cx="130" cy="152" r="12"/><circle cx="160" cy="148" r="15"/><circle cx="190" cy="152" r="12"/></g><path d="M0 170Q60 160 100 176H0Z M320 168Q260 160 230 178H320Z" fill="#4a3c3e"/>`,
  dam:u=>`${hills('#7fbf7a','#58a35e')}<rect y="86" width="320" height="30" fill="url(#w${u})"/><path d="M30 104H290L306 162H14Z" fill="#b0aea6"/><path d="M30 104H290" stroke="#e9e6de" stroke-width="5"/>${[80,130,180,230].map(x=>`<path d="M${x} 108V160" stroke="#8d8b84" stroke-width="3"/>`).join('')}<rect y="162" width="320" height="18" fill="url(#w${u})"/>`,
+ fort:u=>`${sea(u,118)}<path d="M30 150V92h20v-10h14v10h20v-10h14v10h20v-10h14v10h20v-10h14v10h20v-10h14v10h20v58Z" fill="#8d8478"/><path d="M30 120H270" stroke="#6f665c" stroke-width="3"/><rect x="140" y="118" width="22" height="32" rx="11" fill="#3b322c"/>${palm(290,170,.8)}`,
  hotel:u=>`<rect y="130" width="320" height="50" fill="#2a2f4a"/>${[[30,70,60],[110,50,80],[210,80,50],[260,60,70]].map(([x,y,w])=>`<rect x="${x}" y="${y}" width="${w}" height="${150-y}" fill="#3d4470"/>`+Array.from({length:Math.floor((140-y)/16)},(_,r)=>Array.from({length:Math.floor(w/14)},(_,c)=>`<rect x="${x+5+c*14}" y="${y+8+r*16}" width="7" height="8" fill="${(r+c+x)%3?'#ffd56b':'#59608f'}"/>`).join('')).join('')).join('')}<rect x="128" y="30" width="64" height="18" rx="4" fill="#f2482a"/><text x="160" y="43" fill="#fff" font-size="11" font-weight="800" text-anchor="middle" font-family="Nunito,sans-serif">HOTEL</text>`,
  road:u=>`${hills('#a8d08b','#7fbf6a')}<path d="M140 84H180L320 180H0Z" fill="#3a3440"/><path d="M160 88V100M160 112V128M160 142V164" stroke="#fff" stroke-width="4"/><rect x="232" y="74" width="62" height="30" rx="5" fill="#0c8f5b" stroke="#fff" stroke-width="2"/><text x="263" y="94" fill="#fff" font-size="14" font-weight="800" text-anchor="middle" font-family="Nunito,sans-serif">NH 44</text><rect x="261" y="104" width="4" height="40" fill="#555"/>`
 };
@@ -379,23 +388,28 @@ const PL={
  agasthiyar:{name:'Agasthiyar Falls, Papanasam',short:'Agasthiyar',city:'Papanasam, Ambasamudram side',k:'falls',d:75,w:45,p:2,h:{all:[['07:00','15:00']]},ot:'07:00 AM – 03:00 PM (forest checkpost; some gates till 06:00 PM)',tip:'Forest checkpost can close at 3 PM: mornings are safest.'},
  manimuthar:{name:'Manimuthar Dam & Falls',short:'Manimuthar',city:'Near Ambasamudram',k:'dam',d:60,w:45,p:3,h:{all:[['08:00','17:00']]},ot:'08:00 AM – 05:00 PM',tip:'Short drive from Papanasam; falls viewpoint is a gentle walk.'}
 };
+PL.kumari={name:'Kumari Amman Temple',short:'Kumari Amman',city:'Kanyakumari, by the sea',k:'temple',d:30,w:40,h:{all:[['04:30','12:30'],['16:00','20:00']]},ot:'04:30 AM – 12:30 PM & 04:00 – 08:00 PM',tip:'Men remove shirts inside; leave phones in the car.'};
+PL.suchindram={name:'Thanumalayan Temple, Suchindram',short:'Suchindram',city:'Suchindram, near Nagercoil',k:'temple',d:45,w:40,h:{all:[['04:30','12:00'],['16:30','20:30']]},ot:'04:30 AM – 12:00 PM & 04:30 – 08:30 PM',tip:'See the 18-ft Hanuman and the musical stone pillars.'};
+PL.vattakottai={name:'Vattakottai Fort',short:'Vattakottai',city:'6 km north of Kanyakumari',k:'fort',d:40,w:40,h:{all:[['08:00','17:30']]},ot:'08:00 AM – 05:30 PM',tip:'Seaside granite fort; walk the ramparts for the coast view.'};
+PL.padmapuram={name:'Padmanabhapuram Palace',short:'Padmanabhapuram',city:'Thuckalay, on NH 66',k:'museum',d:90,w:45,h:{all:[['09:00','13:00'],['14:00','16:30']],dow:{1:[]}},ot:'09:00 AM – 01:00 PM & 02:00 – 04:30 PM · closed Mondays',tip:'Asia\'s largest wooden palace; footwear off inside.'};
+const VAL={statue:10,kksun:9,kkbeach:6,kovalam:9,fountain:5,padma:9,veli:5,napier:6,shangu:4,thirp:7,mathoor:6,pechi:4,wind:3,courtallam:10,fivefalls:7,tenkasi:7,panpozhi:6,agasthiyar:7,manimuthar:4,kumari:6,suchindram:6,vattakottai:4,padmapuram:7};
 const MKEY={fountain:'kovalam'};
 const HOT={kk:{name:'Overnight in Kanyakumari',short:'Night · KK',city:'Hotel near the beach',at:'kkbeach'},tvm:{name:'Overnight in Thiruvananthapuram',short:'Night · TVM',city:'Hotel near East Fort',at:'padma'},ctm:{name:'Overnight in Courtallam',short:'Night · Courtallam',city:'Hotel in Courtallam / Tenkasi',at:'courtallam'}};
 const PLANS={
- '1':{name:'Kanyakumari & Thiruvananthapuram',seq:[['trichy','out'],['wind','out'],['kksun','out'],['H:kk','05:40'],['kkbeach','out'],['statue','out'],['thirp','out'],['mathoor','out'],['pechi','out'],['kovalam','out'],['fountain','out'],['H:tvm','04:15'],['padma','ret'],['shangu','ret'],['veli','ret'],['napier','ret'],['trichy','ret']]},
- '2':{name:'Tenkasi & Kanyakumari',seq:[['trichy','out'],['courtallam','out'],['tenkasi','out'],['panpozhi','out'],['H:ctm','06:15'],['fivefalls','out'],['agasthiyar','out'],['manimuthar','out'],['wind','out'],['statue','out'],['kksun','out'],['H:kk','05:50'],['kkbeach','ret'],['thirp','ret'],['mathoor','ret'],['pechi','ret'],['trichy','ret']]}
+ '1':{name:'Kanyakumari & Thiruvananthapuram',hotels:['kk','tvm'],zone:{wind:0,statue:0,kumari:0,kksun:0,kkbeach:0,vattakottai:0,suchindram:0,thirp:1,mathoor:1,pechi:1,padmapuram:1,kovalam:2,fountain:2,shangu:2,padma:2,veli:2,napier:2,kkbeach_h:0,padma_h:2},pool:['wind','statue','kumari','kksun','kkbeach','suchindram','vattakottai','padmapuram','thirp','mathoor','pechi','kovalam','fountain','shangu','padma','veli','napier']},
+ '2':{name:'Tenkasi & Kanyakumari',hotels:['ctm','kk'],zone:{courtallam:0,fivefalls:0,tenkasi:0,panpozhi:0,agasthiyar:1,manimuthar:1,wind:2,statue:3,kumari:3,kksun:3,kkbeach:3,vattakottai:3,suchindram:3,thirp:4,mathoor:4,pechi:4,courtallam_h:0,kkbeach_h:3},pool:['courtallam','fivefalls','tenkasi','panpozhi','agasthiyar','manimuthar','wind','statue','kumari','kksun','kkbeach','suchindram','vattakottai','thirp','mathoor','pechi']}
 };
 
 /* ---------- state ---------- */
-const DEF={start:'2026-12-18T10:00',back:'2026-12-20T18:00',pace:'1.1',fit:true};
-let opt='1',sel=0,fDay='all',fSt='all',playing=false,carLen=0,anim=0,lens=[],P=null,store={},cfg={...DEF},R=[],SUM={};
-try{const v=JSON.parse(localStorage.getItem('mz-trip-v2')||'{}');store=v.ticks||{};cfg={...DEF,...(v.cfg||{})};cfg.skip=v.skip||{};cfg.keep=v.keep||{};cfg.wake=v.wake||{}}catch(e){cfg.skip={};cfg.keep={};cfg.wake={}}
-const save=()=>{try{localStorage.setItem('mz-trip-v2',JSON.stringify({ticks:store,cfg:{start:cfg.start,back:cfg.back,pace:cfg.pace,fit:cfg.fit},skip:cfg.skip,keep:cfg.keep,wake:cfg.wake}))}catch(e){}};
+const DEF={start:'2026-12-18T10:00',back:'2026-12-20T18:00',pace:'1.1',wake:'05:30'};
+let opt='1',sel=0,fDay='all',fSt='all',playing=false,carLen=0,anim=0,lens=[],P=null,store={},cfg={...DEF,skip:{},pin:{}},R=[],SUM={},UNV=[];
+try{const v=JSON.parse(localStorage.getItem('mz-trip-v3')||'{}');store=v.ticks||{};cfg={...DEF,...(v.cfg||{}),skip:v.skip||{},pin:v.pin||{}}}catch(e){}
+const save=()=>{try{localStorage.setItem('mz-trip-v3',JSON.stringify({ticks:store,cfg:{start:cfg.start,back:cfg.back,pace:cfg.pace,wake:cfg.wake},skip:cfg.skip,pin:cfg.pin}))}catch(e){}};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=id=>document.getElementById(id);
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),1800)};
-const done=i=>!!(store[opt]&&store[opt][i]);
-const sk=(o,i)=>!!(cfg.skip[o]&&cfg.skip[o][i]),kp=(o,i)=>!!(cfg.keep[o]&&cfg.keep[o][i]);
+const done=i=>!!(R[i]&&store[opt]&&store[opt][R[i].id]);
+const sk=(o,id)=>!!(cfg.skip[o]&&cfg.skip[o][id]),pn=(o,id)=>!!(cfg.pin[o]&&cfg.pin[o][id]);
 const setFlag=(bag,o,i,v)=>{bag[o]=bag[o]||{};if(v)bag[o][i]=1;else delete bag[o][i]};
 
 /* ---------- dates ---------- */
@@ -414,34 +428,43 @@ const wtxt=w=>w.length?w.map(([a,b])=>a==='00:00'&&b==='24:00'?'open 24 hours':`
 function visit(p,arr){const di=Math.floor(arr/1440),tod=arr-di*1440,{w,special}=hoursFor(p,di),T=at(arr);
  for(const[a,b]of w){const o=m(a),c=m(b);if(c<=tod)continue;
   if(tod>=o){const av=c-tod;if(av>=p.d)return{st:'ok',start:arr,end:arr+p.d,wait:0,why:`Open when you reach at ${fmt(arr)} (${wtxt([[a,b]])}): the full ${dur(p.d)} fits.`};
-   if(av>=Math.min(30,p.d*.5))return{st:'tight',start:arr,end:c,wait:0,why:`Reach ${fmt(arr)} but it closes at ${fmt(c)}: only ${dur(av)} of the planned ${dur(p.d)}. Move fast here.`};continue}
+   if(av>=Math.max(30,p.d*.6))return{st:'tight',start:arr,end:di*1440+c,wait:0,why:`Reach ${fmt(arr)} but it closes at ${fmt(c)}: only ${dur(av)} of the planned ${dur(p.d)}. Move fast here.`};continue}
   const wt=o-tod;if(wt<=p.w){const len=Math.min(p.d,c-o),ok=wt<=(p.wok||25);return{st:ok?'ok':'tight',start:arr+wt,end:arr+wt+len,wait:wt,why:wt<=25?`Reach ${fmt(arr)}, opens ${fmt(o)}: short ${dur(wt)} wait.`:ok&&p.wn?`Reach ${fmt(arr)}: ${dur(wt)} of ${p.wn} until ${fmt(o)}, then ${dur(len)} here.`:`Reach ${fmt(arr)}, opens ${fmt(o)}: a ${dur(wt)} wait, then ${dur(len)} here.`}}
   return{st:'no',why:`Reach ${T}, but it only opens at ${fmt(o)} (${dur(wt)} away, more than this stop is worth waiting). Skipped: drive straight on.`}}
  const nxt=w.length?`Today's hours were ${wtxt(w)}.`:'Closed all day on '+DN[dayDate(di).getDay()]+'.';
  return{st:'no',why:`Reach ${T}, but it's shut by then. ${nxt} Skipped: drive straight on.`}}
-function run(auto){const pl=PLANS[opt],S=parseDT(cfg.start),B=parseDT(cfg.back),pace=+cfg.pace||1.1;BASE=S;
- const dd=Math.round((new Date(B.y,B.mo,B.d)-new Date(S.y,S.mo,S.d))/864e5),dl=dd*1440+B.min;
- let t=S.min,prev='trichy',km=0,drv=0;const out=[];
- pl.seq.forEach(([id,x],i)=>{
-  if(i===0){out.push({i,kind:'start',p:PL.trichy,dir:'out',arr:t,dep:t,st:'ok',lab:'START',why:`Leave Trichy ${at(t)}. Route: NH 38 → Madurai → NH 44 south.`});return}
-  if(id.startsWith('H:')){const h=HOT[id.slice(2)],d=drive(prev,h.at),dm=Math.round(d.min*pace),br=dm>180?30:0,arr=t+dm+br;
-   const night=Math.floor((arr-240)/1440),wk=cfg.wake[opt+'-'+i]||x;let dep=(night+1)*1440+m(wk);const sleep=dep-arr;
-   const late=(arr-night*1440)>23*60,st=late||sleep<360?'tight':'ok';km+=d.km;drv+=dm+br;
-   out.push({i,kind:'hotel',p:h,dir:'hotel',arr,dep,km:d.km,dm,br,wake:wk,st,lab:st==='ok'?'OVERNIGHT':'TIGHT / SHORT NIGHT',why:`Check in ${at(arr)}, leave ${at(dep)}: ${dur(sleep)} at the hotel.${late?' Late check-in: call the hotel ahead.':''}${sleep<360?' Short night: consider a later wake-up.':''}`});t=dep;prev=h.at;return}
-  const p=PL[id],last=i===pl.seq.length-1;
-  if(last){const d=drive(prev,'trichy'),dm=Math.round(d.min*pace),br=dm>180?30:0,arr=t+dm+br;km+=d.km;drv+=dm+br;const late=arr-dl;
-   out.push({i,kind:'end',p,dir:'ret',arr,dep:arr,km:d.km,dm,br,st:late>0?'no':late>-30?'tight':'ok',lab:late>0?'LATE HOME':'HOME',late,why:late>0?`Reach Trichy ${at(arr)}: ${dur(late)} after your ${at(dl)} target.`:`Reach Trichy ${at(arr)}: ${dur(-late)} before your ${at(dl)} target.`});return}
-  if(sk(opt,i)){out.push({i,kind:'stop',p,dir:x,st:'skip',lab:'SKIPPED BY YOU',why:'You took this stop out. Tick "Include" to add it back.'});return}
-  if(auto.has(i)){out.push({i,kind:'stop',p,dir:x,st:'no',auto:1,lab:'NOT SUITABLE — DROPPED TO REACH TRICHY ON TIME',why:`Keeping this stop would get you home after ${at(dl)}. Press "Keep it anyway" to force it back.`});return}
-  const d=drive(prev,id),dm=Math.round(d.min*pace),br=dm>180?30:0,arr=t+dm+br,v=visit(p,arr);
-  if(v.st==='no'){out.push({i,kind:'stop',p,dir:x,arr,st:'no',lab:'NOT SUITABLE — CLOSED WHEN YOU REACH',why:v.why,km:d.km,dm,br});return}
-  km+=d.km;drv+=dm+br;out.push({i,kind:'stop',p,dir:x,arr,km:d.km,dm,br,start:v.start,dep:v.end,wait:v.wait,st:v.st,lab:v.st==='ok'?'SUITABLE':'TIGHT / TIMING CHECK',why:v.why});t=v.end;prev=id});
- return{out,km,drv,dl}}
-function compute(){const auto=new Set();let r=run(auto),guard=0;
- while(cfg.fit&&r.out[r.out.length-1].late>0&&guard++<20){const c=r.out.filter(n=>n.kind==='stop'&&!['skip','no'].includes(n.st)&&!kp(opt,n.i)&&n.p.p>1);if(!c.length)break;
-  c.sort((a,b)=>b.p.p-a.p.p||b.i-a.i);auto.add(c[0].i);r=run(auto)}
- R=r.out;SUM=r;R.forEach(n=>{n.t=n.kind==='hotel'?n.arr:(n.start??n.arr??0);n.day=Math.floor((n.arr??n.t)/1440)})}
-const visible=n=>n.st!=='skip'&&!(n.st==='no');
+function setup(){const S=parseDT(cfg.start),B=parseDT(cfg.back);BASE=S;const dd=Math.round((new Date(B.y,B.mo,B.d)-new Date(S.y,S.mo,S.d))/864e5);return{t0:S.min,dl:dd*1440+B.min,pace:+cfg.pace||1.1,nights:Math.max(0,dd)}}
+const leg=(a,b,pace)=>{const d=drive(a,b),dm=Math.round(d.min*pace),br=dm>180?30:0;return{km:d.km,dm,br,tot:dm+br}};
+let DP=0.03,BW=500;const tday=t=>((t%1440)+1440)%1440;
+function optimise(o){const{t0,dl,pace,nights}=setup(),pool=PLANS[o].pool.filter(id=>!sk(o,id)),hot=PLANS[o].hotels,pins=pool.filter(id=>pn(o,id)),wN=m(cfg.wake||'05:30'),wE=m('04:15');
+ const pinMask=pins.reduce((a,id)=>a|(1<<pool.indexOf(id)),0),HM={};pool.concat(hot.map(h=>HOT[h].at),['trichy']).forEach(id=>HM[id]=leg(id,'trichy',pace));
+ const Z=PLANS[o].zone,mv=(s,zz)=>s.z<0?{z:zz,f:false}:!s.f?(zz>=s.z?{z:zz,f:false}:{z:zz,f:true}):(zz<=s.z?{z:zz,f:true}:null);
+ let beam=[{t:t0,loc:'trichy',vis:0,sc:0,n:0,z:-1,f:false,path:[]}],best=null,bestPin=null;
+ for(let step=0;step<40&&beam.length;step++){const nx=new Map();
+  const add=s=>{const k=s.loc+'|'+s.vis+'|'+s.n+'|'+s.z+(s.f?'f':''),o2=nx.get(k);if(!o2||s.sc>o2.sc+1e-9||(Math.abs(s.sc-o2.sc)<1e-9&&s.t<o2.t))nx.set(k,s)};
+  for(const s of beam){const hl=HM[s.loc],ha=s.t+hl.tot;
+   if(ha<=dl&&s.loc!=='trichy'){const f={...s,path:[...s.path,{a:'home',arr:ha,...hl}]};if(!best||f.sc>best.sc)best=f;if((s.vis&pinMask)===pinMask&&(!bestPin||f.sc>bestPin.sc))bestPin=f}
+   const tod=tday(s.t);
+   pool.forEach((id,j)=>{if(s.vis&(1<<j))return;const p=PL[id],l=leg(s.loc,id,pace),arr=s.t+l.tot,a2=tday(arr);
+    if(a2<300||a2>1290||Math.floor(arr/1440)!==Math.floor(s.t/1440))return;
+    const zm=mv(s,Z[id]);if(!zm)return;const v=visit(p,arr);if(v.st==='no'||v.end+HM[id].tot>dl)return;
+    add({t:v.end,loc:id,vis:s.vis|(1<<j),n:s.n,z:zm.z,f:zm.f,sc:s.sc+VAL[id]*(v.st==='tight'?.75:1)+(pins.includes(id)?50:0)-DP*l.tot-0.006*v.wait,path:[...s.path,{a:'visit',id,arr,...l,v}]})});
+   if(s.n<nights&&tod>=960)hot.forEach(hk=>{const h=HOT[hk],zm=mv(s,Z[HOT[hk].at+'_h']);if(!zm)return;const l=leg(s.loc,h.at,pace),arr=s.t+l.tot,night=Math.floor((arr-240)/1440);
+    [[wN,0],[wE,1.2]].forEach(([wk,pen])=>{const dep=(night+1)*1440+wk;if(dep-arr<300||dep+HM[h.at].tot>dl)return;add({t:dep,loc:h.at,vis:s.vis,n:s.n+1,z:zm.z,f:zm.f,sc:s.sc-pen-DP*l.tot-Math.max(0,tday(arr)-1290)*0.03-Math.max(0,1140-tday(arr))*0.02-(tday(arr)<600?9:0),path:[...s.path,{a:'hotel',hk,arr,dep,wake:wk,...l}]})})})}
+  beam=[...nx.values()].sort((a,b)=>b.sc-a.sc||a.t-b.t).slice(0,BW)}
+ return{best:bestPin||best,pinMiss:pins.length>0&&!bestPin}}
+function build(o){const{t0,dl}=setup(),r=optimise(o),b=r.best,out=[];let km=0,drv=0;
+ out.push({kind:'start',id:'start',p:PL.trichy,dir:'out',arr:t0,dep:t0,st:'ok',lab:'START',why:`Leave Trichy ${at(t0)}. Route: NH 38 → Madurai → NH 44 south.`});
+ if(!b){out.push({kind:'end',id:'end',p:PL.trichy,dir:'ret',arr:t0,dep:t0,st:'no',lab:'NOT POSSIBLE',late:1,why:'No plan gets you back to Trichy by your return time. Make the return later or start earlier.'});return{out,km,drv,dl,unv:PLANS[o].pool.slice(),pinMiss:r.pinMiss}}
+ const lh=b.path.map(x=>x.a).lastIndexOf('hotel');
+ b.path.forEach((x,k)=>{km+=x.km;drv+=x.tot;const dir=k>lh?'ret':'out';
+  if(x.a==='hotel'){const sl=x.dep-x.arr,late=tday(x.arr)>1380,st=late||sl<360?'tight':'ok';out.push({kind:'hotel',id:'h-'+x.hk+'-'+Math.floor(x.dep/1440),p:HOT[x.hk],dir:'hotel',arr:x.arr,dep:x.dep,km:x.km,dm:x.dm,br:x.br,st,lab:st==='ok'?'OVERNIGHT':'TIGHT / SHORT NIGHT',why:`Check in ${at(x.arr)}, leave ${at(x.dep)}: ${dur(sl)} at the hotel.${x.wake===m('04:15')?' Early wake-up to catch the next stop\'s opening slot.':''}${late?' Late check-in: call the hotel ahead.':''}`})}
+  else if(x.a==='visit'){const v=x.v;out.push({kind:'stop',id:x.id,p:PL[x.id],dir,arr:x.arr,km:x.km,dm:x.dm,br:x.br,start:v.start,dep:v.end,wait:v.wait,st:v.st,lab:v.st==='ok'?'SUITABLE':'TIGHT / TIMING CHECK',why:v.why})}
+  else{const late=x.arr-dl;out.push({kind:'end',id:'end',p:PL.trichy,dir:'ret',arr:x.arr,dep:x.arr,km:x.km,dm:x.dm,br:x.br,st:late>-30?'tight':'ok',lab:'HOME',late,why:`Reach Trichy ${at(x.arr)}: ${dur(-late)} before your ${at(dl)} target.`})}});
+ const used=new Set(b.path.filter(x=>x.a==='visit').map(x=>x.id));
+ return{out,km,drv,dl,unv:PLANS[o].pool.filter(id=>!used.has(id)),pinMiss:r.pinMiss}}
+function compute(){const r=build(opt);R=r.out;SUM=r;UNV=r.unv;R.forEach((n,i)=>{n.i=i;n.day=Math.floor((n.kind==='hotel'?n.arr:(n.start??n.arr))/1440)})}
+const visible=n=>n.kind==='stop';
 
 /* ---------- map ---------- */
 const svg=$('map');
@@ -490,13 +513,13 @@ const strip=(w,t)=>{const tod=t===undefined?null:((t%1440)+1440)%1440,inside=tod
 function card(s,i){const t=s.kind==='hotel'?s.arr:(s.start??s.arr),tod=t===undefined?720:((t%1440)+1440)%1440;
  const k=s.kind==='hotel'?'hotel':s.p.k,pic=scene({k,at:hm(tod)},opt+'-'+i);
  let mid='';
- if(s.kind==='hotel')mid=`<div class="when"><div><small>Check in</small><b>${at(s.arr)}</b></div><div><small>Leave</small><b>${at(s.dep)}</b></div></div><label class="fld" for="wk${i}"><span>Leave hotel at</span><input type="time" id="wk${i}" data-wake="${i}" value="${s.wake}" step="300"></label>`;
+ if(s.kind==='hotel')mid=`<div class="when"><div><small>Check in</small><b>${at(s.arr)}</b></div><div><small>Leave</small><b>${at(s.dep)}</b></div></div>`;
  else if(s.kind==='start')mid=`<div class="when"><div><small>Depart</small><b>${at(s.dep)}</b></div></div>`;
  else if(s.kind==='end')mid=`<div class="when"><div><small>Reach home</small><b>${at(s.arr)}</b></div></div>`;
  else if(s.arr!==undefined){const hw=hoursFor(s.p,Math.floor(s.arr/1440));mid=`<div class="when"><div><small>Reach</small><b>${at(s.arr)}</b></div>${s.dep!==undefined?`<div><small>Leave</small><b>${fmt(s.dep)}</b></div><div><small>Stay${s.wait?` (+${dur(s.wait)} wait)`:''}</small><b>${dur(s.dep-s.start)}</b></div>`:''}</div>
   <div class="open"><b>Hours that day:</b> ${hw.special?'Swarga Vathil Ekadashi slots: ':''}${wtxt(hw.w)} <span class="mut">· usual: ${s.p.ot}</span></div>${strip(hw.w,s.arr)}`}
  else mid=`<div class="open"><b>Hours:</b> ${s.p.ot}</div>`;
- const ctl=s.kind==='stop'?`<div class="row ctl"><label class="tick"><input type="checkbox" data-inc="${i}" ${sk(opt,i)?'':'checked'}> Include</label>${s.auto?`<button class="btn" data-keep="${i}">Keep it anyway</button>`:kp(opt,i)?`<button class="btn" data-unkeep="${i}">Let auto-skip decide</button>`:''}<label class="tick"><input type="checkbox" data-i="${i}" ${done(i)?'checked':''}> Visited</label></div>`:s.kind==='hotel'?'':`<label class="tick"><input type="checkbox" data-i="${i}" ${done(i)?'checked':''}> ${s.kind==='start'?'We left':'Home safe'}</label>`;
+ const ctl=s.kind==='stop'?`<div class="row ctl"><label class="tick"><input type="checkbox" data-inc="${s.id}" checked> Include</label><label class="tick"><input type="checkbox" data-pin="${s.id}" ${pn(opt,s.id)?'checked':''}> Must visit</label><label class="tick"><input type="checkbox" data-i="${i}" ${done(i)?'checked':''}> Visited</label></div>`:s.kind==='hotel'?'':`<label class="tick"><input type="checkbox" data-i="${i}" ${done(i)?'checked':''}> ${s.kind==='start'?'We left':'Home safe'}</label>`;
  return `<article class="card${s.kind==='hotel'?' night':''}${done(i)?' done':''}${i===sel?' sel':''}${s.st==='no'||s.st==='skip'?' off':''}" id="stop-${i+1}" data-i="${i}" ${vis(s)?'':'hidden'}>
  <div class="pic">${pic}<span class="num" style="background:${ncol(s)}">${s.kind==='hotel'?'☾':i+1}</span><span class="tags"><span class="tag">${tamil(s)}</span><span class="tag" style="background:${ncol(s)};color:#fff">${dtag(s)}</span></span></div>
  <div class="body"><div><h3>${s.p.name}</h3><div class="city">${s.p.city}</div></div>${mid}
@@ -506,17 +529,23 @@ function renderDays(){const days=[...new Set(R.map(n=>n.day))];let h='';
  $('dayChips').innerHTML=`<button class="chip" data-day="all" aria-pressed="${fDay==='all'}">All days</button>`+days.map((d,k)=>`<button class="chip" data-day="${d}" aria-pressed="${fDay===String(d)}">Day ${k+1} · ${dayLabel(d)}</button>`).join('');
  days.forEach((d,k)=>{if(fDay!=='all'&&String(d)!==fDay)return;const ns=R.filter(n=>n.day===d),ret=ns.some(n=>n.dir==='ret');
   h+=`<details class="day ${ret?'d2':'d1'}" open><summary><h3>Day ${k+1} · ${dayLabel(d)}</h3><span class="tamil" style="font-size:18px;font-weight:700">${ret?'Thirumbi Varum Vazhi · திரும்பி வரும் வழி':'Pora Vazhi · போற வழி'}</span></summary><div class="cards">${ns.map(n=>card(n,n.i)).join('')}</div></details>`});
+ if(UNV.length&&fDay==='all'&&(fSt==='all'||fSt==='no'))h+=`<details class="day dx" open><summary><h3>Not in this plan · ${UNV.length} places</h3><span style="font-weight:700">Didn't fit this start time, or you removed them</span></summary><div class="cards">${UNV.map(offCard).join('')}</div></details>`;
  $('days').innerHTML=h}
+function offCard(id,k){const p=PL[id],rm=sk(opt,id);return `<article class="card off"><div class="pic">${scene({k:p.k,at:'12:00'},'x'+opt+k)}<span class="tags"><span class="tag" style="background:#8a8090;color:#fff">${DIRT.no}</span></span></div><div class="body"><div><h3>${p.name}</h3><div class="city">${p.city}</div></div><div class="open"><b>Hours:</b> ${p.ot}</div>${strip(p.h.all.length?p.h.all:(Object.values(p.h.dow||{})[0]||[]))}<div><span class="badge skip">${rm?'REMOVED BY YOU':'NOT SUITABLE AT THIS START TIME'}</span></div><p class="why">${rm?'You took this place out. Tick "Include" to let the planner use it again.':pn(opt,id)?'Marked must-visit, but no route fits it with your return time: try an earlier start or later return.':'Its opening hours, the driving and your return time leave no room for it once the more important places are in. Tick "Must visit" to force it in (something else will drop).'}</p>${p.tip?`<p class="tip"><b>Tip:</b> ${p.tip}</p>`:''}<div class="row ctl"><label class="tick"><input type="checkbox" data-inc="${id}" ${rm?'':'checked'}> Include</label><label class="tick"><input type="checkbox" data-pin="${id}" ${pn(opt,id)?'checked':''}> Must visit</label></div></div></article>`}
 function renderTraps(){const L=R.filter(n=>n.kind!=='start'&&(n.st==='tight'||n.st==='no'));
  $('trapList').innerHTML=(L.length?L.map(n=>{const hw=n.p.h&&n.arr!==undefined?hoursFor(n.p,Math.floor(n.arr/1440)).w:null;return `<div class="trap"><div><span class="badge ${n.st}">${n.lab}</span></div><h3>${n.kind==='hotel'?'':(n.i+1)+'. '}${n.p.name}</h3>${hw?strip(hw,n.arr):''}<p>${n.why}</p></div>`}).join(''):`<div class="trap"><h3>Nothing to watch</h3><p>Every stop is open with time to spare at this start time.</p></div>`)}
-function verdict(){const e=R[R.length-1],v=$('verdict'),drop=R.filter(n=>n.auto).length,closed=R.filter(n=>n.st==='no'&&!n.auto&&n.kind==='stop').length,tight=R.filter(n=>n.st==='tight').length;
- v.className='verdict '+(e.late>0?'bad':e.late>-30?'warn':'good');
- v.innerHTML=`<b>${e.late>0?`Home ${dur(e.late)} late`:`Home on time, ${dur(-e.late)} to spare`}</b><span>Leave ${at(R[0].dep)} · reach Trichy ${at(e.arr)} · ${SUM.km} km · ${dur(SUM.drv)} driving · ${tight} timing checks · ${closed} closed on arrival${drop?` · ${drop} optional dropped to make the deadline`:''}</span>`}
+function verdict(){const e=R[R.length-1],v=$('verdict'),n=R.filter(x=>x.kind==='stop').length,tight=R.filter(n=>n.st==='tight'&&n.kind==='stop').length;
+ if(e.lab==='NOT POSSIBLE'){v.className='verdict bad';v.innerHTML=`<b>Not possible</b><span>${e.why}</span>`;return}
+ v.className='verdict '+(SUM.pinMiss?'warn':e.late>-30?'warn':'good');
+ v.innerHTML=`<b>Home on time, ${dur(-e.late)} to spare</b><span>Leave ${at(R[0].dep)} · ${n} places · ${R.filter(x=>x.kind==='hotel').length} nights · reach Trichy ${at(e.arr)} · ${SUM.km} km · ${dur(SUM.drv)} driving · ${tight} timing checks · ${UNV.length} places didn't fit${SUM.pinMiss?' · could not fit every must-visit place':''}</span>`}
+function compareStarts(){const keep=cfg.start,d=keep.split('T')[0],rows=[['07:00'],['10:00']].map(([h])=>{cfg.start=d+'T'+h;const r=build(opt);return{h,r}});cfg.start=keep;setup();
+ const sets=rows.map(x=>new Set(x.r.out.filter(n=>n.kind==='stop').map(n=>n.id)));
+ $('cmp').innerHTML=`<table class="cmpt"><thead><tr><th>Leave Trichy</th><th>Home</th><th>Places</th><th>Route in order (highlighted = only in this plan)</th></tr></thead><tbody>${rows.map((x,k)=>{const e=x.r.out[x.r.out.length-1],o=sets[1-k];return `<tr class="${cfg.start.endsWith(x.h)?'cur':''}"><td><b>${fmt(m(x.h))}</b><br><button class="btn" data-use="${x.h}" style="margin-top:6px">Use this</button></td><td>${e.lab==='NOT POSSIBLE'?'Not possible':at(e.arr)}</td><td>${sets[k].size}</td><td>${x.r.out.filter(n=>n.kind==='stop'||n.kind==='hotel').map(n=>n.kind==='hotel'?`<span class="pl ht">☾ ${n.p.short.replace('Night · ','')}</span>`:`<span class="pl${o.has(n.id)?'':' only'}">${n.p.short}</span>`).join('')}</td></tr>`}).join('')}</tbody></table>`}
 function summary(){const n=R.filter(x=>x.kind!=='hotel').length,c=R.filter(x=>done(x.i)).length,e=R[R.length-1];$('sPlan').textContent='Option '+opt;$('sKm').textContent='≈'+SUM.km+' km';$('sDrive').textContent=dur(SUM.drv);
  const h=$('sHome');h.textContent=at(e.arr);h.style.color=e.late>0?'var(--no)':'var(--em)';$('sDone').textContent=`${c} / ${n}`;$('sBar').style.width=c/n*100+'%'}
-function optStats(){const keep=opt;['1','2'].forEach(o=>{opt=o;compute();const e=R[R.length-1];$('o'+o+'s').textContent=`≈${SUM.km} km · ${R.filter(n=>n.kind==='stop'&&visible(n)).length} stops · home ${at(e.arr)}`});opt=keep}
-function syncInputs(){$('inStart').value=cfg.start;$('inBack').value=cfg.back;$('inPace').value=cfg.pace;$('inFit').checked=cfg.fit}
-function refresh(keepSel){stopPlay();optStats();compute();if(!keepSel)sel=0;sel=Math.min(sel,R.length-1);renderDays();renderTraps();verdict();drawMap();panel();summary();tick();save()}
+function optStats(){['1','2'].forEach(o=>{const r=build(o),e=r.out[r.out.length-1];$('o'+o+'s').textContent=e.lab==='NOT POSSIBLE'?'Not possible with these times':`≈${r.km} km · ${r.out.filter(n=>n.kind==='stop').length} places · home ${at(e.arr)}`})}
+function syncInputs(){$('inStart').value=cfg.start;$('inBack').value=cfg.back;$('inPace').value=cfg.pace;$('inWake').value=cfg.wake}
+function refresh(keepSel){stopPlay();optStats();compute();if(!keepSel)sel=0;sel=Math.min(sel,R.length-1);renderDays();renderTraps();verdict();compareStarts();drawMap();panel();summary();tick();save()}
 function setOpt(o){if(!PLANS[o])o='1';opt=o;document.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===o));fDay='all';refresh()}
 
 /* ---------- play ---------- */
@@ -547,18 +576,18 @@ document.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{loc
 addEventListener('hashchange',()=>{const o=(location.hash.match(/^#option-([12])$/)||[])[1];if(o&&o!==opt)setOpt(o)});
 $('dayChips').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;fDay=b.dataset.day;renderDays();paintNodes()});
 document.querySelectorAll('[data-st]').forEach(b=>b.addEventListener('click',()=>{fSt=b.dataset.st;document.querySelectorAll('[data-st]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderDays();paintNodes()}));
-const onSet=()=>{if(!$('inStart').value||!$('inBack').value)return;cfg.start=$('inStart').value;cfg.back=$('inBack').value;cfg.pace=$('inPace').value;cfg.fit=$('inFit').checked;refresh(true)};
-['inStart','inBack','inPace','inFit'].forEach(id=>$(id).addEventListener('change',onSet));
+const onSet=()=>{if(!$('inStart').value||!$('inBack').value)return;cfg.start=$('inStart').value;cfg.back=$('inBack').value;cfg.pace=$('inPace').value;cfg.wake=$('inWake').value||'05:30';refresh(true)};
+['inStart','inBack','inPace','inWake'].forEach(id=>$(id).addEventListener('change',onSet));
 const preset=(s,b)=>{cfg.start=s;cfg.back=b;syncInputs();refresh(true);toast('Plan recalculated')};
 $('presetA').addEventListener('click',()=>preset('2026-12-18T10:00','2026-12-20T18:00'));
-$('presetB').addEventListener('click',()=>preset('2026-12-18T05:00','2026-12-20T18:00'));
-$('presetC').addEventListener('click',()=>preset('2026-12-18T07:00','2026-12-20T18:00'));
+$('presetB').addEventListener('click',()=>preset('2026-12-18T07:00','2026-12-20T18:00'));
+$('presetC').addEventListener('click',()=>preset('2026-12-18T05:00','2026-12-20T18:00'));
+$('cmp').addEventListener('click',e=>{const b=e.target.closest('[data-use]');if(!b)return;preset(cfg.start.split('T')[0]+'T'+b.dataset.use,cfg.back)});
 $('days').addEventListener('change',e=>{const c=e.target;
- if(c.dataset.inc!==undefined){setFlag(cfg.skip,opt,+c.dataset.inc,!c.checked);refresh(true);toast(c.checked?'Stop added back':'Stop removed: times updated');return}
- if(c.dataset.wake!==undefined){if(!c.value)return;cfg.wake[opt+'-'+c.dataset.wake]=c.value;refresh(true);toast('Wake-up time changed');return}
- if(c.dataset.i!==undefined){const i=+c.dataset.i;setFlag(store,opt,i,c.checked);save();c.closest('.card').classList.toggle('done',c.checked);summary();paintNodes();if(c.checked)toast('Ticked')}});
-$('days').addEventListener('click',e=>{const k=e.target.closest('[data-keep],[data-unkeep]');if(k){if(k.dataset.keep!==undefined)setFlag(cfg.keep,opt,+k.dataset.keep,1);else setFlag(cfg.keep,opt,+k.dataset.unkeep,0);refresh(true);return}
- if(e.target.closest('label,summary,input,button'))return;const c=e.target.closest('.card');if(c){stopPlay();select(+c.dataset.i)}});
+ if(c.dataset.inc!==undefined){setFlag(cfg.skip,opt,c.dataset.inc,!c.checked);if(!c.checked)setFlag(cfg.pin,opt,c.dataset.inc,0);refresh(true);toast(c.checked?'Place added back: re-planned':'Place removed: re-planned');return}
+ if(c.dataset.pin!==undefined){setFlag(cfg.pin,opt,c.dataset.pin,c.checked);if(c.checked)setFlag(cfg.skip,opt,c.dataset.pin,0);refresh(true);toast(c.checked?'Must-visit: re-planned around it':'Must-visit removed');return}
+ if(c.dataset.i!==undefined){const i=+c.dataset.i;setFlag(store,opt,R[i].id,c.checked);save();c.closest('.card').classList.toggle('done',c.checked);summary();paintNodes();if(c.checked)toast('Ticked')}});
+$('days').addEventListener('click',e=>{if(e.target.closest('label,summary,input,button'))return;const c=e.target.closest('.card[data-i]');if(c){stopPlay();select(+c.dataset.i)}});
 svg.addEventListener('click',e=>{const g=e.target.closest('.node');if(g){stopPlay();select(+g.dataset.i)}});
 svg.addEventListener('keydown',e=>{const g=e.target.closest('.node');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();stopPlay();select(+g.dataset.i)}});
 $('prev').addEventListener('click',()=>{stopPlay();select(sel-1)});
