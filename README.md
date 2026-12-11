@@ -3,7 +3,7 @@ study materials creation and code path
 
 ## Contents
 
-- [Trichy road trip guide, 19–20 Dec 2026 (interactive)](https://dineshbabumurugesan2026-coder.github.io/STUDY/trip/): two plans (Kanyakumari & Trivandrum / Tenkasi & Kanyakumari), real photos, real OpenStreetMap road map with a Marazzo driving the highway, timed stop cards with open-hour strips and tick-offs
+- [Trichy road trip guide, 19–20 Dec 2026 (interactive)](https://dineshbabumurugesan2026-coder.github.io/STUDY/trip/): two plans (Kanyakumari & Trivandrum / Tenkasi & Kanyakumari), Fri 10 AM → Sun 6 PM, set your own start time and every arrival recalculates from road times and opening hours
 - [DSA Plan](dsa/README.md) — 16-week, topic-wise plan to crack product-based company interviews
 - [Array Visualizer (Tanglish, interactive)](https://dineshbabumurugesan2026-coder.github.io/STUDY/dsa/01-arrays/visualizer/)
 - [Interview Guide](dsa/interview-guide.md) — interview approach, pattern cheat sheet, company focus
