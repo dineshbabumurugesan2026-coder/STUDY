@@ -132,7 +132,9 @@ def score_hotel(h, req):
     prices = [p for p in h.get("prices", []) if isinstance(p.get("per_night"), (int, float)) and p["per_night"] > 0]
     # one price per site: keep the lowest
     by_site = {}
+    canon = {}
     for p in prices:
+        p["site"] = canon.setdefault(p.get("site", "?").strip().lower(), p.get("site", "?").strip())
         s = p.get("site", "?")
         if s not in by_site or p["per_night"] < by_site[s]["per_night"]:
             by_site[s] = p
@@ -251,7 +253,7 @@ def cmd_build(args):
         h["tags"] = list(dict.fromkeys(h.get("tags", [])))
         h["why"] = why_line(h, req)
         h.pop("value", None)
-    sites = sorted({p["site"] for h in hotels for p in h["prices"]})
+    sites = sorted({p["site"].lower(): p["site"] for h in hotels for p in h["prices"]}.values(), key=str.lower)
     data = {"request": req, "hotels": hotels, "sites": sites, "demo": bool(req.get("demo")),
             "generated_at": ist_now().strftime("%Y-%m-%d %H:%M IST")}
     save(os.path.join(tdir, "results.json"), data)

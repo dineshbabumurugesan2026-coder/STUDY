@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hotel stay finder</title>
+<meta name="claude:search" content="A hotel stay finder in Tanglish. Fill in the place, dates, guests, room sharing, budget and must-have amenities such as swimming pool or breakfast, confirm, and get a command for the Claude Code hotel agent. Results show hotels ranked for the budget with prices from many booking sites, average review ratings, ticked amenities and sort by price or rating. Like a hotel comparison or price aggregator page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#071c24);--ink:light-dark(#10232b,#e9f3f5);--mute:light-dark(#566b73,#9db4bb);
+--sea:#0b4a5e;--sea2:#0f6278;--sand:light-dark(#fff4e2,#16323b);--line:light-dark(#d9e3e6,#22414b);
+--card:light-dark(#ffffff,#0c2731);--acc:#ff6a3d;--sun:#ffc23c;--ok:#1f9d6b;--bad:#d9433a;--warn:#c98a00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:20px}
+a{color:inherit}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--sea);color:#fff;position:relative;overflow:hidden}
+header .wrap{position:relative;z-index:1}
+header p{color:#cfe6ec;max-width:62ch;margin:10px 0 0}
+header svg.sky{position:absolute;inset:auto 0 0 0;width:100%;height:120px;z-index:0}
+nav.tabs{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
+nav.tabs button{background:transparent;color:#fff;border:1.5px solid #ffffff66;border-radius:999px;padding:10px 18px;font:600 15px Inter,sans-serif;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{background:#fff;color:var(--sea);border-color:#fff}
+button,select,input{font:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.demo{background:var(--sun);color:#3a2a00;padding:8px max(5vw,16px);font-size:14px}
+.hidden{display:none!important}
+/* form */
+form{display:grid;gap:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px}
+label{display:grid;gap:6px;font-weight:600;font-size:14px}
+input,select{font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px;width:100%}
+fieldset{border:0;padding:0;margin:0}
+legend{font:700 20px Outfit,sans-serif;margin-bottom:6px}
+.hint{color:var(--mute);font-size:14px;font-weight:400;margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 14px;min-height:44px;cursor:pointer;font-size:15px}
+.chip[data-s="1"]{border-color:var(--sea2);background:light-dark(#e2f3f7,#123c48)}
+.chip[data-s="2"]{border-color:var(--acc);background:var(--acc);color:#fff}
+.chip small{font-size:13px;opacity:.85;margin-left:6px}
+.go{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:14px 26px;font:700 17px Outfit,sans-serif;min-height:48px;cursor:pointer;justify-self:start}
+.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);border-radius:12px;padding:12px 20px;min-height:44px;cursor:pointer;font-weight:600}
+.err{color:var(--bad);font-weight:600}
+/* dialog */
+dialog{border:0;position:fixed;inset:0;margin:auto;max-height:92vh;overflow:auto;z-index:10;box-shadow:0 0 0 100vmax #04161dcc;border-radius:18px;padding:0;max-width:min(640px,94vw);width:100%;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#04161dcc}
+dialog .in{padding:24px;display:grid;gap:14px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}
+dt{color:var(--mute)}dd{margin:0;font-weight:600}
+pre{background:light-dark(#f1f6f7,#06161c);border-radius:10px;padding:12px;white-space:pre-wrap;word-break:break-all;font-size:13px;margin:0;max-height:180px;overflow:auto}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+/* results */
+.sum{background:var(--sand)}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px;color:var(--mute)}
+.facts b{color:var(--ink)}
+.podium{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:20px}
+.pod{background:var(--card);border-radius:14px;padding:16px;border:1.5px solid var(--line)}
+.pod:first-child{border-color:var(--acc)}
+.pod .n{font:700 34px Outfit,sans-serif;color:var(--acc)}
+.pod .p{font:700 22px Outfit,sans-serif}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:0 0 18px}
+.tools label{min-width:200px}
+.tools .ck{display:flex;align-items:center;gap:8px;font-weight:600;min-height:44px}
+.tools .ck input{width:20px;height:20px;min-height:0}
+.cards{display:grid;gap:16px}
+.h{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:14px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+@media(max-width:760px){.h{grid-template-columns:minmax(0,1fr)}}
+.top{display:flex;gap:14px;align-items:flex-start}
+.rk{flex:none;width:46px;height:46px;border-radius:12px;background:var(--sea);color:#fff;display:grid;place-items:center;font:700 22px Outfit,sans-serif}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;margin:4px 6px 0 0;background:light-dark(#e2f3f7,#123c48)}
+.tag.a{background:var(--acc);color:#fff}.tag.w{background:var(--sun);color:#3a2a00}.tag.b{background:var(--bad);color:#fff}
+.sub{color:var(--mute);font-size:14px}
+.big{font:700 30px Outfit,sans-serif}
+.stars{color:var(--sun);letter-spacing:1px}
+.bars{display:grid;gap:6px;font-size:14px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:8px;align-items:center}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--sea2)}
+.bar.best i{background:var(--acc)}
+.bar span:last-of-type{font-weight:600;white-space:nowrap}
+.bar .x{grid-column:2/-1;margin-top:-6px;font-size:13px}
+.am{display:flex;flex-wrap:wrap;gap:6px}
+.am span{font-size:13px;padding:4px 10px;border-radius:8px;border:1px solid var(--line)}
+.am .y{border-color:var(--ok);color:var(--ok)}.am .n{border-color:var(--bad);color:var(--bad)}.am .p{border-color:var(--warn);color:var(--warn)}
+.am .must{font-weight:700}
+ul.pc{margin:0;padding-left:18px;font-size:14px}
+.score{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.score i{display:block;height:100%;background:var(--acc)}
+.links{display:flex;flex-wrap:wrap;gap:8px;font-size:14px}
+.links a{padding:8px 12px;border:1px solid var(--line);border-radius:8px;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+.empty{background:var(--sand);border-radius:16px;padding:28px;display:grid;gap:10px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+  <svg class="sky" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 70 C 200 30, 380 100, 600 60 S 1000 30, 1200 70 V120 H0Z" fill="#0f6278"/>
+    <path d="M0 95 C 260 70, 460 120, 700 90 S 1050 80, 1200 100 V120 H0Z" fill="#13788f"/>
+  </svg>
+  <div class="wrap">
+    <h1>Hotel stay finder</h1>
+    <p>Enga thanga poreenga, enna amenities venum, evlo budget nu sollunga. Agent ella booking site-layum price check panni, reviews paathu, unga budget-ku best hotel order wise-a kudukkum.</p>
+    <nav class="tabs" role="tablist">
+      <button id="t-res" role="tab" aria-selected="false">Results</button>
+      <button id="t-form" role="tab" aria-selected="false">Pudhu search</button>
+      <button id="t-past" role="tab" aria-selected="false">Old searches</button>
+    </nav>
+  </div>
+</header>
+<div id="demo" class="demo hidden">Idhu demo data (sample hotels, sample prices) – page eppadi irukkum nu kaatta mattum. Real search-ku "Pudhu search" la fill pannunga.</div>
+
+<main>
+<section id="v-form" class="band hidden"><div class="wrap">
+  <h2>Pudhu search</h2>
+  <p class="hint">Ellam fill panni "Check pannu" click pannunga. Confirm panna apram agent-ku kudukka command varum.</p>
+  <form id="f" novalidate>
+    <div class="grid">
+      <label>Place / city<input id="q-place" placeholder="eg. Ooty" required></label>
+      <label>Area preference (optional)<input id="q-area" placeholder="eg. near lake, near bus stand"></label>
+      <label>Check-in<input id="q-in" type="date" required></label>
+      <label>Check-out<input id="q-out" type="date" required></label>
+    </div>
+    <div class="grid">
+      <label>Adults<input id="q-ad" type="number" min="1" max="30" value="2"></label>
+      <label>Children<input id="q-ch" type="number" min="0" max="20" value="0"></label>
+      <label>Rooms<input id="q-rm" type="number" min="1" max="15" value="1"></label>
+      <label>Room sharing
+        <select id="q-sh">
+          <option value="single">Single (1 per room)</option>
+          <option value="double" selected>Double (2 per room)</option>
+          <option value="triple">Triple (3 per room)</option>
+          <option value="family">Family room (4+)</option>
+          <option value="dorm">Dorm / bed sharing</option>
+          <option value="any">Edhuvaanaalum okay</option>
+        </select></label>
+    </div>
+    <div class="grid">
+      <label>Budget per night, per room (₹)<input id="q-bud" type="number" min="300" step="100" value="4000"></label>
+      <label>Minimum rating (out of 5)
+        <select id="q-min"><option value="0">Edhuvaanaalum</option><option value="3.5">3.5+</option><option value="4" selected>4.0+</option><option value="4.3">4.3+</option><option value="4.5">4.5+</option></select></label>
+      <label>Stay type
+        <select id="q-type"><option value="any">Edhuvaanaalum</option><option value="hotel">Hotel</option><option value="resort">Resort</option><option value="homestay">Homestay / villa</option><option value="hostel">Hostel</option></select></label>
+    </div>
+    <fieldset>
+      <legend>Amenities</legend>
+      <p class="hint">Oru click = "venum" (irundha nalladhu). Rendu click = "kandippa" (illana venaam). Moonu click = off.</p>
+      <div id="chips" class="chips"></div>
+    </fieldset>
+    <label>Vera edhavadhu sollanum na (optional)<input id="q-note" placeholder="eg. couple friendly, veg food, lift venum"></label>
+    <p id="ferr" class="err" role="alert"></p>
+    <button class="go" id="b-check" type="button">Check pannu</button>
+  </form>
+</div></section>
+
+<dialog id="dlg"><div class="in">
+  <h3 id="dlg-h">Idhu correct-a?</h3>
+  <dl id="dlg-dl"></dl>
+  <div id="dlg-ok" class="row">
+    <button class="go" id="b-ok" type="button">Okay, search pannu</button>
+    <button class="ghost" id="b-edit" type="button">Maathanum</button>
+  </div>
+  <div id="dlg-cmd" class="hidden" style="display:grid;gap:10px">
+    <p style="margin:0">Super! Indha command-a Claude Code la paste pannunga. Agent ella site-layum price, reviews check panni results page-a update pannum.</p>
+    <pre id="cmd"></pre>
+    <div class="row"><button class="go" id="b-copy" type="button">Copy command</button><button class="ghost" id="b-close" type="button">Close</button><span id="copied" class="sub" aria-live="polite"></span></div>
+  </div>
+</div></dialog>
+
+<section id="v-res" class="hidden">
+  <div class="band sum"><div class="wrap">
+    <h2 id="r-title"></h2>
+    <div id="r-facts" class="facts"></div>
+    <div id="podium" class="podium"></div>
+  </div></div>
+  <div class="band"><div class="wrap">
+    <div class="tools">
+      <label>Sort
+        <select id="sort">
+          <option value="best">Best for budget (recommended)</option>
+          <option value="plo">Rate: kammi → adhigam</option>
+          <option value="phi">Rate: adhigam → kammi</option>
+          <option value="rating">Rating: high first</option>
+          <option value="reviews">Reviews count: adhigam first</option>
+          <option value="amen">Amenities match</option>
+        </select></label>
+      <label class="ck"><input type="checkbox" id="f-bud"> Budget kulla mattum</label>
+      <label class="ck"><input type="checkbox" id="f-must"> Must-have ellam irukkuradhu mattum</label>
+      <label class="ck"><input type="checkbox" id="f-tbl"> Table view</label>
+    </div>
+    <div id="cards" class="cards"></div>
+    <div id="tbl" class="scroll hidden"></div>
+    <p id="none" class="hint hidden">Indha filter-ku hotel illa. Filter-a off pannunga.</p>
+  </div></div>
+</section>
+
+<section id="v-empty" class="band hidden"><div class="wrap empty">
+  <h2>Innum search pannala</h2>
+  <p>"Pudhu search" la place, dates, amenities fill panni confirm pannunga. Command-a Claude Code la paste panna, agent results inga podum.</p>
+  <button class="go" id="b-start" type="button">Search start pannu</button>
+</div></section>
+
+<section id="v-past" class="band hidden"><div class="wrap">
+  <h2>Old searches</h2>
+  <div id="past"></div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+  Prices booking sites la irundhu agent edutha time-oda price; taxes, offers maaralam. Book panna munnadi site-la final price check pannunga. Rating ellam 5-ku convert panni, review count weight vechu average pannirukkom.
+</div></footer>
+
+<script>
+{
+const DATA = {"request": {"place": "Kanyakumari", "area": "", "check_in": "2026-12-19", "check_out": "2026-12-20", "adults": 5, "children": 2, "rooms": 2, "sharing": "double", "budget_per_night": 5000, "currency": "INR", "min_rating": 0.0, "stay_type": "any", "amenities_must": ["pool", "hot_water"], "amenities_nice": ["wifi", "parking", "bonfire"], "notes": "5 adults + 2 kids in 2 rooms: rooms need extra bed or triple/family option", "nights": 1, "id": "kanyakumari-2026-12-19", "created_at": "2026-12-12 03:21 IST"}, "hotels": [{"name": "Delano Residency", "city": "Kanyakumari", "area": "Takkalai / Thirparappu (Vilavancode side)", "distance": "Thirparappu waterfalls side - Kanyakumari town-la irundhu romba dhooram", "type": "hotel", "stars": 3, "room": {"name": "Room type for 3 not confirmed"}, "amenities": {"pool": true, "restaurant": true}, "prices": [{"site": "Expedia", "per_night": 2375, "price_type": "indicative", "as_of": "2026-12-11", "url": "https://www.expedia.co.in/Takkalai-Hotels-Delano-Residency.h93045516.Hotel-Information", "note": "Search snippet: Rs 2,375 for 1 night in late February (not trip dates), 2 adults; extra bed charge unknown. Expedia AU snippet: from AUD 58. Page blocked for fetch."}], "reviews": [{"site": "Hotels.com", "rating": 8.0, "scale": 10, "count": 17, "url": "https://ph.hotels.com/ho2978456512/delano-residency-takkalai-india"}, {"site": "Trip.com", "rating": 8.4, "scale": 10, "url": "https://in.trip.com/hotels/kanyakumari-hotel-detail-109106914/delano-residency/"}, {"site": "Adani One", "rating": 4.5, "scale": 5, "count": 161, "url": "https://adanione.com/india-hotels/delano-residency-waterfalls-thirpparappu-kanyakumari-4264606"}, {"site": "Expedia", "rating": 10, "scale": 10, "count": 1, "url": "https://www.expedia.co.nz/Takkalai-Hotels-Delano-Residency.h93045516.Hotel-Reviews"}], "review_summary": "Rating nalla irukku (8.0-8.4/10, Adani One 4.5/5), pool irukku; aana food small hotel-ku overpriced nu oru guest. Kanyakumari sightseeing-ku romba dhooram.", "pros": ["Outdoor pool confirm (Expedia, Trip.com)", "Ratings consistent-a high across sites", "Thirparappu falls pakkathula"], "cons": ["Food overpriced nu complaint", "Kanyakumari beach/temple-ku romba dhooram - daily travel venum", "Star rating conflict (2.5 vs 4 star)"], "best_price": 2375, "best_site": "Expedia", "stay_total": 4750, "avg_rating": 4.41, "review_count": 179, "amen_score": 0.44, "missing_must": [], "budget_status": "within", "score": 0.7026, "tags": ["Best overall", "Top rated"], "why": "budget-ku 52% kammi, 4.4/5 rating (179 reviews), 1/5 amenities irukku."}, {"name": "HOTEL SONIA MAHI INN", "city": "Kanyakumari", "area": "Nagercoil side", "distance": "~4.2 mi (13 min drive) from Kanyakumari Beach", "type": "hotel", "stars": 2, "room": {"name": "Deluxe Double Room (22 sq m)", "sharing": "double", "max_guests": 3}, "amenities": {"pool": true, "wifi": true, "parking": true}, "prices": [{"site": "Expedia", "per_night": 2276, "price_type": "indicative", "taxes_included": true, "as_of": "2026-12-11", "url": "https://www.expedia.co.in/Nagercoil-Hotels-HOTEL-SONIA-MAHI-INN.h111858017.Hotel-Information", "note": "No INR price found anywhere; snippet showed 1 night 2 adults from USD 25.86 incl taxes (old date), converted at ~Rs 88/USD. Other snippets: EUR 20, SGD 30, GBP 18.93 (Aug 2025). Deluxe Double sleeps 3. Expedia pages blocked for fetch."}], "reviews": [{"site": "Hotels.com/Expedia", "rating": 7.8, "scale": 10, "url": "https://www.expedia.co.uk/Nagercoil-Hotels-HOTEL-SONIA-MAHI-INN.h111858017.Hotel-Reviews"}, {"site": "Expedia (2nd listing)", "rating": 9.4, "scale": 10, "url": "https://www.expedia.co.nz/Nagercoil-Hotels-HOTEL-SONIA-MAHI-INN.h129278230.Hotel-Information"}], "review_summary": "Reviews romba kammi (~5 external reviews); score 7.8-9.4/10, aana detail-ana guest comments kidaikkala. Rendu duplicate listings irukku (h111858017 & h129278230), details mismatch.", "pros": ["Outdoor pool irukku nu most listings solludhu", "Free WiFi & free parking", "Deluxe Double 3 per-ku fit aagum, family rooms-um irukku"], "cons": ["Kanyakumari beach-la irundhu ~13 min drive", "Oru Travelocity listing pool illa nu solludhu - hotel-la confirm pannanum", "Listings-la rooms count, stars, payment (cash) info ellam conflict"], "best_price": 2276, "best_site": "Expedia", "stay_total": 4552, "avg_rating": 4.3, "review_count": 0, "amen_score": 0.72, "missing_must": [], "budget_status": "within", "score": 0.6893, "tags": [], "why": "budget-ku 54% kammi, 4.3/5 rating (0 reviews), 3/5 amenities irukku."}, {"name": "Sandy Resort", "city": "Kanyakumari", "area": "Agasteeswaram - Kanyakumari Road (listed as Nagercoil)", "distance": "About 13 min walk to Kanyakumari Beach", "type": "resort", "stars": 3, "room": {"name": "Premium Suite", "max_guests": 3, "bed": "1 king bed"}, "amenities": {"pool": true, "breakfast": true, "wifi": true, "restaurant": true}, "prices": [{"site": "Wotif", "per_night": 5452, "price_type": "indicative", "taxes_included": true, "as_of": "2026-12-11", "url": "https://www.wotif.com/Nagercoil-Hotels-Sandy-Resort.h130712420.Hotel-Information", "note": "From AUD 94 incl. taxes, 1 night, 2 adults, 9 Jun 2026 stay; converted at approx Rs.58/AUD."}, {"site": "Hotels.com", "per_night": 5544, "price_type": "indicative", "taxes_included": true, "breakfast_included": true, "as_of": "2026-12-11", "url": "https://in.hotels.com/ho4183797440/sandy-resort/", "note": "Search snippet only (page blocked here): Premium Suite USD 60 nightly, USD 63 total with taxes, for a November stay; converted at approx Rs.88/USD. Sleeps 3 (1 king bed), so no extra bed needed. Elite Room was USD 83 total (about Rs.7,300)."}, {"site": "Casai", "per_night": 6336, "price_type": "indicative", "as_of": "2026-12-11", "url": "https://www.casai.com/property/sandy-resort/EP-130712420", "note": "USD 72/night from snippet, converted at approx Rs.88/USD."}], "reviews": [{"site": "Hotels.com", "rating": 8.6, "scale": 10, "count": 28, "url": "https://in.hotels.com/ho4183797440/sandy-resort/"}, {"site": "Casai", "rating": 8.6, "scale": 10, "count": 14, "url": "https://www.casai.com/property/sandy-resort/EP-130712420"}], "review_summary": "Chinna resort (15 rooms), review count kammi aana score nalla irukku (8.6/10). Outdoor pool, free breakfast, rooftop terrace irukku.", "pros": ["Free breakfast + free WiFi", "Outdoor pool + rooftop terrace", "Ella room-um 3 per thangalaam (1 king bed)"], "cons": ["Reviews romba kammi (28 dhaan), so score-a full-a namba mudiyaadhu", "Beach-ku 13 nimisham nadakkanum, beach front illa", "INR rate kidaikkala - foreign currency-la irundhu convert pannadhu"], "best_price": 5452, "best_site": "Wotif", "stay_total": 10904, "avg_rating": 4.3, "review_count": 42, "amen_score": 0.58, "missing_must": [], "budget_status": "slightly over", "score": 0.6263, "tags": [], "why": "budget-a vida ₹452 adhigam, 4.3/5 rating (42 reviews), 2/5 amenities irukku."}, {"name": "Annai Celestial Resorts", "city": "Kanyakumari", "area": "6/112 B, Beach Road, near Sunset Point", "type": "resort", "stars": 3, "room": {"name": "Standard Room", "sharing": "double"}, "amenities": {"pool": true, "kids": true, "breakfast": true}, "prices": [{"site": "Kayak", "per_night": 5016, "price_type": "indicative", "as_of": "2026-12-11", "url": "https://www.kayak.com/Kanniyakumari-Hotels-Sparsa-Resorts-Kanyakumari.374142.ksp", "note": "Cheapest Standard room USD 57/night from snippet, converted at approx Rs.88/USD. Old name Sparsa Resorts. Hotelscombined says price data last updated Jul 2025."}, {"site": "Priceline", "per_night": 5896, "price_type": "indicative", "taxes_included": true, "as_of": "2026-12-11", "url": "https://www.priceline.com/hotel-deals/en-us/P5000494700/H23025506/on", "note": "Snippet showed USD 67 nightly incl. fees, no INR shown; converted at approx Rs.88/USD. Not dated for 19 Dec."}, {"site": "ixigo", "per_night": 8756, "price_type": "indicative", "as_of": "2026-12-11", "url": "https://www.ixigo.com/hotels/annai-celestial-resorts-in-kanniyakumari-1442776-d", "note": "Search snippet only (ixigo fetch blocked here): Rs.8,756 per night per room, room type not shown. Another snippet showed Rs.796 taxes extra. Extra-bed charge not found."}], "reviews": [{"site": "Kayak", "rating": 6.9, "scale": 10, "count": 587, "url": "https://www.kayak.com/Kanniyakumari-Hotels-Sparsa-Resorts-Kanyakumari.374142.ksp"}, {"site": "ixigo", "rating": 7.9, "scale": 10, "count": 106, "url": "https://www.ixigo.com/hotels/annai-celestial-resorts-in-kanniyakumari-1442776-d"}, {"site": "LateRooms", "rating": 6.3, "scale": 10, "url": "https://www.laterooms.com/hotel/kanyakumari/annai-celestial-resorts"}], "review_summary": "Rating average dhaan (6.3-7.9/10). Outdoor pool + kids pool irukku, Sunset Point pakkam. Aana Wanderlog padi Annai Group kitta renovation nadakkudhu, so pool/rooms ippo open-a nu hotel-a call panni confirm pannunga.", "pros": ["Rendu pool - outdoor pool + kids pool irukku", "Beach Road, Sunset Point pakkathula location", "Continental breakfast kudukkuraanga (Trip.com)"], "cons": ["Rating average dhaan, 7/10-ku keela", "Renovation nadakkudhu nu solraanga - facilities full-a open-a nu doubt", "December rate adhigam, ixigo-la Rs.8,756 kaattudhu"], "best_price": 5016, "best_site": "Kayak", "stay_total": 10032, "avg_rating": 3.58, "review_count": 693, "amen_score": 0.44, "missing_must": [], "budget_status": "slightly over", "score": 0.546, "tags": [], "why": "budget-a vida ₹16 adhigam, 3.6/5 rating (693 reviews), 1/5 amenities irukku."}, {"name": "The Gopinivas Grand", "city": "Kanyakumari", "area": "2/17B, East Car Street, near Seashore", "distance": "Seashore/temple pakkathula (East Car St)", "type": "hotel", "stars": 3, "room": {"name": "Room type for 3 not confirmed - triple/extra bed hotel-la kekkanum"}, "amenities": {"pool": true}, "prices": [{"site": "Kayak", "per_night": 1644, "price_type": "indicative", "as_of": "2026-12-11", "url": "https://www.kayak.co.in/Kanniyakumari-Hotels-The-Gopinivas-Grand.430497.ksp", "note": "Cheapest recent booking Rs 1,644 (most expensive Rs 1,762) per Kayak snippet; double room rate, 3 per-ku extra bed add aagum."}, {"site": "Momondo", "per_night": 1751, "price_type": "indicative", "as_of": "2026-12-11", "url": "https://www.momondo.in/hotels/kanniyakumari/The-Gopinivas-Grand.mhd430497.ksp", "note": "'Typically Rs 1,751/night'; another snippet of same page said average Rs 2,530 - figures conflict."}, {"site": "Ixigo", "per_night": 1850, "price_type": "indicative", "as_of": "2026-12-11", "url": "https://www.ixigo.com/hotels/the-gopinivas-grand-hotel-in-kanniyakumari-1135735-d", "note": "Search snippet 'Rs 1,850 per night per room'; room type/occupancy not shown, extra bed charge unknown. Page blocked for fetch."}], "reviews": [{"site": "Momondo", "rating": 5.8, "scale": 10, "count": 434, "url": "https://www.momondo.com/hotels/kanniyakumari/The-Gopinivas-Grand.mhd430497.ksp"}, {"site": "Expedia", "rating": 5.6, "scale": 10, "count": 38, "url": "https://www.expedia.co.in/Nagercoil-Hotels-The-Gopinivas-Grand.h8420830.Hotel-Reviews"}, {"site": "Ixigo", "rating": 8.1, "scale": 10, "count": 7, "url": "https://www.ixigo.com/hotels/the-gopinivas-grand-hotel-in-kanniyakumari-1135735-d"}], "review_summary": "Location super - beach, temple pakkam; aana overall rating 'Fair' (5.6-5.8/10), cleanliness pathi complaints irukku. Pool seasonal outdoor nu Expedia solludhu - December-la open-a nu hotel-la confirm pannunga.", "pros": ["Beach & temple walking distance", "Oru Trip.com guest room & swimming pool neat-a clean-a irundhuchu nu sonnaanga", "Romba cheap (~Rs 1,650-1,850)"], "cons": ["Dirty pillows nu Trip.com-la complaint", "Rating low (5.6-5.8/10); Adani One-la oru guest rating fake nu sonnaanga", "Pool seasonal - always open-a irukkum nu guarantee illa"], "best_price": 1644, "best_site": "Kayak", "stay_total": 3288, "avg_rating": 3.12, "review_count": 479, "amen_score": 0.44, "missing_must": [], "budget_status": "within", "score": 0.4981, "tags": ["Cheapest", "Best value"], "why": "budget-ku 67% kammi, 3.1/5 rating (479 reviews), 1/5 amenities irukku."}, {"name": "Hotel Golden Sea", "city": "Kanyakumari", "area": "Kanyakumari town (listed under Nagercoil on Expedia group)", "distance": "~9 min walk to Kanyakumari Beach", "type": "hotel", "stars": 3, "room": {"name": "Family Room, Sea View", "sharing": "family", "max_guests": 5, "bed": "1 queen + 3 twin beds"}, "amenities": {"pool": true, "restaurant": true, "parking": true}, "prices": [{"site": "Hotels.com", "per_night": 2625, "price_type": "indicative", "taxes_included": true, "as_of": "2026-12-11", "url": "https://in.hotels.com/ho3827804672/", "note": "Search snippet: Rs 2,500/night, Rs 2,625 with taxes; room type not shown, family room rate may differ. Page blocked for fetch. Free breakfast illa nu listing."}], "reviews": [{"site": "Hotels.com/Travelocity", "rating": 7.4, "scale": 10, "count": 3, "url": "https://www.travelocity.com/Nagercoil-Hotels-Hotel-Golden-Sea.h119587646.Hotel-Reviews"}, {"site": "Expedia", "rating": 4.0, "scale": 10, "count": 2, "url": "https://www.expedia.ie/Nagercoil-Hotels-Hotel-Golden-Sea.h119587646.Hotel-Information"}], "review_summary": "Reviews romba kammi (2-3 dhaan), mixed-a irukku. Staff helpful nu solraanga, aana bathroom basic, sea view illa nu oru complaint.", "pros": ["Staff helpful-a irundhaanga (staff & service 10/10)", "Indoor pool irukku, beach-ku nadandhe poga mudiyum", "Family room 5 per-ku (1 queen + 3 twin) listed"], "cons": ["Bathroom facilities basic nu oru guest", "Sea view room-la sea view illa nu complaint", "Review count romba kammi - rating reliable illa; family room occupancy sila site-la 3 nu kaatudhu, confirm pannanum"], "best_price": 2625, "best_site": "Hotels.com", "stay_total": 5250, "avg_rating": 2.86, "review_count": 5, "amen_score": 0.58, "missing_must": [], "budget_status": "within", "score": 0.4922, "tags": [], "why": "budget-ku 48% kammi, 2.9/5 rating (5 reviews), 2/5 amenities irukku."}, {"name": "Hotel Singaar International", "city": "Kanyakumari", "area": "5/22 Main Road, Kanyakumari town", "distance": "1.3 km from centre", "type": "hotel", "stars": 4, "room": {"name": "Standard Room", "sharing": "double"}, "amenities": {"pool": "paid", "parking": true, "kids": true}, "prices": [{"site": "Kayak", "per_night": 2570, "price_type": "indicative", "as_of": "2026-12-11", "url": "https://www.kayak.com/Kanniyakumari-Hotels-Singaar-International.373131.ksp", "note": "Kayak's average December weeknight price (not dated for 19 Dec). Room types listed are Standard, Deluxe and Luxury."}, {"site": "ixigo", "per_night": 3320, "price_type": "indicative", "taxes_included": true, "as_of": "2026-12-11", "url": "https://www.ixigo.com/hotels/hotel-singaar-international-in-kanniyakumari-1136060-d", "note": "Search snippet: Standard room Rs.2,906 + Rs.414 taxes. Family room listed on ixigo but price not seen; extra-bed charge not found."}], "reviews": [{"site": "Kayak", "rating": 5.6, "scale": 10, "count": 227, "url": "https://www.kayak.com/Kanniyakumari-Hotels-Hotel-Singaar-International.373131.ksp"}, {"site": "ixigo", "rating": 5.9, "scale": 10, "count": 479, "url": "https://www.ixigo.com/hotels/hotel-singaar-international-in-kanniyakumari-1136060-d"}, {"site": "Trip.com", "rating": 6.1, "scale": 10, "count": 76, "url": "https://kr.trip.com/hotels/kanyakumari-hotel-detail-773351/hotel-singaar-international"}], "review_summary": "Mixed reviews: location, building ok, aana maintenance, cleanliness, service weak nu niraya per solraanga. Pool vishayam disputed - Destinia/Trip.com outdoor pool irukku nu solludhu, Momondo pool illa nu solludhu, oru guest pool-la thanni kammi, extra cash kettaanga nu sonnaaru. Adhanaala pool 'paid' nu mark pannirukkom, call panni confirm pannunga.", "pros": ["Budget-ku cheap, Rs.3,320 kitta", "Free private parking", "Family room irukku - oru guest price decent, bed konjam hard nu sonnaaru (6.9/10)"], "cons": ["Rooms sariya maintain pannala, cleanliness problem nu reviews", "Pool-la thanni kammi, extra cash kettaanga nu oru guest", "Staff rude, food sumaar nu sila per"], "best_price": 2570, "best_site": "Kayak", "stay_total": 5140, "avg_rating": 2.93, "review_count": 782, "amen_score": 0.48, "missing_must": [], "budget_status": "within", "score": 0.4302, "tags": [], "why": "budget-ku 49% kammi, 2.9/5 rating (782 reviews), 1/5 amenities irukku."}, {"name": "Tri Sea Hotel", "city": "Kanyakumari", "area": "Kovalam Road, near Lighthouse", "type": "hotel", "stars": 3, "room": {"name": "Executive Room", "sharing": "double"}, "amenities": {"pool": "paid", "view": true}, "prices": [{"site": "Kayak", "per_night": 1859, "price_type": "indicative", "as_of": "2026-12-11", "url": "https://www.kayak.co.in/Kanyakumari-Hotels-Hotel-Tri-Sea.500254.ksp", "note": "'From' rate for Executive room from search snippet. Pool fee Rs.250 per person per stay is extra. Extra-person charges may apply, amount not found."}, {"site": "Momondo", "per_night": 2024, "price_type": "indicative", "as_of": "2026-12-11", "url": "https://www.momondo.com/hotels/kanniyakumari/Hotel-Tri-Sea.mhd500254.ksp", "note": "Average nightly about USD 23, converted at approx Rs.88/USD."}, {"site": "Expedia", "per_night": 4534, "price_type": "indicative", "taxes_included": false, "as_of": "2026-12-11", "url": "https://www.expedia.com/Nagercoil-Hotels-TRI-SEA-HOTEL.h29859699.Hotel-Information", "note": "From Rs.4,534 excl. taxes, 1 night, 2 adults, 21 Jun 2026 snapshot (Expedia/Hotels.com snippet)."}], "reviews": [{"site": "Kayak", "rating": 6.1, "scale": 10, "count": 559, "url": "https://www.kayak.co.in/Kanyakumari-Hotels-Hotel-Tri-Sea.500254.ksp"}, {"site": "Expedia", "rating": 5.2, "scale": 10, "url": "https://expedia.com.sg/Nagercoil-Hotels-Tri-Sea-Hotel.h29859699.Hotel-Reviews"}], "review_summary": "Rate reasonable, rooftop pool + sea view nalla irukku, aana upkeep kammi. Pool seasonal (1 Oct - 22 Dec, so 19 Dec-ku open) aana Rs.250/person extra; Travelocity pool illa nu solludhu - confirm pannunga. Oru guest hot water illa nu complaint pannaaru.", "pros": ["Cheap rate, Rs.1,859 la irundhu", "Rooftop pool + sea view", "Lighthouse pakkathula location"], "cons": ["Pool-ku Rs.250 per person extra, seasonal dhaan", "Hot water illa, cold water-la kulikkanum nu oru review", "Upkeep kammi, rating 5-6/10 dhaan"], "best_price": 1859, "best_site": "Kayak", "stay_total": 3718, "avg_rating": 2.93, "review_count": 559, "amen_score": 0.34, "missing_must": [], "budget_status": "within", "score": 0.4133, "tags": [], "why": "budget-ku 63% kammi, 2.9/5 rating (559 reviews)."}], "sites": ["Casai", "Expedia", "Hotels.com", "ixigo", "Kayak", "Momondo", "Priceline", "Wotif"], "demo": false, "generated_at": "2026-12-12 03:25 IST"};
+const TRIPS = [{"id": "kanyakumari-2026-12-19", "place": "Kanyakumari", "check_in": "2026-12-19", "check_out": "2026-12-20", "hotels": 8, "top": "Delano Residency", "generated_at": "2026-12-12 03:25 IST", "demo": false, "href": "kanyakumari-2026-12-19.html"}, {"id": "demo", "place": "Ooty", "check_in": "2026-12-26", "check_out": "2026-12-28", "hotels": 8, "top": "Misty Valley Homestay", "generated_at": "2026-12-12 03:18 IST", "demo": true, "href": "demo.html"}];
+const AM = [
+ ["pool","Swimming pool"],["breakfast","Breakfast"],["wifi","Free WiFi"],["ac","AC"],["parking","Parking"],
+ ["restaurant","Restaurant"],["room_service","Room service"],["gym","Gym"],["spa","Spa"],["kids","Kids play area"],
+ ["view","Nalla view"],["beach","Beach access"],["bathtub","Bathtub"],["kitchen","Kitchen"],["hot_water","Hot water"],
+ ["lift","Lift"],["power_backup","Power backup"],["pet","Pet friendly"],["couple","Couple friendly"],
+ ["free_cancel","Free cancellation"],["airport","Airport pickup"],["bonfire","Campfire / bonfire"]
+];
+const AMN = Object.fromEntries(AM);
+const SH = {single:"Single",double:"Double",triple:"Triple",family:"Family room",dorm:"Dorm / bed",any:"Any"};
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr = n => n == null || isNaN(n) ? "–" : "₹" + Math.round(n).toLocaleString("en-IN");
+const safeUrl = u => /^https?:\/\//i.test(u || "") ? u : "";
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const addDays = (s, n) => { const [y,m,d] = s.split("-").map(Number); const t = new Date(y, m-1, d+n); return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`; };
+const nights = (a, b) => { const p = s => { const [y,m,d] = s.split("-").map(Number); return Date.UTC(y,m-1,d); }; return Math.round((p(b)-p(a))/864e5); };
+const fmtDate = s => { if(!s) return ""; const [y,m,d] = s.split("-").map(Number); return new Date(y,m-1,d).toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"}); };
+const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+
+/* ---------- tabs ---------- */
+const views = {res: DATA ? "v-res" : "v-empty", form: "v-form", past: "v-past"};
+function show(t){
+  for (const v of ["v-res","v-empty","v-form","v-past"]) $(v).classList.add("hidden");
+  $(views[t]).classList.remove("hidden");
+  for (const k of ["res","form","past"]) $("t-"+k).setAttribute("aria-selected", k === t);
+  const h = "#" + (t==="res" ? "results" : t==="form" ? "search" : "past");
+  try { if (location.hash !== h) history.replaceState(null, "", h); } catch {}
+}
+$("t-res").onclick = () => show("res");
+$("t-form").onclick = () => show("form");
+$("t-past").onclick = () => show("past");
+$("b-start").onclick = () => show("form");
+const fromHash = () => ({search:"form", past:"past", results:"res"})[location.hash.slice(1)] || "res";
+addEventListener("hashchange", () => show(fromHash()));
+
+/* ---------- form ---------- */
+const amState = {};
+function drawChips(){
+  $("chips").innerHTML = AM.map(([k,n]) => {
+    const s = amState[k] || 0;
+    return `<button type="button" class="chip" data-k="${k}" data-s="${s}" aria-pressed="${s>0}">${esc(n)}${s===1?"<small>venum</small>":s===2?"<small>kandippa</small>":""}</button>`;
+  }).join("");
+}
+$("chips").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  const k = b.dataset.k; amState[k] = ((amState[k] || 0) + 1) % 3; drawChips(); saveDraft();
+  $("chips").querySelector(`[data-k="${k}"]`).focus();
+});
+const F = {place:"q-place",area:"q-area",check_in:"q-in",check_out:"q-out",adults:"q-ad",children:"q-ch",rooms:"q-rm",sharing:"q-sh",budget_per_night:"q-bud",min_rating:"q-min",stay_type:"q-type",notes:"q-note"};
+function readForm(){
+  const r = {};
+  for (const [k,id] of Object.entries(F)) r[k] = $(id).value.trim();
+  for (const k of ["adults","children","rooms","budget_per_night"]) r[k] = Number(r[k]) || 0;
+  r.min_rating = Number(r.min_rating) || 0;
+  r.amenities_must = AM.map(a=>a[0]).filter(k => amState[k] === 2);
+  r.amenities_nice = AM.map(a=>a[0]).filter(k => amState[k] === 1);
+  r.currency = "INR";
+  return r;
+}
+function saveDraft(){ store.set("hotel-draft", {...readForm(), am: amState}); }
+function loadDraft(){
+  const d = store.get("hotel-draft") || (DATA ? {...DATA.request, am: Object.fromEntries([...DATA.request.amenities_nice.map(k=>[k,1]), ...DATA.request.amenities_must.map(k=>[k,2])])} : null);
+  $("q-in").min = today(); $("q-out").min = addDays(today(),1);
+  if (!d) { $("q-in").value = addDays(today(),7); $("q-out").value = addDays(today(),9); Object.assign(amState,{pool:1,breakfast:2,wifi:1}); return; }
+  for (const [k,id] of Object.entries(F)) if (d[k] != null && d[k] !== "") $(id).value = d[k];
+  if (!d.check_in || d.check_in < today()) { $("q-in").value = addDays(today(),7); $("q-out").value = addDays(today(),9); }
+  Object.assign(amState, d.am || {});
+}
+$("f").addEventListener("input", saveDraft);
+$("q-in").addEventListener("change", () => { if ($("q-out").value <= $("q-in").value) $("q-out").value = addDays($("q-in").value, 1); saveDraft(); });
+
+let pending = null;
+function check(){
+  const r = readForm(); const errs = [];
+  if (!r.place) errs.push("Place podunga");
+  if (!r.check_in || !r.check_out) errs.push("Dates podunga");
+  else if (r.check_in < today()) errs.push("Check-in date past-la irukku");
+  else if (r.check_out <= r.check_in) errs.push("Check-out, check-in-ku apram irukkanum");
+  if (r.adults < 1) errs.push("Kuraindhadhu 1 adult venum");
+  if (r.rooms < 1) errs.push("Kuraindhadhu 1 room venum");
+  if (r.budget_per_night < 300) errs.push("Budget per night podunga");
+  $("ferr").textContent = errs.join(" · ");
+  if (errs.length) return;
+  r.nights = nights(r.check_in, r.check_out);
+  r.confirmed = true;
+  pending = r;
+  const amTxt = l => l.length ? l.map(k => AMN[k]).join(", ") : "–";
+  const rows = [
+    ["Place", r.place + (r.area ? " · " + r.area : "")],
+    ["Dates", `${fmtDate(r.check_in)} → ${fmtDate(r.check_out)} (${r.nights} night${r.nights>1?"s":""})`],
+    ["Aalunga", `${r.adults} adults${r.children ? ", " + r.children + " children" : ""} · ${r.rooms} room${r.rooms>1?"s":""} · ${SH[r.sharing]} sharing`],
+    ["Budget", `${inr(r.budget_per_night)} / night / room · total approx ${inr(r.budget_per_night*r.nights*r.rooms)}`],
+    ["Rating", r.min_rating ? r.min_rating + "+ out of 5" : "Edhuvaanaalum"],
+    ["Kandippa venum", amTxt(r.amenities_must)],
+    ["Irundha nalladhu", amTxt(r.amenities_nice)],
+  ];
+  if (r.stay_type !== "any") rows.push(["Stay type", r.stay_type]);
+  if (r.notes) rows.push(["Note", r.notes]);
+  $("dlg-dl").innerHTML = rows.map(([a,b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("");
+  $("dlg-h").textContent = "Idhu correct-a?";
+  $("dlg-ok").classList.remove("hidden"); $("dlg-cmd").classList.add("hidden"); $("copied").textContent = "";
+  openDlg();
+}
+function openDlg(){ const d = $("dlg"); try { d.showModal(); } catch { d.setAttribute("open", ""); } }
+function closeDlg(){ const d = $("dlg"); try { d.close(); } catch {} d.removeAttribute("open"); }
+$("b-check").addEventListener("click", check);
+$("f").addEventListener("submit", e => { e.preventDefault(); check(); });
+$("f").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); check(); } });
+$("b-edit").onclick = closeDlg;
+$("b-close").onclick = closeDlg;
+$("b-ok").onclick = () => {
+  $("cmd").textContent = "/hotel " + JSON.stringify(pending);
+  $("dlg-h").textContent = "Search ready";
+  $("dlg-ok").classList.add("hidden"); $("dlg-cmd").classList.remove("hidden");
+  $("b-copy").focus();
+};
+$("b-copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("cmd").textContent); $("copied").textContent = "Copied!"; }
+  catch { $("copied").textContent = "Copy aagala – mela irukka text-a select panni copy pannunga."; const s = getSelection(), rg = document.createRange(); rg.selectNodeContents($("cmd")); s.removeAllRanges(); s.addRange(rg); }
+};
+
+/* ---------- results ---------- */
+function stars(n){ const f = Math.round(n*2)/2; return "★".repeat(Math.floor(f)) + (f%1 ? "½" : ""); }
+function amClass(v){ return v === true ? "y" : v === "paid" ? "p" : v === false ? "n" : ""; }
+function amMark(v){ return v === true ? "✔" : v === "paid" ? "₹" : v === false ? "✘" : "?"; }
+function links(h){
+  const R = DATA.request, q = encodeURIComponent(h.name + " " + (h.city || R.place));
+  const out = [];
+  if (safeUrl(h.official_url)) out.push([h.official_url, "Hotel website"]);
+  const bk = `https://www.booking.com/searchresults.html?ss=${q}&checkin=${R.check_in}&checkout=${R.check_out}&group_adults=${R.adults}&group_children=${R.children}&no_rooms=${R.rooms}`;
+  out.push([bk, "Booking.com search"]);
+  out.push([`https://www.google.com/search?q=${q}+hotel+price`, "Google la paaru"]);
+  return out.map(([u,t]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("");
+}
+function card(h, i){
+  const R = DATA.request;
+  const maxP = Math.max(...h.prices.map(p => p.per_night || 0), R.budget_per_night);
+  const bars = h.prices.slice().sort((a,b) => a.per_night - b.per_night).map(p => {
+    const u = safeUrl(p.url), name = u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(p.site)}</a>` : esc(p.site);
+    const extra = [p.breakfast_included ? "breakfast serthu" : "", p.free_cancel ? "free cancel" : "", p.price_type === "indicative" ? "approx" : "", p.taxes_included === false ? "+tax" : ""].filter(Boolean).join(", ");
+    return `<div class="bar${p.per_night === h.best_price ? " best" : ""}"><span>${name}</span><i style="width:${Math.max(6, p.per_night/maxP*100).toFixed(1)}%" title="${esc(extra)}"></i><span>${inr(p.per_night)}</span>${extra ? `<small class="sub x">${esc(extra)}</small>` : ""}</div>`;
+  }).join("");
+  const wanted = [...R.amenities_must, ...R.amenities_nice];
+  const amWanted = wanted.map(k => `<span class="${amClass(h.amenities[k])}${R.amenities_must.includes(k) ? " must" : ""}">${amMark(h.amenities[k])} ${esc(AMN[k] || k)}</span>`).join("");
+  const others = Object.entries(h.amenities).filter(([k,v]) => !wanted.includes(k) && v === true).map(([k]) => `<span>${esc(AMN[k] || k)}</span>`).join("");
+  const revs = h.reviews.map(r => { const u = safeUrl(r.url); const s = u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(r.site)}</a>` : esc(r.site); return `${s} ${esc(r.rating)}/${esc(r.scale)}${r.count ? ` (${Number(r.count).toLocaleString("en-IN")})` : ""}`; }).join(" · ");
+  const tags = (h.tags || []).map(t => `<span class="tag a">${esc(t)}</span>`).join("")
+    + `<span class="tag ${h.budget_status === "within" ? "" : h.budget_status === "slightly over" ? "w" : "b"}">${h.budget_status === "within" ? "Budget kulla" : h.budget_status === "slightly over" ? "Konjam budget mela" : "Budget mela"}</span>`
+    + (h.missing_must.length ? `<span class="tag b">Illa: ${esc(h.missing_must.map(k => AMN[k] || k).join(", "))}</span>` : "");
+  const room = h.room || {};
+  return `<article class="h">
+    <div style="display:grid;gap:12px">
+      <div class="top"><div class="rk">${i+1}</div><div>
+        <h3>${esc(h.name)}</h3>
+        <div class="sub">${esc([h.type, h.stars ? h.stars + "★ hotel" : "", h.area, h.distance].filter(Boolean).join(" · "))}</div>
+        <div>${tags}</div></div></div>
+      <div class="row" style="gap:22px">
+        <div><div class="sub">Best rate / night</div><div class="big">${inr(h.best_price)}</div><div class="sub">${esc(h.best_site)} · stay total ${inr(h.stay_total)}</div></div>
+        <div><div class="sub">Average review</div><div class="big">${h.avg_rating ? h.avg_rating.toFixed(1) : "–"}<small class="sub">/5</small></div><div class="stars" aria-hidden="true">${h.avg_rating ? stars(h.avg_rating) : ""}</div><div class="sub">${Number(h.review_count).toLocaleString("en-IN")} reviews</div></div>
+        <div><div class="sub">Room / sharing</div><div style="font-weight:600">${esc(room.name || "–")}</div><div class="sub">${esc([SH[room.sharing] || room.sharing, room.max_guests ? "max " + room.max_guests + " per room" : "", room.bed].filter(Boolean).join(" · "))}</div></div>
+      </div>
+      <div><div class="sub" style="margin-bottom:6px">Neenga ketta amenities (✔ irukku · ✘ illa · ₹ extra charge · ? theriyala)</div><div class="am">${amWanted || "<span>–</span>"}</div></div>
+      ${others ? `<div><div class="sub" style="margin-bottom:6px">Vera amenities</div><div class="am">${others}</div></div>` : ""}
+      <div class="links">${links(h)}</div>
+    </div>
+    <div style="display:grid;gap:12px;align-content:start">
+      <div><div class="sub" style="margin-bottom:6px">Site wise rate / night</div><div class="bars">${bars}</div></div>
+      <div><div class="sub">Reviews: ${revs || "–"}</div>${h.review_summary ? `<p style="margin:6px 0 0">${esc(h.review_summary)}</p>` : ""}</div>
+      ${h.pros?.length || h.cons?.length ? `<div class="row" style="align-items:flex-start;gap:16px">
+        ${h.pros?.length ? `<div><b style="color:var(--ok)">Nalla vishayam</b><ul class="pc">${h.pros.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+        ${h.cons?.length ? `<div><b style="color:var(--bad)">Kavanikka</b><ul class="pc">${h.cons.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}</div>` : ""}
+      <div><div class="sub">Budget match score ${Math.round(h.score*100)}/100</div><div class="score"><i style="width:${(h.score*100).toFixed(0)}%"></i></div></div>
+    </div>
+  </article>`;
+}
+function table(list){
+  return `<table class="stack"><thead><tr><th>#</th><th>Hotel</th><th>Rate / night</th><th>Best site</th><th>Rating</th><th>Reviews</th><th>Sharing</th><th>Amenities match</th><th>Budget</th></tr></thead><tbody>${
+    list.map((h,i) => `<tr><td>${i+1}</td><td><b>${esc(h.name)}</b><br><span class="sub">${esc(h.area || "")}</span></td><td>${inr(h.best_price)}</td><td>${esc(h.best_site)}</td><td>${h.avg_rating ? h.avg_rating.toFixed(1) + "/5" : "–"}</td><td>${Number(h.review_count).toLocaleString("en-IN")}</td><td>${esc(SH[h.room?.sharing] || h.room?.sharing || "–")}</td><td>${Math.round(h.amen_score*100)}%</td><td>${esc(h.budget_status)}</td></tr>`).join("")
+  }</tbody></table>`;
+}
+const SORTS = {
+  best: (a,b) => b.score - a.score,
+  plo: (a,b) => a.best_price - b.best_price,
+  phi: (a,b) => b.best_price - a.best_price,
+  rating: (a,b) => (b.avg_rating||0) - (a.avg_rating||0) || b.review_count - a.review_count,
+  reviews: (a,b) => b.review_count - a.review_count,
+  amen: (a,b) => b.amen_score - a.amen_score || b.score - a.score,
+};
+function drawList(){
+  let list = DATA.hotels.slice();
+  if ($("f-bud").checked) list = list.filter(h => h.budget_status === "within");
+  if ($("f-must").checked) list = list.filter(h => !h.missing_must.length);
+  list.sort(SORTS[$("sort").value]);
+  const tbl = $("f-tbl").checked;
+  $("cards").classList.toggle("hidden", tbl); $("tbl").classList.toggle("hidden", !tbl);
+  if (tbl) $("tbl").innerHTML = table(list); else $("cards").innerHTML = list.map(card).join("");
+  $("none").classList.toggle("hidden", list.length > 0);
+  store.set("hotel-view", {sort: $("sort").value, bud: $("f-bud").checked, must: $("f-must").checked, tbl});
+}
+function drawResults(){
+  const R = DATA.request;
+  $("demo").classList.toggle("hidden", !DATA.demo);
+  $("r-title").textContent = `${R.place}${R.area ? " · " + R.area : ""}: ${fmtDate(R.check_in)} → ${fmtDate(R.check_out)}`;
+  const am = [...R.amenities_must.map(k => (AMN[k]||k) + " (kandippa)"), ...R.amenities_nice.map(k => AMN[k]||k)].join(", ");
+  $("r-facts").innerHTML = [
+    ["Nights", R.nights], ["Aalunga", `${R.adults} adults${R.children ? " + " + R.children + " kids" : ""}, ${R.rooms} room, ${SH[R.sharing]}`],
+    ["Budget", inr(R.budget_per_night) + " / night"], ["Amenities", am || "–"],
+    ["Hotels checked", DATA.hotels.length], ["Sites", DATA.sites.length], ["Updated", DATA.generated_at]
+  ].map(([a,b]) => `<span>${esc(a)}: <b>${esc(b)}</b></span>`).join("");
+  const best = DATA.hotels.slice().sort(SORTS.best).slice(0,3);
+  const why = ["Unga budget-ku best", "Rendaavadhu choice", "Moonaavadhu choice"];
+  $("podium").innerHTML = best.map((h,i) => `<div class="pod"><div class="row" style="justify-content:space-between"><span class="n">${i+1}</span><span class="sub">${why[i]}</span></div>
+    <h3>${esc(h.name)}</h3><div class="sub">${esc(h.area || "")}</div>
+    <div class="row" style="margin-top:8px;gap:16px"><span class="p">${inr(h.best_price)}<small class="sub"> /night</small></span><span><b>${h.avg_rating ? h.avg_rating.toFixed(1) : "–"}</b>/5 · ${Number(h.review_count).toLocaleString("en-IN")} reviews</span></div>
+    <p style="margin:8px 0 0;font-size:15px">${esc(h.why || "")}</p></div>`).join("");
+  const v = store.get("hotel-view") || {};
+  if (v.sort && SORTS[v.sort]) $("sort").value = v.sort;
+  $("f-bud").checked = !!v.bud; $("f-must").checked = !!v.must; $("f-tbl").checked = !!v.tbl;
+  drawList();
+}
+for (const id of ["sort","f-bud","f-must","f-tbl"]) $(id).addEventListener("change", drawList);
+
+function drawPast(){
+  $("past").innerHTML = TRIPS.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Place</th><th>Dates</th><th>Hotels</th><th>Top pick</th><th>Page</th></tr></thead><tbody>${
+    TRIPS.map(t => `<tr><td>${esc(t.place)}</td><td>${esc(t.check_in)} → ${esc(t.check_out)}</td><td>${esc(t.hotels)}</td><td>${esc(t.top || "")}</td><td><a href="${esc(t.href)}">Open</a></td></tr>`).join("")
+  }</tbody></table></div>` : `<p class="hint">Innum old search illa.</p>`;
+}
+
+loadDraft(); drawChips();
+if (DATA) drawResults();
+drawPast();
+show(location.hash ? fromHash() : (DATA ? "res" : "form"));
+}
+</script>
+</body>
+</html>

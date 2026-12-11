@@ -1,0 +1,83 @@
+{"batch": "b3", "hotels": [
+ {
+  "name": "Hotel Golden Sea", "city": "Kanyakumari", "area": "Kanyakumari town (listed under Nagercoil on Expedia group)",
+  "distance": "~9 min walk to Kanyakumari Beach", "type": "hotel", "stars": 3,
+  "room": {"name": "Family Room, Sea View", "sharing": "family", "max_guests": 5, "bed": "1 queen + 3 twin beds"},
+  "amenities": {"pool": true, "restaurant": true, "parking": true},
+  "prices": [
+   {"site": "Hotels.com", "per_night": 2625, "price_type": "indicative", "taxes_included": true,
+    "as_of": "2026-12-11", "url": "https://in.hotels.com/ho3827804672/",
+    "note": "Search snippet: Rs 2,500/night, Rs 2,625 with taxes; room type not shown, family room rate may differ. Page blocked for fetch. Free breakfast illa nu listing."}
+  ],
+  "reviews": [
+   {"site": "Hotels.com/Travelocity", "rating": 7.4, "scale": 10, "count": 3, "url": "https://www.travelocity.com/Nagercoil-Hotels-Hotel-Golden-Sea.h119587646.Hotel-Reviews"},
+   {"site": "Expedia", "rating": 4.0, "scale": 10, "count": 2, "url": "https://www.expedia.ie/Nagercoil-Hotels-Hotel-Golden-Sea.h119587646.Hotel-Information"}
+  ],
+  "review_summary": "Reviews romba kammi (2-3 dhaan), mixed-a irukku. Staff helpful nu solraanga, aana bathroom basic, sea view illa nu oru complaint.",
+  "pros": ["Staff helpful-a irundhaanga (staff & service 10/10)", "Indoor pool irukku, beach-ku nadandhe poga mudiyum", "Family room 5 per-ku (1 queen + 3 twin) listed"],
+  "cons": ["Bathroom facilities basic nu oru guest", "Sea view room-la sea view illa nu complaint", "Review count romba kammi - rating reliable illa; family room occupancy sila site-la 3 nu kaatudhu, confirm pannanum"]
+ },
+ {
+  "name": "The Gopinivas Grand", "city": "Kanyakumari", "area": "2/17B, East Car Street, near Seashore",
+  "distance": "Seashore/temple pakkathula (East Car St)", "type": "hotel", "stars": 3,
+  "room": {"name": "Room type for 3 not confirmed - triple/extra bed hotel-la kekkanum"},
+  "amenities": {"pool": true},
+  "prices": [
+   {"site": "Ixigo", "per_night": 1850, "price_type": "indicative", "as_of": "2026-12-11",
+    "url": "https://www.ixigo.com/hotels/the-gopinivas-grand-hotel-in-kanniyakumari-1135735-d",
+    "note": "Search snippet 'Rs 1,850 per night per room'; room type/occupancy not shown, extra bed charge unknown. Page blocked for fetch."},
+   {"site": "Kayak", "per_night": 1644, "price_type": "indicative", "as_of": "2026-12-11",
+    "url": "https://www.kayak.co.in/Kanniyakumari-Hotels-The-Gopinivas-Grand.430497.ksp",
+    "note": "Cheapest recent booking Rs 1,644 (most expensive Rs 1,762) per Kayak snippet; double room rate, 3 per-ku extra bed add aagum."},
+   {"site": "Momondo", "per_night": 1751, "price_type": "indicative", "as_of": "2026-12-11",
+    "url": "https://www.momondo.in/hotels/kanniyakumari/The-Gopinivas-Grand.mhd430497.ksp",
+    "note": "'Typically Rs 1,751/night'; another snippet of same page said average Rs 2,530 - figures conflict."}
+  ],
+  "reviews": [
+   {"site": "Momondo", "rating": 5.8, "scale": 10, "count": 434, "url": "https://www.momondo.com/hotels/kanniyakumari/The-Gopinivas-Grand.mhd430497.ksp"},
+   {"site": "Expedia", "rating": 5.6, "scale": 10, "count": 38, "url": "https://www.expedia.co.in/Nagercoil-Hotels-The-Gopinivas-Grand.h8420830.Hotel-Reviews"},
+   {"site": "Ixigo", "rating": 8.1, "scale": 10, "count": 7, "url": "https://www.ixigo.com/hotels/the-gopinivas-grand-hotel-in-kanniyakumari-1135735-d"}
+  ],
+  "review_summary": "Location super - beach, temple pakkam; aana overall rating 'Fair' (5.6-5.8/10), cleanliness pathi complaints irukku. Pool seasonal outdoor nu Expedia solludhu - December-la open-a nu hotel-la confirm pannunga.",
+  "pros": ["Beach & temple walking distance", "Oru Trip.com guest room & swimming pool neat-a clean-a irundhuchu nu sonnaanga", "Romba cheap (~Rs 1,650-1,850)"],
+  "cons": ["Dirty pillows nu Trip.com-la complaint", "Rating low (5.6-5.8/10); Adani One-la oru guest rating fake nu sonnaanga", "Pool seasonal - always open-a irukkum nu guarantee illa"]
+ },
+ {
+  "name": "HOTEL SONIA MAHI INN", "city": "Kanyakumari", "area": "Nagercoil side",
+  "distance": "~4.2 mi (13 min drive) from Kanyakumari Beach", "type": "hotel", "stars": 2,
+  "room": {"name": "Deluxe Double Room (22 sq m)", "sharing": "double", "max_guests": 3},
+  "amenities": {"pool": true, "wifi": true, "parking": true},
+  "prices": [
+   {"site": "Expedia", "per_night": 2276, "price_type": "indicative", "taxes_included": true, "as_of": "2026-12-11",
+    "url": "https://www.expedia.co.in/Nagercoil-Hotels-HOTEL-SONIA-MAHI-INN.h111858017.Hotel-Information",
+    "note": "No INR price found anywhere; snippet showed 1 night 2 adults from USD 25.86 incl taxes (old date), converted at ~Rs 88/USD. Other snippets: EUR 20, SGD 30, GBP 18.93 (Aug 2025). Deluxe Double sleeps 3. Expedia pages blocked for fetch."}
+  ],
+  "reviews": [
+   {"site": "Hotels.com/Expedia", "rating": 7.8, "scale": 10, "url": "https://www.expedia.co.uk/Nagercoil-Hotels-HOTEL-SONIA-MAHI-INN.h111858017.Hotel-Reviews"},
+   {"site": "Expedia (2nd listing)", "rating": 9.4, "scale": 10, "url": "https://www.expedia.co.nz/Nagercoil-Hotels-HOTEL-SONIA-MAHI-INN.h129278230.Hotel-Information"}
+  ],
+  "review_summary": "Reviews romba kammi (~5 external reviews); score 7.8-9.4/10, aana detail-ana guest comments kidaikkala. Rendu duplicate listings irukku (h111858017 & h129278230), details mismatch.",
+  "pros": ["Outdoor pool irukku nu most listings solludhu", "Free WiFi & free parking", "Deluxe Double 3 per-ku fit aagum, family rooms-um irukku"],
+  "cons": ["Kanyakumari beach-la irundhu ~13 min drive", "Oru Travelocity listing pool illa nu solludhu - hotel-la confirm pannanum", "Listings-la rooms count, stars, payment (cash) info ellam conflict"]
+ },
+ {
+  "name": "Delano Residency", "city": "Kanyakumari", "area": "Takkalai / Thirparappu (Vilavancode side)",
+  "distance": "Thirparappu waterfalls side - Kanyakumari town-la irundhu romba dhooram", "type": "hotel", "stars": 3,
+  "room": {"name": "Room type for 3 not confirmed"},
+  "amenities": {"pool": true, "restaurant": true},
+  "prices": [
+   {"site": "Expedia", "per_night": 2375, "price_type": "indicative", "as_of": "2026-12-11",
+    "url": "https://www.expedia.co.in/Takkalai-Hotels-Delano-Residency.h93045516.Hotel-Information",
+    "note": "Search snippet: Rs 2,375 for 1 night in late February (not trip dates), 2 adults; extra bed charge unknown. Expedia AU snippet: from AUD 58. Page blocked for fetch."}
+  ],
+  "reviews": [
+   {"site": "Hotels.com", "rating": 8.0, "scale": 10, "count": 17, "url": "https://ph.hotels.com/ho2978456512/delano-residency-takkalai-india"},
+   {"site": "Trip.com", "rating": 8.4, "scale": 10, "url": "https://in.trip.com/hotels/kanyakumari-hotel-detail-109106914/delano-residency/"},
+   {"site": "Adani One", "rating": 4.5, "scale": 5, "count": 161, "url": "https://adanione.com/india-hotels/delano-residency-waterfalls-thirpparappu-kanyakumari-4264606"},
+   {"site": "Expedia", "rating": 10, "scale": 10, "count": 1, "url": "https://www.expedia.co.nz/Takkalai-Hotels-Delano-Residency.h93045516.Hotel-Reviews"}
+  ],
+  "review_summary": "Rating nalla irukku (8.0-8.4/10, Adani One 4.5/5), pool irukku; aana food small hotel-ku overpriced nu oru guest. Kanyakumari sightseeing-ku romba dhooram.",
+  "pros": ["Outdoor pool confirm (Expedia, Trip.com)", "Ratings consistent-a high across sites", "Thirparappu falls pakkathula"],
+  "cons": ["Food overpriced nu complaint", "Kanyakumari beach/temple-ku romba dhooram - daily travel venum", "Star rating conflict (2.5 vs 4 star)"]
+ }
+]}

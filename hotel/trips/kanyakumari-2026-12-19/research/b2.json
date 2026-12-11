@@ -1,0 +1,97 @@
+{"batch": "b2", "hotels": [
+{
+  "name": "Annai Celestial Resorts", "city": "Kanyakumari", "area": "6/112 B, Beach Road, near Sunset Point",
+  "type": "resort", "stars": 3,
+  "room": {"name": "Standard Room", "sharing": "double"},
+  "amenities": {"pool": true, "kids": true, "breakfast": true},
+  "prices": [
+    {"site": "ixigo", "per_night": 8756, "price_type": "indicative", "as_of": "2026-12-11",
+     "url": "https://www.ixigo.com/hotels/annai-celestial-resorts-in-kanniyakumari-1442776-d",
+     "note": "Search snippet only (ixigo fetch blocked here): Rs.8,756 per night per room, room type not shown. Another snippet showed Rs.796 taxes extra. Extra-bed charge not found."},
+    {"site": "Priceline", "per_night": 5896, "price_type": "indicative", "taxes_included": true, "as_of": "2026-12-11",
+     "url": "https://www.priceline.com/hotel-deals/en-us/P5000494700/H23025506/on",
+     "note": "Snippet showed USD 67 nightly incl. fees, no INR shown; converted at approx Rs.88/USD. Not dated for 19 Dec."},
+    {"site": "Kayak", "per_night": 5016, "price_type": "indicative", "as_of": "2026-12-11",
+     "url": "https://www.kayak.com/Kanniyakumari-Hotels-Sparsa-Resorts-Kanyakumari.374142.ksp",
+     "note": "Cheapest Standard room USD 57/night from snippet, converted at approx Rs.88/USD. Old name Sparsa Resorts. Hotelscombined says price data last updated Jul 2025."}
+  ],
+  "reviews": [
+    {"site": "Kayak", "rating": 6.9, "scale": 10, "count": 587, "url": "https://www.kayak.com/Kanniyakumari-Hotels-Sparsa-Resorts-Kanyakumari.374142.ksp"},
+    {"site": "ixigo", "rating": 7.9, "scale": 10, "count": 106, "url": "https://www.ixigo.com/hotels/annai-celestial-resorts-in-kanniyakumari-1442776-d"},
+    {"site": "LateRooms", "rating": 6.3, "scale": 10, "url": "https://www.laterooms.com/hotel/kanyakumari/annai-celestial-resorts"}
+  ],
+  "review_summary": "Rating average dhaan (6.3-7.9/10). Outdoor pool + kids pool irukku, Sunset Point pakkam. Aana Wanderlog padi Annai Group kitta renovation nadakkudhu, so pool/rooms ippo open-a nu hotel-a call panni confirm pannunga.",
+  "pros": ["Rendu pool - outdoor pool + kids pool irukku", "Beach Road, Sunset Point pakkathula location", "Continental breakfast kudukkuraanga (Trip.com)"],
+  "cons": ["Rating average dhaan, 7/10-ku keela", "Renovation nadakkudhu nu solraanga - facilities full-a open-a nu doubt", "December rate adhigam, ixigo-la Rs.8,756 kaattudhu"]
+},
+{
+  "name": "Sandy Resort", "city": "Kanyakumari", "area": "Agasteeswaram - Kanyakumari Road (listed as Nagercoil)",
+  "distance": "About 13 min walk to Kanyakumari Beach", "type": "resort", "stars": 3,
+  "room": {"name": "Premium Suite", "max_guests": 3, "bed": "1 king bed"},
+  "amenities": {"pool": true, "breakfast": true, "wifi": true, "restaurant": true},
+  "prices": [
+    {"site": "Hotels.com", "per_night": 5544, "price_type": "indicative", "taxes_included": true, "breakfast_included": true, "as_of": "2026-12-11",
+     "url": "https://in.hotels.com/ho4183797440/sandy-resort/",
+     "note": "Search snippet only (page blocked here): Premium Suite USD 60 nightly, USD 63 total with taxes, for a November stay; converted at approx Rs.88/USD. Sleeps 3 (1 king bed), so no extra bed needed. Elite Room was USD 83 total (about Rs.7,300)."},
+    {"site": "Wotif", "per_night": 5452, "price_type": "indicative", "taxes_included": true, "as_of": "2026-12-11",
+     "url": "https://www.wotif.com/Nagercoil-Hotels-Sandy-Resort.h130712420.Hotel-Information",
+     "note": "From AUD 94 incl. taxes, 1 night, 2 adults, 9 Jun 2026 stay; converted at approx Rs.58/AUD."},
+    {"site": "Casai", "per_night": 6336, "price_type": "indicative", "as_of": "2026-12-11",
+     "url": "https://www.casai.com/property/sandy-resort/EP-130712420",
+     "note": "USD 72/night from snippet, converted at approx Rs.88/USD."}
+  ],
+  "reviews": [
+    {"site": "Hotels.com", "rating": 8.6, "scale": 10, "count": 28, "url": "https://in.hotels.com/ho4183797440/sandy-resort/"},
+    {"site": "Casai", "rating": 8.6, "scale": 10, "count": 14, "url": "https://www.casai.com/property/sandy-resort/EP-130712420"}
+  ],
+  "review_summary": "Chinna resort (15 rooms), review count kammi aana score nalla irukku (8.6/10). Outdoor pool, free breakfast, rooftop terrace irukku.",
+  "pros": ["Free breakfast + free WiFi", "Outdoor pool + rooftop terrace", "Ella room-um 3 per thangalaam (1 king bed)"],
+  "cons": ["Reviews romba kammi (28 dhaan), so score-a full-a namba mudiyaadhu", "Beach-ku 13 nimisham nadakkanum, beach front illa", "INR rate kidaikkala - foreign currency-la irundhu convert pannadhu"]
+},
+{
+  "name": "Hotel Singaar International", "city": "Kanyakumari", "area": "5/22 Main Road, Kanyakumari town",
+  "distance": "1.3 km from centre", "type": "hotel", "stars": 4,
+  "room": {"name": "Standard Room", "sharing": "double"},
+  "amenities": {"pool": "paid", "parking": true, "kids": true},
+  "prices": [
+    {"site": "ixigo", "per_night": 3320, "price_type": "indicative", "taxes_included": true, "as_of": "2026-12-11",
+     "url": "https://www.ixigo.com/hotels/hotel-singaar-international-in-kanniyakumari-1136060-d",
+     "note": "Search snippet: Standard room Rs.2,906 + Rs.414 taxes. Family room listed on ixigo but price not seen; extra-bed charge not found."},
+    {"site": "Kayak", "per_night": 2570, "price_type": "indicative", "as_of": "2026-12-11",
+     "url": "https://www.kayak.com/Kanniyakumari-Hotels-Singaar-International.373131.ksp",
+     "note": "Kayak's average December weeknight price (not dated for 19 Dec). Room types listed are Standard, Deluxe and Luxury."}
+  ],
+  "reviews": [
+    {"site": "Kayak", "rating": 5.6, "scale": 10, "count": 227, "url": "https://www.kayak.com/Kanniyakumari-Hotels-Hotel-Singaar-International.373131.ksp"},
+    {"site": "ixigo", "rating": 5.9, "scale": 10, "count": 479, "url": "https://www.ixigo.com/hotels/hotel-singaar-international-in-kanniyakumari-1136060-d"},
+    {"site": "Trip.com", "rating": 6.1, "scale": 10, "count": 76, "url": "https://kr.trip.com/hotels/kanyakumari-hotel-detail-773351/hotel-singaar-international"}
+  ],
+  "review_summary": "Mixed reviews: location, building ok, aana maintenance, cleanliness, service weak nu niraya per solraanga. Pool vishayam disputed - Destinia/Trip.com outdoor pool irukku nu solludhu, Momondo pool illa nu solludhu, oru guest pool-la thanni kammi, extra cash kettaanga nu sonnaaru. Adhanaala pool 'paid' nu mark pannirukkom, call panni confirm pannunga.",
+  "pros": ["Budget-ku cheap, Rs.3,320 kitta", "Free private parking", "Family room irukku - oru guest price decent, bed konjam hard nu sonnaaru (6.9/10)"],
+  "cons": ["Rooms sariya maintain pannala, cleanliness problem nu reviews", "Pool-la thanni kammi, extra cash kettaanga nu oru guest", "Staff rude, food sumaar nu sila per"]
+},
+{
+  "name": "Tri Sea Hotel", "city": "Kanyakumari", "area": "Kovalam Road, near Lighthouse",
+  "type": "hotel", "stars": 3,
+  "room": {"name": "Executive Room", "sharing": "double"},
+  "amenities": {"pool": "paid", "view": true},
+  "prices": [
+    {"site": "Kayak", "per_night": 1859, "price_type": "indicative", "as_of": "2026-12-11",
+     "url": "https://www.kayak.co.in/Kanyakumari-Hotels-Hotel-Tri-Sea.500254.ksp",
+     "note": "'From' rate for Executive room from search snippet. Pool fee Rs.250 per person per stay is extra. Extra-person charges may apply, amount not found."},
+    {"site": "Expedia", "per_night": 4534, "price_type": "indicative", "taxes_included": false, "as_of": "2026-12-11",
+     "url": "https://www.expedia.com/Nagercoil-Hotels-TRI-SEA-HOTEL.h29859699.Hotel-Information",
+     "note": "From Rs.4,534 excl. taxes, 1 night, 2 adults, 21 Jun 2026 snapshot (Expedia/Hotels.com snippet)."},
+    {"site": "Momondo", "per_night": 2024, "price_type": "indicative", "as_of": "2026-12-11",
+     "url": "https://www.momondo.com/hotels/kanniyakumari/Hotel-Tri-Sea.mhd500254.ksp",
+     "note": "Average nightly about USD 23, converted at approx Rs.88/USD."}
+  ],
+  "reviews": [
+    {"site": "Kayak", "rating": 6.1, "scale": 10, "count": 559, "url": "https://www.kayak.co.in/Kanyakumari-Hotels-Hotel-Tri-Sea.500254.ksp"},
+    {"site": "Expedia", "rating": 5.2, "scale": 10, "url": "https://expedia.com.sg/Nagercoil-Hotels-Tri-Sea-Hotel.h29859699.Hotel-Reviews"}
+  ],
+  "review_summary": "Rate reasonable, rooftop pool + sea view nalla irukku, aana upkeep kammi. Pool seasonal (1 Oct - 22 Dec, so 19 Dec-ku open) aana Rs.250/person extra; Travelocity pool illa nu solludhu - confirm pannunga. Oru guest hot water illa nu complaint pannaaru.",
+  "pros": ["Cheap rate, Rs.1,859 la irundhu", "Rooftop pool + sea view", "Lighthouse pakkathula location"],
+  "cons": ["Pool-ku Rs.250 per person extra, seasonal dhaan", "Hot water illa, cold water-la kulikkanum nu oru review", "Upkeep kammi, rating 5-6/10 dhaan"]
+}
+]}
