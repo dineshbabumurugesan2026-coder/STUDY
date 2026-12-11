@@ -49,7 +49,7 @@ legend{font:700 20px Outfit,sans-serif;margin-bottom:6px}
 .ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);border-radius:12px;padding:12px 20px;min-height:44px;cursor:pointer;font-weight:600}
 .err{color:var(--bad);font-weight:600}
 /* dialog */
-dialog{border:0;border-radius:18px;padding:0;max-width:min(640px,94vw);width:100%;background:var(--card);color:var(--ink)}
+dialog{border:0;position:fixed;inset:0;margin:auto;max-height:92vh;overflow:auto;z-index:10;box-shadow:0 0 0 100vmax #04161dcc;border-radius:18px;padding:0;max-width:min(640px,94vw);width:100%;background:var(--card);color:var(--ink)}
 dialog::backdrop{background:#04161dcc}
 dialog .in{padding:24px;display:grid;gap:14px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}
@@ -162,7 +162,7 @@ footer{color:var(--mute);font-size:14px}
     </fieldset>
     <label>Vera edhavadhu sollanum na (optional)<input id="q-note" placeholder="eg. couple friendly, veg food, lift venum"></label>
     <p id="ferr" class="err" role="alert"></p>
-    <button class="go" type="submit">Check pannu</button>
+    <button class="go" id="b-check" type="button">Check pannu</button>
   </form>
 </div></section>
 
@@ -252,7 +252,8 @@ function show(t){
   for (const v of ["v-res","v-empty","v-form","v-past"]) $(v).classList.add("hidden");
   $(views[t]).classList.remove("hidden");
   for (const k of ["res","form","past"]) $("t-"+k).setAttribute("aria-selected", k === t);
-  if (location.hash !== "#"+(t==="res"?"results":t==="form"?"search":"past")) history.replaceState(null,"","#"+(t==="res"?"results":t==="form"?"search":"past"));
+  const h = "#" + (t==="res" ? "results" : t==="form" ? "search" : "past");
+  try { if (location.hash !== h) history.replaceState(null, "", h); } catch {}
 }
 $("t-res").onclick = () => show("res");
 $("t-form").onclick = () => show("form");
@@ -298,8 +299,7 @@ $("f").addEventListener("input", saveDraft);
 $("q-in").addEventListener("change", () => { if ($("q-out").value <= $("q-in").value) $("q-out").value = addDays($("q-in").value, 1); saveDraft(); });
 
 let pending = null;
-$("f").addEventListener("submit", e => {
-  e.preventDefault();
+function check(){
   const r = readForm(); const errs = [];
   if (!r.place) errs.push("Place podunga");
   if (!r.check_in || !r.check_out) errs.push("Dates podunga");
@@ -328,10 +328,15 @@ $("f").addEventListener("submit", e => {
   $("dlg-dl").innerHTML = rows.map(([a,b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("");
   $("dlg-h").textContent = "Idhu correct-a?";
   $("dlg-ok").classList.remove("hidden"); $("dlg-cmd").classList.add("hidden"); $("copied").textContent = "";
-  $("dlg").showModal();
-});
-$("b-edit").onclick = () => $("dlg").close();
-$("b-close").onclick = () => $("dlg").close();
+  openDlg();
+}
+function openDlg(){ const d = $("dlg"); try { d.showModal(); } catch { d.setAttribute("open", ""); } }
+function closeDlg(){ const d = $("dlg"); try { d.close(); } catch {} d.removeAttribute("open"); }
+$("b-check").addEventListener("click", check);
+$("f").addEventListener("submit", e => { e.preventDefault(); check(); });
+$("f").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); check(); } });
+$("b-edit").onclick = closeDlg;
+$("b-close").onclick = closeDlg;
 $("b-ok").onclick = () => {
   $("cmd").textContent = "/hotel " + JSON.stringify(pending);
   $("dlg-h").textContent = "Search ready";
