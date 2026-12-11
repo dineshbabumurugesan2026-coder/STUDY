@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trichy road trip guide</title>
+<meta name="claude:search" content="An interactive two-day road-trip planner for a Mahindra Marazzo leaving Tiruchirappalli on 19 December 2026, with two switchable plans: Kanyakumari and Thiruvananthapuram, or Tenkasi and Kanyakumari. A cartoon car drives along a winding road map through numbered stops; each stop card shows arrival time, opening hours on a 24-hour strip, a suitability badge and a travel tip, with tick-off checkboxes. Sunset coral, ocean teal and mango colours, like an illustrated travel itinerary or route planner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff6ec,#0a1c25);--ink:light-dark(#22182a,#f5efe6);--mut:light-dark(#62576b,#a9bcc2);
+--card:light-dark(#ffffffd9,#11303ccc);--line:light-dark(#f1dcc6,#1f4350);--soft:light-dark(#fde9d6,#133643);
+--coral:light-dark(#f2482a,#ff7a5c);--teal:light-dark(#08868f,#3cc8d1);--em:light-dark(#0c8f5b,#45d696);--mango:#ffb020;
+--ok:var(--em);--tight:light-dark(#b86a00,#ffc04d);--no:light-dark(#d62f2f,#ff6f6f);
+--hero:linear-gradient(160deg,light-dark(#ff6a45,#3b1b43) 0%,light-dark(#ff9a3c,#6b2b3e) 55%,light-dark(#ffc145,#0f4a57) 100%)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Baloo Thambi 2",Nunito,system-ui,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,3.4vw,38px)}h3{font-size:21px;line-height:1.15}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--mango);outline-offset:2px}
+.band{padding-block:clamp(26px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.mut{color:var(--mut)}
+/* hero */
+.hero{background:var(--hero);color:#fff;padding-bottom:clamp(30px,4vw,56px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(18px,3vw,40px);align-items:center}
+.hero h1{font-size:clamp(34px,5vw,54px);font-weight:800}
+.hero p.lead{font-size:17px;max-width:34em;margin:12px 0 18px;color:#fff8ef}
+.tamil{font-family:"Baloo Thambi 2",sans-serif}
+.count{display:inline-flex;gap:8px;align-items:center;background:#0000002e;border-radius:99px;padding:6px 14px;font-weight:700;font-size:15px}
+.count i{width:10px;height:10px;border-radius:50%;background:#7dffb8;box-shadow:0 0 0 4px #7dffb840}
+.heroart{border-radius:26px;overflow:hidden;box-shadow:0 24px 60px #5a1a0a55;aspect-ratio:16/10;background:#ffb35c}
+.heroart svg{display:block;width:100%;height:100%}
+.opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:20px}
+.opt{text-align:left;border:2px solid #ffffff66;background:#ffffff26;border-radius:20px;padding:14px 16px;color:#fff;min-height:44px;transition:transform .25s,background .25s,border-color .25s}
+.opt:hover{transform:translateY(-3px);background:#ffffff38}
+.opt[aria-pressed=true]{background:#fff;color:#2a1730;border-color:#fff;box-shadow:0 12px 30px #6d1d0a55}
+.opt small{display:block;font-weight:800;font-size:13px;opacity:.85}
+.opt b{display:block;font-family:"Baloo Thambi 2",sans-serif;font-size:20px;line-height:1.1;margin:2px 0 6px}
+.opt span{font-size:14px}
+/* summary bar */
+.bar{position:sticky;top:0;z-index:20;background:light-dark(#fff6ecdd,#0a1c25dd);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:10px max(5vw,16px)}
+.bar div.k{display:flex;flex-direction:column;line-height:1.15}
+.bar small{font-size:13px;color:var(--mut);font-weight:700}
+.bar b{font-family:"Baloo Thambi 2",sans-serif;font-size:19px}
+.prog{flex:1 1 160px;display:flex;align-items:center;gap:10px}
+.prog .tr{flex:1;height:10px;border-radius:9px;background:var(--soft);overflow:hidden}
+.prog .tr i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--em));transition:width .4s}
+/* map */
+.mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;margin-top:18px;align-items:start}
+.mapbox{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:8px;position:relative}
+#map{display:block;width:100%}
+.road{fill:none;stroke:light-dark(#3a3440,#24323a);stroke-width:30;stroke-linecap:round}
+.verge{fill:none;stroke:light-dark(#9fd9a8,#1f5c45);stroke-width:44;stroke-linecap:round}
+.dash{fill:none;stroke:#fff;stroke-width:2.5;stroke-dasharray:12 12}
+.node{cursor:pointer}
+.node circle.b{stroke:#fff;stroke-width:3}
+.node text{font-weight:800;font-size:14px;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.node text.lb{fill:var(--ink);font-size:13px;font-weight:700}
+.node .ring{fill:none;stroke:var(--mango);stroke-width:4;opacity:0}
+.node.sel .ring{opacity:1}
+.node.dim{opacity:.3}
+.node{outline:none}.node:focus-visible circle.b{stroke:var(--mango);stroke-width:5}
+.node .tk{fill:var(--em);stroke:#fff;stroke-width:2}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.clock{font-family:"Baloo Thambi 2",sans-serif;font-size:34px;line-height:1;color:var(--coral)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:8px 14px;font-weight:800;transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.pri{background:var(--coral);border-color:var(--coral);color:#fff}
+.btn.teal{background:var(--teal);border-color:var(--teal);color:#fff}
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{min-height:44px;border-radius:99px;border:2px solid var(--line);background:var(--card);padding:6px 16px;font-weight:700}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* legs */
+.legs{display:grid;gap:10px;margin-top:14px}
+.leg{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:12px;align-items:center}
+.leg .tr{height:34px;border-radius:12px;background:var(--soft);overflow:hidden}
+.leg .tr i{font-style:normal;display:flex;align-items:center;height:100%;padding:0 12px;color:#fff;font-weight:800;font-size:14px;white-space:nowrap;border-radius:12px}
+/* days */
+details.day{margin-top:26px}
+details.day>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;padding:14px 18px;border-radius:20px;color:#fff;min-height:44px}
+details.day>summary::-webkit-details-marker{display:none}
+details.day>summary::after{content:"▾";margin-left:auto;font-size:22px;transition:transform .25s}
+details.day:not([open])>summary::after{transform:rotate(-90deg)}
+.d1>summary{background:linear-gradient(100deg,#f2482a,#ff9a3c)}
+.d2>summary{background:linear-gradient(100deg,#077b84,#0c8f5b)}
+.day h3{font-size:24px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;transition:transform .3s,box-shadow .3s,border-color .3s;cursor:pointer}
+.card:hover{transform:translateY(-6px) rotate(-.3deg);box-shadow:0 18px 40px light-dark(#c4561f33,#0008)}
+.card.sel{border-color:var(--mango);box-shadow:0 0 0 3px var(--mango)}
+.card.done .pic{opacity:.7}
+.pic{position:relative;aspect-ratio:16/9;background:#7cc}
+.pic svg,.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.pic .num{position:absolute;left:12px;top:12px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:800 20px "Baloo Thambi 2",sans-serif;color:#fff;border:3px solid #fff;box-shadow:0 4px 12px #0004}
+.pic .tags{position:absolute;right:10px;top:10px;left:62px;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.tag{font-size:13px;font-weight:800;padding:3px 10px;border-radius:99px;background:#fffffff0;color:#2a1730;box-shadow:0 2px 8px #0003}
+.body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.city{font-size:14px;font-weight:700;color:var(--mut);margin-top:3px}
+.when{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+.when b{font:800 28px/1 "Baloo Thambi 2",sans-serif;color:var(--coral)}
+.when small{display:block;font-size:13px;color:var(--mut);font-weight:700}
+.open{font-size:15px}
+.strip{position:relative;height:14px;border-radius:7px;background:var(--soft);margin-top:4px}
+.strip i{position:absolute;top:0;bottom:0;background:var(--teal);border-radius:7px;opacity:.85}
+.strip b{position:absolute;top:-6px;width:6px;height:26px;margin-left:-3px;border-radius:3px;border:2px solid var(--bg)}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);font-weight:600}
+.badge{display:inline-block;font-weight:800;font-size:13px;padding:5px 12px;border-radius:10px;color:#fff;letter-spacing:.01em}
+.ok{background:var(--ok)}.tight{background:var(--tight)}.no{background:var(--no)}
+.why{font-size:15px;margin:0}
+.tip{font-size:15px;background:var(--soft);border-radius:14px;padding:10px 12px;margin:0}
+.tip b{color:var(--teal)}
+.tick{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:800;margin-top:auto;cursor:pointer;user-select:none}
+.tick input{appearance:none;width:30px;height:30px;border-radius:10px;border:3px solid var(--teal);display:grid;place-items:center;cursor:pointer;transition:background .2s;margin:0}
+.tick input:checked{background:var(--em);border-color:var(--em)}
+.tick input:checked::after{content:"";width:8px;height:15px;border:solid #fff;border-width:0 4px 4px 0;transform:translateY(-2px) rotate(45deg)}
+.shift{margin-top:22px;border-radius:24px;padding:18px 20px;background:light-dark(#fff0e8,#2a1d24);border:2px dashed var(--coral)}
+.shift ul{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:12px 0 0}
+.shift li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-weight:700;font-size:15px}
+.shift li span{color:var(--coral)}
+/* traps */
+.traps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px;margin-top:16px}
+.trap{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.trap p{margin:0;font-size:15px}
+.trapband{background:light-dark(#e6f6f4,#0d2a33)}
+footer{background:light-dark(#22182a,#06121a);color:#f5efe6;font-size:15px}
+footer a{color:var(--mango)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,120px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-weight:800;z-index:40;transition:transform .3s}
+#toast.on{transform:translate(-50%,0)}
+.drift{animation:drift 22s linear infinite}
+@keyframes drift{to{transform:translateX(-600px)}}
+.dashmove{animation:dm 0.9s linear infinite}
+@keyframes dm{to{stroke-dashoffset:-48}}
+.bob{animation:bob 1.1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-2px)}}
+@media(max-width:860px){.hero .wrap,.mapgrid{grid-template-columns:minmax(0,1fr)}.leg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.opts{grid-template-columns:minmax(0,1fr)}.bar .wrap{gap:4px 14px}.bar b{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <linearGradient id="mzb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6a4a"/><stop offset="1" stop-color="#c8321c"/></linearGradient>
+  <symbol id="mz" viewBox="0 0 124 52">
+   <ellipse cx="63" cy="49" rx="56" ry="3" fill="#0004"/>
+   <path d="M6 36V16Q6 8 14 7L80 6Q86 6 90 10L101 19L114 22Q121 24 121 30V36Q121 40 117 40H10Q6 40 6 36Z" fill="url(#mzb)"/>
+   <path d="M8 31H120V35Q120 39 116 39H11Q8 39 8 35Z" fill="#00000030"/>
+   <line x1="16" y1="4.5" x2="78" y2="4.5" stroke="#2b2b2b" stroke-width="2.4" stroke-linecap="round"/>
+   <path d="M12 11H34V21H10V14Z" fill="#1d3b4a"/><rect x="37" y="10" width="22" height="11" rx="1.5" fill="#1d3b4a"/>
+   <path d="M62 10H80Q84 10 87 13L96 21H62Z" fill="#1d3b4a"/>
+   <path d="M14 12H22L16 20H11Z M40 11H47L41 20H38Z M65 11H71L66 20H63Z" fill="#ffffff40"/>
+   <line x1="36" y1="10" x2="36" y2="37" stroke="#8f2010" stroke-width="1"/><line x1="61" y1="10" x2="61" y2="37" stroke="#8f2010" stroke-width="1"/>
+   <path d="M112 23L120 26.5L118 29L110.5 26.5Z" fill="#fff6c2"/><rect x="6" y="15" width="3" height="9" rx="1" fill="#7a0b0b"/>
+   <rect x="114" y="31" width="6" height="3" rx="1" fill="#333"/>
+   <circle cx="28" cy="40" r="11" fill="#2a1d1d"/><circle cx="98" cy="40" r="11" fill="#2a1d1d"/>
+   <g><circle cx="28" cy="40" r="8.5" fill="#1b1b1b"/><circle cx="28" cy="40" r="4" fill="#cfd6dc"/><path d="M28 33V47M21 40H35" stroke="#cfd6dc" stroke-width="1.6"/><animateTransform attributeName="transform" type="rotate" from="0 28 40" to="360 28 40" dur=".7s" repeatCount="indefinite"/></g>
+   <g><circle cx="98" cy="40" r="8.5" fill="#1b1b1b"/><circle cx="98" cy="40" r="4" fill="#cfd6dc"/><path d="M98 33V47M91 40H105" stroke="#cfd6dc" stroke-width="1.6"/><animateTransform attributeName="transform" type="rotate" from="0 98 40" to="360 98 40" dur=".7s" repeatCount="indefinite"/></g>
+  </symbol>
+ </defs>
+</svg>
+
+<header class="hero band">
+ <div class="wrap">
+  <div>
+   <span class="count" id="count"><i></i><span>Departure countdown</span></span>
+   <h1 style="margin-top:14px">Trichy road trip, 19–20 December 2026</h1>
+   <p class="lead">One Mahindra Marazzo, two plans, wheels rolling at 04:30 AM on Saturday. Pick a plan and watch the car drive every stop: <span class="tamil">Pora Vazhi</span> on the way out, <span class="tamil">Thirumbi Varum Vazhi</span> on the way home.</p>
+   <div class="opts" role="group" aria-label="Choose a plan">
+    <button class="opt" id="opt1" data-o="1" aria-pressed="true"><small>Option 1</small><b>Kanyakumari &amp; Thiruvananthapuram</b><span>≈925 km · 13 stops · night in Trivandrum</span></button>
+    <button class="opt" id="opt2" data-o="2" aria-pressed="false"><small>Option 2</small><b>Tenkasi &amp; Kanyakumari</b><span>≈820 km · 12 stops · night in Kanyakumari</span></button>
+   </div>
+  </div>
+  <div class="heroart" aria-label="Illustration: a Marazzo driving a coastal road at sunset past the Kanyakumari rock memorial">
+   <svg viewBox="0 0 600 375" preserveAspectRatio="xMidYMid slice">
+    <defs>
+     <linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5f3d"/><stop offset="1" stop-color="#ffc85a"/></linearGradient>
+     <linearGradient id="hw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1fb3bf"/><stop offset="1" stop-color="#0a5f73"/></linearGradient>
+    </defs>
+    <rect width="600" height="375" fill="url(#hs)"/>
+    <circle cx="300" cy="200" r="70" fill="#fff0a8"/><circle cx="300" cy="200" r="96" fill="#fff0a8" opacity=".25"/>
+    <path d="M0 150Q120 120 210 160T420 150T600 140V210H0Z" fill="#e8613f" opacity=".45"/>
+    <rect y="198" width="600" height="110" fill="url(#hw)"/>
+    <path d="M240 206H360M210 222H390M260 238H340" stroke="#fff3b0" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+    <ellipse cx="150" cy="214" rx="64" ry="12" fill="#3b2a3a"/>
+    <path d="M118 210V186H182V210Z" fill="#d18a52"/><path d="M128 186Q150 160 172 186Z" fill="#b5683a"/><rect x="146" y="166" width="8" height="10" fill="#b5683a"/>
+    <ellipse cx="452" cy="216" rx="50" ry="11" fill="#3b2a3a"/>
+    <rect x="438" y="190" width="28" height="22" fill="#c9b49a"/><path d="M444 190V140H460V190Z" fill="#a98f70"/><circle cx="452" cy="132" r="9" fill="#a98f70"/>
+    <path d="M202 206H400" stroke="#c9f4ff" stroke-width="3" opacity=".7"/>
+    <g class="drift">
+     <g id="hp"><path d="M40 300Q46 250 38 196" stroke="#5a3a22" stroke-width="7" fill="none"/><g fill="#1c7a45"><path d="M38 196Q4 186-12 210Q14 194 38 200Z"/><path d="M38 196Q72 182 92 204Q66 192 38 200Z"/><path d="M38 196Q16 166-6 170Q18 178 38 198Z"/><path d="M38 196Q58 164 82 168Q58 178 38 198Z"/></g>
+     <path d="M250 300Q254 262 248 226" stroke="#5a3a22" stroke-width="6" fill="none"/><g fill="#23894f"><path d="M248 226Q220 218 206 236Q226 226 248 230Z"/><path d="M248 226Q276 214 292 232Q272 222 248 230Z"/><path d="M248 226Q232 202 214 204Q232 212 248 228Z"/><path d="M248 226Q262 200 282 202Q264 212 248 228Z"/></g>
+     <path d="M440 300Q446 256 438 214" stroke="#5a3a22" stroke-width="7" fill="none"/><g fill="#1c7a45"><path d="M438 214Q404 204 388 228Q414 212 438 218Z"/><path d="M438 214Q472 200 492 222Q466 210 438 218Z"/><path d="M438 214Q416 184 394 188Q418 196 438 216Z"/><path d="M438 214Q458 182 482 186Q458 196 438 216Z"/></g></g>
+     <use href="#hp" x="600"/>
+    </g>
+    <path d="M0 296H600V375H0Z" fill="#3a3440"/>
+    <path d="M0 290H600V300H0Z" fill="#f5d38b"/>
+    <path class="dashmove" d="M0 338H600" stroke="#fff" stroke-width="5" stroke-dasharray="24 24"/>
+    <g class="bob"><use href="#mz" x="200" y="252" width="210" height="88"/></g>
+    <g transform="translate(500 248)"><rect x="-4" y="0" width="6" height="52" fill="#555"/><rect x="-44" y="-30" width="86" height="36" rx="6" fill="#0c8f5b" stroke="#fff" stroke-width="2"/><text x="-1" y="-7" fill="#fff" font-size="17" font-weight="800" text-anchor="middle" font-family="Nunito,sans-serif">NH 44</text></g>
+   </svg>
+  </div>
+ </div>
+</header>
+
+<div class="bar" role="region" aria-label="Trip summary">
+ <div class="wrap">
+  <div class="k"><small>Plan</small><b id="sPlan">Option 1</b></div>
+  <div class="k"><small>Total distance</small><b id="sKm">≈925 km</b></div>
+  <div class="k"><small>Drive time</small><b id="sDrive">≈15 h 45 m</b></div>
+  <div class="k"><small>Vehicle</small><b>Mahindra Marazzo</b></div>
+  <div class="prog"><div class="k"><small>Stops ticked</small><b id="sDone">0 / 13</b></div><div class="tr"><i id="sBar"></i></div></div>
+ </div>
+</div>
+
+<main>
+<section class="band" id="route">
+ <div class="wrap">
+  <h2 id="mapTitle">Road map: tap a stop and the Marazzo drives there</h2>
+  <div class="mapgrid">
+   <div class="mapbox"><svg id="map" role="img" aria-label="Winding road map with numbered stops"></svg></div>
+   <aside class="panel" aria-live="polite">
+    <div class="row"><span class="tag" id="pDir" style="background:var(--soft);color:var(--ink);box-shadow:none"></span></div>
+    <div class="clock" id="pClock">Sat 04:30 AM</div>
+    <h3 id="pName"></h3>
+    <div class="mut" id="pCity" style="font-weight:700"></div>
+    <div><span class="badge" id="pBadge"></span></div>
+    <p class="why" id="pWhy"></p>
+    <div class="row">
+     <button class="btn" id="prev" aria-label="Previous stop">◀ Prev</button>
+     <button class="btn pri" id="play">▶ Play the drive</button>
+     <button class="btn" id="next" aria-label="Next stop">Next ▶</button>
+    </div>
+    <a href="#" id="pJump" style="font-weight:800;color:var(--teal)">Open this stop's card ↓</a>
+   </aside>
+  </div>
+  <div class="legs" id="legs"></div>
+ </div>
+</section>
+
+<section class="band" id="stops" style="padding-top:0">
+ <div class="wrap">
+  <h2>Every stop, timed from a 04:30 AM start</h2>
+  <p class="mut" style="margin:8px 0 0">Teal on each strip = open hours across 24 hours; the pin = when you reach (green if open, red if not). Tick stops off as you go: ticks are saved in this browser.</p>
+  <div class="chips" role="group" aria-label="Filter by day">
+   <button class="chip" data-day="all" aria-pressed="true">Both days</button>
+   <button class="chip" data-day="1" aria-pressed="false">Day 1 · Pora Vazhi</button>
+   <button class="chip" data-day="2" aria-pressed="false">Day 2 · Thirumbi Varum Vazhi</button>
+  </div>
+  <div class="chips" role="group" aria-label="Filter by suitability" style="margin-top:8px">
+   <button class="chip" data-st="all" aria-pressed="true">All stops</button>
+   <button class="chip" data-st="ok" aria-pressed="false">Suitable</button>
+   <button class="chip" data-st="tight" aria-pressed="false">Timing check</button>
+   <button class="chip" data-st="no" aria-pressed="false">Not suitable</button>
+   <button class="chip" id="copy">Copy itinerary</button>
+   <button class="chip" id="reset">Clear ticks</button>
+  </div>
+  <div id="days"></div>
+ </div>
+</section>
+
+<section class="band trapband" id="traps">
+ <div class="wrap">
+  <h2>Timing traps both plans dodge</h2>
+  <div class="traps" id="trapList"></div>
+ </div>
+</section>
+</main>
+
+<footer class="band">
+ <div class="wrap">
+  <p style="margin:0 0 6px">Timings are the planned figures for Sat 19 and Sun 20 December 2026. Temple Ekadashi slots, Poompuhar ferry slots and forest checkpost hours change at short notice: check them the day before.</p>
+  <p style="margin:0" class="disp">Safe drive, and keep the Marazzo topped up before Madurai.</p>
+ </div>
+</footer>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const m=s=>{const[h,mi]=s.split(':').map(Number);return h*60+mi};
+const fmt=x=>{x=((x%1440)+1440)%1440;let h=Math.floor(x/60),mi=x%60,ap=h<12?'AM':'PM';h=h%12||12;return `${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')} ${ap}`};
+const DAY={1:'Sat 19 Dec',2:'Sun 20 Dec'};
+const DIR={out:'Outbound — On the Way',ret:'Return Leg — Better on Way Back',skip:'Not Suitable / Closed — Skip or Shift'};
+const DCOL={out:'#f2482a',ret:'#08868f',skip:'#8a8090'};
+const SL={ok:'SUITABLE',tight:'TIGHT / TIMING CHECK',no:'NOT SUITABLE ON OUTBOUND — COVER ON RETURN'};
+const H24=[['00:00','24:00']];
+const W='https://commons.wikimedia.org/wiki/Special:FilePath/';
+
+const OPT={
+'1':{name:'Kanyakumari & Thiruvananthapuram',km:925,drive:'≈15 h 45 m',night:'Overnight · Trivandrum',
+ legs:[['Trichy → Kanyakumari','NH 38 + NH 44',379,'≈6 h'],['Kanyakumari → Trivandrum','NH 66 coastal hop',98,'≈2 h 15 m'],['Trivandrum → Trichy','NH 44 return',448,'≈7 h 30 m']],
+ shift:{after:6,title:'Not suitable on Day 1 outbound: shifted to the Sunday return',text:'These close between 4:45 PM and 6:30 PM, and on Saturday the car only reaches Trivandrum at 4:15 PM. They sit in order on the way home instead.',
+  list:[['Napier Museum','4:45 PM'],['Trivandrum Zoo','5:15 PM'],['Veli Tourist Village','6:00 PM'],['Mathoor Aqueduct','6:30 PM'],['Thirparappu Falls','6:00 PM'],['Pechiparai Dam','5:00 PM']]},
+ stops:[
+ {d:1,at:'04:30',k:'city',dir:'out',st:'ok',sl:'START',name:'Tiruchirappalli (Trichy)',short:'Trichy',city:'Start · Tamil Nadu',open:H24,ot:'Depart 04:30 AM',why:'Route: NH 38 → Madurai → NH 44 South. An early start beats Madurai bypass traffic.',tip:'Fill the tank and pack idli parcels the night before; first proper breakfast halt is around Madurai/Virudhunagar.'},
+ {d:1,at:'09:45',k:'wind',dir:'out',st:'ok',name:'Aralvaimozhi Wind Farms',short:'Aralvaimozhi',city:'NH 44, before Nagercoil',open:H24,ot:'Open 24 hours · best in daylight',why:'Right on the highway approaching Kanyakumari, zero detour.',tip:'Pull over only at wide shoulders; the windmill rows look best from the service road on the left.',img:'Aralvaimozhi_wind_farm.jpg'},
+ {d:1,at:'10:30',k:'statue',dir:'out',st:'ok',name:'Thiruvalluvar Statue & Glass Bridge',short:'Thiruvalluvar',city:'Kanyakumari ferry jetty',open:[['08:00','16:00']],ot:'08:00 AM – 04:00 PM · ferry every 30 min, last slot ≈3:00–3:30 PM',why:'10:30 AM sits comfortably inside the ferry window.',tip:'Book the Poompuhar ferry slot online in advance; carry change for the Vivekananda Rock entry.',img:'Thiruvalluvar_Statue.jpg'},
+ {d:1,at:'12:45',k:'beach',dir:'out',st:'ok',name:'Kanyakumari Beach & Triveni Sangam',short:'KK Beach',city:'Kanyakumari',open:H24,ot:'Open 24 hours · sunrise ≈6:28 AM, sunset ≈6:05 PM',why:'Shore walk and lunch break. Skip waiting for sunset here: Trivandrum is today.',tip:'Lunch near the beach road, then leave by about 2:00 PM to keep the Kovalam lighthouse in reach.'},
+ {d:1,at:'16:15',k:'light',dir:'out',st:'ok',name:'Kovalam Beach & Vizhinjam Lighthouse',short:'Kovalam',city:'Trivandrum · via NH 66',open:[['10:00','12:30'],['14:00','17:00']],ot:'Beach 24 h · lighthouse 10:00 AM – 12:30 PM & 02:00 – 05:00 PM · musical fountain 06:30 – 07:00 PM (Sat/Sun)',why:'Reach before 4:30 PM to take the lighthouse lift for 360° views, then stay for the 6:30 PM musical fountain and sunset-point momos.',tip:'Head straight to the lighthouse first; the queue for the lift builds after 4 PM.',img:'Kovalam_Lighthouse.jpg'},
+ {d:1,at:'19:30',k:'beach',dir:'out',st:'ok',name:'Shangumugham Beach',short:'Shangumugham',city:'Trivandrum',open:H24,ot:'Open 24 hours',why:'Evening sea breeze and dinner nearby; overnight stay in Trivandrum.',tip:'Book the Trivandrum room close to East Fort: tomorrow starts at the temple before dawn.'},
+ {d:2,at:'06:30',k:'temple',dir:'ret',st:'tight',name:'Sree Padmanabhaswamy Temple',short:'Padmanabha',city:'East Fort, Trivandrum · Return morning',open:[['02:30','04:00'],['04:30','06:00'],['09:30','12:30'],['15:15','18:15']],ot:'Swarga Vathil Ekadashi slots on 20 Dec: 02:30–04:00 AM, 04:30–06:00 AM, 09:30 AM–12:30 PM, 03:15–06:15 PM',why:'Suitable on the return morning, but 6:30 AM falls in the gap after the 6:00 AM close. Be in the queue by about 5:00 AM for the 04:30–06:00 slot, or the next opening is 9:30 AM and pushes Napier back.',tip:'Strict dress code: mundu for men, saree or set-mundu for women. Try Adai Pradhaman payasam and Paruppu Boli outside.',img:'Sree_Padmanabhaswamy_Temple.jpg'},
+ {d:2,at:'10:00',k:'museum',dir:'ret',st:'ok',sl:'SUITABLE ON RETURN',name:'Napier Museum & Palaces + Trivandrum Zoo',short:'Napier & Zoo',city:'Museum compound, Trivandrum',open:[['09:00','17:15']],ot:'Zoo 09:00 AM – 05:15 PM · Napier Museum 10:00 AM – 04:45 PM (closed Mondays)',why:'Right next to each other: spend about 2 hours. Sunday, so both are open.',tip:'Buy the combined museum ticket at the gate; the zoo loop is a long walk, carry water.',img:'Napier_Museum.jpg'},
+ {d:2,at:'12:30',k:'lake',dir:'ret',st:'ok',sl:'SUITABLE ON RETURN',name:'Veli Lake Tourist Village',short:'Veli',city:'Trivandrum',open:[['08:00','18:00']],ot:'08:00 AM – 06:00 PM · boating 10:00 AM – 05:00 PM, lunch break 01:00 – 02:00 PM',why:'Walk the floating bridge and eat at the TTDC floating restaurant.',tip:'Boating pauses 1–2 PM: take a boat at 12:30 sharp, then lunch.'},
+ {d:2,at:'15:15',k:'aqueduct',dir:'ret',st:'ok',sl:'SUITABLE ON RETURN',name:'Mathoor Aqueduct',short:'Mathoor',city:'Return detour via Kulasekharam',open:[['06:30','18:30']],ot:'06:30 AM – 06:30 PM',why:'115-ft high, Asia\'s tallest trough bridge: a 30-minute scenic walk.',tip:'Park at the lower end and walk across the trough path; hold kids\' hands at the rails.',img:'Mathoor_Aqueduct.jpg'},
+ {d:2,at:'16:15',k:'falls',dir:'ret',st:'ok',sl:'SUITABLE ON RETURN',name:'Thirparappu Waterfalls',short:'Thirparappu',city:'Kanyakumari district',open:[['07:00','18:00']],ot:'07:00 AM – 06:00 PM',why:'Quick evening cascade view before the 6:00 PM gate close.',tip:'Keep it to a view and a dip of the feet; the gate closes sharp at 6.'},
+ {d:2,at:'17:15',k:'dam',dir:'skip',st:'no',sl:'NOT SUITABLE IN LATE EVENING',name:'Pechiparai Dam & Valli Chunnai / Aruvikkarai',short:'Pechiparai',city:'Return route',open:[['09:30','17:00']],ot:'Pechiparai Dam 09:30 AM – 05:00 PM · Valli Chunnai needs a 40-min forest trek',why:'The dam closes at 5:00 PM and the Valli Chunnai trek is unsafe after dusk: skip both and join NH 44 back to Trichy.',tip:'Use this time for a tea break at Nagercoil before the long NH 44 run.'},
+ {d:2,at:'23:30',k:'city',dir:'ret',st:'ok',sl:'HOME',name:'Return arrival at Trichy',short:'Trichy',city:'Via NH 44',open:null,ot:'Reach ≈11:30 PM',why:'About 7.5 hours of driving on the way home: swap drivers at Madurai.',tip:'Night stretch: plan a coffee halt at Kovilpatti and another near Madurai.'}
+ ]},
+'2':{name:'Tenkasi & Kanyakumari',km:820,drive:'≈13 h 55 m',night:'Overnight · Kanyakumari',
+ legs:[['Trichy → Tenkasi','NH 38 + NH 744',304,'≈5 h 20 m'],['Tenkasi → Kanyakumari','via Tirunelveli + NH 44',137,'≈2 h 35 m'],['Kanyakumari → Trichy','NH 44 return',379,'≈6 h']],
+ stops:[
+ {d:1,at:'04:30',k:'city',dir:'out',st:'ok',sl:'START',name:'Tiruchirappalli (Trichy)',short:'Trichy',city:'Start · Tamil Nadu',open:H24,ot:'Depart 04:30 AM',why:'Route: NH 38 → Madurai → Rajapalayam → Tenkasi.',tip:'Rajapalayam makes a good breakfast halt around 8 AM.'},
+ {d:1,at:'09:45',k:'hill',dir:'out',st:'ok',name:'Thirumalai Kumaraswamy Temple',short:'Panpozhi',city:'Panpozhi, on the way into Tenkasi',open:[['06:00','13:00'],['16:30','20:30']],ot:'06:00 AM – 01:00 PM & 04:30 – 08:30 PM',why:'Hilltop Murugan temple just before Tenkasi town; open till 1 PM.',tip:'Drive up the ghat road to the top car park; dress modestly for the temple.'},
+ {d:1,at:'11:00',k:'temple',dir:'out',st:'ok',name:'Arulmigu Kasi Viswanathar Temple',short:'Tenkasi',city:'Tenkasi town',open:[['06:00','12:00'],['16:00','20:30']],ot:'06:00 AM – 12:00 PM & 04:00 – 08:30 PM',why:'Reach before the 12:00 noon closing: an hour of buffer at 11:00.',tip:'Footwear stand is at the east gopuram; the tall rajagopuram is best photographed from the street.'},
+ {d:1,at:'12:15',k:'falls',dir:'out',st:'ok',name:'Courtallam Main Falls & Five Falls',short:'Courtallam',city:'Courtallam (Aintharuvi)',open:[['06:00','18:00']],ot:'06:00 AM – 06:00 PM',why:'Great midday waterfall dip and lunch. Chithira Sabai temple nearby is temporarily closed.',tip:'Carry a change of clothes and a plastic bag; changing rooms are at Main Falls.',img:'Courtallam_Main_Falls.jpg'},
+ {d:1,at:'14:30',k:'falls',dir:'out',st:'tight',sl:'TIGHT / NOT SUITABLE IF DELAYED',name:'Agasthiyar Falls & Manimuthar Dam / Falls',short:'Papanasam',city:'Papanasam · Ambasamudram detour ≈45 km',open:[['07:00','15:00']],ot:'Agasthiyar Falls 07:00 AM – 03:00 PM (some gates till 06:00 PM) · Manimuthar Falls 08:00 AM – 05:00 PM',why:'A ≈45 km detour that closes by 3:00–5:00 PM. If you leave Courtallam after 1:30 PM, skip the Ambasamudram loop.',tip:'Decide at 1:30 PM at Courtallam: go now, or drop it and drive straight to Kanyakumari.'},
+ {d:1,at:'15:30',k:'road',dir:'out',st:'ok',sl:'DRIVE',name:'Drive Tenkasi → Kanyakumari',short:'Drive',city:'Via Tirunelveli & NH 44',open:null,ot:'Depart ≈03:30 PM · reach Kanyakumari ≈06:00 PM',why:'About 137 km and 2 h 35 m.',tip:'Tirunelveli halwa stop is right on the way: Iruttu Kadai opens in the evening.'},
+ {d:1,at:'17:45',k:'beach',dir:'out',st:'ok',name:'Kanyakumari Sunset Point & Aralvaimozhi Windmills',short:'KK Sunset',city:'Windmills en route · Kanyakumari',open:H24,ot:'Open 24 hours · sunset ≈06:05 PM',why:'Catch the ocean sunset, then stay overnight in Kanyakumari. The plan gives 5:45 PM here but 6:00 PM for the drive above: treat the windmills as a drive-by to make the 6:05 PM sunset.',tip:'Sunset Point is 2 km west of the temple: go straight there, not to the main beach.'},
+ {d:2,at:'08:00',k:'statue',dir:'ret',st:'ok',sl:'SUITABLE ON RETURN MORNING',name:'Thiruvalluvar Statue & Glass Bridge',short:'Thiruvalluvar',city:'Kanyakumari ferry jetty',open:[['08:00','16:00']],ot:'08:00 AM – 04:00 PM',why:'Catch the first 8:00 AM ferry to beat the crowds.',tip:'Be in the ferry queue by 7:30 AM; watch the 6:28 AM sunrise first from the beach.',img:'Thiruvalluvar_Statue.jpg'},
+ {d:2,at:'10:30',k:'falls',dir:'ret',st:'ok',sl:'SUITABLE ON RETURN',name:'Thirparappu Waterfalls',short:'Thirparappu',city:'Kanyakumari district',open:[['07:00','18:00']],ot:'07:00 AM – 06:00 PM',why:'Morning waterfall bath and the Mahadevar temple beside it.',tip:'Bathing area is gentle here: good for kids, but keep to the marked zone.'},
+ {d:2,at:'12:00',k:'aqueduct',dir:'ret',st:'ok',sl:'SUITABLE ON RETURN',name:'Mathoor Aqueduct',short:'Mathoor',city:'15 min from Thirparappu',open:[['06:30','18:30']],ot:'06:30 AM – 06:30 PM',why:'Panoramic valley views from Asia\'s tallest trough bridge.',tip:'Midday sun is strong on the open trough: caps and water.',img:'Mathoor_Aqueduct.jpg'},
+ {d:2,at:'13:15',k:'dam',dir:'ret',st:'ok',sl:'SUITABLE ON RETURN',name:'Pechiparai Dam & Aruvikkarai Waterfalls',short:'Pechiparai',city:'Kanyakumari district',open:[['09:30','17:00']],ot:'Pechiparai Dam 09:30 AM – 05:00 PM',why:'Open through midday. The Valli Chunnai 40-min trek is optional, only if you skip Pechiparai.',tip:'Lunch before this stop: few eateries near the dam.'},
+ {d:2,at:'21:30',k:'city',dir:'ret',st:'ok',sl:'HOME',name:'Return drive to Trichy',short:'Trichy',city:'Nagercoil → NH 44 → Madurai → Trichy',open:null,ot:'Depart ≈03:30 PM · reach Trichy ≈09:30 PM',why:'About 6 hours on NH 44.',tip:'Dinner halt near Madurai keeps the last stretch short.'}
+ ]}
+};
+
+const TRAPS=[
+ {t:'Padmanabhaswamy shuts around midday',o:[['02:30','04:00'],['04:30','06:00'],['09:30','12:30'],['15:15','18:15']],at:'06:30',p:'The temple closes strictly at 12:00 PM on a normal day, and on Sunday 20 Dec it follows special Ekadashi slots. Option 1 marks it not suitable on the Day 1 afternoon and puts it first on the return morning. Mind the 6:00–9:30 AM gap: aim for the queue by 5:00 AM.'},
+ {t:'Vizhinjam lighthouse breaks for lunch',o:[['10:00','12:30'],['14:00','17:00']],at:'16:15',p:'Closed 12:30–2:00 PM and done at 5:00 PM. Option 1 arrives at 4:15 PM for the lift, then stays for the 6:30 PM weekend musical fountain.'},
+ {t:'Agasthiyar Falls checkpost at 3:00 PM',o:[['07:00','15:00']],at:'14:30',p:'The forest checkpost can close at 3:00 PM and Manimuthar at 5:00 PM. Option 2 flags it as tight: leave Courtallam by 1:30 PM or skip it.'},
+ {t:'Pechiparai Dam closes at 5:00 PM',o:[['09:30','17:00']],at:'17:15',p:'Option 1 would reach at 5:15 PM, so it is skipped; Option 2 reaches at 1:15 PM on the return midday, comfortably open.'},
+ {t:'Valli Chunnai needs daylight',o:[['06:30','15:30']],at:'17:15',p:'A 40-minute forest trek each way: not suitable after about 3:30 PM as the light fades. Both plans keep it optional.'}
+];
+
+/* ---------- scene illustrations ---------- */
+const skyOf=t=>t<400?['#2c2d63','#f6a06e']:t<960?['#3ba6dc','#c4ecf4']:t<1110?['#ff5f3d','#ffc85a']:['#0c1a3e','#3a4675'];
+const palm=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0Q5-32-2-62" stroke="#5a3a22" stroke-width="6" fill="none"/><g fill="#1c7a45"><path d="M-2-62Q-32-70-46-48Q-24-60-2-58Z"/><path d="M-2-62Q24-72 42-52Q20-62-2-58Z"/><path d="M-2-62Q-20-88-40-82Q-18-78-2-60Z"/><path d="M-2-62Q16-88 36-84Q14-76-2-60Z"/></g></g>`;
+const hills=(a,b)=>`<path d="M0 120Q60 70 120 96T240 84T320 100V180H0Z" fill="${a}"/><path d="M0 140Q80 104 170 128T320 122V180H0Z" fill="${b}"/>`;
+const sea=(u,y=104)=>`<rect y="${y}" width="320" height="${180-y}" fill="url(#w${u})"/><path d="M40 ${y+12}H90M180 ${y+20}H250M110 ${y+34}H160" stroke="#fff" stroke-width="2" opacity=".55" stroke-linecap="round"/>`;
+const mill=(x,y,h,u)=>`<g transform="translate(${x} ${y})"><path d="M-2 0L-1 ${-h}H1L2 0Z" fill="#f4f4f4"/><g transform="translate(0 ${-h})"><g><path d="M0 0L-3 -30L0 -32L2 -2Z M0 0L27 13L27 17L1 3Z M0 0L-25 17L-27 14L-1-2Z" fill="#fff"/><circle r="3" fill="#ddd"/><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="${4+u%3}s" repeatCount="indefinite"/></g></g></g>`;
+const KIND={
+ city:u=>`${hills('#9ccf8a','#6fb46a')}<path d="M78 156Q86 84 146 72Q208 66 236 156Z" fill="#8c7a68"/><path d="M146 72Q208 66 236 156H170Q182 110 146 72Z" fill="#6f604f"/><path d="M140 72V56H158V72Z" fill="#f0e0c0"/><path d="M137 56L149 44L161 56Z" fill="#d9a04a"/><g fill="#f6efe2">${[20,48,250,280].map((x,i)=>`<rect x="${x}" y="${140-i%2*8}" width="24" height="${22+i%2*8}" rx="2"/>`).join('')}</g><rect y="160" width="320" height="20" fill="#3fa3c4"/>`,
+ wind:u=>`${hills('#c9b07a','#8fb56a')}${mill(70,128,70,u)}${mill(170,110,84,u+1)}${mill(262,126,64,u+2)}<path d="M0 166H320V180H0Z" fill="#555"/><path d="M0 173H320" stroke="#fff" stroke-dasharray="10 10" stroke-width="2"/>`,
+ statue:u=>`${sea(u,104)}<ellipse cx="95" cy="130" rx="50" ry="13" fill="#3b2f3d"/><rect x="72" y="104" width="46" height="24" fill="#d39054"/><path d="M80 104Q95 84 110 104Z" fill="#b5683a"/><ellipse cx="228" cy="132" rx="42" ry="12" fill="#3b2f3d"/><rect x="215" y="108" width="26" height="22" fill="#cdb79c"/><rect x="221" y="64" width="14" height="46" fill="#a98f70"/><circle cx="228" cy="57" r="7" fill="#a98f70"/><path d="M142 118H188" stroke="#c9f4ff" stroke-width="3"/>`,
+ beach:u=>`${sea(u,96)}<path d="M0 146Q160 124 320 146V180H0Z" fill="#f3cf86"/><path d="M0 146Q160 124 320 146" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>${palm(42,176,.9)}${palm(286,178,1.05)}`,
+ light:u=>`${sea(u,112)}<path d="M100 150Q150 118 220 150Z" fill="#4a3c3e"/><path d="M150 138H172L167 62H155Z" fill="#fff"/><path d="M151.5 124H170.5L169.5 108H152.5Z M153.5 94H168.5L167.8 80H154.2Z" fill="#e2332a"/><rect x="152" y="50" width="18" height="12" fill="#333"/><circle cx="161" cy="56" r="16" fill="#ffe27a" opacity=".55"/><path d="M149 50L161 40L173 50Z" fill="#e2332a"/>${palm(40,170,.8)}`,
+ temple:u=>`<rect y="150" width="320" height="30" fill="#c6a477"/><rect x="40" y="152" width="240" height="28" fill="url(#w${u})"/>${[0,1,2,3,4,5,6].map(i=>`<rect x="${160-(64-i*8)}" y="${138-i*13}" width="${(64-i*8)*2}" height="13" fill="${i%2?'#d48a35':'#eab250'}"/><path d="M${160-(64-i*8)} ${138-i*13}H${160+(64-i*8)}" stroke="#7a4a1a" stroke-width="1"/>`).join('')}<path d="M112 47Q160 30 208 47Z" fill="#d48a35"/><g fill="#ffd34d">${[136,148,160,172,184].map(x=>`<path d="M${x} 38V30" stroke="#ffd34d" stroke-width="3"/>`).join('')}</g><rect x="70" y="138" width="180" height="14" fill="#c27d30"/><rect x="150" y="140" width="20" height="12" fill="#3b2614"/>`,
+ hill:u=>`<path d="M0 180Q80 70 160 66Q240 70 320 180Z" fill="#4f9a52"/><path d="M160 66Q240 70 320 180H230Q210 110 160 66Z" fill="#3b7c40"/><path d="M160 180L140 150L176 128L150 104L166 82" stroke="#f2e6cf" stroke-width="3" fill="none" stroke-dasharray="4 3"/>${[0,1,2].map(i=>`<rect x="${160-(18-i*5)}" y="${66-i*9-9}" width="${(18-i*5)*2}" height="9" fill="${i%2?'#d48a35':'#eab250'}"/>`).join('')}<rect x="157" y="34" width="6" height="6" fill="#ffd34d"/>`,
+ museum:u=>`<rect y="146" width="320" height="34" fill="#6fb46a"/><rect x="70" y="98" width="180" height="52" fill="#f2d7b0"/>${Array.from({length:12},(_,i)=>`<rect x="${72+i*15}" y="98" width="7" height="52" fill="#b33a2c"/>`).join('')}<path d="M58 100L160 66L262 100Z" fill="#5a2d22"/><path d="M80 82L92 52L104 82Z M216 82L228 52L240 82Z" fill="#5a2d22"/><rect x="148" y="118" width="24" height="32" fill="#3b1f16"/><circle cx="34" cy="128" r="24" fill="#2f8b46"/><circle cx="292" cy="130" r="22" fill="#2f8b46"/>`,
+ lake:u=>`${hills('#7fbf7a','#58a35e')}<rect y="112" width="320" height="68" fill="url(#w${u})"/><path d="M30 140Q160 112 290 140" stroke="#f6e3c3" stroke-width="5" fill="none" stroke-dasharray="9 4"/><g fill="#fff">${[[80,158],[200,164],[250,152]].map(([x,y])=>`<path d="M${x} ${y}h22l-4 7h-14z"/><path d="M${x+18} ${y}q4-10-2-12" stroke="#fff" stroke-width="3" fill="none"/>`).join('')}</g>`,
+ aqueduct:u=>`${hills('#79b56e','#4e9a52')}<rect y="160" width="320" height="20" fill="url(#w${u})"/><rect y="76" width="320" height="12" fill="#c4bdb0"/><rect y="74" width="320" height="3" fill="#8d877c"/>${Array.from({length:10},(_,i)=>`<rect x="${10+i*34}" y="88" width="9" height="74" fill="#a9a296"/>`).join('')}`,
+ falls:u=>`<path d="M0 30L120 46V160H0Z" fill="#2f6e3e"/><path d="M320 24L198 44V160H320Z" fill="#3a8248"/><rect x="120" y="44" width="78" height="112" fill="#e9f8ff"/>${[132,148,166,182].map(x=>`<path d="M${x} 44V154" stroke="#b9e2f0" stroke-width="3"/>`).join('')}<ellipse cx="160" cy="160" rx="120" ry="18" fill="url(#w${u})"/><g fill="#fff" opacity=".55"><circle cx="130" cy="152" r="12"/><circle cx="160" cy="148" r="15"/><circle cx="190" cy="152" r="12"/></g><path d="M0 170Q60 160 100 176H0Z M320 168Q260 160 230 178H320Z" fill="#4a3c3e"/>`,
+ dam:u=>`${hills('#7fbf7a','#58a35e')}<rect y="86" width="320" height="30" fill="url(#w${u})"/><path d="M30 104H290L306 162H14Z" fill="#b0aea6"/><path d="M30 104H290" stroke="#e9e6de" stroke-width="5"/>${[80,130,180,230].map(x=>`<path d="M${x} 108V160" stroke="#8d8b84" stroke-width="3"/>`).join('')}<rect y="162" width="320" height="18" fill="url(#w${u})"/>`,
+ road:u=>`${hills('#a8d08b','#7fbf6a')}<path d="M140 84H180L320 180H0Z" fill="#3a3440"/><path d="M160 88V100M160 112V128M160 142V164" stroke="#fff" stroke-width="4"/><rect x="232" y="74" width="62" height="30" rx="5" fill="#0c8f5b" stroke="#fff" stroke-width="2"/><text x="263" y="94" fill="#fff" font-size="14" font-weight="800" text-anchor="middle" font-family="Nunito,sans-serif">NH 44</text><rect x="261" y="104" width="4" height="40" fill="#555"/>`
+};
+const scene=(s,u)=>{const t=m(s.at),[a,b]=skyOf(t),night=t>=1110||t<330,set=t>=960&&t<1110;
+ const sun=night?`<circle cx="262" cy="36" r="13" fill="#f4f1d6"/><circle cx="268" cy="32" r="12" fill="${a}"/><g fill="#fff">${[[40,30],[90,18],[150,40],[210,22],[300,60]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6"/>`).join('')}</g>`:set?`<circle cx="160" cy="96" r="26" fill="#fff0a8"/>`:`<circle cx="${t<480?60:254}" cy="${t<480?80:40}" r="17" fill="#fff3b0"/>`;
+ return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="s${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><linearGradient id="w${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${night?'#1b5a73':'#22b6c2'}"/><stop offset="1" stop-color="${night?'#0a2a3a':'#0a6178'}"/></linearGradient></defs><rect width="320" height="180" fill="url(#s${u})"/>${sun}${KIND[s.k](u)}</svg>`};
+
+/* ---------- state ---------- */
+let opt='1',sel=0,fDay='all',fSt='all',playing=false,carLen=0,anim=0,lens=[],P=null,store={};
+try{store=JSON.parse(localStorage.getItem('mz-trip-dec2026')||'{}')}catch(e){store={}}
+const save=()=>{try{localStorage.setItem('mz-trip-dec2026',JSON.stringify(store))}catch(e){}};
+const done=i=>!!(store[opt]&&store[opt][i]);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=id=>document.getElementById(id);
+const S=()=>OPT[opt].stops;
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),1800)};
+const label=s=>s.sl||SL[s.st];
+const tamil=s=>s.d===1?'Pora Vazhi':'Thirumbi Varum Vazhi';
+const inOpen=s=>!s.open||s.open.some(([a,b])=>m(s.at)>=m(a)&&m(s.at)<m(b));
+
+/* ---------- map ---------- */
+const svg=$('map');
+function drawMap(){
+ const W=svg.clientWidth||800,st=S(),n=st.length,rows=W<520?6:W<820?4:3,gap=W<520?96:112,r=gap/2,x0=36,x1=W-36;
+ let d=`M${x0} 46`;
+ for(let i=0;i<rows;i++){const y=46+i*gap,rt=i%2===0;d+=rt?` H${x1-r}`:` H${x0+r}`;if(i<rows-1)d+=rt?` A${r} ${r} 0 0 1 ${x1-r} ${y+gap}`:` A${r} ${r} 0 0 0 ${x0+r} ${y+gap}`}
+ const H=46+(rows-1)*gap+62;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+ svg.innerHTML=`<path class="verge" d="${d}"/><path class="road" id="rp" d="${d}"/><path class="dash" d="${d}"/><g id="nodes"></g><g id="car"><use href="#mz" x="-33" y="-27" width="66" height="28"/></g>`;
+ P=$('rp');
+ const sr=(x1-r)-x0,mid=(x1-r)-(x0+r),arc=Math.PI*r,segs=[];let pos=0;
+ for(let i=0;i<rows;i++){const len=i===0?sr:mid;segs.push([pos,len]);pos+=len+arc}
+ const tot=segs.reduce((a,q)=>a+q[1],0);
+ const at=u=>{for(const[q0,ql]of segs){if(u<=ql)return q0+u;u-=ql}return pos-arc};
+ lens=st.map((_,i)=>at(tot*(0.04+0.92*i/(n-1))));
+ const split=st.findIndex(s=>s.d===2);
+ let g='';
+ if(split>0){const pt=P.getPointAtLength((lens[split-1]+lens[split])/2);g+=`<g transform="translate(${pt.x} ${pt.y})"><circle r="15" fill="#1d2a4f" stroke="#fff" stroke-width="2"/><circle cx="-3" cy="0" r="7" fill="#f4f1d6"/><circle cx="1" cy="-3" r="6.5" fill="#1d2a4f"/><text y="-22" text-anchor="middle" font-size="12" font-weight="800" style="fill:var(--mut)">${OPT[opt].night.split('·')[1].trim()}</text></g>`}
+ g+=st.map((s,i)=>{const p=P.getPointAtLength(lens[i]),lx=Math.max(48,Math.min(W-48,p.x));return `<g class="node" data-i="${i}" tabindex="0" role="button" aria-label="Stop ${i+1}: ${s.name}"><circle class="ring" cx="${p.x}" cy="${p.y}" r="24"/><circle class="b" cx="${p.x}" cy="${p.y}" r="16" fill="${DCOL[s.dir]}"/><text x="${p.x}" y="${p.y}">${i+1}</text><circle class="tk" cx="${p.x+13}" cy="${p.y-13}" r="7" style="display:none"/><text class="lb" x="${lx}" y="${i%2&&W<820?p.y-30:p.y+34}">${s.short}</text></g>`}).join('');
+ $('nodes').innerHTML=g;
+ placeCar(Math.max(0,(lens[sel]||0)-30));paintNodes();
+}
+function placeCar(l){if(!P)return;const L=P.getTotalLength();l=Math.max(0,Math.min(L,l));const a=P.getPointAtLength(l),b=P.getPointAtLength(Math.min(L,l+2)),c=P.getPointAtLength(Math.max(0,l-2));
+ const ang=Math.atan2(b.y-c.y,b.x-c.x)*180/Math.PI,left=Math.cos(ang*Math.PI/180)<-0.01;
+ $('car').setAttribute('transform',left?`translate(${a.x} ${a.y}) rotate(${ang-180}) scale(-1 1)`:`translate(${a.x} ${a.y}) rotate(${ang})`);carLen=l}
+function driveTo(i,cb){cancelAnimationFrame(anim);const from=carLen,to=Math.max(0,lens[i]-30),dur=reduce?0:Math.min(1600,350+Math.abs(to-from)*1.1),t0=performance.now();
+ const step=now=>{const p=dur?Math.min(1,(now-t0)/dur):1,e=p<.5?2*p*p:1-((-2*p+2)**2)/2;placeCar(from+(to-from)*e);if(p<1)anim=requestAnimationFrame(step);else if(cb)cb()};anim=requestAnimationFrame(step)}
+function paintNodes(){document.querySelectorAll('.node').forEach(g=>{const i=+g.dataset.i,s=S()[i];g.classList.toggle('sel',i===sel);g.classList.toggle('dim',!vis(s));g.querySelector('.tk').style.display=done(i)?'':'none'})}
+
+/* ---------- panel ---------- */
+function panel(){const s=S()[sel];$('pDir').textContent=`Stop ${sel+1} · ${tamil(s)} · ${DIR[s.dir]}`;$('pClock').textContent=`${DAY[s.d].slice(0,3)} ${fmt(m(s.at))}`;$('pName').textContent=s.name;$('pCity').textContent=s.city;
+ const b=$('pBadge');b.textContent=label(s);b.className='badge '+s.st;$('pWhy').textContent=s.why;
+ document.querySelectorAll('.card').forEach(c=>c.classList.toggle('sel',+c.dataset.i===sel))}
+function select(i,drive=true){sel=Math.max(0,Math.min(S().length-1,i));panel();paintNodes();if(drive)driveTo(sel)}
+
+/* ---------- cards ---------- */
+const vis=s=>(fDay==='all'||String(s.d)===fDay)&&(fSt==='all'||s.st===fSt);
+const strip=s=>`<div class="strip" title="Open hours across 24 hours">${(s.open||[]).map(([a,b])=>`<i style="left:${m(a)/14.4}%;width:${(m(b)-m(a))/14.4}%"></i>`).join('')}<b style="left:${m(s.at)/14.4}%;background:${inOpen(s)?'var(--em)':'var(--no)'}"></b></div><div class="ticks"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span></div>`;
+const card=(s,i)=>`<article class="card${done(i)?' done':''}${i===sel?' sel':''}" id="stop-${i+1}" data-i="${i}" ${vis(s)?'':'hidden'}>
+ <div class="pic">${scene(s,opt+'-'+i)}${s.img?`<img src="${W+s.img}?width=640" alt="${s.name}" loading="lazy" onerror="this.remove()">`:''}<span class="num" style="background:${DCOL[s.dir]}">${i+1}</span><span class="tags"><span class="tag">${tamil(s)}</span><span class="tag" style="background:${DCOL[s.dir]};color:#fff">${DIR[s.dir]}</span></span></div>
+ <div class="body"><div><h3>${s.name}</h3><div class="city">${s.city}</div></div>
+ <div class="when"><div><small>${DAY[s.d]} · reach</small><b>${fmt(m(s.at))}</b></div></div>
+ <div class="open"><b>Hours:</b> ${s.ot}</div>${strip(s)}
+ <div><span class="badge ${s.st}">${label(s)}</span></div>
+ <p class="why">${s.why}</p><p class="tip"><b>Tip:</b> ${s.tip}</p>
+ <label class="tick"><input type="checkbox" data-i="${i}" ${done(i)?'checked':''}> ${s.d===1?'Reached it':'Covered on the way back'}</label></div></article>`;
+function renderDays(){const o=OPT[opt],st=S();let h='';
+ [1,2].forEach(d=>{const idx=st.map((s,i)=>i).filter(i=>st[i].d===d);if(fDay!=='all'&&String(d)!==fDay)return;
+  h+=`<details class="day d${d}" open><summary><h3>${d===1?'Day 1 · Saturday 19 Dec':'Day 2 · Sunday 20 Dec'}</h3><span class="tamil" style="font-size:18px;font-weight:700">${d===1?'Pora Vazhi · போற வழி':'Thirumbi Varum Vazhi · திரும்பி வரும் வழி'}</span></summary><div class="cards">${idx.map(i=>card(st[i],i)).join('')}</div>`;
+  if(d===1&&o.shift)h+=`<div class="shift"><h3>${o.shift.title}</h3><p class="why" style="margin-top:6px">${o.shift.text}</p><ul>${o.shift.list.map(([n,c])=>`<li>${n} <span>closes ${c}</span></li>`).join('')}</ul></div>`;
+  h+=`</details>`});
+ $('days').innerHTML=h||'<p class="mut">No stops match these filters.</p>'}
+function renderLegs(){const o=OPT[opt],mx=Math.max(...o.legs.map(l=>l[2])),col=['#f2482a','#ffb020','#08868f'];
+ $('legs').innerHTML=`<h3 style="margin-top:10px">Driving legs</h3>`+o.legs.map((l,i)=>`<div class="leg"><div><b>${l[0]}</b><div class="mut" style="font-size:14px">${l[1]}</div></div><div class="tr"><i style="width:${Math.max(30,l[2]/mx*100)}%;background:${col[i]}">${l[2]} km · ${l[3]}</i></div></div>`).join('')}
+function renderTraps(){$('trapList').innerHTML=TRAPS.map(t=>{const s={open:t.o,at:t.at};return `<div class="trap"><h3>${t.t}</h3>${strip(s)}<p>${t.p}</p></div>`}).join('')}
+function summary(){const o=OPT[opt],n=S().length,c=S().filter((_,i)=>done(i)).length;$('sPlan').textContent='Option '+opt;$('sKm').textContent='≈'+o.km+' km';$('sDrive').textContent=o.drive;$('sDone').textContent=`${c} / ${n}`;$('sBar').style.width=c/n*100+'%'}
+
+function setOpt(o){if(!OPT[o])o='1';stopPlay();opt=o;sel=0;
+ document.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===o));
+ renderDays();renderLegs();drawMap();panel();summary()}
+
+/* ---------- play ---------- */
+function stopPlay(){playing=false;$('play').textContent='▶ Play the drive';cancelAnimationFrame(anim)}
+function play(){if(playing){stopPlay();return}playing=true;$('play').textContent='❚❚ Pause';
+ let i=sel>=S().length-1?0:sel;if(i===0){select(0,false);placeCar(0)}
+ const go=()=>{if(!playing)return;if(i>=S().length-1){stopPlay();toast('Home in Trichy. Trip complete!');return}i++;select(i,false);driveTo(i,()=>setTimeout(go,reduce?400:650))};
+ setTimeout(go,300)}
+
+/* ---------- countdown ---------- */
+function tick(){const start=Date.UTC(2026,11,18,23,0),end=Date.UTC(2026,11,20,18,0),now=Date.now(),e=$('count').lastElementChild;
+ if(now<start){const ms=start-now,d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),mi=Math.floor(ms%36e5/6e4);e.textContent=`Wheels roll in ${d}d ${h}h ${mi}m · Sat 04:30 AM`}
+ else e.textContent=now<end?'Trip is on: happy driving!':'Trip done: hope it was a great one'}
+
+/* ---------- copy ---------- */
+function itinerary(){const o=OPT[opt];return `Option ${opt}: Trichy → ${o.name} → Trichy (Mahindra Marazzo, ≈${o.km} km, ${o.drive})\n`+S().map((s,i)=>`${i+1}. ${DAY[s.d]} ${fmt(m(s.at))} · ${s.name} (${s.city}) · ${s.ot} · ${label(s)} · ${tamil(s)}`).join('\n')}
+
+/* ---------- events ---------- */
+document.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{location.hash='option-'+b.dataset.o}));
+addEventListener('hashchange',()=>{const o=(location.hash.match(/^#option-([12])$/)||[])[1];if(o&&o!==opt)setOpt(o)});
+document.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{fDay=b.dataset.day;document.querySelectorAll('[data-day]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderDays();paintNodes()}));
+document.querySelectorAll('[data-st]').forEach(b=>b.addEventListener('click',()=>{fSt=b.dataset.st;document.querySelectorAll('[data-st]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderDays();paintNodes()}));
+$('days').addEventListener('change',e=>{const c=e.target;if(!c.matches('input[type=checkbox]'))return;const i=+c.dataset.i;store[opt]=store[opt]||{};if(c.checked)store[opt][i]=1;else delete store[opt][i];save();c.closest('.card').classList.toggle('done',c.checked);summary();paintNodes();if(c.checked)toast(`Stop ${i+1} ticked`)});
+$('days').addEventListener('click',e=>{if(e.target.closest('label,summary'))return;const c=e.target.closest('.card');if(c){stopPlay();select(+c.dataset.i)}});
+svg.addEventListener('click',e=>{const g=e.target.closest('.node');if(g){stopPlay();select(+g.dataset.i)}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.node');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();stopPlay();select(+g.dataset.i)}});
+$('prev').addEventListener('click',()=>{stopPlay();select(sel-1)});
+$('next').addEventListener('click',()=>{stopPlay();select(sel+1)});
+$('play').addEventListener('click',play);
+$('pJump').addEventListener('click',e=>{e.preventDefault();if(fDay!=='all'||fSt!=='all'){fDay='all';fSt='all';document.querySelectorAll('[data-day],[data-st]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.day==='all'||x.dataset.st==='all'));renderDays();paintNodes()}const c=$('stop-'+(sel+1));if(c)c.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})});
+$('copy').addEventListener('click',()=>{navigator.clipboard.writeText(itinerary()).then(()=>toast('Itinerary copied'),()=>toast('Copy was blocked by the browser'))});
+$('reset').addEventListener('click',()=>{store[opt]={};save();renderDays();summary();paintNodes();toast('Ticks cleared for Option '+opt)});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,button,[role=button]'))return;if(e.key==='ArrowRight'){stopPlay();select(sel+1)}if(e.key==='ArrowLeft'){stopPlay();select(sel-1)}});
+const ro=new ResizeObserver(()=>drawMap());ro.observe(svg);
+if(reduce)document.querySelectorAll('svg').forEach(s=>s.pauseAnimations&&s.pauseAnimations());
+
+renderTraps();tick();setInterval(tick,30000);
+setOpt((location.hash.match(/^#option-([12])$/)||[])[1]||'1');
+}
+</script>
+</body>
+</html>
