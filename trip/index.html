@@ -75,6 +75,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 .btn:hover{transform:translateY(-2px)}
 .btn.pri{background:var(--coral);border-color:var(--coral);color:#fff}
 .btn.teal{background:var(--teal);border-color:var(--teal);color:#fff}
+.slowbar[hidden]{display:none}.slowbar{display:flex;flex-direction:column;gap:6px;font-weight:800;color:var(--teal)}.slowbar i{display:block;height:8px;border-radius:6px;background:var(--soft);overflow:hidden}.slowbar b{display:block;height:100%;width:0;background:var(--teal)}
 /* chips */
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .chip{min-height:44px;border-radius:99px;border:2px solid var(--line);background:var(--card);padding:6px 16px;font-weight:700}
@@ -271,9 +272,11 @@ footer a{color:var(--mango)}
     <div><span class="badge" id="pBadge"></span></div>
     <p class="why" id="pWhy"></p>
     <div class="legkm" id="pLeg"></div>
+    <div class="slowbar" id="pWait" hidden><span id="pWaitT"></span><i><b id="pWaitBar"></b></i></div>
     <div class="row">
      <button class="btn" id="prev" aria-label="Previous stop">◀ Prev</button>
      <button class="btn pri" id="play">▶ Play the drive</button>
+     <button class="btn teal" id="slow">▶ Slow tour · 10 s each stop</button>
      <button class="btn" id="next" aria-label="Next stop">Next ▶</button>
     </div>
     <a href="#" id="pJump" style="font-weight:800;color:var(--teal)">Open this stop's card ↓</a>
@@ -517,11 +520,20 @@ function refresh(keepSel){stopPlay();optStats();compute();if(!keepSel)sel=0;sel=
 function setOpt(o){if(!PLANS[o])o='1';opt=o;document.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===o));fDay='all';refresh()}
 
 /* ---------- play ---------- */
-function stopPlay(){playing=false;$('play').textContent='▶ Play the drive';cancelAnimationFrame(anim)}
-function play(){if(playing){stopPlay();return}playing=true;$('play').textContent='❚❚ Pause';
+function stopPlay(){playing=false;$('play').textContent='▶ Play the drive';$('slow').textContent='▶ Slow tour · 10 s each stop';cancelAnimationFrame(anim);clearTimeout(pt);clearInterval(cd);$('pWait').hidden=true}
+let pt=0,cd=0;
+function hold(ms,slow,next){if(!slow){pt=setTimeout(next,ms);return}
+ const w=$('pWait'),t0=Date.now(),last=sel>=S().length-1;w.hidden=false;
+ const upd=()=>{const left=Math.max(0,ms-(Date.now()-t0));$('pWaitT').textContent=last?`Home! Tour ends in ${Math.ceil(left/1000)} s`:`Next stop in ${Math.ceil(left/1000)} s · ${S()[sel+1].p.short}`;$('pWaitBar').style.width=(100-left/ms*100)+'%'};
+ upd();clearInterval(cd);cd=setInterval(upd,200);pt=setTimeout(()=>{clearInterval(cd);w.hidden=true;next()},ms)}
+function play(slow){slow=slow===true;if(playing){const was=playing;stopPlay();if(was===(slow?'slow':'fast'))return}playing=slow?'slow':'fast';
+ (slow?$('slow'):$('play')).textContent='❚❚ Pause';
  let i=sel>=S().length-1?0:sel;if(i===0){select(0,false);placeCar(0)}
- const go=()=>{if(!playing)return;if(i>=S().length-1){stopPlay();toast('Home in Trichy. Trip complete!');return}i++;select(i,false);driveTo(i,()=>setTimeout(go,reduce?400:650))};
- setTimeout(go,300)}
+ const ms=slow?10000:(reduce?400:650);
+ const go=()=>{if(!playing)return;if(i>=S().length-1){stopPlay();toast('Home in Trichy. Trip complete!');return}i++;select(i,false);
+  if(slow){const c=$('stop-'+(i+1));if(c&&!c.hidden)c.classList.add('sel')}
+  driveTo(i,()=>hold(ms,slow,go))};
+ if(slow&&i===0)hold(ms,slow,go);else pt=setTimeout(go,300)}
 
 /* ---------- countdown ---------- */
 function tick(){const s=parseDT(cfg.start),start=new Date(s.y,s.mo,s.d,0,s.min).getTime(),now=Date.now(),e=$('count').lastElementChild;
@@ -551,7 +563,8 @@ svg.addEventListener('click',e=>{const g=e.target.closest('.node');if(g){stopPla
 svg.addEventListener('keydown',e=>{const g=e.target.closest('.node');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();stopPlay();select(+g.dataset.i)}});
 $('prev').addEventListener('click',()=>{stopPlay();select(sel-1)});
 $('next').addEventListener('click',()=>{stopPlay();select(sel+1)});
-$('play').addEventListener('click',play);
+$('play').addEventListener('click',()=>play(false));
+$('slow').addEventListener('click',()=>play(true));
 $('pJump').addEventListener('click',e=>{e.preventDefault();if(fDay!=='all'||fSt!=='all'){fDay='all';fSt='all';document.querySelectorAll('[data-st]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.st==='all'));renderDays();paintNodes()}const c=$('stop-'+(sel+1));if(c)c.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})});
 $('copy').addEventListener('click',()=>{navigator.clipboard.writeText(itinerary()).then(()=>toast('Itinerary copied'),()=>toast('Copy was blocked by the browser'))});
 $('reset').addEventListener('click',()=>{store[opt]={};save();renderDays();summary();paintNodes();toast('Ticks cleared for Option '+opt)});
