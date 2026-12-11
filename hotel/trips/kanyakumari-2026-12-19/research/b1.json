@@ -1,0 +1,96 @@
+{"batch": "b1", "hotels": [
+{
+  "name": "Sparsa Resorts Kanyakumari", "city": "Kanyakumari", "area": "Beach Road, near Sunset Point",
+  "distance": "1.3 km from Kanyakumari centre", "type": "resort", "stars": 3.5,
+  "room": {"name": "Deluxe Room + extra bed", "sharing": "double", "max_guests": 3, "bed": "1 double bed + rollaway (INR 1000/day)"},
+  "amenities": {"pool": true, "kids": true, "wifi": true, "gym": true, "spa": true, "restaurant": true, "view": true, "beach": true},
+  "prices": [
+    {"site": "Kayak", "per_night": 4175, "price_type": "indicative", "as_of": "2026-12-11",
+     "url": "https://www.kayak.co.in/Kanniyakumari-Hotels-Sparsa-Resorts-Kanyakumari.374142.ksp",
+     "note": "Deluxe room cheapest, snippet for 13-14 Dec stay (not trip date); Standard Room Rs.7483. Extra bed Rs.1000/day extra (Expedia/Hotels.com policy). Taxes not clear."},
+    {"site": "Momondo", "per_night": 3933, "price_type": "indicative", "as_of": "2026-12-11",
+     "url": "https://www.momondo.in/hotels/kanniyakumari/Sparsa-Resort-Kanyakumari.mhd374142.ksp",
+     "note": "Deluxe from Rs.3933 (late-Aug snapshot); avg Rs.5794/night. Rollaway Rs.1000/day extra."},
+    {"site": "Goibibo", "per_night": 5077, "price_type": "indicative", "as_of": "2026-12-11",
+     "url": "https://www.goibibo.com/hotels/sparsa-resorts-kanyakumari-hotel-in-kanyakumari-6752096838814410818/",
+     "note": "'Starting price INR 5077/night' from search snippet; extra bed Rs.1000 extra."}
+  ],
+  "reviews": [
+    {"site": "TripAdvisor", "rating": 3.8, "scale": 5, "count": 723, "url": "https://www.tripadvisor.com/Hotel_Review-g608476-d1453893-Reviews-Sparsa_Resort-Kanyakumari_Kanyakumari_District_Tamil_Nadu.html"},
+    {"site": "Booking.com", "rating": 6.5, "scale": 10, "count": 372, "url": "https://www.booking.com/hotel/in/sparsa-resorts.en-gb.html"},
+    {"site": "Expedia", "rating": 7.4, "scale": 10, "count": 94, "url": "https://www.expedia.co.uk/Nagercoil-Hotels-Sparsa-Resorts-Kanyakumari.h2989240.Hotel-Reviews"},
+    {"site": "Kayak", "rating": 6.9, "scale": 10, "count": 581, "url": "https://www.kayak.com/Kanniyakumari-Hotels-Sparsa-Resort-Kanyakumari.374142.ksp"},
+    {"site": "Cleartrip", "rating": 4.1, "scale": 5, "url": "https://www.cleartrip.com/hotels/details/sparsa-resort-kanyakumari-309876"}
+  ],
+  "review_summary": "Location and staff nalla irukku nu solraanga, aana rooms/bathroom pazhaya maadhiri, WiFi weak, breakfast limited nu complaints irukku.",
+  "pros": ["Beach pakkathula, sunrise/sunset tower-ku easy-a nadandhu pogalaam", "Rendu pool (kids pool serthu), gym, spa irukku", "Staff friendly nu niraya per solraanga"],
+  "cons": ["Furniture, bathroom ellam dated - renovation venum", "WiFi weak, breakfast variety kammi", "Pool and surroundings price-ku worth illa nu sila per solraanga"]
+},
+{
+  "name": "Three Oceans Resort", "city": "Kanyakumari", "area": "Opp. Lighthouse, near Mayamma Samajam, Agasteeswaram Jn",
+  "distance": "~15 min walk to Kanyakumari Beach", "type": "resort", "stars": 3,
+  "room": {"name": "Sea view room + extra bed (room type not named in source)", "sharing": "double", "max_guests": 3, "bed": "double + extra bed (Rs.1000/person, age 8+)"},
+  "amenities": {"pool": true, "kids": true, "parking": true, "breakfast": true, "gym": true, "restaurant": true, "ac": true, "view": true},
+  "prices": [
+    {"site": "ixigo", "per_night": 5197, "price_type": "indicative", "taxes_included": true, "breakfast_included": true, "as_of": "2026-12-11",
+     "url": "https://www.ixigo.com/hotels/three-oceans-resort-in-kanniyakumari-3946687-d",
+     "note": "Rs.4578 + Rs.619 taxes per room per night (snippet, room type not shown). Extra bed Rs.1000/person/night extra (Booking.com-affiliate policy), paid at hotel."}
+  ],
+  "reviews": [
+    {"site": "Booking.com", "rating": 8.8, "scale": 10, "count": 432, "url": "https://www.booking.com/city/in/kanniyakumari.html?aid=328129"},
+    {"site": "Agoda", "rating": 8.8, "scale": 10, "count": 90, "url": "https://www.agoda.com/en-in/city/kanyakumari-in.html"},
+    {"site": "ixigo", "rating": 8.5, "scale": 10, "count": 94, "url": "https://www.ixigo.com/hotels/three-oceans-resort-in-kanniyakumari-3946687-d"}
+  ],
+  "review_summary": "Pudhu building, rooms clean-um spacious-um, staff and food nalla irukku nu solraanga; sila per maintenance (plumbing, cleaning) problem sonnaanga.",
+  "pros": ["Pudhu resort, rooms clean and spacious", "Staff and food nalla irukku", "Outdoor pool + kids pool, free parking, breakfast included"],
+  "cons": ["Plumbing/cleanliness maintenance poor nu oru Agoda review", "Beach-ku 15 nimisham nadakkanum", "Pool access-ku hidden charge nu oru review (verify pannanum)"]
+},
+{
+  "name": "Amaari Beach Resort", "city": "Kanyakumari", "area": "No 532/1, Sunset Beach, Kovalam Road",
+  "distance": "10 min walk to Sunset Beach, 14 min walk to Lighthouse", "type": "resort", "stars": 3.5,
+  "room": {"name": "Grand Double Room, Ocean View", "sharing": "double", "max_guests": 3, "bed": "1 king bed (extra bed Rs.1500/night)"},
+  "amenities": {"pool": true, "kids": true, "wifi": true, "parking": true, "breakfast": true, "gym": true, "beach": true, "view": true, "pet": false},
+  "prices": [
+    {"site": "Cleartrip", "per_night": 9182, "price_type": "indicative", "taxes_included": true, "breakfast_included": true, "as_of": "2026-12-11",
+     "url": "https://www.cleartrip.com/hotels/details/5218164",
+     "note": "Rs.6930 + Rs.2252 taxes, room with breakfast, Oct 2026 snapshot (not trip date). Extra bed Rs.1500/night extra."},
+    {"site": "Expedia", "per_night": 5733, "price_type": "indicative", "taxes_included": false, "as_of": "2026-12-11",
+     "url": "https://www.expedia.co.in/Nagercoil-Hotels-Amaari-Beach-Resort.h124728970.Hotel-Information",
+     "note": "From Rs.5733 excl taxes, 1 night 2 adults on 28 Apr 2026 (cheapest room, may be Superior Double sleeps 2). Extra bed Rs.1500/night extra, book in advance."}
+  ],
+  "reviews": [
+    {"site": "Booking.com", "rating": 8.7, "scale": 10, "count": 129, "url": "https://www.booking.com/resorts/city/in/kanniyakumari.html"},
+    {"site": "Expedia", "rating": 9.0, "scale": 10, "url": "https://www.expedia.co.in/Nagercoil-Hotels-Amaari-Beach-Resort.h124728970.Hotel-Information"},
+    {"site": "TripAdvisor", "rating": 4.9, "scale": 5, "url": "https://www.tripadvisor.in/Hotel_Review-g608476-d34109558-Reviews-Amaari_Beach_Resort-Kanyakumari_Kanyakumari_District_Tamil_Nadu.html"}
+  ],
+  "review_summary": "Rooms romba clean, staff attentive, food and sea view super nu solraanga; sila per rooms konjam chinnadhu nu sonnaanga.",
+  "pros": ["Cleanliness 9.6/10 - room romba neat", "Sea view and sunset setting azhaga irukku", "Staff and food nalla irukku, outdoor + kids pool"],
+  "cons": ["Rooms konjam snug/cramped nu sila per solraanga", "Towels, water missing nu oru complaint", "Breakfast variety improve pannalaam; budget Rs.5000-ku mela"]
+},
+{
+  "name": "Annai Resorts & Spa", "city": "Kanyakumari", "area": "Beach Road, near Kanyakumari Beach",
+  "distance": "Beachfront, near sunrise/sunset points", "type": "resort", "stars": 3.5,
+  "room": {"name": "Deluxe Room + extra bed", "sharing": "double", "max_guests": 3, "bed": "double + extra bed (Rs.1500/person/night)"},
+  "amenities": {"pool": true, "spa": true, "gym": true, "wifi": true, "parking": true, "restaurant": true, "view": true, "beach": true},
+  "prices": [
+    {"site": "ixigo", "per_night": 8539, "price_type": "indicative", "taxes_included": true, "as_of": "2026-12-11",
+     "url": "https://www.ixigo.com/hotels/annai-resorts-spa-in-kanniyakumari-1128448-d",
+     "note": "Deluxe Room Rs.6473 + Rs.2066 taxes per room per night. Extra bed Rs.1500/person/night extra (paid at hotel)."},
+    {"site": "Hotels.com", "per_night": 7338, "price_type": "indicative", "taxes_included": true, "as_of": "2026-12-11",
+     "url": "https://in.hotels.com/de10663434-st3/three-star-hotels-near-kanyakumari-beach-kanyakumari-india",
+     "note": "Rs.6552 base / Rs.7338 with taxes for a 1 Jun stay (search snippet; page blocked). Extra bed Rs.1500/person extra."},
+    {"site": "Kayak", "per_night": 5730, "price_type": "indicative", "as_of": "2026-12-11",
+     "url": "https://www.kayak.co.in/Kanyakumari-Hotels-Annai-Resorts-Spa.4956767.ksp",
+     "note": "Cheapest recent deal Rs.5730; Kayak December average Rs.14,322/night - December la romba adhigam."}
+  ],
+  "reviews": [
+    {"site": "TripAdvisor", "rating": 4.0, "scale": 5, "url": "https://www.tripadvisor.in/Hotel_Review-g608476-d17397975-Reviews-Annai_Resorts_Spa-Kanyakumari_Kanyakumari_District_Tamil_Nadu.html"},
+    {"site": "Cleartrip", "rating": 4.1, "scale": 5, "count": 933, "url": "https://www.cleartrip.com/hotels/details/annai-resorts-spa-2651610"},
+    {"site": "Booking.com", "rating": 7.2, "scale": 10, "count": 152, "url": "https://www.booking.com/hotel/in/annai-resorts-amp-spa.html"},
+    {"site": "Expedia", "rating": 8.4, "scale": 10, "count": 18, "url": "https://expedia.ie/Nagercoil-Hotels-Annai-Resorts-Spa.h39199931.Hotel-Reviews"}
+  ],
+  "review_summary": "Location and infinity pool super, staff nalla service nu solraanga; food and rooms pathi mixed feedback.",
+  "pros": ["Sea-facing infinity pool + indoor pool, spa, gym", "Sunrise/sunset points pakkathula, beachfront", "Staff & service 9.0/10 (Expedia)"],
+  "cons": ["Food sila per-ku excellent, sila per-ku average", "December rate romba adhigam (avg ~Rs.14k), budget-ku mela", "Booking.com score 7.2 dhaan - rooms pathi mixed"]
+}
+]}
