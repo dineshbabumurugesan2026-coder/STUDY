@@ -1,0 +1,599 @@
+{
+ "batch": "demo",
+ "demo": true,
+ "hotels": [
+  {
+   "name": "Pinecrest Lake Resort",
+   "area": "North Lake Road",
+   "distance": "400 m from lake",
+   "type": "resort",
+   "stars": 4,
+   "room": {
+    "name": "Family Cottage",
+    "sharing": "family",
+    "max_guests": 4,
+    "bed": "1 king + 1 single"
+   },
+   "amenities": {
+    "breakfast": true,
+    "hot_water": true,
+    "pool": true,
+    "wifi": true,
+    "parking": true,
+    "bonfire": true,
+    "restaurant": true,
+    "kids": true,
+    "view": true
+   },
+   "prices": [
+    {
+     "site": "Booking.com",
+     "per_night": 5400,
+     "price_type": "dated",
+     "as_of": "2026-12-11",
+     "breakfast_included": true,
+     "free_cancel": true
+    },
+    {
+     "site": "MakeMyTrip",
+     "per_night": 5150,
+     "price_type": "dated",
+     "as_of": "2026-12-11",
+     "breakfast_included": true
+    },
+    {
+     "site": "Agoda",
+     "per_night": 5290,
+     "price_type": "dated",
+     "as_of": "2026-12-11"
+    },
+    {
+     "site": "Goibibo",
+     "per_night": 5200,
+     "price_type": "dated",
+     "as_of": "2026-12-11",
+     "breakfast_included": true
+    }
+   ],
+   "reviews": [
+    {
+     "site": "Google",
+     "rating": 4.5,
+     "scale": 5,
+     "count": 3120
+    },
+    {
+     "site": "Booking.com",
+     "rating": 8.9,
+     "scale": 10,
+     "count": 880
+    },
+    {
+     "site": "TripAdvisor",
+     "rating": 4.5,
+     "scale": 5,
+     "count": 640
+    }
+   ],
+   "review_summary": "Lake view super, cottage spacious. Evening bonfire kids-ku romba pidichadhu.",
+   "pros": [
+    "Lake view cottages",
+    "Heated pool",
+    "Breakfast variety nalla irukku"
+   ],
+   "cons": [
+    "Weekend la crowd",
+    "Restaurant konjam costly"
+   ]
+  },
+  {
+   "name": "Blue Hills Residency",
+   "area": "Charing Cross",
+   "distance": "1.8 km from lake",
+   "type": "hotel",
+   "stars": 3,
+   "room": {
+    "name": "Family Room",
+    "sharing": "family",
+    "max_guests": 4,
+    "bed": "2 double beds"
+   },
+   "amenities": {
+    "breakfast": true,
+    "hot_water": true,
+    "pool": false,
+    "wifi": true,
+    "parking": true,
+    "bonfire": false,
+    "restaurant": true,
+    "lift": true,
+    "power_backup": true
+   },
+   "prices": [
+    {
+     "site": "Booking.com",
+     "per_night": 3600,
+     "price_type": "dated",
+     "as_of": "2026-12-11",
+     "breakfast_included": true
+    },
+    {
+     "site": "MakeMyTrip",
+     "per_night": 3450,
+     "price_type": "dated",
+     "as_of": "2026-12-11",
+     "breakfast_included": true,
+     "free_cancel": true
+    },
+    {
+     "site": "Goibibo",
+     "per_night": 3500,
+     "price_type": "dated",
+     "as_of": "2026-12-11"
+    },
+    {
+     "site": "Cleartrip",
+     "per_night": 3700,
+     "price_type": "dated",
+     "as_of": "2026-12-11"
+    }
+   ],
+   "reviews": [
+    {
+     "site": "Google",
+     "rating": 4.2,
+     "scale": 5,
+     "count": 4210
+    },
+    {
+     "site": "MakeMyTrip",
+     "rating": 4.1,
+     "scale": 5,
+     "count": 1530
+    }
+   ],
+   "review_summary": "Town center la irukku, ellathukum nadandhe pogalam. Room clean, aana konjam small.",
+   "pros": [
+    "Central location",
+    "Budget friendly",
+    "Staff helpful"
+   ],
+   "cons": [
+    "Traffic noise",
+    "Pool illa"
+   ]
+  },
+  {
+   "name": "Misty Valley Homestay",
+   "area": "Fern Hill",
+   "distance": "2.5 km from lake",
+   "type": "homestay",
+   "room": {
+    "name": "Garden Family Suite",
+    "sharing": "family",
+    "max_guests": 4,
+    "bed": "1 queen + bunk"
+   },
+   "amenities": {
+    "breakfast": true,
+    "hot_water": true,
+    "pool": false,
+    "wifi": true,
+    "parking": true,
+    "bonfire": true,
+    "kitchen": true,
+    "view": true,
+    "pet": true
+   },
+   "prices": [
+    {
+     "site": "Booking.com",
+     "per_night": 3200,
+     "price_type": "dated",
+     "as_of": "2026-12-11",
+     "breakfast_included": true,
+     "free_cancel": true
+    },
+    {
+     "site": "Airbnb",
+     "per_night": 3050,
+     "price_type": "indicative",
+     "as_of": "2026-12-11",
+     "taxes_included": false
+    },
+    {
+     "site": "Agoda",
+     "per_night": 3300,
+     "price_type": "dated",
+     "as_of": "2026-12-11"
+    }
+   ],
+   "reviews": [
+    {
+     "site": "Google",
+     "rating": 4.8,
+     "scale": 5,
+     "count": 410
+    },
+    {
+     "site": "Booking.com",
+     "rating": 9.4,
+     "scale": 10,
+     "count": 265
+    }
+   ],
+   "review_summary": "Home food arumai, host romba friendly. Quiet place, family-ku perfect.",
+   "pros": [
+    "Homely food",
+    "Bonfire every night",
+    "Romba peaceful"
+   ],
+   "cons": [
+    "Steep road, small car better",
+    "Lift illa"
+   ]
+  },
+  {
+   "name": "Lakeview Grand",
+   "area": "Lake Road",
+   "distance": "Opposite boat house",
+   "type": "hotel",
+   "stars": 5,
+   "room": {
+    "name": "Premier Family Room",
+    "sharing": "family",
+    "max_guests": 4,
+    "bed": "1 king + sofa bed"
+   },
+   "amenities": {
+    "breakfast": true,
+    "hot_water": true,
+    "pool": true,
+    "wifi": true,
+    "parking": true,
+    "bonfire": true,
+    "spa": true,
+    "gym": true,
+    "restaurant": true,
+    "room_service": true,
+    "view": true
+   },
+   "prices": [
+    {
+     "site": "Booking.com",
+     "per_night": 8900,
+     "price_type": "dated",
+     "as_of": "2026-12-11",
+     "breakfast_included": true,
+     "free_cancel": true
+    },
+    {
+     "site": "MakeMyTrip",
+     "per_night": 8450,
+     "price_type": "dated",
+     "as_of": "2026-12-11"
+    },
+    {
+     "site": "Expedia",
+     "per_night": 9100,
+     "price_type": "dated",
+     "as_of": "2026-12-11"
+    },
+    {
+     "site": "Hotel website",
+     "per_night": 8700,
+     "price_type": "dated",
+     "as_of": "2026-12-11",
+     "breakfast_included": true
+    }
+   ],
+   "reviews": [
+    {
+     "site": "Google",
+     "rating": 4.6,
+     "scale": 5,
+     "count": 5600
+    },
+    {
+     "site": "TripAdvisor",
+     "rating": 4.5,
+     "scale": 5,
+     "count": 2100
+    },
+    {
+     "site": "Agoda",
+     "rating": 9.0,
+     "scale": 10,
+     "count": 1200
+    }
+   ],
+   "review_summary": "Luxury experience, spa and pool top class. Aana price romba adhigam.",
+   "pros": [
+    "Boat house opposite",
+    "Spa + indoor pool",
+    "Room service fast"
+   ],
+   "cons": [
+    "Budget-ku romba mela",
+    "Peak season la check-in late"
+   ]
+  },
+  {
+   "name": "Nilgiri Nest Hotel",
+   "area": "Upper Bazaar",
+   "distance": "2 km from lake",
+   "type": "hotel",
+   "stars": 3,
+   "room": {
+    "name": "Triple Room + extra bed",
+    "sharing": "family",
+    "max_guests": 4,
+    "bed": "1 double + 2 single"
+   },
+   "amenities": {
+    "breakfast": "paid",
+    "hot_water": true,
+    "pool": false,
+    "wifi": true,
+    "parking": false,
+    "bonfire": false,
+    "restaurant": true
+   },
+   "prices": [
+    {
+     "site": "MakeMyTrip",
+     "per_night": 2700,
+     "price_type": "dated",
+     "as_of": "2026-12-11"
+    },
+    {
+     "site": "Goibibo",
+     "per_night": 2650,
+     "price_type": "dated",
+     "as_of": "2026-12-11"
+    },
+    {
+     "site": "Booking.com",
+     "per_night": 2900,
+     "price_type": "dated",
+     "as_of": "2026-12-11",
+     "taxes_included": false
+    }
+   ],
+   "reviews": [
+    {
+     "site": "Google",
+     "rating": 3.9,
+     "scale": 5,
+     "count": 2280
+    },
+    {
+     "site": "MakeMyTrip",
+     "rating": 3.8,
+     "scale": 5,
+     "count": 900
+    }
+   ],
+   "review_summary": "Cheap and okay stay. Hot water morning mattum dhaan varudhu nu sila per solraanga.",
+   "pros": [
+    "Romba cheap",
+    "Bus stand pakkam"
+   ],
+   "cons": [
+    "Parking illa",
+    "Breakfast extra charge",
+    "Old rooms"
+   ]
+  },
+  {
+   "name": "Cedar Wood Inn",
+   "area": "Havelock Road",
+   "distance": "1.1 km from lake",
+   "type": "hotel",
+   "stars": 4,
+   "room": {
+    "name": "Family Deluxe",
+    "sharing": "family",
+    "max_guests": 4,
+    "bed": "2 queen beds"
+   },
+   "amenities": {
+    "breakfast": true,
+    "hot_water": true,
+    "pool": false,
+    "wifi": true,
+    "parking": true,
+    "bonfire": true,
+    "restaurant": true,
+    "kids": true,
+    "lift": true
+   },
+   "prices": [
+    {
+     "site": "Booking.com",
+     "per_night": 4600,
+     "price_type": "dated",
+     "as_of": "2026-12-11",
+     "breakfast_included": true,
+     "free_cancel": true
+    },
+    {
+     "site": "Agoda",
+     "per_night": 4480,
+     "price_type": "dated",
+     "as_of": "2026-12-11"
+    },
+    {
+     "site": "MakeMyTrip",
+     "per_night": 4550,
+     "price_type": "dated",
+     "as_of": "2026-12-11",
+     "breakfast_included": true
+    },
+    {
+     "site": "Trip.com",
+     "per_night": 4700,
+     "price_type": "dated",
+     "as_of": "2026-12-11"
+    }
+   ],
+   "reviews": [
+    {
+     "site": "Google",
+     "rating": 4.4,
+     "scale": 5,
+     "count": 1890
+    },
+    {
+     "site": "Booking.com",
+     "rating": 8.7,
+     "scale": 10,
+     "count": 720
+    },
+    {
+     "site": "TripAdvisor",
+     "rating": 4.0,
+     "scale": 5,
+     "count": 310
+    }
+   ],
+   "review_summary": "Value for money. Kids play area and campfire nalla irukku, food taste super.",
+   "pros": [
+    "Budget kulla 4-star",
+    "Kids play area",
+    "Free cancellation"
+   ],
+   "cons": [
+    "Pool illa",
+    "Wifi slow in some rooms"
+   ]
+  },
+  {
+   "name": "Emerald Heights Resort",
+   "area": "Lovedale",
+   "distance": "6 km from lake",
+   "type": "resort",
+   "stars": 4,
+   "room": {
+    "name": "Valley View Family Villa",
+    "sharing": "family",
+    "max_guests": 5,
+    "bed": "1 king + 2 single"
+   },
+   "amenities": {
+    "breakfast": true,
+    "hot_water": true,
+    "pool": true,
+    "wifi": "paid",
+    "parking": true,
+    "bonfire": true,
+    "spa": true,
+    "view": true,
+    "kids": true
+   },
+   "prices": [
+    {
+     "site": "Booking.com",
+     "per_night": 5900,
+     "price_type": "dated",
+     "as_of": "2026-12-11",
+     "breakfast_included": true
+    },
+    {
+     "site": "MakeMyTrip",
+     "per_night": 5600,
+     "price_type": "dated",
+     "as_of": "2026-12-11",
+     "breakfast_included": true,
+     "free_cancel": true
+    },
+    {
+     "site": "Goibibo",
+     "per_night": 5650,
+     "price_type": "dated",
+     "as_of": "2026-12-11"
+    }
+   ],
+   "reviews": [
+    {
+     "site": "Google",
+     "rating": 4.3,
+     "scale": 5,
+     "count": 1350
+    },
+    {
+     "site": "TripAdvisor",
+     "rating": 4.0,
+     "scale": 5,
+     "count": 420
+    }
+   ],
+   "review_summary": "View breathtaking, aana town-la irundhu dhooram. Car venum.",
+   "pros": [
+    "Valley view",
+    "Pool + spa"
+   ],
+   "cons": [
+    "Lake-ku 6 km",
+    "Wifi extra charge"
+   ]
+  },
+  {
+   "name": "Hilltop Backpackers",
+   "area": "Ooty Market",
+   "distance": "1.5 km from lake",
+   "type": "hostel",
+   "room": {
+    "name": "Private Family Room",
+    "sharing": "family",
+    "max_guests": 3,
+    "bed": "1 double + 1 single"
+   },
+   "amenities": {
+    "breakfast": false,
+    "hot_water": true,
+    "pool": false,
+    "wifi": true,
+    "parking": false,
+    "bonfire": true
+   },
+   "prices": [
+    {
+     "site": "Booking.com",
+     "per_night": 1900,
+     "price_type": "dated",
+     "as_of": "2026-12-11"
+    },
+    {
+     "site": "Hostelworld",
+     "per_night": 1800,
+     "price_type": "indicative",
+     "as_of": "2026-12-11"
+    }
+   ],
+   "reviews": [
+    {
+     "site": "Google",
+     "rating": 4.5,
+     "scale": 5,
+     "count": 620
+    },
+    {
+     "site": "Booking.com",
+     "rating": 8.8,
+     "scale": 10,
+     "count": 410
+    }
+   ],
+   "review_summary": "Young crowd-ku superb, family-ku konjam noisy.",
+   "pros": [
+    "Romba cheap",
+    "Fun vibe"
+   ],
+   "cons": [
+    "Breakfast illa",
+    "Night la noise"
+   ]
+  }
+ ]
+}

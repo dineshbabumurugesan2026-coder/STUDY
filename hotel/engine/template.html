@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hotel stay finder</title>
+<meta name="claude:search" content="A hotel stay finder in Tanglish. Fill in the place, dates, guests, room sharing, budget and must-have amenities such as swimming pool or breakfast, confirm, and get a command for the Claude Code hotel agent. Results show hotels ranked for the budget with prices from many booking sites, average review ratings, ticked amenities and sort by price or rating. Like a hotel comparison or price aggregator page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#071c24);--ink:light-dark(#10232b,#e9f3f5);--mute:light-dark(#566b73,#9db4bb);
+--sea:#0b4a5e;--sea2:#0f6278;--sand:light-dark(#fff4e2,#16323b);--line:light-dark(#d9e3e6,#22414b);
+--card:light-dark(#ffffff,#0c2731);--acc:#ff6a3d;--sun:#ffc23c;--ok:#1f9d6b;--bad:#d9433a;--warn:#c98a00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:20px}
+a{color:inherit}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--sea);color:#fff;position:relative;overflow:hidden}
+header .wrap{position:relative;z-index:1}
+header p{color:#cfe6ec;max-width:62ch;margin:10px 0 0}
+header svg.sky{position:absolute;inset:auto 0 0 0;width:100%;height:120px;z-index:0}
+nav.tabs{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
+nav.tabs button{background:transparent;color:#fff;border:1.5px solid #ffffff66;border-radius:999px;padding:10px 18px;font:600 15px Inter,sans-serif;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{background:#fff;color:var(--sea);border-color:#fff}
+button,select,input{font:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.demo{background:var(--sun);color:#3a2a00;padding:8px max(5vw,16px);font-size:14px}
+.hidden{display:none!important}
+/* form */
+form{display:grid;gap:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px}
+label{display:grid;gap:6px;font-weight:600;font-size:14px}
+input,select{font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px;width:100%}
+fieldset{border:0;padding:0;margin:0}
+legend{font:700 20px Outfit,sans-serif;margin-bottom:6px}
+.hint{color:var(--mute);font-size:14px;font-weight:400;margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 14px;min-height:44px;cursor:pointer;font-size:15px}
+.chip[data-s="1"]{border-color:var(--sea2);background:light-dark(#e2f3f7,#123c48)}
+.chip[data-s="2"]{border-color:var(--acc);background:var(--acc);color:#fff}
+.chip small{font-size:13px;opacity:.85;margin-left:6px}
+.go{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:14px 26px;font:700 17px Outfit,sans-serif;min-height:48px;cursor:pointer;justify-self:start}
+.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);border-radius:12px;padding:12px 20px;min-height:44px;cursor:pointer;font-weight:600}
+.err{color:var(--bad);font-weight:600}
+/* dialog */
+dialog{border:0;border-radius:18px;padding:0;max-width:min(640px,94vw);width:100%;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#04161dcc}
+dialog .in{padding:24px;display:grid;gap:14px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}
+dt{color:var(--mute)}dd{margin:0;font-weight:600}
+pre{background:light-dark(#f1f6f7,#06161c);border-radius:10px;padding:12px;white-space:pre-wrap;word-break:break-all;font-size:13px;margin:0;max-height:180px;overflow:auto}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+/* results */
+.sum{background:var(--sand)}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px;color:var(--mute)}
+.facts b{color:var(--ink)}
+.podium{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:20px}
+.pod{background:var(--card);border-radius:14px;padding:16px;border:1.5px solid var(--line)}
+.pod:first-child{border-color:var(--acc)}
+.pod .n{font:700 34px Outfit,sans-serif;color:var(--acc)}
+.pod .p{font:700 22px Outfit,sans-serif}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:0 0 18px}
+.tools label{min-width:200px}
+.tools .ck{display:flex;align-items:center;gap:8px;font-weight:600;min-height:44px}
+.tools .ck input{width:20px;height:20px;min-height:0}
+.cards{display:grid;gap:16px}
+.h{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:14px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+@media(max-width:760px){.h{grid-template-columns:minmax(0,1fr)}}
+.top{display:flex;gap:14px;align-items:flex-start}
+.rk{flex:none;width:46px;height:46px;border-radius:12px;background:var(--sea);color:#fff;display:grid;place-items:center;font:700 22px Outfit,sans-serif}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;margin:4px 6px 0 0;background:light-dark(#e2f3f7,#123c48)}
+.tag.a{background:var(--acc);color:#fff}.tag.w{background:var(--sun);color:#3a2a00}.tag.b{background:var(--bad);color:#fff}
+.sub{color:var(--mute);font-size:14px}
+.big{font:700 30px Outfit,sans-serif}
+.stars{color:var(--sun);letter-spacing:1px}
+.bars{display:grid;gap:6px;font-size:14px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:8px;align-items:center}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--sea2)}
+.bar.best i{background:var(--acc)}
+.bar span:last-of-type{font-weight:600;white-space:nowrap}
+.bar .x{grid-column:2/-1;margin-top:-6px;font-size:13px}
+.am{display:flex;flex-wrap:wrap;gap:6px}
+.am span{font-size:13px;padding:4px 10px;border-radius:8px;border:1px solid var(--line)}
+.am .y{border-color:var(--ok);color:var(--ok)}.am .n{border-color:var(--bad);color:var(--bad)}.am .p{border-color:var(--warn);color:var(--warn)}
+.am .must{font-weight:700}
+ul.pc{margin:0;padding-left:18px;font-size:14px}
+.score{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.score i{display:block;height:100%;background:var(--acc)}
+.links{display:flex;flex-wrap:wrap;gap:8px;font-size:14px}
+.links a{padding:8px 12px;border:1px solid var(--line);border-radius:8px;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+.empty{background:var(--sand);border-radius:16px;padding:28px;display:grid;gap:10px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+  <svg class="sky" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 70 C 200 30, 380 100, 600 60 S 1000 30, 1200 70 V120 H0Z" fill="#0f6278"/>
+    <path d="M0 95 C 260 70, 460 120, 700 90 S 1050 80, 1200 100 V120 H0Z" fill="#13788f"/>
+  </svg>
+  <div class="wrap">
+    <h1>Hotel stay finder</h1>
+    <p>Enga thanga poreenga, enna amenities venum, evlo budget nu sollunga. Agent ella booking site-layum price check panni, reviews paathu, unga budget-ku best hotel order wise-a kudukkum.</p>
+    <nav class="tabs" role="tablist">
+      <button id="t-res" role="tab" aria-selected="false">Results</button>
+      <button id="t-form" role="tab" aria-selected="false">Pudhu search</button>
+      <button id="t-past" role="tab" aria-selected="false">Old searches</button>
+    </nav>
+  </div>
+</header>
+<div id="demo" class="demo hidden">Idhu demo data (sample hotels, sample prices) – page eppadi irukkum nu kaatta mattum. Real search-ku "Pudhu search" la fill pannunga.</div>
+
+<main>
+<section id="v-form" class="band hidden"><div class="wrap">
+  <h2>Pudhu search</h2>
+  <p class="hint">Ellam fill panni "Check pannu" click pannunga. Confirm panna apram agent-ku kudukka command varum.</p>
+  <form id="f" novalidate>
+    <div class="grid">
+      <label>Place / city<input id="q-place" placeholder="eg. Ooty" required></label>
+      <label>Area preference (optional)<input id="q-area" placeholder="eg. near lake, near bus stand"></label>
+      <label>Check-in<input id="q-in" type="date" required></label>
+      <label>Check-out<input id="q-out" type="date" required></label>
+    </div>
+    <div class="grid">
+      <label>Adults<input id="q-ad" type="number" min="1" max="30" value="2"></label>
+      <label>Children<input id="q-ch" type="number" min="0" max="20" value="0"></label>
+      <label>Rooms<input id="q-rm" type="number" min="1" max="15" value="1"></label>
+      <label>Room sharing
+        <select id="q-sh">
+          <option value="single">Single (1 per room)</option>
+          <option value="double" selected>Double (2 per room)</option>
+          <option value="triple">Triple (3 per room)</option>
+          <option value="family">Family room (4+)</option>
+          <option value="dorm">Dorm / bed sharing</option>
+          <option value="any">Edhuvaanaalum okay</option>
+        </select></label>
+    </div>
+    <div class="grid">
+      <label>Budget per night, per room (₹)<input id="q-bud" type="number" min="300" step="100" value="4000"></label>
+      <label>Minimum rating (out of 5)
+        <select id="q-min"><option value="0">Edhuvaanaalum</option><option value="3.5">3.5+</option><option value="4" selected>4.0+</option><option value="4.3">4.3+</option><option value="4.5">4.5+</option></select></label>
+      <label>Stay type
+        <select id="q-type"><option value="any">Edhuvaanaalum</option><option value="hotel">Hotel</option><option value="resort">Resort</option><option value="homestay">Homestay / villa</option><option value="hostel">Hostel</option></select></label>
+    </div>
+    <fieldset>
+      <legend>Amenities</legend>
+      <p class="hint">Oru click = "venum" (irundha nalladhu). Rendu click = "kandippa" (illana venaam). Moonu click = off.</p>
+      <div id="chips" class="chips"></div>
+    </fieldset>
+    <label>Vera edhavadhu sollanum na (optional)<input id="q-note" placeholder="eg. couple friendly, veg food, lift venum"></label>
+    <p id="ferr" class="err" role="alert"></p>
+    <button class="go" type="submit">Check pannu</button>
+  </form>
+</div></section>
+
+<dialog id="dlg"><div class="in">
+  <h3 id="dlg-h">Idhu correct-a?</h3>
+  <dl id="dlg-dl"></dl>
+  <div id="dlg-ok" class="row">
+    <button class="go" id="b-ok" type="button">Okay, search pannu</button>
+    <button class="ghost" id="b-edit" type="button">Maathanum</button>
+  </div>
+  <div id="dlg-cmd" class="hidden" style="display:grid;gap:10px">
+    <p style="margin:0">Super! Indha command-a Claude Code la paste pannunga. Agent ella site-layum price, reviews check panni results page-a update pannum.</p>
+    <pre id="cmd"></pre>
+    <div class="row"><button class="go" id="b-copy" type="button">Copy command</button><button class="ghost" id="b-close" type="button">Close</button><span id="copied" class="sub" aria-live="polite"></span></div>
+  </div>
+</div></dialog>
+
+<section id="v-res" class="hidden">
+  <div class="band sum"><div class="wrap">
+    <h2 id="r-title"></h2>
+    <div id="r-facts" class="facts"></div>
+    <div id="podium" class="podium"></div>
+  </div></div>
+  <div class="band"><div class="wrap">
+    <div class="tools">
+      <label>Sort
+        <select id="sort">
+          <option value="best">Best for budget (recommended)</option>
+          <option value="plo">Rate: kammi → adhigam</option>
+          <option value="phi">Rate: adhigam → kammi</option>
+          <option value="rating">Rating: high first</option>
+          <option value="reviews">Reviews count: adhigam first</option>
+          <option value="amen">Amenities match</option>
+        </select></label>
+      <label class="ck"><input type="checkbox" id="f-bud"> Budget kulla mattum</label>
+      <label class="ck"><input type="checkbox" id="f-must"> Must-have ellam irukkuradhu mattum</label>
+      <label class="ck"><input type="checkbox" id="f-tbl"> Table view</label>
+    </div>
+    <div id="cards" class="cards"></div>
+    <div id="tbl" class="scroll hidden"></div>
+    <p id="none" class="hint hidden">Indha filter-ku hotel illa. Filter-a off pannunga.</p>
+  </div></div>
+</section>
+
+<section id="v-empty" class="band hidden"><div class="wrap empty">
+  <h2>Innum search pannala</h2>
+  <p>"Pudhu search" la place, dates, amenities fill panni confirm pannunga. Command-a Claude Code la paste panna, agent results inga podum.</p>
+  <button class="go" id="b-start" type="button">Search start pannu</button>
+</div></section>
+
+<section id="v-past" class="band hidden"><div class="wrap">
+  <h2>Old searches</h2>
+  <div id="past"></div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+  Prices booking sites la irundhu agent edutha time-oda price; taxes, offers maaralam. Book panna munnadi site-la final price check pannunga. Rating ellam 5-ku convert panni, review count weight vechu average pannirukkom.
+</div></footer>
+
+<script>
+{
+const DATA = /*__DATA__*/null;
+const TRIPS = /*__TRIPS__*/[];
+const AM = [
+ ["pool","Swimming pool"],["breakfast","Breakfast"],["wifi","Free WiFi"],["ac","AC"],["parking","Parking"],
+ ["restaurant","Restaurant"],["room_service","Room service"],["gym","Gym"],["spa","Spa"],["kids","Kids play area"],
+ ["view","Nalla view"],["beach","Beach access"],["bathtub","Bathtub"],["kitchen","Kitchen"],["hot_water","Hot water"],
+ ["lift","Lift"],["power_backup","Power backup"],["pet","Pet friendly"],["couple","Couple friendly"],
+ ["free_cancel","Free cancellation"],["airport","Airport pickup"],["bonfire","Campfire / bonfire"]
+];
+const AMN = Object.fromEntries(AM);
+const SH = {single:"Single",double:"Double",triple:"Triple",family:"Family room",dorm:"Dorm / bed",any:"Any"};
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr = n => n == null || isNaN(n) ? "–" : "₹" + Math.round(n).toLocaleString("en-IN");
+const safeUrl = u => /^https?:\/\//i.test(u || "") ? u : "";
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const addDays = (s, n) => { const [y,m,d] = s.split("-").map(Number); const t = new Date(y, m-1, d+n); return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`; };
+const nights = (a, b) => { const p = s => { const [y,m,d] = s.split("-").map(Number); return Date.UTC(y,m-1,d); }; return Math.round((p(b)-p(a))/864e5); };
+const fmtDate = s => { if(!s) return ""; const [y,m,d] = s.split("-").map(Number); return new Date(y,m-1,d).toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"}); };
+const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+
+/* ---------- tabs ---------- */
+const views = {res: DATA ? "v-res" : "v-empty", form: "v-form", past: "v-past"};
+function show(t){
+  for (const v of ["v-res","v-empty","v-form","v-past"]) $(v).classList.add("hidden");
+  $(views[t]).classList.remove("hidden");
+  for (const k of ["res","form","past"]) $("t-"+k).setAttribute("aria-selected", k === t);
+  if (location.hash !== "#"+(t==="res"?"results":t==="form"?"search":"past")) history.replaceState(null,"","#"+(t==="res"?"results":t==="form"?"search":"past"));
+}
+$("t-res").onclick = () => show("res");
+$("t-form").onclick = () => show("form");
+$("t-past").onclick = () => show("past");
+$("b-start").onclick = () => show("form");
+const fromHash = () => ({search:"form", past:"past", results:"res"})[location.hash.slice(1)] || "res";
+addEventListener("hashchange", () => show(fromHash()));
+
+/* ---------- form ---------- */
+const amState = {};
+function drawChips(){
+  $("chips").innerHTML = AM.map(([k,n]) => {
+    const s = amState[k] || 0;
+    return `<button type="button" class="chip" data-k="${k}" data-s="${s}" aria-pressed="${s>0}">${esc(n)}${s===1?"<small>venum</small>":s===2?"<small>kandippa</small>":""}</button>`;
+  }).join("");
+}
+$("chips").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  const k = b.dataset.k; amState[k] = ((amState[k] || 0) + 1) % 3; drawChips(); saveDraft();
+  $("chips").querySelector(`[data-k="${k}"]`).focus();
+});
+const F = {place:"q-place",area:"q-area",check_in:"q-in",check_out:"q-out",adults:"q-ad",children:"q-ch",rooms:"q-rm",sharing:"q-sh",budget_per_night:"q-bud",min_rating:"q-min",stay_type:"q-type",notes:"q-note"};
+function readForm(){
+  const r = {};
+  for (const [k,id] of Object.entries(F)) r[k] = $(id).value.trim();
+  for (const k of ["adults","children","rooms","budget_per_night"]) r[k] = Number(r[k]) || 0;
+  r.min_rating = Number(r.min_rating) || 0;
+  r.amenities_must = AM.map(a=>a[0]).filter(k => amState[k] === 2);
+  r.amenities_nice = AM.map(a=>a[0]).filter(k => amState[k] === 1);
+  r.currency = "INR";
+  return r;
+}
+function saveDraft(){ store.set("hotel-draft", {...readForm(), am: amState}); }
+function loadDraft(){
+  const d = store.get("hotel-draft") || (DATA ? {...DATA.request, am: Object.fromEntries([...DATA.request.amenities_nice.map(k=>[k,1]), ...DATA.request.amenities_must.map(k=>[k,2])])} : null);
+  $("q-in").min = today(); $("q-out").min = addDays(today(),1);
+  if (!d) { $("q-in").value = addDays(today(),7); $("q-out").value = addDays(today(),9); Object.assign(amState,{pool:1,breakfast:2,wifi:1}); return; }
+  for (const [k,id] of Object.entries(F)) if (d[k] != null && d[k] !== "") $(id).value = d[k];
+  if (!d.check_in || d.check_in < today()) { $("q-in").value = addDays(today(),7); $("q-out").value = addDays(today(),9); }
+  Object.assign(amState, d.am || {});
+}
+$("f").addEventListener("input", saveDraft);
+$("q-in").addEventListener("change", () => { if ($("q-out").value <= $("q-in").value) $("q-out").value = addDays($("q-in").value, 1); saveDraft(); });
+
+let pending = null;
+$("f").addEventListener("submit", e => {
+  e.preventDefault();
+  const r = readForm(); const errs = [];
+  if (!r.place) errs.push("Place podunga");
+  if (!r.check_in || !r.check_out) errs.push("Dates podunga");
+  else if (r.check_in < today()) errs.push("Check-in date past-la irukku");
+  else if (r.check_out <= r.check_in) errs.push("Check-out, check-in-ku apram irukkanum");
+  if (r.adults < 1) errs.push("Kuraindhadhu 1 adult venum");
+  if (r.rooms < 1) errs.push("Kuraindhadhu 1 room venum");
+  if (r.budget_per_night < 300) errs.push("Budget per night podunga");
+  $("ferr").textContent = errs.join(" · ");
+  if (errs.length) return;
+  r.nights = nights(r.check_in, r.check_out);
+  r.confirmed = true;
+  pending = r;
+  const amTxt = l => l.length ? l.map(k => AMN[k]).join(", ") : "–";
+  const rows = [
+    ["Place", r.place + (r.area ? " · " + r.area : "")],
+    ["Dates", `${fmtDate(r.check_in)} → ${fmtDate(r.check_out)} (${r.nights} night${r.nights>1?"s":""})`],
+    ["Aalunga", `${r.adults} adults${r.children ? ", " + r.children + " children" : ""} · ${r.rooms} room${r.rooms>1?"s":""} · ${SH[r.sharing]} sharing`],
+    ["Budget", `${inr(r.budget_per_night)} / night / room · total approx ${inr(r.budget_per_night*r.nights*r.rooms)}`],
+    ["Rating", r.min_rating ? r.min_rating + "+ out of 5" : "Edhuvaanaalum"],
+    ["Kandippa venum", amTxt(r.amenities_must)],
+    ["Irundha nalladhu", amTxt(r.amenities_nice)],
+  ];
+  if (r.stay_type !== "any") rows.push(["Stay type", r.stay_type]);
+  if (r.notes) rows.push(["Note", r.notes]);
+  $("dlg-dl").innerHTML = rows.map(([a,b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("");
+  $("dlg-h").textContent = "Idhu correct-a?";
+  $("dlg-ok").classList.remove("hidden"); $("dlg-cmd").classList.add("hidden"); $("copied").textContent = "";
+  $("dlg").showModal();
+});
+$("b-edit").onclick = () => $("dlg").close();
+$("b-close").onclick = () => $("dlg").close();
+$("b-ok").onclick = () => {
+  $("cmd").textContent = "/hotel " + JSON.stringify(pending);
+  $("dlg-h").textContent = "Search ready";
+  $("dlg-ok").classList.add("hidden"); $("dlg-cmd").classList.remove("hidden");
+  $("b-copy").focus();
+};
+$("b-copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("cmd").textContent); $("copied").textContent = "Copied!"; }
+  catch { $("copied").textContent = "Copy aagala – mela irukka text-a select panni copy pannunga."; const s = getSelection(), rg = document.createRange(); rg.selectNodeContents($("cmd")); s.removeAllRanges(); s.addRange(rg); }
+};
+
+/* ---------- results ---------- */
+function stars(n){ const f = Math.round(n*2)/2; return "★".repeat(Math.floor(f)) + (f%1 ? "½" : ""); }
+function amClass(v){ return v === true ? "y" : v === "paid" ? "p" : v === false ? "n" : ""; }
+function amMark(v){ return v === true ? "✔" : v === "paid" ? "₹" : v === false ? "✘" : "?"; }
+function links(h){
+  const R = DATA.request, q = encodeURIComponent(h.name + " " + (h.city || R.place));
+  const out = [];
+  if (safeUrl(h.official_url)) out.push([h.official_url, "Hotel website"]);
+  const bk = `https://www.booking.com/searchresults.html?ss=${q}&checkin=${R.check_in}&checkout=${R.check_out}&group_adults=${R.adults}&group_children=${R.children}&no_rooms=${R.rooms}`;
+  out.push([bk, "Booking.com search"]);
+  out.push([`https://www.google.com/search?q=${q}+hotel+price`, "Google la paaru"]);
+  return out.map(([u,t]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("");
+}
+function card(h, i){
+  const R = DATA.request;
+  const maxP = Math.max(...h.prices.map(p => p.per_night || 0), R.budget_per_night);
+  const bars = h.prices.slice().sort((a,b) => a.per_night - b.per_night).map(p => {
+    const u = safeUrl(p.url), name = u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(p.site)}</a>` : esc(p.site);
+    const extra = [p.breakfast_included ? "breakfast serthu" : "", p.free_cancel ? "free cancel" : "", p.price_type === "indicative" ? "approx" : "", p.taxes_included === false ? "+tax" : ""].filter(Boolean).join(", ");
+    return `<div class="bar${p.per_night === h.best_price ? " best" : ""}"><span>${name}</span><i style="width:${Math.max(6, p.per_night/maxP*100).toFixed(1)}%" title="${esc(extra)}"></i><span>${inr(p.per_night)}</span>${extra ? `<small class="sub x">${esc(extra)}</small>` : ""}</div>`;
+  }).join("");
+  const wanted = [...R.amenities_must, ...R.amenities_nice];
+  const amWanted = wanted.map(k => `<span class="${amClass(h.amenities[k])}${R.amenities_must.includes(k) ? " must" : ""}">${amMark(h.amenities[k])} ${esc(AMN[k] || k)}</span>`).join("");
+  const others = Object.entries(h.amenities).filter(([k,v]) => !wanted.includes(k) && v === true).map(([k]) => `<span>${esc(AMN[k] || k)}</span>`).join("");
+  const revs = h.reviews.map(r => { const u = safeUrl(r.url); const s = u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(r.site)}</a>` : esc(r.site); return `${s} ${esc(r.rating)}/${esc(r.scale)}${r.count ? ` (${Number(r.count).toLocaleString("en-IN")})` : ""}`; }).join(" · ");
+  const tags = (h.tags || []).map(t => `<span class="tag a">${esc(t)}</span>`).join("")
+    + `<span class="tag ${h.budget_status === "within" ? "" : h.budget_status === "slightly over" ? "w" : "b"}">${h.budget_status === "within" ? "Budget kulla" : h.budget_status === "slightly over" ? "Konjam budget mela" : "Budget mela"}</span>`
+    + (h.missing_must.length ? `<span class="tag b">Illa: ${esc(h.missing_must.map(k => AMN[k] || k).join(", "))}</span>` : "");
+  const room = h.room || {};
+  return `<article class="h">
+    <div style="display:grid;gap:12px">
+      <div class="top"><div class="rk">${i+1}</div><div>
+        <h3>${esc(h.name)}</h3>
+        <div class="sub">${esc([h.type, h.stars ? h.stars + "★ hotel" : "", h.area, h.distance].filter(Boolean).join(" · "))}</div>
+        <div>${tags}</div></div></div>
+      <div class="row" style="gap:22px">
+        <div><div class="sub">Best rate / night</div><div class="big">${inr(h.best_price)}</div><div class="sub">${esc(h.best_site)} · stay total ${inr(h.stay_total)}</div></div>
+        <div><div class="sub">Average review</div><div class="big">${h.avg_rating ? h.avg_rating.toFixed(1) : "–"}<small class="sub">/5</small></div><div class="stars" aria-hidden="true">${h.avg_rating ? stars(h.avg_rating) : ""}</div><div class="sub">${Number(h.review_count).toLocaleString("en-IN")} reviews</div></div>
+        <div><div class="sub">Room / sharing</div><div style="font-weight:600">${esc(room.name || "–")}</div><div class="sub">${esc([SH[room.sharing] || room.sharing, room.max_guests ? "max " + room.max_guests + " per room" : "", room.bed].filter(Boolean).join(" · "))}</div></div>
+      </div>
+      <div><div class="sub" style="margin-bottom:6px">Neenga ketta amenities (✔ irukku · ✘ illa · ₹ extra charge · ? theriyala)</div><div class="am">${amWanted || "<span>–</span>"}</div></div>
+      ${others ? `<div><div class="sub" style="margin-bottom:6px">Vera amenities</div><div class="am">${others}</div></div>` : ""}
+      <div class="links">${links(h)}</div>
+    </div>
+    <div style="display:grid;gap:12px;align-content:start">
+      <div><div class="sub" style="margin-bottom:6px">Site wise rate / night</div><div class="bars">${bars}</div></div>
+      <div><div class="sub">Reviews: ${revs || "–"}</div>${h.review_summary ? `<p style="margin:6px 0 0">${esc(h.review_summary)}</p>` : ""}</div>
+      ${h.pros?.length || h.cons?.length ? `<div class="row" style="align-items:flex-start;gap:16px">
+        ${h.pros?.length ? `<div><b style="color:var(--ok)">Nalla vishayam</b><ul class="pc">${h.pros.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+        ${h.cons?.length ? `<div><b style="color:var(--bad)">Kavanikka</b><ul class="pc">${h.cons.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}</div>` : ""}
+      <div><div class="sub">Budget match score ${Math.round(h.score*100)}/100</div><div class="score"><i style="width:${(h.score*100).toFixed(0)}%"></i></div></div>
+    </div>
+  </article>`;
+}
+function table(list){
+  return `<table class="stack"><thead><tr><th>#</th><th>Hotel</th><th>Rate / night</th><th>Best site</th><th>Rating</th><th>Reviews</th><th>Sharing</th><th>Amenities match</th><th>Budget</th></tr></thead><tbody>${
+    list.map((h,i) => `<tr><td>${i+1}</td><td><b>${esc(h.name)}</b><br><span class="sub">${esc(h.area || "")}</span></td><td>${inr(h.best_price)}</td><td>${esc(h.best_site)}</td><td>${h.avg_rating ? h.avg_rating.toFixed(1) + "/5" : "–"}</td><td>${Number(h.review_count).toLocaleString("en-IN")}</td><td>${esc(SH[h.room?.sharing] || h.room?.sharing || "–")}</td><td>${Math.round(h.amen_score*100)}%</td><td>${esc(h.budget_status)}</td></tr>`).join("")
+  }</tbody></table>`;
+}
+const SORTS = {
+  best: (a,b) => b.score - a.score,
+  plo: (a,b) => a.best_price - b.best_price,
+  phi: (a,b) => b.best_price - a.best_price,
+  rating: (a,b) => (b.avg_rating||0) - (a.avg_rating||0) || b.review_count - a.review_count,
+  reviews: (a,b) => b.review_count - a.review_count,
+  amen: (a,b) => b.amen_score - a.amen_score || b.score - a.score,
+};
+function drawList(){
+  let list = DATA.hotels.slice();
+  if ($("f-bud").checked) list = list.filter(h => h.budget_status === "within");
+  if ($("f-must").checked) list = list.filter(h => !h.missing_must.length);
+  list.sort(SORTS[$("sort").value]);
+  const tbl = $("f-tbl").checked;
+  $("cards").classList.toggle("hidden", tbl); $("tbl").classList.toggle("hidden", !tbl);
+  if (tbl) $("tbl").innerHTML = table(list); else $("cards").innerHTML = list.map(card).join("");
+  $("none").classList.toggle("hidden", list.length > 0);
+  store.set("hotel-view", {sort: $("sort").value, bud: $("f-bud").checked, must: $("f-must").checked, tbl});
+}
+function drawResults(){
+  const R = DATA.request;
+  $("demo").classList.toggle("hidden", !DATA.demo);
+  $("r-title").textContent = `${R.place}${R.area ? " · " + R.area : ""}: ${fmtDate(R.check_in)} → ${fmtDate(R.check_out)}`;
+  const am = [...R.amenities_must.map(k => (AMN[k]||k) + " (kandippa)"), ...R.amenities_nice.map(k => AMN[k]||k)].join(", ");
+  $("r-facts").innerHTML = [
+    ["Nights", R.nights], ["Aalunga", `${R.adults} adults${R.children ? " + " + R.children + " kids" : ""}, ${R.rooms} room, ${SH[R.sharing]}`],
+    ["Budget", inr(R.budget_per_night) + " / night"], ["Amenities", am || "–"],
+    ["Hotels checked", DATA.hotels.length], ["Sites", DATA.sites.length], ["Updated", DATA.generated_at]
+  ].map(([a,b]) => `<span>${esc(a)}: <b>${esc(b)}</b></span>`).join("");
+  const best = DATA.hotels.slice().sort(SORTS.best).slice(0,3);
+  const why = ["Unga budget-ku best", "Rendaavadhu choice", "Moonaavadhu choice"];
+  $("podium").innerHTML = best.map((h,i) => `<div class="pod"><div class="row" style="justify-content:space-between"><span class="n">${i+1}</span><span class="sub">${why[i]}</span></div>
+    <h3>${esc(h.name)}</h3><div class="sub">${esc(h.area || "")}</div>
+    <div class="row" style="margin-top:8px;gap:16px"><span class="p">${inr(h.best_price)}<small class="sub"> /night</small></span><span><b>${h.avg_rating ? h.avg_rating.toFixed(1) : "–"}</b>/5 · ${Number(h.review_count).toLocaleString("en-IN")} reviews</span></div>
+    <p style="margin:8px 0 0;font-size:15px">${esc(h.why || "")}</p></div>`).join("");
+  const v = store.get("hotel-view") || {};
+  if (v.sort && SORTS[v.sort]) $("sort").value = v.sort;
+  $("f-bud").checked = !!v.bud; $("f-must").checked = !!v.must; $("f-tbl").checked = !!v.tbl;
+  drawList();
+}
+for (const id of ["sort","f-bud","f-must","f-tbl"]) $(id).addEventListener("change", drawList);
+
+function drawPast(){
+  $("past").innerHTML = TRIPS.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Place</th><th>Dates</th><th>Hotels</th><th>Top pick</th><th>Page</th></tr></thead><tbody>${
+    TRIPS.map(t => `<tr><td>${esc(t.place)}</td><td>${esc(t.check_in)} → ${esc(t.check_out)}</td><td>${esc(t.hotels)}</td><td>${esc(t.top || "")}</td><td><a href="${esc(t.href)}">Open</a></td></tr>`).join("")
+  }</tbody></table></div>` : `<p class="hint">Innum old search illa.</p>`;
+}
+
+loadDraft(); drawChips();
+if (DATA) drawResults();
+drawPast();
+show(location.hash ? fromHash() : (DATA ? "res" : "form"));
+}
+</script>
+</body>
+</html>
